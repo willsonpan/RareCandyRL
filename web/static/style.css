@@ -47,7 +47,8 @@ label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 2px
 .ev-total.bad { color: var(--red); border-color: var(--red); }
 /* ability / item descriptions: fixed 3-line box so every slot card has the same height */
 .desc { font-size: 11px; line-height: 1.35; color: var(--muted); height: calc(3 * 1.35em); overflow: hidden; margin-top: 3px; }
-.problems { color: var(--red); white-space: pre-wrap; font-size: 13px; }
+.problems { color: var(--red); white-space: pre-wrap; font-size: 13px; border-color: var(--red); }
+.valid { color: var(--green); font-size: 13px; border-color: var(--green); }
 .type { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; color: #fff; text-transform: uppercase; letter-spacing: .3px; }
 .badge { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; background: var(--panel2); border: 1px solid var(--border); margin-right: 4px; }
 .badge.status { font-weight: 700; text-transform: uppercase; }

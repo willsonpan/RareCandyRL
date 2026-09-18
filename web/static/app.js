@@ -14,6 +14,7 @@ const S = {
   since: 0,
   poll: null,
   problems: [],
+  validMsg: "",
   showIO: false,
   ioText: "",
   joinCode: "",
@@ -34,7 +35,10 @@ function loadTeam() {
   } catch (e) { /* ignore */ }
   return [null, null, null, null, null, null];
 }
-function saveTeam() { localStorage.setItem("pb.team", JSON.stringify(S.team)); }
+function saveTeam() {
+  localStorage.setItem("pb.team", JSON.stringify(S.team));
+  S.problems = []; S.validMsg = "";     // validation results are stale once the team changes
+}
 
 async function api(path, method = "GET", body = null) {
   const opts = { method, headers: { "Content-Type": "application/json" } };
@@ -194,17 +198,19 @@ function renderBuilder() {
       <div class="row" style="justify-content:space-between">
         <h2 style="margin:0">Team builder</h2>
         <div class="row">
-          <button data-act="back" class="small">&larr; Lobby</button>
+          <button data-act="back">&larr; Lobby</button>
           <button data-act="random-team" ${ready ? "disabled" : ""}>Random team</button>
           <button data-act="clear-team" ${ready ? "disabled" : ""}>Clear</button>
           <button data-act="toggle-io">${S.showIO ? "Hide" : "Import / Export"}</button>
-          <button data-act="ready" class="primary" ${ready || S.submittingTeam ? "disabled" : ""}>${ready ? "Ready &mdash; waiting&hellip;" : "Validate &amp; Ready"}</button>
+          <button data-act="validate" ${ready || S.submittingTeam ? "disabled" : ""}>Validate</button>
+          <button data-act="ready" class="primary" ${ready || S.submittingTeam ? "disabled" : ""}>${ready ? "Ready &mdash; waiting&hellip;" : "Ready"}</button>
         </div>
       </div>
       ${roomInfo}
       ${S.showIO ? `<div class="card"><label>Team JSON (edit and click Import, or copy to save)</label><textarea class="io" id="io">${esc(S.ioText || JSON.stringify(teamForServer(), null, 1))}</textarea>
         <div class="row" style="margin-top:8px"><button data-act="import">Import</button><button data-act="export">Refresh export</button></div></div>` : ""}
-      ${S.problems.length ? `<div class="card problems">${esc(S.problems.join("\n"))}</div>` : ""}
+      ${S.problems.length ? `<div class="card problems"><b>Team is not valid:</b>\n${esc(S.problems.join("\n"))}</div>` : ""}
+      ${S.validMsg ? `<div class="card valid">${esc(S.validMsg)}</div>` : ""}
       <div class="slots">${slots}</div>
     </div>`;
 }
@@ -382,6 +388,7 @@ function bind() {
         S.team[i] = randomSet(cands[Math.floor(Math.random() * cands.length)]); saveTeam(); render();
       }
       else if (act === "clear-slot") { S.team[+el.dataset.slot] = null; saveTeam(); render(); }
+      else if (act === "validate") await validateTeam();
       else if (act === "ready") await submitTeam();
       else if (act === "move") await sendAction({ kind: "move", index: +el.dataset.index });
       else if (act === "switch") await sendAction({ kind: "switch", index: +el.dataset.index });
@@ -448,15 +455,21 @@ async function joinRoom(code) {
   const r = await api(`/api/room/${code}/join`, "POST", { name: S.name });
   enterRoom(r, null);
 }
-async function submitTeam() {
+async function validateTeam(quiet = false) {
   const team = teamForServer();
-  if (!team.length) throw new Error("Add at least one Pokemon");
+  if (!team.length) { S.problems = ["Add at least one Pokemon"]; S.validMsg = ""; render(); return false; }
+  const r = await api("/api/validate", "POST", { team });
+  S.problems = r.ok ? [] : r.problems;
+  S.validMsg = r.ok && !quiet ? `Team is valid (${team.length} Pokemon).` : "";
+  render();
+  return r.ok;
+}
+async function submitTeam() {
   S.submittingTeam = true; render();
   try {
-    const r = await api("/api/validate", "POST", { team });
-    if (!r.ok) { S.problems = r.problems; return; }
-    S.problems = [];
-    await api(`/api/room/${S.room.code}/team`, "POST", { token: S.room.token, team });
+    const ok = await validateTeam(true);
+    if (!ok) { toast("Team is not valid - fix the problems listed above before readying up."); return; }
+    await api(`/api/room/${S.room.code}/team`, "POST", { token: S.room.token, team: teamForServer() });
     await refresh(true);
   } finally { S.submittingTeam = false; render(); }
 }
