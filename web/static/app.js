@@ -155,7 +155,7 @@ function renderLobby() {
           <div class="muted">Your team is saved in this browser. Build it after picking a mode.</div>
         </div>
       </div>
-      <div class="row">
+      <div class="modes">
         ${bots}
         <div class="card mode-card" data-act="create-pvp">
           <h2>Multiplayer &mdash; create room</h2>
@@ -163,7 +163,8 @@ function renderLobby() {
         </div>
         <div class="card mode-card" style="cursor:default">
           <h2>Multiplayer &mdash; join room</h2>
-          <div class="row"><input id="join-code" placeholder="CODE" maxlength="4" style="width:110px;text-transform:uppercase" value="${esc(S.joinCode)}"><button class="primary" data-act="join-pvp">Join</button></div>
+          <div class="muted">Enter the code from the other player.</div>
+          <div class="row" style="margin-top:auto"><input id="join-code" placeholder="CODE" maxlength="4" style="width:110px;text-transform:uppercase" value="${esc(S.joinCode)}"><button class="primary" data-act="join-pvp">Join</button></div>
         </div>
       </div>
       <div class="card sub muted">Format: Smogon [Gen 3] OU, 73-species / 113-move pool. Species Clause, Sleep Clause Mod and the OU banlist are enforced.</div>
