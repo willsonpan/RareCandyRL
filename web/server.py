@@ -70,7 +70,7 @@ def build_dex_payload() -> dict:
             },
         }
     moves = {mid: {"name": m.name, "type": m.type, "category": m.category, "basePower": m.base_power,
-                   "accuracy": m.accuracy, "pp": (m.pp * 8) // 5, "priority": m.priority,
+                   "accuracy": m.accuracy, "pp": (m.pp * 8) // 5, "priority": m.priority, "target": m.target,
                    "summary": MOVE_SUMMARY.get(mid, moves_raw[mid].get("shortDesc", "")),
                    "shortDesc": moves_raw[mid].get("shortDesc", ""), "desc": moves_raw[mid].get("desc", ""),
                    "flags": sorted(moves_raw[mid].get("flags", {}).keys())} for mid, m in dex.moves.items()}

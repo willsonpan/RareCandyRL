@@ -127,11 +127,17 @@ function teamForServer() {
   return S.team.filter(Boolean).map((s) => ({ ...s, moves: s.moves.filter(Boolean) }));
 }
 function typeBadge(t) { return `<span class="type t-${t}">${t}</span>`; }
-/* "Thunderbolt - Electric, Special, 95, 10% paralyze" */
+const NO_ACC_TARGETS = new Set(["self", "allySide", "allyTeam", "all", "foeSide"]);
+/* "Thunderbolt - Electric, Special, 95 Power, 100 Acc, 10% paralyze" */
 function moveLabel(id) {
   const m = S.dex.moves[id];
-  const parts = [m.type, m.category, m.category === "Status" ? "-" : String(m.basePower || "-")];
-  if (m.summary) parts.push(m.summary);
+  const parts = [m.type, m.category];
+  if (m.category !== "Status") parts.push(m.basePower ? `${m.basePower} Power` : "variable Power");
+  if (m.accuracy === true) { if (!NO_ACC_TARGETS.has(m.target)) parts.push("never misses"); }
+  else parts.push(`${m.accuracy} Acc`);
+  if (m.priority) parts.push(`${m.priority > 0 ? "+" : ""}${m.priority} Priority`);
+  const summary = m.summary || m.shortDesc;
+  if (summary && summary !== "no extra effect") parts.push(summary);
   return `${m.name} - ${parts.join(", ")}`;
 }
 
@@ -246,7 +252,7 @@ function renderSlot(set, i, locked) {
     const ability = S.dex.abilities[set.ability] || {};
     const item = S.dex.items[set.item] || {};
     body = `
-      <div class="row" style="margin-bottom:6px">${sp.types.map(typeBadge).join(" ")} <span class="muted">${STATS.map((s) => `${STAT_NAMES[s]} ${sp.baseStats[s]}`).join(" / ")}</span></div>
+      <div class="row" style="margin-bottom:6px">${sp.types.map(typeBadge).join(" ")} <span class="muted"><b>Base stats:</b> ${STATS.map((s) => `${STAT_NAMES[s]} ${sp.baseStats[s]}`).join(" / ")}</span></div>
       <div class="grid-2">
         <div class="field"><label>Ability</label><select data-slot="${i}" data-field="ability" ${dis}>${abilityOpts}</select><div class="desc">${esc(ability.shortDesc || "")}</div></div>
         <div class="field"><label>Item</label><select data-slot="${i}" data-field="item" ${dis}>${itemOpts}</select><div class="desc">${esc(item.shortDesc || "No held item.")}</div></div>
@@ -258,7 +264,8 @@ function renderSlot(set, i, locked) {
         <div class="field"><label>EV total</label><div class="ev-total ${total > 510 ? "bad" : ""}">${total} / 510</div></div>
       </div>
       <div class="grid-6" style="margin-top:6px">${evInputs}</div>
-      <div class="stats" style="margin-top:6px">${STATS.map((s) => `<div>${STAT_NAMES[s]}<b>${st[s]}</b></div>`).join("")}</div>`;
+      <label style="margin-top:6px">Final stats (level 100, 31 IVs)</label>
+      <div class="stats">${STATS.map((s) => `<div>${STAT_NAMES[s]}<b>${st[s]}</b></div>`).join("")}</div>`;
   }
   return `
     <div class="card">
@@ -338,7 +345,7 @@ function renderBattle() {
         const info = S.dex.moves[m.id] || {};
         return `<button class="move-btn" data-act="move" data-index="${idx}" ${legal ? "" : "disabled"} title="${esc(info.desc || "")}">
           <span class="mname">${esc(m.name)}</span>
-          <span class="mmeta">${typeBadge(m.type)} <span>${m.category}</span> <span>${m.basePower ? "BP " + m.basePower : "-"}</span> <span>${m.accuracy === true ? "never misses" : "Acc " + m.accuracy + "%"}</span> <span>PP ${m.pp}/${m.maxpp}</span></span>
+          <span class="mmeta">${typeBadge(m.type)} <span>${m.category}</span> <span>${m.category === "Status" ? "" : (m.basePower || "variable") + " Power"}</span> <span>${m.accuracy === true ? (NO_ACC_TARGETS.has(info.target) ? "" : "never misses") : m.accuracy + " Acc"}</span>${info.priority ? `<span>${info.priority > 0 ? "+" : ""}${info.priority} Priority</span>` : ""} <span>PP ${m.pp}/${m.maxpp}</span></span>
           ${info.summary ? `<span class="msum">${esc(info.summary)}</span>` : ""}</button>`;
       }).join("") + `</div>`;
       if (legalMoves.has(-1)) moves += `<div style="margin-top:8px"><button data-act="move" data-index="-1" class="danger">Struggle</button></div>`;
@@ -587,10 +594,10 @@ function renderDictBody() {
       </tbody></table>${rows.length ? "" : '<div class="muted">No moves match.</div>'}`;
   }
   if (M.tab === "abilities") {
-    const rows = Object.entries(d.abilities).filter(([id, a]) => matches(q, a.name, a.desc, a.species.join(" ")))
+    const rows = Object.entries(d.abilities).filter(([id, a]) => matches(q, a.name, a.desc, (a.species || []).join(" ")))
       .sort((a, b) => a[1].name.localeCompare(b[1].name));
     return `<table class="dict"><thead><tr><th>Ability</th><th>Effect</th><th>Pokemon</th></tr></thead><tbody>
-      ${rows.map(([id, a]) => `<tr><td><b>${esc(a.name)}</b>${a.banned ? '<div class="muted" style="font-size:12px">banned in OU</div>' : ""}</td><td>${esc(a.desc || a.shortDesc)}</td><td class="muted">${esc(a.species.join(", "))}</td></tr>`).join("")}
+      ${rows.map(([id, a]) => `<tr><td><b>${esc(a.name)}</b>${a.banned ? '<div class="muted" style="font-size:12px">banned in OU</div>' : ""}</td><td>${esc(a.desc || a.shortDesc)}</td><td class="muted">${esc((a.species || []).join(", "))}</td></tr>`).join("")}
       </tbody></table>`;
   }
   if (M.tab === "items") {
@@ -601,6 +608,7 @@ function renderDictBody() {
   }
   // mechanics glossary
   const groups = new Map();
+  if (!d.mechanics) return `<div class="problems">The server is running an older version. Restart it with <code>python -m web.server</code> and reload.</div>`;
   for (const m of d.mechanics) {
     if (!matches(q, m.group, m.term, m.text)) continue;
     if (!groups.has(m.group)) groups.set(m.group, []);
@@ -632,6 +640,7 @@ function bindModal() {
   try {
     [S.dex, S.info] = await Promise.all([api("/api/dex"), api("/api/info").catch(() => null)]);
   } catch (e) { $("#app").innerHTML = `<div class="card problems">Failed to load data: ${esc(e.message)}</div>`; return; }
+  if (!S.dex.mechanics) toast("The server is running an older version - restart 'python -m web.server' and reload.");
   // resume a room from this tab if the page was reloaded
   try {
     const saved = JSON.parse(sessionStorage.getItem("pb.room") || "null");
