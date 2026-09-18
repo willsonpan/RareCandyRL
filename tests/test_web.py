@@ -42,6 +42,12 @@ def test_dex_payload_and_info(client):
     d = client.get("/api/dex").get_json()
     assert len(d["species"]) == 73 and len(d["moves"]) == 113
     assert d["species"]["tyranitar"]["abilities"] == ["sandstream"]
+    # every pool move has a hand-written gen 3 summary and a full description
+    from web.text import MOVE_SUMMARY
+    assert set(MOVE_SUMMARY) >= set(d["moves"]), set(d["moves"]) - set(MOVE_SUMMARY)
+    assert d["moves"]["thunderbolt"]["summary"] == "10% paralyze" and d["moves"]["thunderbolt"]["desc"]
+    assert d["abilities"]["sandstream"]["species"] == ["Tyranitar"]
+    assert d["mechanics"] and client.get("/static/rules.html").status_code == 200
     assert any(b["id"] == "trained" and not b["available"] for b in d["bots"])
     assert client.get("/api/info").get_json()["lanUrl"].startswith("http://")
     assert client.get("/").status_code == 200

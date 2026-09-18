@@ -28,6 +28,7 @@ if str(ROOT) not in sys.path:
 from engine import Action, Battle, Dex, PokemonSet, TeamValidationError, random_team, validate_team  # noqa: E402
 from engine.dex import DATA_DIR  # noqa: E402
 from web.bots import BOTS, RandomBot  # noqa: E402
+from web.text import MECHANICS, MOVE_SUMMARY  # noqa: E402
 
 app = Flask(__name__, static_folder=str(Path(__file__).parent / "static"), static_url_path="/static")
 dex = Dex.load()
@@ -69,13 +70,18 @@ def build_dex_payload() -> dict:
             },
         }
     moves = {mid: {"name": m.name, "type": m.type, "category": m.category, "basePower": m.base_power,
-                   "accuracy": m.accuracy, "pp": m.pp, "priority": m.priority,
-                   "shortDesc": moves_raw[mid].get("shortDesc", "")} for mid, m in dex.moves.items()}
-    items = {iid: {"name": it.name, "shortDesc": items_raw[iid].get("shortDesc", "")} for iid, it in dex.items.items()}
-    abilities = {aid: {"name": ab.name, "shortDesc": abilities_raw[aid].get("shortDesc", ""),
-                       "banned": abilities_raw[aid].get("bannedInGen3OU", False)} for aid, ab in dex.abilities.items()}
+                   "accuracy": m.accuracy, "pp": (m.pp * 8) // 5, "priority": m.priority,
+                   "summary": MOVE_SUMMARY.get(mid, moves_raw[mid].get("shortDesc", "")),
+                   "shortDesc": moves_raw[mid].get("shortDesc", ""), "desc": moves_raw[mid].get("desc", ""),
+                   "flags": sorted(moves_raw[mid].get("flags", {}).keys())} for mid, m in dex.moves.items()}
+    items = {iid: {"name": it.name, "shortDesc": items_raw[iid].get("shortDesc", ""), "desc": items_raw[iid].get("desc", "")}
+             for iid, it in dex.items.items()}
+    abilities = {aid: {"name": ab.name, "shortDesc": abilities_raw[aid].get("shortDesc", ""), "desc": abilities_raw[aid].get("desc", ""),
+                       "banned": abilities_raw[aid].get("bannedInGen3OU", False),
+                       "species": [s.name for s in dex.species.values() if aid in s.abilities]} for aid, ab in dex.abilities.items()}
     natures = {nid: {"plus": n.plus, "minus": n.minus} for nid, n in dex.natures.items()}
     return {"species": species, "moves": moves, "items": items, "abilities": abilities, "natures": natures,
+            "mechanics": MECHANICS,
             "format": dex.format_rules, "bots": [{"id": "random", "name": RandomBot.name, "description": RandomBot.description, "available": True},
                                                   {"id": "trained", "name": "Trained Bot", "description": "Plays with a trained policy. Not available yet.", "available": False}]}
 

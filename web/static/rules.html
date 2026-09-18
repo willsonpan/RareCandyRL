@@ -1,0 +1,64 @@
+<div class="rules">
+<h2>Rule book &mdash; Gen 3 OU singles</h2>
+<p class="muted">How a battle works in this simulator. Mechanics follow Generation 3 (Ruby / Sapphire / Emerald) as implemented by Pok&eacute;mon Showdown, with the Smogon [Gen 3] OU rules.</p>
+
+<h3>1. The goal</h3>
+<p>Each player brings up to six Pok&eacute;mon and sends out the first one. You win when every Pok&eacute;mon on the other team has fainted (HP 0). If both teams lose their last Pok&eacute;mon in the same turn, the battle is a tie.</p>
+
+<h3>2. A turn</h3>
+<ol>
+  <li><b>Both players choose at the same time</b>: one of the active Pok&eacute;mon's four moves, or a switch to a teammate. You cannot see the opponent's choice.</li>
+  <li><b>Switches happen first</b>, faster Pok&eacute;mon switching before slower ones. A Pok&eacute;mon that used Pursuit hits the switching target before it leaves, with double power.</li>
+  <li><b>Moves are then executed in order</b>: higher <i>priority</i> first (e.g. Mach Punch +1, Protect +3, Roar -6), then higher <i>Speed</i>. Equal Speed is a coin flip. Paralysis quarters Speed; Swift Swim / Chlorophyll double it in rain / sun.</li>
+  <li><b>End of turn</b>: weather damage and countdown, Leftovers, Wish, Leech Seed, poison / burn damage, Curse, pinch berries (Salac, Liechi, Petaya at 25% HP), Perish Song counters, and timers (Taunt, Encore, screens).</li>
+  <li><b>Fainted Pok&eacute;mon are replaced</b> after the turn; the replacing player picks freely. The new Pok&eacute;mon takes Spikes damage and its switch-in ability (Intimidate, Sand Stream, Trace) triggers.</li>
+</ol>
+
+<h3>3. Choosing a move</h3>
+<ul>
+  <li>A move can only be selected if it has <b>PP</b> left. Out of PP entirely: the Pok&eacute;mon must use <b>Struggle</b> (50 BP, typeless, 1/4 recoil).</li>
+  <li>Greyed-out moves are illegal right now because of <b>Taunt</b> (no status moves), <b>Torment</b> (not the same move twice), <b>Encore</b> (must repeat), <b>Imprison</b> (moves the foe also knows) or <b>Choice Band</b> (locked into the first move used).</li>
+  <li>After <b>Hyper Beam</b> the only option is to recharge. While charging Solar Beam the Pok&eacute;mon is locked into it.</li>
+  <li>Switching is impossible while <b>trapped</b> by Mean Look, Arena Trap (grounded Pok&eacute;mon) or Magnet Pull (Steel types), while recharging, or while charging.</li>
+</ul>
+
+<h3>4. Before the move goes off</h3>
+<p>In order: a recharging Pok&eacute;mon skips; a <b>sleeping</b> one skips unless it wakes up this turn (Sleep Talk still works); a <b>frozen</b> one has a 20% chance to thaw, otherwise skips; <b>Truant</b> loafs every second turn; a <b>flinching</b> one skips; a <b>paralyzed</b> one has a 25% chance to skip. A taunted Pok&eacute;mon that picked a status move before the Taunt landed fails. Focus Punch fails if the user was hit earlier in the turn.</p>
+
+<h3>5. Hitting</h3>
+<ul>
+  <li><b>Protect</b> blocks almost everything for one turn. Repeating it works with 1/2, then 1/4, then 1/8 chance, and it fails outright if the user moves last.</li>
+  <li><b>Immunities</b> come from types (Ghost vs Normal / Fighting, Ground vs Electric, Flying / Levitate vs Ground, Steel vs Poison, Grass vs Leech Seed, Normal vs Night Shade...) and abilities (Volt Absorb, Water Absorb, Flash Fire).</li>
+  <li><b>Accuracy</b>: hit chance = move accuracy &times; the attacker's accuracy stage &divide; the target's evasion stage. Aerial Ace and most self-targeting moves never miss. Thunder never misses in rain and drops to 50% in sun.</li>
+  <li><b>Substitute</b>: a damaging move hits the decoy instead; status moves aimed at the Pok&eacute;mon fail (Roar, Taunt, Torment, Encore, Imprison and Psych Up bypass it).</li>
+</ul>
+
+<h3>6. Damage</h3>
+<ul>
+  <li><b>Category by type</b> (gen 3 rule): Normal, Fighting, Flying, Poison, Ground, Rock, Bug, Ghost and Steel moves are <b>Physical</b> (Attack vs Defense). Fire, Water, Grass, Electric, Ice, Psychic, Dragon and Dark moves are <b>Special</b> (Sp. Atk vs Sp. Def). Crunch is special; Shadow Ball is physical.</li>
+  <li>Base damage grows with the attacker's level, the move's base power and the attacker's attacking stat, and shrinks with the defender's defensive stat. Stat stages, Choice Band (1.5&times; Atk), type items (1.1&times;), Guts, Pure Power, Thick Club, Marvel Scale and Thick Fat modify the stats. Explosion and Self-Destruct halve the target's Defense.</li>
+  <li>Then, in order: burn halves physical damage (unless Guts); Reflect / Light Screen halve (not on crits); weather (rain / sun &times;1.5 or &times;0.5 for Water and Fire); <b>critical hit</b> &times;2 (base chance 1/16, Cross Chop 1/8, ignores harmful stat stages and screens); <b>STAB</b> &times;1.5 when the user shares the move's type; <b>type effectiveness</b> &times;2 or &times;0.5 per type; finally a random roll between 85% and 100%.</li>
+  <li>Fixed-damage moves ignore all of that: Seismic Toss / Night Shade deal the user's level, Counter deals double the physical damage taken this turn, Endeavor equalises HP, Psywave rolls 0.5&ndash;1.5&times; level.</li>
+</ul>
+
+<h3>7. After the hit</h3>
+<p>Secondary effects roll their chance (Serene Grace doubles it): status, flinch, stat drops or self boosts. Drain moves heal, recoil moves hurt the user (Rock Head prevents it). Contact with Effect Spore / Poison Point may status the attacker; Synchronize reflects burn / poison / paralysis. A Fire move thaws a frozen target. Destiny Bond takes the attacker down if the defender faints.</p>
+
+<h3>8. Status, weather and effects</h3>
+<p>See the <b>Dictionary &rarr; Mechanics</b> tab for every condition. Short version: Burn 1/8 HP per turn and halved physical damage; Paralysis 1/4 Speed and 25% full paralysis; Poison 1/8 per turn; Toxic 1/16, 2/16, 3/16...; Sleep 1&ndash;4 turns; Freeze 20% thaw per turn. Only one status at a time. Rain and Sun last 5 turns; Sand Stream's sandstorm is permanent and chips non-Rock/Ground/Steel Pok&eacute;mon for 1/16 per turn. Spikes stack to 3 layers (1/8, 1/6, 1/4 on switch-in).</p>
+
+<h3>9. Switching</h3>
+<p>Switching out resets stat stages and removes volatile effects (Substitute, Leech Seed, Taunt, confusion, Perish Song...) but keeps status; Natural Cure heals the status on the way out; Toxic's counter restarts. <b>Baton Pass</b> is the exception: it hands stat stages, Substitute, Leech Seed, Perish Song, Curse and Mean Look's trap to the incoming Pok&eacute;mon, chosen by you mid-turn. <b>Roar</b> drags in a random teammate.</p>
+
+<h3>10. Team rules (Smogon [Gen 3] OU)</h3>
+<ul>
+  <li>1&ndash;6 Pok&eacute;mon, level 100, no two of the same species (<b>Species Clause</b>).</li>
+  <li>Only species in this project's 73-Pok&eacute;mon pool and moves in its 113-move pool; each Pok&eacute;mon can only learn moves from its gen 3 learnset; at most one Hidden Power type per set.</li>
+  <li>EVs: 0&ndash;255 per stat, 510 total; every 4 EVs add one stat point at level 100. IVs are 31. A nature raises one stat 10% and lowers another 10%.</li>
+  <li><b>Sleep Clause Mod</b>: a move cannot put a second opposing Pok&eacute;mon to sleep while one is already asleep from your move. <b>Freeze Clause Mod</b>: likewise for freezing.</li>
+  <li><b>Banned</b>: Uber species; the abilities Sand Veil and Soundproof; the item Quick Claw; the moves Assist and Swagger; Baton Pass together with Mean Look, Block or Spider Web on one set; evasion-boosting and one-hit-KO moves (none of these are in the pool anyway).</li>
+</ul>
+
+<h3>11. Winning</h3>
+<p>The battle ends the moment one side has no Pok&eacute;mon left. If a side has no legal replacement after a faint, it has lost. Battles are capped at 1000 turns (tie) as a safety net.</p>
+</div>

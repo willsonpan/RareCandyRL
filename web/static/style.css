@@ -87,6 +87,32 @@ label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 2px
 .mode-card.disabled { opacity: .5; cursor: not-allowed; }
 .mode-card h2 { font-size: 16px; }
 textarea.io { width: 100%; min-height: 160px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+/* modal (dictionary / rule book) */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 20; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; width: min(1100px, 100%); height: min(88vh, 900px); display: flex; flex-direction: column; overflow: hidden; }
+.modal-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.modal-head h2 { margin: 0; font-size: 16px; margin-right: auto; }
+.modal-body { flex: 1; overflow: auto; padding: 14px; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dict-layout { display: grid; grid-template-columns: 260px 1fr; gap: 12px; min-height: 100%; }
+@media (max-width: 800px) { .dict-layout { grid-template-columns: 1fr; } }
+.dict-list { display: flex; flex-direction: column; gap: 2px; max-height: 70vh; overflow: auto; }
+.dict-list button { text-align: left; padding: 6px 10px; border-radius: 6px; }
+.dict-list button.on { border-color: var(--accent); background: var(--panel2); }
+.dict-detail h2 { font-size: 20px; }
+table.dict { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.dict th, table.dict td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+table.dict th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; position: sticky; top: 0; background: var(--panel); }
+table.dict tr:hover td { background: var(--panel2); }
+.kv { display: grid; grid-template-columns: 120px 1fr; gap: 4px 10px; font-size: 13px; }
+.kv b { color: var(--muted); font-weight: 600; }
+.glossary h3 { margin-top: 14px; }
+.glossary .term { margin: 6px 0; }
+.glossary .term b { display: block; }
+.rules h2 { font-size: 20px; } .rules h3 { color: var(--text); text-transform: none; letter-spacing: 0; font-size: 15px; margin-top: 16px; }
+.rules p, .rules li { font-size: 13.5px; line-height: 1.55; } .rules ol, .rules ul { padding-left: 22px; }
+.move-btn .msum { font-size: 11px; color: var(--muted); }
 /* type colours */
 .t-Normal{background:#8a8a6a}.t-Fire{background:#e0742f}.t-Water{background:#4f86e0}.t-Electric{background:#d6b21f;color:#222}.t-Grass{background:#5faa3f}.t-Ice{background:#63c4c4;color:#123}
 .t-Fighting{background:#b23a2e}.t-Poison{background:#9a3f9a}.t-Ground{background:#c9a24d;color:#222}.t-Flying{background:#8c7fe0}.t-Psychic{background:#e85c8a}.t-Bug{background:#8fa11f}

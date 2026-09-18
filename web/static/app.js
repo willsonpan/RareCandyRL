@@ -127,9 +127,12 @@ function teamForServer() {
   return S.team.filter(Boolean).map((s) => ({ ...s, moves: s.moves.filter(Boolean) }));
 }
 function typeBadge(t) { return `<span class="type t-${t}">${t}</span>`; }
+/* "Thunderbolt - Electric, Special, 95, 10% paralyze" */
 function moveLabel(id) {
   const m = S.dex.moves[id];
-  return `${m.name}  -  ${m.type} ${m.category[0]}${m.basePower ? " " + m.basePower : ""}`;
+  const parts = [m.type, m.category, m.category === "Status" ? "-" : String(m.basePower || "-")];
+  if (m.summary) parts.push(m.summary);
+  return `${m.name} - ${parts.join(", ")}`;
 }
 
 // ------------------------------------------------------------------ rendering
@@ -171,7 +174,10 @@ function renderLobby() {
           <div class="row" style="margin-top:auto"><input id="join-code" placeholder="CODE" maxlength="4" style="width:110px;text-transform:uppercase" value="${esc(S.joinCode)}"><button class="primary" data-act="join-pvp">Join</button></div>
         </div>
       </div>
-      <div class="card sub muted">Format: Smogon [Gen 3] OU, 73-species / 113-move pool. Species Clause, Sleep Clause Mod and the OU banlist are enforced.</div>
+      <div class="card sub row" style="justify-content:space-between">
+        <span class="muted">Format: Smogon [Gen 3] OU, 73-species / 113-move pool. Species Clause, Sleep Clause Mod and the OU banlist are enforced.</span>
+        <span class="row"><button data-modal="dict">Dictionary</button><button data-modal="rules">Rule book</button></span>
+      </div>
     </div>`;
 }
 
@@ -199,6 +205,8 @@ function renderBuilder() {
         <h2 style="margin:0">Team builder</h2>
         <div class="row">
           <button data-act="back">&larr; Lobby</button>
+          <button data-modal="dict">Dictionary</button>
+          <button data-modal="rules">Rule book</button>
           <button data-act="random-team" ${ready ? "disabled" : ""}>Random team</button>
           <button data-act="clear-team" ${ready ? "disabled" : ""}>Clear</button>
           <button data-act="toggle-io">${S.showIO ? "Hide" : "Import / Export"}</button>
@@ -327,9 +335,11 @@ function renderBattle() {
     if (req.kind === "move") {
       moves = `<div class="moves">` + myActive.moves.map((m, idx) => {
         const legal = legalMoves.has(idx);
-        return `<button class="move-btn" data-act="move" data-index="${idx}" ${legal ? "" : "disabled"}>
+        const info = S.dex.moves[m.id] || {};
+        return `<button class="move-btn" data-act="move" data-index="${idx}" ${legal ? "" : "disabled"} title="${esc(info.desc || "")}">
           <span class="mname">${esc(m.name)}</span>
-          <span class="mmeta">${typeBadge(m.type)} <span>${m.category}</span> <span>${m.basePower ? "BP " + m.basePower : "-"}</span> <span>${m.accuracy === true ? "-" : m.accuracy + "%"}</span> <span>PP ${m.pp}/${m.maxpp}</span></span></button>`;
+          <span class="mmeta">${typeBadge(m.type)} <span>${m.category}</span> <span>${m.basePower ? "BP " + m.basePower : "-"}</span> <span>${m.accuracy === true ? "never misses" : "Acc " + m.accuracy + "%"}</span> <span>PP ${m.pp}/${m.maxpp}</span></span>
+          ${info.summary ? `<span class="msum">${esc(info.summary)}</span>` : ""}</button>`;
       }).join("") + `</div>`;
       if (legalMoves.has(-1)) moves += `<div style="margin-top:8px"><button data-act="move" data-index="-1" class="danger">Struggle</button></div>`;
       if (recharge) moves += `<div style="margin-top:8px"><button data-act="recharge" class="primary">Recharge</button></div>`;
@@ -367,6 +377,8 @@ function renderBattle() {
 function bind() {
   const app = $("#app");
   app.onclick = async (ev) => {
+    const mb = ev.target.closest("[data-modal]");
+    if (mb) { openModal(mb.dataset.modal); return; }
     const el = ev.target.closest("[data-act]");
     if (!el || el.disabled || el.classList.contains("disabled")) return;
     const act = el.dataset.act;
@@ -511,9 +523,112 @@ function startPoll() {
 }
 function stopPoll() { if (S.poll) { clearInterval(S.poll); S.poll = null; } }
 
+// ------------------------------------------------------------------ modal: dictionary & rule book
+const M = { open: null, tab: "pokemon", query: "", selected: null, rulesHtml: null };
+const TABS = [["pokemon", "Pokemon"], ["moves", "Moves"], ["abilities", "Abilities"], ["items", "Items"], ["mechanics", "Mechanics"]];
+
+function openModal(kind) { M.open = kind; renderModal(); }
+function closeModal() { M.open = null; renderModal(); }
+function matches(q, ...fields) { q = q.trim().toLowerCase(); return !q || fields.some((f) => String(f || "").toLowerCase().includes(q)); }
+
+function renderModal() {
+  const el = $("#modal");
+  if (!M.open) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+  el.classList.remove("hidden");
+  if (M.open === "rules") {
+    el.innerHTML = `<div class="modal"><div class="modal-head"><h2>Rule book</h2><button data-mact="close">Close</button></div>
+      <div class="modal-body">${M.rulesHtml || '<div class="muted">Loading&hellip;</div>'}</div></div>`;
+    if (!M.rulesHtml) fetch("/static/rules.html").then((r) => r.text()).then((t) => { M.rulesHtml = t; if (M.open === "rules") renderModal(); });
+    return;
+  }
+  el.innerHTML = `<div class="modal">
+    <div class="modal-head"><h2>Dictionary</h2>
+      <div class="tabs">${TABS.map(([id, l]) => `<button class="small ${M.tab === id ? "on" : ""}" data-mact="tab" data-tab="${id}">${l}</button>`).join("")}</div>
+      <input id="dict-search" placeholder="Search&hellip;" value="${esc(M.query)}" style="width:200px">
+      <button data-mact="close">Close</button></div>
+    <div class="modal-body" id="dict-body">${renderDictBody()}</div></div>`;
+  const inp = $("#dict-search");
+  inp.oninput = () => { M.query = inp.value; $("#dict-body").innerHTML = renderDictBody(); };
+}
+
+function renderDictBody() {
+  const d = S.dex, q = M.query;
+  if (M.tab === "pokemon") {
+    const list = Object.entries(d.species).filter(([id, sp]) => matches(q, sp.name, sp.types.join(" "), sp.abilities.map((a) => d.abilities[a].name).join(" ")))
+      .sort((a, b) => a[1].name.localeCompare(b[1].name));
+    if (!list.length) return `<div class="muted">No Pokemon match.</div>`;
+    const selId = list.some(([id]) => id === M.selected) ? M.selected : list[0][0];
+    const sp = d.species[selId];
+    const u = sp.usage;
+    const detail = `
+      <div class="dict-detail">
+        <h2>${esc(sp.name)} ${sp.types.map(typeBadge).join(" ")} <span class="badge">${esc(sp.tier || "")}</span>${u.usage != null ? `<span class="badge">${(u.usage * 100).toFixed(1)}% usage</span>` : ""}</h2>
+        <div class="stats" style="margin:8px 0 12px">${STATS.map((s) => `<div>${STAT_NAMES[s]}<b>${sp.baseStats[s]}</b></div>`).join("")}</div>
+        <h3>Abilities</h3>
+        ${sp.abilities.map((a) => `<div class="term"><b>${esc(d.abilities[a].name)}${d.abilities[a].banned ? " (banned in OU)" : ""}</b> <span class="muted">${esc(d.abilities[a].desc || d.abilities[a].shortDesc)}</span></div>`).join("")}
+        <h3 style="margin-top:12px">Common sets (Smogon usage)</h3>
+        <div class="kv">
+          <b>Moves</b><div>${u.moves.slice(0, 10).map(([m, w]) => `${esc(d.moves[m] ? d.moves[m].name : m)} <span class="muted">${Math.round(w * 100)}%</span>`).join(", ") || "-"}</div>
+          <b>Items</b><div>${u.items.map(([i, w]) => `${esc(d.items[i] ? d.items[i].name : i)} <span class="muted">${Math.round(w * 100)}%</span>`).join(", ") || "-"}</div>
+          <b>Spreads</b><div>${u.spreads.map((s) => `${s.nature} ${STATS.map((k) => s.evs[k]).join("/")} <span class="muted">${Math.round(s.share * 100)}%</span>`).join("<br>") || "-"}</div>
+        </div>
+        <h3 style="margin-top:12px">Legal moves in the pool (${sp.learnset.length})</h3>
+        <div class="row" style="gap:4px">${sp.learnset.slice().sort((a, b) => d.moves[a].name.localeCompare(d.moves[b].name)).map((m) => `<span class="badge" title="${esc(moveLabel(m))}">${esc(d.moves[m].name)}</span>`).join("")}</div>
+      </div>`;
+    return `<div class="dict-layout">
+      <div class="dict-list">${list.map(([id, s]) => `<button class="${id === selId ? "on" : ""}" data-mact="select" data-id="${id}">${esc(s.name)} <span class="muted">${s.types.join("/")}</span></button>`).join("")}</div>
+      ${detail}</div>`;
+  }
+  if (M.tab === "moves") {
+    const rows = Object.entries(d.moves).filter(([id, m]) => matches(q, m.name, m.type, m.category, m.summary, m.desc))
+      .sort((a, b) => a[1].name.localeCompare(b[1].name));
+    return `<table class="dict"><thead><tr><th>Move</th><th>Type</th><th>Category</th><th>Power</th><th>Acc</th><th>PP</th><th>Priority</th><th>Effect</th></tr></thead><tbody>
+      ${rows.map(([id, m]) => `<tr><td><b>${esc(m.name)}</b><div class="muted" style="font-size:12px">${esc(m.desc)}</div></td><td>${typeBadge(m.type)}</td><td>${m.category}</td><td>${m.category === "Status" ? "-" : m.basePower || "-"}</td><td>${m.accuracy === true ? "never misses" : m.accuracy + "%"}</td><td>${m.pp}</td><td>${m.priority > 0 ? "+" + m.priority : m.priority || 0}</td><td>${esc(m.summary)}</td></tr>`).join("")}
+      </tbody></table>${rows.length ? "" : '<div class="muted">No moves match.</div>'}`;
+  }
+  if (M.tab === "abilities") {
+    const rows = Object.entries(d.abilities).filter(([id, a]) => matches(q, a.name, a.desc, a.species.join(" ")))
+      .sort((a, b) => a[1].name.localeCompare(b[1].name));
+    return `<table class="dict"><thead><tr><th>Ability</th><th>Effect</th><th>Pokemon</th></tr></thead><tbody>
+      ${rows.map(([id, a]) => `<tr><td><b>${esc(a.name)}</b>${a.banned ? '<div class="muted" style="font-size:12px">banned in OU</div>' : ""}</td><td>${esc(a.desc || a.shortDesc)}</td><td class="muted">${esc(a.species.join(", "))}</td></tr>`).join("")}
+      </tbody></table>`;
+  }
+  if (M.tab === "items") {
+    const rows = Object.entries(d.items).filter(([id, it]) => matches(q, it.name, it.desc)).sort((a, b) => a[1].name.localeCompare(b[1].name));
+    return `<table class="dict"><thead><tr><th>Item</th><th>Effect</th></tr></thead><tbody>
+      ${rows.map(([id, it]) => `<tr><td><b>${esc(it.name)}</b></td><td>${esc(it.desc || it.shortDesc)}</td></tr>`).join("")}
+      </tbody></table>`;
+  }
+  // mechanics glossary
+  const groups = new Map();
+  for (const m of d.mechanics) {
+    if (!matches(q, m.group, m.term, m.text)) continue;
+    if (!groups.has(m.group)) groups.set(m.group, []);
+    groups.get(m.group).push(m);
+  }
+  if (!groups.size) return `<div class="muted">Nothing matches.</div>`;
+  return `<div class="glossary">${[...groups].map(([g, terms]) => `<h3>${esc(g)}</h3>${terms.map((t) => `<div class="term"><b>${esc(t.term)}</b><span>${esc(t.text)}</span></div>`).join("")}`).join("")}</div>`;
+}
+
+function bindModal() {
+  const el = $("#modal");
+  el.onclick = (ev) => {
+    if (ev.target === el) { closeModal(); return; }
+    const b = ev.target.closest("[data-mact]");
+    if (!b) return;
+    const act = b.dataset.mact;
+    if (act === "close") closeModal();
+    else if (act === "tab") { M.tab = b.dataset.tab; M.selected = null; renderModal(); }
+    else if (act === "select") { M.selected = b.dataset.id; $("#dict-body").innerHTML = renderDictBody(); }
+  };
+  document.querySelectorAll("[data-modal]").forEach((b) => { b.onclick = () => openModal(b.dataset.modal); });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && M.open) closeModal(); });
+}
+
 // ------------------------------------------------------------------ init
 (async function init() {
   render();
+  bindModal();
   try {
     [S.dex, S.info] = await Promise.all([api("/api/dex"), api("/api/info").catch(() => null)]);
   } catch (e) { $("#app").innerHTML = `<div class="card problems">Failed to load data: ${esc(e.message)}</div>`; return; }

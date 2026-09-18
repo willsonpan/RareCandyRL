@@ -9,9 +9,14 @@
 <body>
   <header class="topbar">
     <div class="brand">Gen 3 OU Battle</div>
-    <div id="topbar-info" class="topbar-info"></div>
+    <div class="row">
+      <div id="topbar-info" class="topbar-info"></div>
+      <button class="small" data-modal="dict">Dictionary</button>
+      <button class="small" data-modal="rules">Rule book</button>
+    </div>
   </header>
   <main id="app"></main>
+  <div id="modal" class="modal-backdrop hidden"></div>
   <div id="toast" class="toast hidden"></div>
   <script src="/static/app.js"></script>
 </body>
