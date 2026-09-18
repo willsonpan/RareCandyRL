@@ -234,8 +234,8 @@ function renderSlot(set, i, locked) {
     body = `
       <div class="row" style="margin-bottom:6px">${sp.types.map(typeBadge).join(" ")} <span class="muted">${STATS.map((s) => `${STAT_NAMES[s]} ${sp.baseStats[s]}`).join(" / ")}</span></div>
       <div class="grid-2">
-        <div class="field"><label>Ability</label><select data-slot="${i}" data-field="ability" ${dis}>${abilityOpts}</select><div class="muted" style="font-size:11px">${esc(ability.shortDesc || "")}</div></div>
-        <div class="field"><label>Item</label><select data-slot="${i}" data-field="item" ${dis}>${itemOpts}</select><div class="muted" style="font-size:11px">${esc(item.shortDesc || "")}</div></div>
+        <div class="field"><label>Ability</label><select data-slot="${i}" data-field="ability" ${dis}>${abilityOpts}</select><div class="desc">${esc(ability.shortDesc || "")}</div></div>
+        <div class="field"><label>Item</label><select data-slot="${i}" data-field="item" ${dis}>${itemOpts}</select><div class="desc">${esc(item.shortDesc || "No held item.")}</div></div>
       </div>
       <label style="margin-top:6px">Moves</label>
       <div class="grid-2">${moveSel}</div>
