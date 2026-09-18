@@ -1,0 +1,13 @@
+[project]
+name = "pokemon_battle"
+version = "0.1.0"
+description = "Gen 3 Pokemon singles battle engine and RL research project"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

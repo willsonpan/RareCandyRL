@@ -1,0 +1,211 @@
+"""Mutable battle state: sets, Pokemon, sides, field.
+
+The whole state is plain Python objects with no back-references to the
+:class:`~engine.battle.Battle` except ``Side.battle``/``Pokemon.side`` links,
+so ``copy.deepcopy(battle)`` yields an independent, fully cloned battle.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any
+
+from .dex import BOOSTABLE, STATS, Dex, Move, Species
+from .stats import apply_stage, calc_hp, calc_stat
+
+if TYPE_CHECKING:
+    from .battle import Battle
+
+DEFAULT_IVS = {s: 31 for s in STATS}
+DEFAULT_EVS = {s: 0 for s in STATS}
+
+
+@dataclass
+class PokemonSet:
+    """Team-builder description of one Pokemon (what a player brings)."""
+
+    species: str
+    moves: list[str]
+    ability: str
+    item: str | None = None
+    nature: str = "hardy"
+    evs: dict[str, int] = field(default_factory=lambda: dict(DEFAULT_EVS))
+    ivs: dict[str, int] = field(default_factory=lambda: dict(DEFAULT_IVS))
+    level: int = 100
+    gender: str | None = None          # "M", "F" or None (genderless / unspecified)
+    nickname: str | None = None
+    happiness: int = 255
+
+    def to_dict(self) -> dict:
+        return {
+            "species": self.species, "moves": list(self.moves), "ability": self.ability, "item": self.item,
+            "nature": self.nature, "evs": dict(self.evs), "ivs": dict(self.ivs), "level": self.level,
+            "gender": self.gender, "nickname": self.nickname, "happiness": self.happiness,
+        }
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "PokemonSet":
+        return cls(
+            species=d["species"], moves=list(d["moves"]), ability=d["ability"], item=d.get("item"),
+            nature=d.get("nature", "hardy"), evs={**DEFAULT_EVS, **d.get("evs", {})},
+            ivs={**DEFAULT_IVS, **d.get("ivs", {})}, level=d.get("level", 100), gender=d.get("gender"),
+            nickname=d.get("nickname"), happiness=d.get("happiness", 255),
+        )
+
+
+@dataclass
+class MoveSlot:
+    id: str
+    pp: int
+    maxpp: int
+
+
+class Pokemon:
+    """One Pokemon during a battle."""
+
+    def __init__(self, pset: PokemonSet, dex: Dex, side: "Side", position: int):
+        self.set = pset
+        self.dex = dex
+        self.side = side
+        self.position = position                  # index in the team
+        self.species: Species = dex.species[pset.species]
+        self.name = pset.nickname or self.species.name
+        self.level = pset.level
+        self.types: list[str] = list(self.species.types)
+        nature = dex.natures[pset.nature]
+        self.stats: dict[str, int] = {}
+        for s in STATS:
+            base = self.species.base_stats[s]
+            iv, ev = pset.ivs.get(s, 31), pset.evs.get(s, 0)
+            self.stats[s] = calc_hp(base, iv, ev, self.level) if s == "hp" else calc_stat(base, iv, ev, self.level, nature.multiplier(s))
+        self.maxhp = self.stats["hp"]
+        self.hp = self.maxhp
+        self.gender = pset.gender
+        self.happiness = pset.happiness
+
+        self.base_ability = pset.ability
+        self.ability = pset.ability
+        self.item: str | None = pset.item
+        self.item_consumed: str | None = None     # berry eaten / item knocked off (for record)
+        self.moves: list[MoveSlot] = []
+        for mid in pset.moves:
+            mv = dex.move(mid)
+            pp = mv.pp if mv.id == "struggle" else (mv.pp * 8) // 5  # max PP-ups, as on the ladder
+            self.moves.append(MoveSlot(id=mid, pp=pp, maxpp=pp))
+
+        self.status: str | None = None            # brn/par/psn/tox/slp/frz
+        self.status_state: dict[str, Any] = {}    # e.g. {"time": 3} for slp, {"stage": 1} for tox
+        self.boosts: dict[str, int] = {b: 0 for b in BOOSTABLE}
+        self.volatiles: dict[str, dict[str, Any]] = {}
+
+        self.fainted = False
+        self.is_active = False
+        self.active_move_actions = 0              # move actions taken since switching in (Fake Out)
+        self.active_turns = 0
+        self.last_move: str | None = None         # last move *selected/used* (Torment, Encore, Choice)
+        self.last_move_succeeded = False
+        self.moved_this_turn = False
+        self.hurt_this_turn = False               # took direct move damage this turn (Focus Punch)
+        self.damage_taken_this_turn: list[dict] = []   # {"source", "damage", "category", "move"} (Counter)
+        self.last_attacked_by: dict | None = None
+        self.truant_turn = False
+        self.stall_counter = 0                    # consecutive Protect/Endure uses
+        self.stalled_last_turn = False
+
+    # ------------------------------------------------------------------ helpers
+    @property
+    def battle(self) -> "Battle":
+        return self.side.battle
+
+    @property
+    def foe(self) -> "Pokemon | None":
+        return self.side.foe.active
+
+    def __repr__(self) -> str:
+        return f"<{self.name} ({self.side.name}) {self.hp}/{self.maxhp}{' FNT' if self.fainted else ''}>"
+
+    def has_type(self, t: str) -> bool:
+        return t in self.types
+
+    def has_ability(self, *ids: str) -> bool:
+        return self.ability in ids
+
+    def has_item(self, *ids: str) -> bool:
+        return self.item is not None and self.item in ids
+
+    def has_move(self, move_id: str) -> bool:
+        return any(m.id == move_id for m in self.moves)
+
+    def get_move_slot(self, move_id: str) -> MoveSlot | None:
+        return next((m for m in self.moves if m.id == move_id), None)
+
+    def hp_fraction(self) -> float:
+        return self.hp / self.maxhp
+
+    def is_grounded(self) -> bool:
+        return not self.has_type("Flying") and not self.has_ability("levitate")
+
+    def stage_stat(self, stat: str, ignore_negative: bool = False, ignore_positive: bool = False) -> int:
+        """Stat with stage multiplier applied (no ability/item/status modifiers)."""
+        stage = self.boosts[stat]
+        if ignore_negative and stage < 0:
+            stage = 0
+        if ignore_positive and stage > 0:
+            stage = 0
+        return apply_stage(self.stats[stat], stage)
+
+    def clear_volatiles(self) -> None:
+        self.volatiles = {}
+
+    def reset_on_switch_out(self) -> None:
+        self.boosts = {b: 0 for b in BOOSTABLE}
+        self.volatiles = {}
+        self.is_active = False
+        self.active_move_actions = 0
+        self.active_turns = 0
+        self.last_move = None
+        self.moved_this_turn = False
+        self.hurt_this_turn = False
+        self.damage_taken_this_turn = []
+        self.last_attacked_by = None
+        self.stall_counter = 0
+        self.stalled_last_turn = False
+        if self.status == "tox":
+            self.status_state["stage"] = 0
+        if self.status == "slp":
+            self.status_state.pop("sleep_talk_turns", None)
+
+
+class Side:
+    def __init__(self, battle: "Battle", index: int, name: str):
+        self.battle = battle
+        self.index = index
+        self.name = name
+        self.team: list[Pokemon] = []
+        self.active: Pokemon | None = None
+        self.conditions: dict[str, dict[str, Any]] = {}       # spikes, lightscreen, reflect
+        self.slot_conditions: dict[str, dict[str, Any]] = {}  # wish
+        self.pending_action = None                             # action chosen for the current turn
+
+    @property
+    def foe(self) -> "Side":
+        return self.battle.sides[1 - self.index]
+
+    def alive(self) -> list[Pokemon]:
+        return [p for p in self.team if not p.fainted]
+
+    def switch_candidates(self) -> list[Pokemon]:
+        return [p for p in self.team if not p.fainted and p is not self.active]
+
+    def has_alive(self) -> bool:
+        return any(not p.fainted for p in self.team)
+
+    def __repr__(self) -> str:
+        return f"<Side {self.name}>"
+
+
+class Field:
+    def __init__(self):
+        self.weather: str | None = None         # raindance / sunnyday / sandstorm / hail
+        self.weather_turns: int | None = None   # None == indefinite (ability weather)
+        self.weather_source: str | None = None

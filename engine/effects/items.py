@@ -1,0 +1,86 @@
+"""Item handlers for the 16 pool items (gen 3 behaviour: type items boost the attacking stat)."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from ..battle import ActiveMove, Battle
+    from ..state import Pokemon
+
+
+def _type_boost(type_: str, stat_event: str):
+    def modify(b: "Battle", p: "Pokemon", st, value: int, move: "ActiveMove", other) -> int | None:
+        if move is not None and move.type == type_:
+            return b.modify(value, 1.1)
+        return None
+    return {stat_event: modify}
+
+
+def _choiceband_atk(b, p, st, atk, move, other):
+    return b.modify(atk, 1.5)
+
+
+def _choiceband_after_move(b: "Battle", p: "Pokemon", st, move: "ActiveMove") -> None:
+    if "choicelock" not in p.volatiles and move.id != "struggle":
+        p.volatiles["choicelock"] = {"move": move.id}
+
+
+def _thickclub_atk(b, p, st, atk, move, other):
+    if p.species.id in ("cubone", "marowak"):
+        return b.modify(atk, 2)
+    return None
+
+
+def _leftovers_residual(b: "Battle", p: "Pokemon", st) -> None:
+    if b.heal(p, p.maxhp // 16, effect="leftovers"):
+        b.log(f"{p.name} restored a little HP using its Leftovers!")
+
+
+def _focusband_damage(b: "Battle", p: "Pokemon", st, damage: int, source, effect):
+    if b.is_move_effect(effect) and damage >= p.hp and b.rng.chance(1, 10):
+        b.log(f"{p.name} hung on using its Focus Band!")
+        return p.hp - 1
+    return None
+
+
+def _pinch_berry(stat: str):
+    def on_residual(b: "Battle", p: "Pokemon", st) -> None:
+        if p.hp * 4 <= p.maxhp:
+            b.eat_item(p)
+            b.boost(p, {stat: 1}, source=p, effect="berry")
+    return {"on_residual": on_residual, "residual_order": 10.4}
+
+
+def _lum_update(b: "Battle", p: "Pokemon", st) -> None:
+    if p.status or "confusion" in p.volatiles:
+        b.eat_item(p)
+        if p.status:
+            b.cure_status(p)
+        p.volatiles.pop("confusion", None)
+
+
+def _chesto_update(b: "Battle", p: "Pokemon", st) -> None:
+    if p.status == "slp":
+        b.eat_item(p)
+        b.cure_status(p)
+
+
+ITEMS: dict[str, dict[str, Any]] = {
+    "blackbelt": _type_boost("Fighting", "on_modify_atk"),
+    "blackglasses": _type_boost("Dark", "on_modify_spa"),
+    "hardstone": _type_boost("Rock", "on_modify_atk"),
+    "magnet": _type_boost("Electric", "on_modify_spa"),
+    "mysticwater": _type_boost("Water", "on_modify_spa"),
+    "nevermeltice": _type_boost("Ice", "on_modify_spa"),
+    "softsand": _type_boost("Ground", "on_modify_atk"),
+    "choiceband": {"on_modify_atk": _choiceband_atk, "on_after_move": _choiceband_after_move},
+    "thickclub": {"on_modify_atk": _thickclub_atk},
+    "leftovers": {"on_residual": _leftovers_residual, "residual_order": 5},
+    "focusband": {"on_damage": _focusband_damage},
+    "liechiberry": _pinch_berry("atk"),
+    "petayaberry": _pinch_berry("spa"),
+    "salacberry": _pinch_berry("spe"),
+    "lumberry": {"on_update": _lum_update},
+    "chestoberry": {"on_update": _chesto_update},
+}

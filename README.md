@@ -4,12 +4,22 @@ Gen 3 (Ruby/Sapphire/Emerald) competitive Pokémon battle project: a rule-exact
 simulator for training, RL battle agents, a team-completion model, an
 opponent-inference model, and a game engine / interface for human play.
 
-This directory currently contains the **data layer** only.
+This directory contains the **data layer** and the **battle engine** (rules core /
+simulator). No model or interface code yet.
 
 ## Layout
 
 ```
 pokemon_battle/
+  engine/
+    dex.py                 static data access (species, moves, abilities, items, type chart, natures)
+    state.py               PokemonSet (team-builder input), Pokemon, Side, Field
+    actions.py             Action / Request (the decision protocol)
+    battle.py              turn order, move execution, gen 3 damage formula, statuses, switching
+    effects/               handler registries: abilities.py, items.py, moves.py, conditions.py
+    team.py                [Gen 3] OU legality checks + usage-based random teams
+    rng.py, stats.py       seeded RNG, stat formulas
+  tests/                   pytest suite (formula checks, mechanic scenarios, random-battle fuzz)
   data/
     pokemon/<id>.json      73 species in the gen3ou pool (one file each)
     move/<id>.json         113 moves in the pool (one file each)
@@ -38,6 +48,57 @@ python scripts/build_data.py --clean
 tables: 392 species, 370 moves, 76 abilities, 106 items, all learnsets). Not
 committed; only needed if the agent must recognise out-of-pool Pokémon (e.g. playing
 on Showdown) or the team builder is opened to the full dex.
+
+## Engine
+
+```python
+from engine import Dex, Battle, PokemonSet, random_team, validate_team
+
+dex = Dex.load()
+team_a, team_b = random_team(dex, seed=1), random_team(dex, seed=2)   # or build PokemonSet lists by hand
+validate_team(dex, team_a)
+
+battle = Battle(dex, team_a, team_b, seed=42)
+battle.start()
+while not battle.ended:
+    choices = {}
+    for side in (0, 1):
+        req = battle.request(side)          # kind: "move" | "switch" | "wait" | "end"
+        if req.kind not in ("wait", "end"):
+            choices[side] = req.actions[0]  # any legal Action; RL policies pick from req.actions
+    battle.step(choices)
+print(battle.winner, battle.log_lines[-1])
+```
+
+* `Battle.request(side)` returns the legal `Action`s (move slots, switches, Struggle, recharge);
+  `Battle.step({side: Action})` advances the state machine. Phases: a normal turn, forced
+  replacements after faints, and a mid-turn Baton Pass switch. Illegal actions raise.
+* Deterministic under a seed; `battle.clone()` deep-copies the whole state (for search).
+* Pure Python, ~3,000 turns/s per process with logging on.
+* `python -m pytest` runs the suite (formula values, ~40 mechanic scenarios, random-battle fuzz).
+
+Implemented gen 3 mechanics: type-based physical/special split; gen 3 damage formula
+(burn, screens, weather, crit ×2 at 1/16, STAB, type chart, 85–100% roll); stat stages
+and accuracy/evasion tables; all 6 major statuses with gen 3 timers (sleep 1–4 turns, Rest 2,
+Toxic escalation resetting on switch, 20% thaw, 25% full paralysis, Speed ×¼); Sleep and
+Freeze Clause Mod; weather (5 turns from moves, indefinite from Sand Stream, chip damage
+and immunities); Spikes (3 layers); switch order before moves with Pursuit interrupt;
+speed ties; entry abilities firing after all switches land (Intimidate, Sand Stream,
+Trace); Truant, Natural Cure, Pressure, absorb abilities, Flash Fire, Guts, Thick Fat,
+Clear Body, Marvel Scale, Synchronize, contact abilities, trapping (Arena Trap, Magnet
+Pull, Mean Look); all 16 pool items (gen 3 type items boost the stat, Choice Band lock,
+Focus Band, pinch berries at end of turn, Lum/Chesto immediate); every pool move including
+Substitute, Protect/Endure with the 1/2→1/4→1/8 chain, Baton Pass (boosts + passable
+volatiles), Roar, Counter (Hidden Power counts as physical), Focus Punch, Encore, Taunt,
+Torment, Imprison, Perish Song, Destiny Bond, Wish, Leech Seed, Rapid Spin, Knock Off,
+Thief, Curse (both forms), Beat Up, Solar Beam, Hyper Beam recharge, Explosion (Def
+halved, Damp), Struggle.
+
+Known approximations (to revisit with differential tests against Showdown): residual
+order follows Showdown's order numbers but is not verified tick-for-tick; stat-modifier
+chains are applied as one rounded multiplier each rather than Showdown's 4096-based
+`chainModify`; Beat Up hits never crit; Pursuit only interrupts start-of-turn switches
+(not Baton Pass); confusion is not implemented because no pool move or ability causes it.
 
 ## Sources
 
