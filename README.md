@@ -4,13 +4,37 @@ Gen 3 (Ruby/Sapphire/Emerald) competitive Pokémon battle project: a rule-exact
 simulator for training, RL battle agents, a team-completion model, an
 opponent-inference model, and a game engine / interface for human play.
 
-This directory contains the **data layer** and the **battle engine** (rules core /
-simulator). No model or interface code yet.
+This directory contains the **data layer**, the **battle engine** (rules core /
+simulator) and a **local web interface** for playing. No model code yet.
+
+## Quick start: play in the browser
+
+```
+pip install flask          # only dependency of the web app
+python -m web.server       # prints a local URL and a LAN URL
+```
+
+Open the local URL. Modes:
+
+* **Play vs Random Bot** — the bot brings a random usage-based team and picks random legal actions.
+* **Play vs Trained Bot** — placeholder, disabled until a trained policy is integrated (`web/bots.py`).
+* **Multiplayer** — create a room (4-letter code); the other player opens the LAN URL on any
+  device on the same network (or a second browser tab) and joins with the code. Each player only
+  sees their own team in full; the opponent's Pokémon, moves and items are revealed as they appear.
+
+The team builder offers all 73 pool species with their legal moves, abilities, items, natures
+and EVs (with live stat calculation), "Common set" / "Random" fills from Smogon usage data,
+JSON import/export, and server-side validation against the [Gen 3] OU rules. Teams are saved
+in the browser.
 
 ## Layout
 
 ```
 pokemon_battle/
+  web/
+    server.py              Flask API: rooms, team validation, bot / multiplayer battles
+    bots.py                RandomBot; TrainedBot placeholder
+    static/                index.html, app.js (vanilla JS, no build step), style.css
   engine/
     dex.py                 static data access (species, moves, abilities, items, type chart, natures)
     state.py               PokemonSet (team-builder input), Pokemon, Side, Field

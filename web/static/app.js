@@ -1,0 +1,512 @@
+/* Gen 3 battle web client: lobby -> team builder -> battle.  Vanilla JS, talks to web/server.py.
+   Note: this file is intentionally ASCII-only; use HTML entities for special characters. */
+"use strict";
+
+const S = {
+  screen: "lobby",
+  dex: null,
+  info: null,
+  name: localStorage.getItem("pb.name") || "",
+  room: null,                       // {code, token, side, mode, bot}
+  team: loadTeam(),                 // array of 6 (set | null)
+  view: null,                       // last /state payload
+  log: [],
+  since: 0,
+  poll: null,
+  problems: [],
+  showIO: false,
+  ioText: "",
+  joinCode: "",
+  submittingTeam: false,
+};
+
+const STATS = ["hp", "atk", "def", "spa", "spd", "spe"];
+const STAT_NAMES = { hp: "HP", atk: "Atk", def: "Def", spa: "SpA", spd: "SpD", spe: "Spe" };
+const STATUS_NAMES = { brn: "BRN", par: "PAR", psn: "PSN", tox: "TOX", slp: "SLP", frz: "FRZ" };
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ------------------------------------------------------------------ persistence / api
+function loadTeam() {
+  try {
+    const t = JSON.parse(localStorage.getItem("pb.team") || "null");
+    if (Array.isArray(t) && t.length === 6) return t;
+  } catch (e) { /* ignore */ }
+  return [null, null, null, null, null, null];
+}
+function saveTeam() { localStorage.setItem("pb.team", JSON.stringify(S.team)); }
+
+async function api(path, method = "GET", body = null) {
+  const opts = { method, headers: { "Content-Type": "application/json" } };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(path, opts);
+  let data = null;
+  try { data = await r.json(); } catch (e) { data = null; }
+  if (!r.ok) throw new Error((data && (data.error || (data.problems || []).join("\n"))) || `HTTP ${r.status}`);
+  return data;
+}
+
+let toastTimer = null;
+function toast(msg, ok = false) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.className = "toast" + (ok ? " ok" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), 3500);
+}
+
+// ------------------------------------------------------------------ set helpers
+function emptySet(species) {
+  return { species, moves: [], ability: null, item: null, nature: "hardy", evs: { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 }, level: 100 };
+}
+function isHP(moveId) { return moveId && moveId.startsWith("hiddenpower"); }
+function pickMoves(usageMoves, learnset, picker) {
+  const chosen = [];
+  const pool = usageMoves.filter(([m]) => learnset.includes(m));
+  while (chosen.length < 4 && pool.length) {
+    const idx = picker(pool);
+    const [m] = pool.splice(idx, 1)[0];
+    if (isHP(m) && chosen.some(isHP)) continue;
+    if (!chosen.includes(m)) chosen.push(m);
+  }
+  return chosen;
+}
+function weightedIndex(pool) {
+  const total = pool.reduce((a, [, w]) => a + w, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < pool.length; i++) { r -= pool[i][1]; if (r <= 0) return i; }
+  return pool.length - 1;
+}
+function commonSet(speciesId) {
+  const sp = S.dex.species[speciesId];
+  const u = sp.usage;
+  const set = emptySet(speciesId);
+  const abilities = u.abilities.filter(([a]) => sp.abilities.includes(a) && !S.dex.abilities[a].banned);
+  set.ability = abilities.length ? abilities[0][0] : sp.abilities.find((a) => !S.dex.abilities[a].banned) || sp.abilities[0];
+  set.item = u.items.length ? u.items[0][0] : "leftovers";
+  set.moves = pickMoves(u.moves, sp.learnset, () => 0);
+  if (u.spreads.length) { set.nature = u.spreads[0].nature.toLowerCase(); set.evs = { ...u.spreads[0].evs }; }
+  return set;
+}
+function randomSet(speciesId) {
+  const sp = S.dex.species[speciesId];
+  const u = sp.usage;
+  const set = emptySet(speciesId);
+  const abilities = u.abilities.filter(([a]) => sp.abilities.includes(a) && !S.dex.abilities[a].banned);
+  set.ability = abilities.length ? abilities[weightedIndex(abilities)][0] : sp.abilities[0];
+  set.item = u.items.length ? u.items[weightedIndex(u.items)][0] : "leftovers";
+  set.moves = pickMoves(u.moves, sp.learnset, weightedIndex);
+  if (u.spreads.length) {
+    const sp2 = u.spreads[weightedIndex(u.spreads.map((s) => [s, s.share]))];
+    set.nature = sp2.nature.toLowerCase(); set.evs = { ...sp2.evs };
+  }
+  return set;
+}
+function calcStats(set) {
+  const sp = S.dex.species[set.species];
+  const nat = S.dex.natures[set.nature] || {};
+  const out = {};
+  for (const s of STATS) {
+    const base = sp.baseStats[s], ev = Number(set.evs[s] || 0);
+    if (s === "hp") out[s] = 2 * base + 31 + Math.floor(ev / 4) + 110;
+    else {
+      let v = 2 * base + 31 + Math.floor(ev / 4) + 5;
+      if (nat.plus === s) v = Math.floor(v * 1.1);
+      if (nat.minus === s) v = Math.floor(v * 0.9);
+      out[s] = v;
+    }
+  }
+  return out;
+}
+function evTotal(set) { return STATS.reduce((a, s) => a + Number(set.evs[s] || 0), 0); }
+function teamForServer() {
+  return S.team.filter(Boolean).map((s) => ({ ...s, moves: s.moves.filter(Boolean) }));
+}
+function typeBadge(t) { return `<span class="type t-${t}">${t}</span>`; }
+function moveLabel(id) {
+  const m = S.dex.moves[id];
+  return `${m.name}  -  ${m.type} ${m.category[0]}${m.basePower ? " " + m.basePower : ""}`;
+}
+
+// ------------------------------------------------------------------ rendering
+function render() {
+  const app = $("#app");
+  if (!S.dex) { app.innerHTML = `<div class="card">Loading data&hellip;</div>`; return; }
+  if (S.screen === "lobby") app.innerHTML = renderLobby();
+  else if (S.screen === "builder") app.innerHTML = renderBuilder();
+  else if (S.screen === "battle") app.innerHTML = renderBattle();
+  $("#topbar-info").innerHTML = S.room
+    ? `Room <b>${esc(S.room.code)}</b> &middot; ${S.room.mode === "pvp" ? "Multiplayer" : "vs Bot"} &middot; you are ${esc(S.name || "Player")}`
+    : (S.info ? `LAN: ${esc(S.info.lanUrl)}` : "");
+  bind();
+}
+
+function renderLobby() {
+  const bots = S.dex.bots.map((b) => `
+    <div class="card mode-card ${b.available ? "" : "disabled"}" data-act="bot" data-bot="${b.id}" title="${esc(b.description)}">
+      <h2>Play vs ${esc(b.name)}</h2><div class="muted">${esc(b.description)}</div>
+    </div>`).join("");
+  return `
+    <div class="col">
+      <div class="card">
+        <h2>Welcome</h2>
+        <div class="row">
+          <div class="field"><label>Your name</label><input id="name" value="${esc(S.name)}" placeholder="Player" maxlength="24"></div>
+          <div class="muted">Your team is saved in this browser. Build it after picking a mode.</div>
+        </div>
+      </div>
+      <div class="row">
+        ${bots}
+        <div class="card mode-card" data-act="create-pvp">
+          <h2>Multiplayer &mdash; create room</h2>
+          <div class="muted">Get a 4-letter code. The other player joins from any device on this network${S.info ? ` via <b>${esc(S.info.lanUrl)}</b>` : ""} (or a second tab on this device).</div>
+        </div>
+        <div class="card mode-card" style="cursor:default">
+          <h2>Multiplayer &mdash; join room</h2>
+          <div class="row"><input id="join-code" placeholder="CODE" maxlength="4" style="width:110px;text-transform:uppercase" value="${esc(S.joinCode)}"><button class="primary" data-act="join-pvp">Join</button></div>
+        </div>
+      </div>
+      <div class="card sub muted">Format: Smogon [Gen 3] OU, 73-species / 113-move pool. Species Clause, Sleep Clause Mod and the OU banlist are enforced.</div>
+    </div>`;
+}
+
+function renderBuilder() {
+  const room = S.room;
+  const v = S.view;
+  let roomInfo = "";
+  if (room && room.mode === "pvp") {
+    const p = v ? v.players : [];
+    const other = p[1 - room.side];
+    roomInfo = `<div class="card sub row">
+      <div>Room code <span class="code">${esc(room.code)}</span></div>
+      <div class="muted">Share it${S.info ? ` with the LAN URL <b>${esc(S.info.lanUrl)}</b>` : ""}.</div>
+      <div>Opponent: ${other && other.joined ? `<b>${esc(other.name)}</b> ${other.ready ? "(ready)" : "(building team)"}` : "<i>waiting to join&hellip;</i>"}</div>
+      <div>You: ${p[room.side] && p[room.side].ready ? "<b>ready</b>" : "not ready"}</div>
+    </div>`;
+  } else if (room) {
+    roomInfo = `<div class="card sub row"><div>Opponent: <b>${esc(v && v.players[1] ? v.players[1].name : "Bot")}</b></div><div class="muted">Submit a team to start.</div></div>`;
+  }
+  const ready = v && v.players[room.side] && v.players[room.side].ready;
+  const slots = S.team.map((set, i) => renderSlot(set, i, ready)).join("");
+  return `
+    <div class="col">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Team builder</h2>
+        <div class="row">
+          <button data-act="back" class="small">&larr; Lobby</button>
+          <button data-act="random-team" ${ready ? "disabled" : ""}>Random team</button>
+          <button data-act="clear-team" ${ready ? "disabled" : ""}>Clear</button>
+          <button data-act="toggle-io">${S.showIO ? "Hide" : "Import / Export"}</button>
+          <button data-act="ready" class="primary" ${ready || S.submittingTeam ? "disabled" : ""}>${ready ? "Ready &mdash; waiting&hellip;" : "Validate &amp; Ready"}</button>
+        </div>
+      </div>
+      ${roomInfo}
+      ${S.showIO ? `<div class="card"><label>Team JSON (edit and click Import, or copy to save)</label><textarea class="io" id="io">${esc(S.ioText || JSON.stringify(teamForServer(), null, 1))}</textarea>
+        <div class="row" style="margin-top:8px"><button data-act="import">Import</button><button data-act="export">Refresh export</button></div></div>` : ""}
+      ${S.problems.length ? `<div class="card problems">${esc(S.problems.join("\n"))}</div>` : ""}
+      <div class="slots">${slots}</div>
+    </div>`;
+}
+
+function renderSlot(set, i, locked) {
+  const speciesOpts = Object.entries(S.dex.species).sort((a, b) => a[1].name.localeCompare(b[1].name))
+    .map(([id, sp]) => `<option value="${id}" ${set && set.species === id ? "selected" : ""}>${esc(sp.name)}</option>`).join("");
+  const dis = locked ? "disabled" : "";
+  let body = `<div class="muted">Empty slot</div>`;
+  if (set) {
+    const sp = S.dex.species[set.species];
+    const st = calcStats(set);
+    const total = evTotal(set);
+    const abilityOpts = sp.abilities.map((a) => `<option value="${a}" ${set.ability === a ? "selected" : ""}>${esc(S.dex.abilities[a].name)}${S.dex.abilities[a].banned ? " (banned)" : ""}</option>`).join("");
+    const itemOpts = `<option value="">- none -</option>` + Object.entries(S.dex.items).sort((a, b) => a[1].name.localeCompare(b[1].name))
+      .map(([id, it]) => `<option value="${id}" ${set.item === id ? "selected" : ""}>${esc(it.name)}</option>`).join("");
+    const learn = sp.learnset.slice().sort((a, b) => S.dex.moves[a].name.localeCompare(S.dex.moves[b].name));
+    const moveSel = [0, 1, 2, 3].map((k) => {
+      const cur = set.moves[k] || "";
+      const opts = `<option value="">-</option>` + learn.map((m) => `<option value="${m}" ${cur === m ? "selected" : ""}>${esc(moveLabel(m))}</option>`).join("");
+      return `<select data-slot="${i}" data-field="move" data-k="${k}" ${dis}>${opts}</select>`;
+    }).join("");
+    const natureOpts = Object.entries(S.dex.natures).sort().map(([id, n]) => `<option value="${id}" ${set.nature === id ? "selected" : ""}>${id[0].toUpperCase() + id.slice(1)}${n.plus ? ` (+${STAT_NAMES[n.plus]} -${STAT_NAMES[n.minus]})` : ""}</option>`).join("");
+    const evInputs = STATS.map((s) => `<div class="field"><label>${STAT_NAMES[s]}</label><input type="number" min="0" max="255" step="4" value="${set.evs[s] || 0}" data-slot="${i}" data-field="ev" data-stat="${s}" ${dis}></div>`).join("");
+    const ability = S.dex.abilities[set.ability] || {};
+    const item = S.dex.items[set.item] || {};
+    body = `
+      <div class="row" style="margin-bottom:6px">${sp.types.map(typeBadge).join(" ")} <span class="muted">${STATS.map((s) => `${STAT_NAMES[s]} ${sp.baseStats[s]}`).join(" / ")}</span></div>
+      <div class="grid-2">
+        <div class="field"><label>Ability</label><select data-slot="${i}" data-field="ability" ${dis}>${abilityOpts}</select><div class="muted" style="font-size:11px">${esc(ability.shortDesc || "")}</div></div>
+        <div class="field"><label>Item</label><select data-slot="${i}" data-field="item" ${dis}>${itemOpts}</select><div class="muted" style="font-size:11px">${esc(item.shortDesc || "")}</div></div>
+      </div>
+      <label style="margin-top:6px">Moves</label>
+      <div class="grid-2">${moveSel}</div>
+      <div class="grid-2" style="margin-top:6px">
+        <div class="field"><label>Nature</label><select data-slot="${i}" data-field="nature" ${dis}>${natureOpts}</select></div>
+        <div class="field"><label>EV total</label><div class="ev-total ${total > 510 ? "bad" : ""}">${total} / 510</div></div>
+      </div>
+      <div class="grid-6" style="margin-top:6px">${evInputs}</div>
+      <div class="stats" style="margin-top:6px">${STATS.map((s) => `<div>${STAT_NAMES[s]}<b>${st[s]}</b></div>`).join("")}</div>`;
+  }
+  return `
+    <div class="card">
+      <div class="slot-title">
+        <div class="name">${i + 1}. <select data-slot="${i}" data-field="species" ${dis}><option value="">- empty -</option>${speciesOpts}</select></div>
+        <div class="row" style="gap:4px">
+          <button class="small" data-act="common" data-slot="${i}" ${set ? "" : "disabled"} ${dis} title="Most common competitive set">Common set</button>
+          <button class="small" data-act="random-slot" data-slot="${i}" ${dis}>Random</button>
+          <button class="small danger" data-act="clear-slot" data-slot="${i}" ${set ? "" : "disabled"} ${dis}>&times;</button>
+        </div>
+      </div>
+      ${body}
+    </div>`;
+}
+
+function hpClass(pct) { return pct <= 20 ? "low" : pct <= 50 ? "mid" : ""; }
+function statusBadge(st) { return st ? `<span class="badge status ${st}">${STATUS_NAMES[st] || st}</span>` : ""; }
+function boostBadges(boosts) {
+  return Object.entries(boosts || {}).map(([k, v]) => `<span class="badge ${v > 0 ? "up" : "down"}">${v > 0 ? "+" : ""}${v} ${STAT_NAMES[k] || k}</span>`).join("");
+}
+function volatileBadges(vols) {
+  return (vols || []).map((v) => `<span class="badge">${esc(v.id)}${v.hp != null ? ` ${v.hp}` : ""}${v.turns != null ? ` (${v.turns})` : ""}</span>`).join("");
+}
+function conditionBadges(conds) {
+  return Object.entries(conds || {}).map(([k, v]) => `<span class="badge">${esc(k)}${v.layers ? ` x${v.layers}` : ""}${v.duration ? ` (${v.duration})` : ""}</span>`).join("");
+}
+
+function renderBattle() {
+  const v = S.view;
+  const b = v && v.battle;
+  if (!b) return `<div class="card">Waiting for the battle to start&hellip;</div>`;
+  const me = b.me, opp = b.opp;
+  const myActive = me.team.find((p) => p.isActive) || me.team.find((p) => !p.fainted) || me.team[0];
+  const oppActive = opp.team.find((p) => p.revealed && p.isActive);
+  const oppName = v.players[1 - v.you].name;
+
+  let banner = "";
+  if (b.ended) {
+    const win = b.winner === v.you;
+    banner = `<div class="banner ${b.winner == null ? "" : win ? "win" : "lose"}">${b.winner == null ? "The battle ended in a tie." : win ? "You won!" : `${esc(b.winnerName)} won.`}
+      <button data-act="new-battle" class="primary" style="margin-left:12px">New battle</button><button data-act="back" style="margin-left:6px">Lobby</button></div>`;
+  }
+
+  const oppCard = oppActive ? `
+    <div class="active-card">
+      <div class="headline"><span class="name">${esc(oppActive.name)}</span><span>${oppActive.types.map(typeBadge).join(" ")} ${statusBadge(oppActive.status)}</span></div>
+      <div class="hpbar ${hpClass(oppActive.hpPct)}"><div style="width:${oppActive.hpPct}%"></div></div>
+      <div class="row muted" style="font-size:12px">${oppActive.hpPct}% HP ${boostBadges(oppActive.boosts)} ${volatileBadges(oppActive.volatiles)}</div>
+      <div class="muted" style="font-size:12px">Revealed moves: ${oppActive.revealedMoves.length ? esc(oppActive.revealedMoves.join(", ")) : "none yet"}${oppActive.lostItem ? ` &middot; lost item: ${esc(oppActive.lostItem)}` : ""}</div>
+    </div>` : `<div class="muted">No active Pok&eacute;mon</div>`;
+  const oppTeam = opp.team.map((p) => p.revealed
+    ? `<div class="mon-chip ${p.isActive ? "active" : ""} ${p.fainted ? "fainted" : ""}">${esc(p.name)} ${statusBadge(p.status)}<div class="hp-mini"><div style="width:${p.hpPct}%"></div></div><div class="muted">${p.hpPct}%</div></div>`
+    : `<div class="mon-chip muted">???</div>`).join("");
+
+  const myCard = `
+    <div class="active-card">
+      <div class="headline"><span class="name">${esc(myActive.name)}</span><span>${myActive.types.map(typeBadge).join(" ")} ${statusBadge(myActive.status)}</span></div>
+      <div class="hpbar ${hpClass(100 * myActive.hp / myActive.maxhp)}"><div style="width:${100 * myActive.hp / myActive.maxhp}%"></div></div>
+      <div class="row muted" style="font-size:12px">${myActive.hp} / ${myActive.maxhp} HP ${boostBadges(myActive.boosts)} ${volatileBadges(myActive.volatiles)}</div>
+      <div class="muted" style="font-size:12px">${esc(myActive.abilityName)} &middot; ${esc(myActive.itemName || "no item")} &middot; ${STATS.slice(1).map((s) => `${STAT_NAMES[s]} ${myActive.stats[s]}`).join(" / ")}</div>
+    </div>`;
+  const myTeam = me.team.map((p) => `<div class="mon-chip ${p.isActive ? "active" : ""} ${p.fainted ? "fainted" : ""}">${esc(p.name)} ${statusBadge(p.status)}<div class="hp-mini"><div style="width:${100 * p.hp / p.maxhp}%"></div></div><div class="muted">${p.hp}/${p.maxhp}</div></div>`).join("");
+
+  // actions
+  const req = b.request;
+  let actions = "";
+  if (b.ended) actions = "";
+  else if (b.chosen || req.kind === "wait") actions = `<div class="muted">Waiting for ${b.waitingFor.length ? esc(b.waitingFor.join(", ")) : "the opponent"}&hellip;</div>`;
+  else {
+    const legalMoves = new Map(req.actions.filter((a) => a.kind === "move").map((a) => [a.index, a]));
+    const legalSwitch = new Set(req.actions.filter((a) => a.kind === "switch").map((a) => a.index));
+    const recharge = req.actions.find((a) => a.kind === "recharge");
+    let moves = "";
+    if (req.kind === "move") {
+      moves = `<div class="moves">` + myActive.moves.map((m, idx) => {
+        const legal = legalMoves.has(idx);
+        return `<button class="move-btn" data-act="move" data-index="${idx}" ${legal ? "" : "disabled"}>
+          <span class="mname">${esc(m.name)}</span>
+          <span class="mmeta">${typeBadge(m.type)} <span>${m.category}</span> <span>${m.basePower ? "BP " + m.basePower : "-"}</span> <span>${m.accuracy === true ? "-" : m.accuracy + "%"}</span> <span>PP ${m.pp}/${m.maxpp}</span></span></button>`;
+      }).join("") + `</div>`;
+      if (legalMoves.has(-1)) moves += `<div style="margin-top:8px"><button data-act="move" data-index="-1" class="danger">Struggle</button></div>`;
+      if (recharge) moves += `<div style="margin-top:8px"><button data-act="recharge" class="primary">Recharge</button></div>`;
+    }
+    const switches = `<div class="switches">` + me.team.map((p) => {
+      const legal = legalSwitch.has(p.position);
+      return `<button data-act="switch" data-index="${p.position}" ${legal ? "" : "disabled"}>${esc(p.name)} <span class="muted">${p.hp}/${p.maxhp}</span></button>`;
+    }).join("") + `</div>`;
+    actions = `<h3>${req.kind === "switch" ? "Choose a replacement" : "Choose an action"}</h3>${moves}${switches}`;
+  }
+
+  const weather = b.weather ? `<span class="badge">${esc(b.weather)}${b.weatherTurns != null ? ` (${b.weatherTurns})` : ""}</span>` : "";
+  return `
+    ${banner}
+    <div class="battle">
+      <div>
+        <div class="row" style="justify-content:space-between;margin-bottom:8px"><div><b>Turn ${b.turn}</b> ${weather}</div><div class="row"><span class="muted">vs ${esc(oppName)}</span><button class="small" data-act="back">Leave</button></div></div>
+        <div class="card side">
+          <h3>${esc(oppName)} ${conditionBadges(opp.conditions)}</h3>
+          ${oppCard}
+          <div class="team-row">${oppTeam}</div>
+        </div>
+        <div class="card side">
+          <h3>${esc(S.name || "You")} ${conditionBadges(me.conditions)}${me.wish ? '<span class="badge">wish</span>' : ""}</h3>
+          ${myCard}
+          <div class="team-row">${myTeam}</div>
+          <div class="actions">${actions}</div>
+        </div>
+      </div>
+      <div class="card"><h3>Battle log</h3><div class="log" id="log">${S.log.map((l) => l.startsWith("--- Turn") ? `<div class="turn">${esc(l)}</div>` : `<div>${esc(l)}</div>`).join("")}</div></div>
+    </div>`;
+}
+
+// ------------------------------------------------------------------ event binding
+function bind() {
+  const app = $("#app");
+  app.onclick = async (ev) => {
+    const el = ev.target.closest("[data-act]");
+    if (!el || el.disabled || el.classList.contains("disabled")) return;
+    const act = el.dataset.act;
+    try {
+      if (act === "bot") await createRoom("bot", el.dataset.bot);
+      else if (act === "create-pvp") await createRoom("pvp");
+      else if (act === "join-pvp") await joinRoom(($("#join-code").value || "").trim().toUpperCase());
+      else if (act === "back") { stopPoll(); S.room = null; S.view = null; S.problems = []; S.screen = "lobby"; sessionStorage.removeItem("pb.room"); render(); }
+      else if (act === "random-team") { const r = await api("/api/random_team", "POST", {}); S.team = r.team.map((s) => ({ ...s })); while (S.team.length < 6) S.team.push(null); saveTeam(); S.problems = []; render(); }
+      else if (act === "clear-team") { S.team = [null, null, null, null, null, null]; saveTeam(); render(); }
+      else if (act === "toggle-io") { S.showIO = !S.showIO; S.ioText = ""; render(); }
+      else if (act === "export") { S.ioText = ""; render(); }
+      else if (act === "import") importTeam($("#io").value);
+      else if (act === "common") { const i = +el.dataset.slot; S.team[i] = commonSet(S.team[i].species); saveTeam(); render(); }
+      else if (act === "random-slot") {
+        const i = +el.dataset.slot;
+        const used = new Set(S.team.filter(Boolean).map((s) => s.species));
+        const cands = Object.keys(S.dex.species).filter((s) => !used.has(s) || (S.team[i] && S.team[i].species === s));
+        S.team[i] = randomSet(cands[Math.floor(Math.random() * cands.length)]); saveTeam(); render();
+      }
+      else if (act === "clear-slot") { S.team[+el.dataset.slot] = null; saveTeam(); render(); }
+      else if (act === "ready") await submitTeam();
+      else if (act === "move") await sendAction({ kind: "move", index: +el.dataset.index });
+      else if (act === "switch") await sendAction({ kind: "switch", index: +el.dataset.index });
+      else if (act === "recharge") await sendAction({ kind: "recharge", index: 0 });
+      else if (act === "new-battle") await newBattle();
+    } catch (e) { toast(e.message); }
+  };
+  app.onchange = (ev) => {
+    const el = ev.target;
+    if (el.id === "name") { S.name = el.value.trim(); localStorage.setItem("pb.name", S.name); return; }
+    if (el.id === "join-code") { S.joinCode = el.value; return; }
+    if (el.id === "io") { S.ioText = el.value; return; }
+    const i = el.dataset.slot;
+    if (i == null) return;
+    const field = el.dataset.field;
+    if (field === "species") {
+      if (!el.value) S.team[i] = null;
+      else if (!S.team[i] || S.team[i].species !== el.value) S.team[i] = commonSet(el.value);
+    } else if (S.team[i]) {
+      const set = S.team[i];
+      if (field === "ability") set.ability = el.value;
+      else if (field === "item") set.item = el.value || null;
+      else if (field === "nature") set.nature = el.value;
+      else if (field === "move") { set.moves[+el.dataset.k] = el.value || null; }
+      else if (field === "ev") { set.evs[el.dataset.stat] = Math.max(0, Math.min(255, Number(el.value) || 0)); }
+    }
+    saveTeam();
+    render();
+  };
+  const log = $("#log");
+  if (log) log.scrollTop = log.scrollHeight;
+}
+
+function importTeam(text) {
+  try {
+    const arr = JSON.parse(text);
+    if (!Array.isArray(arr)) throw new Error("expected a JSON array of sets");
+    const team = arr.slice(0, 6).map((s) => ({ ...emptySet(s.species), ...s, moves: (s.moves || []).slice(0, 4), evs: { ...emptySet(null).evs, ...(s.evs || {}) } }));
+    for (const s of team) if (!S.dex.species[s.species]) throw new Error(`unknown species ${s.species}`);
+    while (team.length < 6) team.push(null);
+    S.team = team; saveTeam(); S.problems = []; toast("Team imported", true); render();
+  } catch (e) { toast("Import failed: " + e.message); }
+}
+
+// ------------------------------------------------------------------ flows
+function enterRoom(r, bot) {
+  S.room = { code: r.code, token: r.token, side: r.side, mode: r.mode, bot: bot || null };
+  sessionStorage.setItem("pb.room", JSON.stringify(S.room));
+  S.view = null; S.log = []; S.since = 0; S.problems = []; lastSig = null;
+  S.screen = "builder";
+  render();
+  startPoll();
+}
+async function createRoom(mode, bot) {
+  S.name = ($("#name") && $("#name").value.trim()) || S.name || "Player";
+  localStorage.setItem("pb.name", S.name);
+  const r = await api("/api/room", "POST", { mode, bot, name: S.name });
+  enterRoom(r, bot);
+}
+async function joinRoom(code) {
+  if (!code || code.length !== 4) throw new Error("Enter the 4-character room code");
+  S.name = ($("#name") && $("#name").value.trim()) || S.name || "Player 2";
+  localStorage.setItem("pb.name", S.name);
+  const r = await api(`/api/room/${code}/join`, "POST", { name: S.name });
+  enterRoom(r, null);
+}
+async function submitTeam() {
+  const team = teamForServer();
+  if (!team.length) throw new Error("Add at least one Pokemon");
+  S.submittingTeam = true; render();
+  try {
+    const r = await api("/api/validate", "POST", { team });
+    if (!r.ok) { S.problems = r.problems; return; }
+    S.problems = [];
+    await api(`/api/room/${S.room.code}/team`, "POST", { token: S.room.token, team });
+    await refresh(true);
+  } finally { S.submittingTeam = false; render(); }
+}
+async function sendAction(action) {
+  await api(`/api/room/${S.room.code}/action`, "POST", { token: S.room.token, action });
+  await refresh(true);
+}
+async function newBattle() {
+  if (S.room.mode === "bot") {
+    await createRoom("bot", S.room.bot || "random");   // rematch: same bot, same saved team
+  } else {
+    stopPoll(); S.room = null; S.view = null; S.screen = "lobby"; sessionStorage.removeItem("pb.room"); render();
+    toast("Create or join a new room for a rematch", true);
+  }
+}
+
+function viewSignature(v) {
+  const b = v.battle;
+  return JSON.stringify([v.phase, v.players, b && [b.logLength, b.chosen, b.request.kind, b.request.actions.length, b.ended, b.waitingFor, b.turn, b.phase]]);
+}
+let lastSig = null;
+async function refresh(force = false) {
+  if (!S.room) return;
+  const v = await api(`/api/room/${S.room.code}/state?token=${encodeURIComponent(S.room.token)}&since=${S.since}`);
+  const sig = viewSignature(v);
+  S.view = v;
+  let changed = force || sig !== lastSig;
+  lastSig = sig;
+  if (v.battle) {
+    if (v.battle.log && v.battle.log.length) { S.log.push(...v.battle.log); S.since = v.battle.logLength; changed = true; }
+    if (S.screen !== "battle") { S.screen = "battle"; changed = true; }
+    if (v.battle.ended) stopPoll();
+  }
+  if (changed) render();   // don't clobber the team builder's inputs on idle polls
+}
+function startPoll() {
+  stopPoll();
+  S.poll = setInterval(() => refresh().catch((e) => { toast(e.message); stopPoll(); }), 700);
+}
+function stopPoll() { if (S.poll) { clearInterval(S.poll); S.poll = null; } }
+
+// ------------------------------------------------------------------ init
+(async function init() {
+  render();
+  try {
+    [S.dex, S.info] = await Promise.all([api("/api/dex"), api("/api/info").catch(() => null)]);
+  } catch (e) { $("#app").innerHTML = `<div class="card problems">Failed to load data: ${esc(e.message)}</div>`; return; }
+  // resume a room from this tab if the page was reloaded
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("pb.room") || "null");
+    if (saved) { S.room = saved; S.screen = "builder"; await refresh(true); startPoll(); }
+  } catch (e) { S.room = null; sessionStorage.removeItem("pb.room"); S.screen = "lobby"; }
+  render();
+})();

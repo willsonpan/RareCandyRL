@@ -111,6 +111,9 @@ class Pokemon:
         self.truant_turn = False
         self.stall_counter = 0                    # consecutive Protect/Endure uses
         self.stalled_last_turn = False
+        # public information (what the opponent has seen) -- used by interfaces / observation encoders
+        self.revealed = False
+        self.revealed_moves: set[str] = set()
 
     # ------------------------------------------------------------------ helpers
     @property

@@ -452,6 +452,7 @@ class Battle:
                 passed_volatiles = {k: v for k, v in old.volatiles.items() if not CONDITIONS.get(k, {}).get("no_copy")}
             old.reset_on_switch_out()
         new.is_active = True
+        new.revealed = True
         side.active = new
         new.active_turns = 0
         new.active_move_actions = 0
@@ -529,6 +530,8 @@ class Battle:
         if slot is not None and not locked:
             self._deduct_pp(p, slot, move)
         p.last_move = move.id
+        if slot is not None:
+            p.revealed_moves.add(move.id)
         self.log(f"{p.name} used {move.name}!")
         ok = self.use_move(p, move)
         p.last_move_succeeded = bool(ok)
