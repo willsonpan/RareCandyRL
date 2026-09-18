@@ -30,8 +30,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 
-POKE_ENV = "https://raw.githubusercontent.com/hsahovic/poke-env/master/src/poke_env/data/static"
-SHOWDOWN = "https://raw.githubusercontent.com/smogon/pokemon-showdown/master"
+# Upstream repos are pinned to the commits the committed data was built from, so
+# `fetch_raw.py` + `build_data.py` reproduce data/ byte-for-byte.  Pass
+# --ref master to both to pull the latest upstream instead.
+POKE_ENV_REF = "e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2"   # hsahovic/poke-env, 2026-09
+SHOWDOWN_REF = "2ddfa0476f8207e12e204b1c69f7c7683b17633c"   # smogon/pokemon-showdown, 2026-09-17
+
+POKE_ENV = "https://raw.githubusercontent.com/hsahovic/poke-env/{ref}/src/poke_env/data/static"
+SHOWDOWN = "https://raw.githubusercontent.com/smogon/pokemon-showdown/{ref}"
 SMOGON = "https://www.smogon.com/stats"
 
 # local relative path -> (url, required)
@@ -84,9 +90,15 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--month", default="2026-08", help="Smogon stats month, YYYY-MM")
     ap.add_argument("--force", action="store_true", help="re-download files that already exist")
+    ap.add_argument("--poke-env-ref", default=POKE_ENV_REF, help="git ref for hsahovic/poke-env")
+    ap.add_argument("--showdown-ref", default=SHOWDOWN_REF, help="git ref for smogon/pokemon-showdown")
     args = ap.parse_args()
 
-    sources = dict(SOURCES)
+    sources = {
+        rel: (url.replace(POKE_ENV, POKE_ENV.format(ref=args.poke_env_ref))
+                 .replace(SHOWDOWN, SHOWDOWN.format(ref=args.showdown_ref)), required)
+        for rel, (url, required) in SOURCES.items()
+    }
     sources.update(usage_sources(args.month))
 
     manifest_path = RAW / "MANIFEST.json"
@@ -114,6 +126,7 @@ def main() -> int:
         dest.write_bytes(data)
         manifest[rel] = {
             "url": url,
+            "ref": args.showdown_ref if "/pokemon-showdown/" in url else args.poke_env_ref if "/poke-env/" in url else None,
             "bytes": len(data),
             "sha256": hashlib.sha256(data).hexdigest(),
             "fetchedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
