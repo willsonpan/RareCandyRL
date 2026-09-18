@@ -19,8 +19,6 @@ pokemon_battle/
     natures.json           nature stat multipliers
     format_gen3ou.json     Smogon [Gen 3] OU ruleset and banlist
     pools.json             pool membership, selection parameters, coverage numbers
-    reference/             complete gen 3 tables (392 species, 370 moves, 76 abilities,
-                           106 items, all learnsets) for legality checks / expansion
     raw/                   upstream downloads (git-ignored except MANIFEST.json and
                            Showdown's gen 3 mechanics mod, kept as engine reference)
   scripts/
@@ -35,6 +33,11 @@ Regenerate with (Python 3.10+, standard library only):
 python scripts/fetch_raw.py --month 2026-08
 python scripts/build_data.py --clean
 ```
+
+`build_data.py --with-reference` additionally writes `data/reference/` (complete gen 3
+tables: 392 species, 370 moves, 76 abilities, 106 items, all learnsets). Not
+committed; only needed if the agent must recognise out-of-pool Pokémon (e.g. playing
+on Showdown) or the team builder is opened to the full dex.
 
 ## Sources
 
@@ -62,8 +65,9 @@ exact parameters):
 * **Abilities (44):** every ability a pool species can have. `sandveil` is included
   for completeness but flagged `bannedInGen3OU`.
 
-Everything outside the pool is still present in `data/reference/` so the team
-builder can check legality and the vocabulary can be widened later.
+Pool species files carry their complete gen 3 learnsets, so legality checks for
+the pool need nothing else. Full-dex tables can be regenerated with
+`--with-reference` if the vocabulary is widened later.
 
 ## Schema
 

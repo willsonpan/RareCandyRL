@@ -10,8 +10,8 @@ Reads the raw sources fetched by ``fetch_raw.py`` and writes:
     data/natures.json          nature stat multipliers
     data/format_gen3ou.json    Smogon [Gen 3] OU ruleset / banlist
     data/pools.json            pool membership, selection parameters, coverage numbers
-    data/reference/*.json      complete gen 3 tables (all species / moves / abilities /
-                               items / learnsets) for legality checks and future expansion
+    data/reference/*.json      (only with --with-reference) complete gen 3 tables for
+                               out-of-pool legality checks and future expansion
 
 Pool selection (all from Smogon gen3ou usage stats at the chosen cutoff):
   * species: most-used species until cumulative usage >= --species-coverage
@@ -191,6 +191,8 @@ def main() -> int:
     ap.add_argument("--item-coverage", type=float, default=0.999)
     ap.add_argument("--per-species-item-min", type=float, default=0.02)
     ap.add_argument("--clean", action="store_true", help="delete generated folders before writing")
+    ap.add_argument("--with-reference", action="store_true",
+                    help="also write data/reference/ (complete gen 3 tables; only needed for out-of-pool legality / Showdown play)")
     args = ap.parse_args()
 
     # ---- load raw --------------------------------------------------------------
@@ -428,9 +430,10 @@ def main() -> int:
 
     for sid in pool_species:
         dump(DATA / "pokemon" / f"{sid}.json", species_record(sid, full=True))
-    dump(DATA / "reference" / "species_gen3_all.json",
-         OrderedDict((sid, species_record(sid, full=False)) for sid in sorted(species_gen3, key=lambda s: (species_gen3[s]["num"], s))))
-    dump(DATA / "reference" / "learnsets_gen3.json", learnsets_gen3)
+    if args.with_reference:
+        dump(DATA / "reference" / "species_gen3_all.json",
+             OrderedDict((sid, species_record(sid, full=False)) for sid in sorted(species_gen3, key=lambda s: (species_gen3[s]["num"], s))))
+        dump(DATA / "reference" / "learnsets_gen3.json", learnsets_gen3)
 
     # ---- move files ---------------------------------------------------------------
     def move_record(mid: str) -> OrderedDict:
@@ -470,8 +473,9 @@ def main() -> int:
 
     for mid in pool_moves:
         dump(DATA / "move" / f"{mid}.json", move_record(mid))
-    dump(DATA / "reference" / "moves_gen3_all.json",
-         OrderedDict((mid, move_record(mid)) for mid in sorted(moves_gen3, key=lambda m_: (moves_gen3[m_]["num"], m_))))
+    if args.with_reference:
+        dump(DATA / "reference" / "moves_gen3_all.json",
+             OrderedDict((mid, move_record(mid)) for mid in sorted(moves_gen3, key=lambda m_: (moves_gen3[m_]["num"], m_))))
 
     # ---- ability files ------------------------------------------------------------
     species_by_ability = defaultdict(list)
@@ -500,8 +504,9 @@ def main() -> int:
 
     for aid in pool_abilities:
         dump(DATA / "ability" / f"{aid}.json", ability_record(aid))
-    dump(DATA / "reference" / "abilities_gen3_all.json",
-         OrderedDict((aid, ability_record(aid)) for aid in sorted(abilities_gen3, key=lambda a: abilities_gen3[a]["num"])))
+    if args.with_reference:
+        dump(DATA / "reference" / "abilities_gen3_all.json",
+             OrderedDict((aid, ability_record(aid)) for aid in sorted(abilities_gen3, key=lambda a: abilities_gen3[a]["num"])))
 
     # ---- item files ---------------------------------------------------------------
     def item_record(iid: str) -> OrderedDict:
@@ -529,8 +534,9 @@ def main() -> int:
 
     for iid in pool_items:
         dump(DATA / "item" / f"{iid}.json", item_record(iid))
-    dump(DATA / "reference" / "items_gen3_all.json",
-         OrderedDict((iid, item_record(iid)) for iid in sorted(items_gen3, key=lambda i: (items_gen3[i].get("num", 0), i))))
+    if args.with_reference:
+        dump(DATA / "reference" / "items_gen3_all.json",
+             OrderedDict((iid, item_record(iid)) for iid in sorted(items_gen3, key=lambda i: (items_gen3[i].get("num", 0), i))))
 
     # ---- misc tables --------------------------------------------------------------
     tc = OrderedDict()
