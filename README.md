@@ -136,6 +136,11 @@ Showdown's `.ts` files are parsed as data, never executed. Function-valued
 properties (event handlers) are recorded by name in a `handlers` list so the
 engine author can see which entries need custom logic.
 
+Licensing: Showdown and poke-env are MIT; Smogon's usage statistics are openly published
+aggregate data used with attribution; Pokémon names and game data are Nintendo / Creatures /
+GAME FREAK intellectual property used descriptively in a non-commercial research project.
+See `THIRD_PARTY_NOTICES.md` for the full notices.
+
 ## Pool selection
 
 All pools come from gen3ou usage at the 1760 rating cutoff (`pools.json` records the
