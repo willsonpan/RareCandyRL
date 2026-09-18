@@ -1,0 +1,625 @@
+{
+  "id": "porygon2",
+  "name": "Porygon2",
+  "num": 233,
+  "gen": 2,
+  "types": [
+    "Normal"
+  ],
+  "baseStats": {
+    "hp": 85,
+    "atk": 80,
+    "def": 90,
+    "spa": 105,
+    "spd": 95,
+    "spe": 60
+  },
+  "abilities": [
+    "trace"
+  ],
+  "heightm": 0.6,
+  "weightkg": 32.5,
+  "gender": "N",
+  "prevo": "porygon",
+  "evos": [],
+  "tierGen3": "(OU)",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "aerialace": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "agility": {
+      "porygon2": [
+        "3L9"
+      ],
+      "porygon": [
+        "3L9"
+      ]
+    },
+    "blizzard": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "conversion": {
+      "porygon2": [
+        "3L1"
+      ],
+      "porygon": [
+        "3L1"
+      ]
+    },
+    "conversion2": {
+      "porygon2": [
+        "3L1"
+      ],
+      "porygon": [
+        "3L1"
+      ]
+    },
+    "defensecurl": {
+      "porygon2": [
+        "3L24",
+        "3T"
+      ]
+    },
+    "doubleedge": {
+      "porygon2": [
+        "3T"
+      ],
+      "porygon": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "dreameater": {
+      "porygon2": [
+        "3T"
+      ],
+      "porygon": [
+        "3T"
+      ]
+    },
+    "endure": {
+      "porygon2": [
+        "3T"
+      ],
+      "porygon": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "flash": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "hiddenpower": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "icebeam": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "icywind": {
+      "porygon2": [
+        "3T"
+      ],
+      "porygon": [
+        "3T"
+      ]
+    },
+    "irontail": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "lockon": {
+      "porygon2": [
+        "3L32"
+      ],
+      "porygon": [
+        "3L32"
+      ]
+    },
+    "mimic": {
+      "porygon2": [
+        "3T"
+      ],
+      "porygon": [
+        "3T"
+      ]
+    },
+    "nightmare": {
+      "porygon2": [
+        "3T"
+      ],
+      "porygon": [
+        "3T"
+      ]
+    },
+    "protect": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "psybeam": {
+      "porygon2": [
+        "3L12"
+      ],
+      "porygon": [
+        "3L12"
+      ]
+    },
+    "psychic": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "psychup": {
+      "porygon2": [
+        "3T"
+      ],
+      "porygon": [
+        "3T"
+      ]
+    },
+    "raindance": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "recover": {
+      "porygon2": [
+        "3L20"
+      ],
+      "porygon": [
+        "3L20"
+      ]
+    },
+    "recycle": {
+      "porygon2": [
+        "3L44"
+      ],
+      "porygon": [
+        "3L44"
+      ]
+    },
+    "rest": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "return": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "secretpower": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "shadowball": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "sharpen": {
+      "porygon": [
+        "3L24"
+      ]
+    },
+    "shockwave": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "sleeptalk": {
+      "porygon2": [
+        "3T"
+      ],
+      "porygon": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "porygon2": [
+        "3T"
+      ],
+      "porygon": [
+        "3T"
+      ]
+    },
+    "solarbeam": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "porygon2": [
+        "3T"
+      ],
+      "porygon": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "porygon2": [
+        "3T"
+      ],
+      "porygon": [
+        "3T"
+      ]
+    },
+    "swift": {
+      "porygon2": [
+        "3T"
+      ],
+      "porygon": [
+        "3T"
+      ]
+    },
+    "tackle": {
+      "porygon2": [
+        "3L1"
+      ],
+      "porygon": [
+        "3L1"
+      ]
+    },
+    "thief": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "thunder": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "thunderbolt": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "thunderwave": {
+      "porygon2": [
+        "3T"
+      ],
+      "porygon": [
+        "3T"
+      ]
+    },
+    "toxic": {
+      "porygon2": [
+        "3M"
+      ],
+      "porygon": [
+        "3M"
+      ]
+    },
+    "triattack": {
+      "porygon2": [
+        "3L36"
+      ],
+      "porygon": [
+        "3L36"
+      ]
+    },
+    "zapcannon": {
+      "porygon2": [
+        "3L48"
+      ],
+      "porygon": [
+        "3L48"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "aerialace",
+    "agility",
+    "doubleedge",
+    "endure",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "icebeam",
+    "icywind",
+    "protect",
+    "psychic",
+    "psychup",
+    "raindance",
+    "recover",
+    "rest",
+    "return",
+    "shadowball",
+    "sleeptalk",
+    "solarbeam",
+    "substitute",
+    "sunnyday",
+    "thief",
+    "thunder",
+    "thunderbolt",
+    "thunderwave",
+    "toxic",
+    "zapcannon"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.00841,
+    "rawCount": 10214,
+    "weightedCount": 43.9,
+    "moves": {
+      "recover": 0.9994,
+      "icebeam": 0.9969,
+      "thunderwave": 0.7094,
+      "thunderbolt": 0.4342,
+      "hiddenpowergrass": 0.3008,
+      "toxic": 0.2968,
+      "hiddenpowerfire": 0.1129,
+      "hiddenpowerfighting": 0.0799,
+      "raindance": 0.0424,
+      "facade": 0.0135,
+      "agility": 0.003,
+      "thunder": 0.003,
+      "flash": 0.0023,
+      "return": 0.0016,
+      "conversion2": 0.0012,
+      "recycle": 0.0012
+    },
+    "abilities": {
+      "trace": 1.0
+    },
+    "items": {
+      "leftovers": 0.9968
+    },
+    "spreads": [
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 200,
+          "spa": 0,
+          "spd": 56,
+          "spe": 0
+        },
+        "share": 0.2444
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 216,
+          "spa": 40,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.2287
+      },
+      {
+        "nature": "Relaxed",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 200,
+          "spa": 0,
+          "spd": 56,
+          "spe": 0
+        },
+        "share": 0.1883
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0654
+      },
+      {
+        "nature": "Relaxed",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 208,
+          "spa": 0,
+          "spd": 48,
+          "spe": 0
+        },
+        "share": 0.0422
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 88,
+          "atk": 0,
+          "def": 224,
+          "spa": 196,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0307
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 4,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0271
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 232,
+          "spa": 0,
+          "spd": 24,
+          "spe": 0
+        },
+        "share": 0.0267
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 200,
+          "spa": 0,
+          "spd": 60,
+          "spe": 0
+        },
+        "share": 0.0234
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 176,
+          "spa": 0,
+          "spd": 80,
+          "spe": 0
+        },
+        "share": 0.0141
+      }
+    ],
+    "teammates": {
+      "raikou": 0.4601,
+      "celebi": 0.4394,
+      "jirachi": 0.43,
+      "metagross": 0.3969,
+      "suicune": 0.3783,
+      "dugtrio": 0.3241,
+      "magneton": 0.3199,
+      "heracross": 0.3019,
+      "snorlax": 0.2909,
+      "gyarados": 0.2552,
+      "salamence": 0.1581,
+      "tyranitar": 0.1266,
+      "zapdos": 0.1093,
+      "forretress": 0.1036,
+      "swampert": 0.0964
+    }
+  }
+}

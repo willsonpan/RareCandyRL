@@ -1,0 +1,46 @@
+{
+  "id": "beatup",
+  "name": "Beat Up",
+  "num": 251,
+  "gen": 2,
+  "type": "Dark",
+  "category": "Special",
+  "categoryModern": "Physical",
+  "basePower": 10,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "allyanim": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "condition": {
+    "duration": 1,
+    "onFoeModifySpDPriority": -101,
+    "onModifySpAPriority": -101,
+    "handlers": [
+      "onFoeModifySpD",
+      "onModifySpA"
+    ]
+  },
+  "handlers": [
+    "basePowerCallback",
+    "onModifyMove"
+  ],
+  "desc": "Deals typeless damage. Hits one time for each unfainted Pokemon without a non-volatile status condition in the user's party, or fails if no Pokemon meet the criteria. For each hit, the damage formula uses the participating Pokemon's base Attack as the Attack stat, the target's base Defense as the Defense stat, and ignores stat stages and other effects that modify Attack or Defense; each hit is considered to come from the user.",
+  "shortDesc": "All healthy allies aid in damaging the target.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.00292,
+    "speciesUsing": [
+      "charizard",
+      "dugtrio",
+      "houndoom",
+      "nidoqueen"
+    ]
+  }
+}

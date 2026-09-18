@@ -1,0 +1,610 @@
+{
+  "id": "umbreon",
+  "name": "Umbreon",
+  "num": 197,
+  "gen": 2,
+  "types": [
+    "Dark"
+  ],
+  "baseStats": {
+    "hp": 95,
+    "atk": 65,
+    "def": 110,
+    "spa": 60,
+    "spd": 130,
+    "spe": 65
+  },
+  "abilities": [
+    "synchronize"
+  ],
+  "heightm": 1,
+  "weightkg": 27,
+  "genderRatio": {
+    "F": 0.125,
+    "M": 0.875
+  },
+  "prevo": "eevee",
+  "evos": [],
+  "tierGen3": "UUBL",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "attract": {
+      "umbreon": [
+        "3M"
+      ],
+      "eevee": [
+        "3M"
+      ]
+    },
+    "batonpass": {
+      "eevee": [
+        "3L36"
+      ]
+    },
+    "bite": {
+      "eevee": [
+        "3L30"
+      ]
+    },
+    "bodyslam": {
+      "umbreon": [
+        "3T"
+      ],
+      "eevee": [
+        "3T"
+      ]
+    },
+    "charm": {
+      "eevee": [
+        "3E"
+      ]
+    },
+    "confuseray": {
+      "umbreon": [
+        "3L30"
+      ]
+    },
+    "curse": {
+      "eevee": [
+        "3E"
+      ]
+    },
+    "cut": {
+      "umbreon": [
+        "3M"
+      ]
+    },
+    "dig": {
+      "umbreon": [
+        "3M"
+      ],
+      "eevee": [
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "umbreon": [
+        "3T"
+      ],
+      "eevee": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "umbreon": [
+        "3M"
+      ],
+      "eevee": [
+        "3M"
+      ]
+    },
+    "dreameater": {
+      "umbreon": [
+        "3T"
+      ]
+    },
+    "endure": {
+      "umbreon": [
+        "3T"
+      ],
+      "eevee": [
+        "3E",
+        "3T"
+      ]
+    },
+    "facade": {
+      "umbreon": [
+        "3M"
+      ],
+      "eevee": [
+        "3M"
+      ]
+    },
+    "feintattack": {
+      "umbreon": [
+        "3L36",
+        "3S0"
+      ]
+    },
+    "flail": {
+      "eevee": [
+        "3E"
+      ]
+    },
+    "flash": {
+      "umbreon": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "umbreon": [
+        "3M"
+      ],
+      "eevee": [
+        "3M"
+      ]
+    },
+    "growl": {
+      "eevee": [
+        "3L16"
+      ]
+    },
+    "helpinghand": {
+      "umbreon": [
+        "3L1"
+      ],
+      "eevee": [
+        "3L1"
+      ]
+    },
+    "hiddenpower": {
+      "umbreon": [
+        "3M"
+      ],
+      "eevee": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "umbreon": [
+        "3M"
+      ]
+    },
+    "irontail": {
+      "umbreon": [
+        "3M"
+      ],
+      "eevee": [
+        "3M"
+      ]
+    },
+    "meanlook": {
+      "umbreon": [
+        "3L42",
+        "3S0"
+      ]
+    },
+    "mimic": {
+      "umbreon": [
+        "3T"
+      ],
+      "eevee": [
+        "3T"
+      ]
+    },
+    "moonlight": {
+      "umbreon": [
+        "3L52",
+        "3S0"
+      ]
+    },
+    "mudslap": {
+      "umbreon": [
+        "3T"
+      ],
+      "eevee": [
+        "3T"
+      ]
+    },
+    "nightmare": {
+      "umbreon": [
+        "3T"
+      ]
+    },
+    "protect": {
+      "umbreon": [
+        "3M"
+      ],
+      "eevee": [
+        "3M"
+      ]
+    },
+    "psychic": {
+      "umbreon": [
+        "3M"
+      ]
+    },
+    "psychup": {
+      "umbreon": [
+        "3T"
+      ]
+    },
+    "pursuit": {
+      "umbreon": [
+        "3L16"
+      ]
+    },
+    "quickattack": {
+      "umbreon": [
+        "3L23"
+      ],
+      "eevee": [
+        "3L23"
+      ]
+    },
+    "raindance": {
+      "umbreon": [
+        "3M"
+      ],
+      "eevee": [
+        "3M"
+      ]
+    },
+    "rest": {
+      "umbreon": [
+        "3M"
+      ],
+      "eevee": [
+        "3M"
+      ]
+    },
+    "return": {
+      "umbreon": [
+        "3M"
+      ],
+      "eevee": [
+        "3M"
+      ]
+    },
+    "sandattack": {
+      "umbreon": [
+        "3L8"
+      ],
+      "eevee": [
+        "3L8"
+      ]
+    },
+    "screech": {
+      "umbreon": [
+        "3L47",
+        "3S0"
+      ]
+    },
+    "secretpower": {
+      "umbreon": [
+        "3M"
+      ],
+      "eevee": [
+        "3M"
+      ]
+    },
+    "shadowball": {
+      "umbreon": [
+        "3M"
+      ],
+      "eevee": [
+        "3M"
+      ]
+    },
+    "sleeptalk": {
+      "umbreon": [
+        "3T"
+      ],
+      "eevee": [
+        "3T"
+      ]
+    },
+    "snatch": {
+      "umbreon": [
+        "3M"
+      ]
+    },
+    "snore": {
+      "umbreon": [
+        "3T"
+      ],
+      "eevee": [
+        "3T"
+      ]
+    },
+    "substitute": {
+      "umbreon": [
+        "3T"
+      ],
+      "eevee": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "umbreon": [
+        "3M"
+      ],
+      "eevee": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "umbreon": [
+        "3T"
+      ],
+      "eevee": [
+        "3T"
+      ]
+    },
+    "swift": {
+      "umbreon": [
+        "3T"
+      ],
+      "eevee": [
+        "3T"
+      ]
+    },
+    "tackle": {
+      "umbreon": [
+        "3L1"
+      ],
+      "eevee": [
+        "3L1"
+      ]
+    },
+    "tailwhip": {
+      "umbreon": [
+        "3L1"
+      ],
+      "eevee": [
+        "3L1"
+      ]
+    },
+    "takedown": {
+      "eevee": [
+        "3L42"
+      ]
+    },
+    "taunt": {
+      "umbreon": [
+        "3M"
+      ]
+    },
+    "tickle": {
+      "eevee": [
+        "3E"
+      ]
+    },
+    "torment": {
+      "umbreon": [
+        "3M"
+      ]
+    },
+    "toxic": {
+      "umbreon": [
+        "3M"
+      ],
+      "eevee": [
+        "3M"
+      ]
+    },
+    "wish": {
+      "eevee": [
+        "3E"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "batonpass",
+    "bodyslam",
+    "charm",
+    "curse",
+    "doubleedge",
+    "endure",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "meanlook",
+    "protect",
+    "psychic",
+    "psychup",
+    "pursuit",
+    "raindance",
+    "rest",
+    "return",
+    "screech",
+    "shadowball",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "taunt",
+    "tickle",
+    "torment",
+    "toxic",
+    "wish"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.01848,
+    "rawCount": 10574,
+    "weightedCount": 96.44,
+    "moves": {
+      "wish": 0.8291,
+      "protect": 0.8234,
+      "pursuit": 0.7849,
+      "batonpass": 0.5207,
+      "tickle": 0.3926,
+      "charm": 0.3849,
+      "rest": 0.1491,
+      "toxic": 0.0519,
+      "curse": 0.0225,
+      "sandattack": 0.014,
+      "taunt": 0.0085,
+      "meanlook": 0.0064,
+      "moonlight": 0.0035,
+      "substitute": 0.0031,
+      "confuseray": 0.0022
+    },
+    "abilities": {
+      "synchronize": 1.0
+    },
+    "items": {
+      "leftovers": 0.9999
+    },
+    "spreads": [
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 100,
+          "spa": 96,
+          "spd": 60,
+          "spe": 0
+        },
+        "share": 0.2016
+      },
+      {
+        "nature": "Sassy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 240,
+          "spa": 0,
+          "spd": 16,
+          "spe": 0
+        },
+        "share": 0.1767
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 196,
+          "spd": 52,
+          "spe": 8
+        },
+        "share": 0.1463
+      },
+      {
+        "nature": "Sassy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 72,
+          "spa": 168,
+          "spd": 16,
+          "spe": 0
+        },
+        "share": 0.1131
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 20,
+          "spa": 180,
+          "spd": 56,
+          "spe": 0
+        },
+        "share": 0.0758
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 72,
+          "spa": 168,
+          "spd": 16,
+          "spe": 0
+        },
+        "share": 0.0477
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 96,
+          "spa": 120,
+          "spd": 40,
+          "spe": 0
+        },
+        "share": 0.0464
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 136,
+          "spa": 60,
+          "spd": 60,
+          "spe": 0
+        },
+        "share": 0.0378
+      },
+      {
+        "nature": "Sassy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 56,
+          "spd": 200,
+          "spe": 0
+        },
+        "share": 0.0278
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 240,
+          "spa": 0,
+          "spd": 16,
+          "spe": 0
+        },
+        "share": 0.022
+      }
+    ],
+    "teammates": {
+      "blissey": 0.5568,
+      "skarmory": 0.4868,
+      "forretress": 0.4751,
+      "swampert": 0.382,
+      "dugtrio": 0.3042,
+      "salamence": 0.2634,
+      "magneton": 0.2496,
+      "steelix": 0.2355,
+      "suicune": 0.2154,
+      "claydol": 0.207,
+      "starmie": 0.2005,
+      "dragonite": 0.1778,
+      "celebi": 0.1246,
+      "marowak": 0.1165,
+      "gengar": 0.1023
+    }
+  }
+}

@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Raw upstream downloads (re-created by scripts/fetch_raw.py).
+# The manifest and the small gen 3 mechanics-mod sources are kept for reference.
+data/raw/*
+!data/raw/MANIFEST.json
+!data/raw/showdown/
+data/raw/showdown/*
+!data/raw/showdown/data/
+data/raw/showdown/data/*
+!data/raw/showdown/data/mods/
+data/raw/showdown/data/mods/*
+!data/raw/showdown/data/mods/gen3/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,40 @@
+{
+  "id": "hiddenpowerbug",
+  "name": "Hidden Power Bug",
+  "num": 237,
+  "gen": 2,
+  "type": "Bug",
+  "category": "Physical",
+  "categoryModern": "Special",
+  "basePower": 70,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "mirror": 1,
+    "protect": 1
+  },
+  "placeholderFor": "Hidden Power",
+  "handlers": [],
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.02325,
+    "speciesUsing": [
+      "aerodactyl",
+      "armaldo",
+      "breloom",
+      "dugtrio",
+      "flygon",
+      "forretress",
+      "hariyama",
+      "machamp",
+      "marowak",
+      "medicham",
+      "regirock",
+      "scizor",
+      "tyranitar"
+    ]
+  }
+}

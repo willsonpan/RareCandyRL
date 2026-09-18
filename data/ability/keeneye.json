@@ -1,0 +1,34 @@
+{
+  "id": "keeneye",
+  "name": "Keen Eye",
+  "num": 51,
+  "rating": 0.5,
+  "flags": {
+    "breakable": 1
+  },
+  "handlers": [
+    "onTryBoost"
+  ],
+  "desc": "Prevents other Pokemon from lowering this Pokemon's accuracy stat stage.",
+  "shortDesc": "Prevents other Pokemon from lowering this Pokemon's accuracy stat stage.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "species": [
+    "farfetchd",
+    "fearow",
+    "furret",
+    "hitmonchan",
+    "hoothoot",
+    "noctowl",
+    "pelipper",
+    "pidgeot",
+    "pidgeotto",
+    "pidgey",
+    "sableye",
+    "sentret",
+    "skarmory",
+    "sneasel",
+    "spearow",
+    "wingull"
+  ]
+}

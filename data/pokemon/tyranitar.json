@@ -1,0 +1,850 @@
+{
+  "id": "tyranitar",
+  "name": "Tyranitar",
+  "num": 248,
+  "gen": 2,
+  "types": [
+    "Rock",
+    "Dark"
+  ],
+  "baseStats": {
+    "hp": 100,
+    "atk": 134,
+    "def": 110,
+    "spa": 95,
+    "spd": 100,
+    "spe": 61
+  },
+  "abilities": [
+    "sandstream"
+  ],
+  "heightm": 2,
+  "weightkg": 202,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "pupitar",
+  "evos": [],
+  "evoLevel": 55,
+  "tierGen3": "OU",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "aerialace": {
+      "tyranitar": [
+        "3M"
+      ]
+    },
+    "ancientpower": {
+      "larvitar": [
+        "3E"
+      ]
+    },
+    "attract": {
+      "tyranitar": [
+        "3M"
+      ],
+      "pupitar": [
+        "3M"
+      ],
+      "larvitar": [
+        "3M"
+      ]
+    },
+    "bite": {
+      "tyranitar": [
+        "3L1"
+      ],
+      "pupitar": [
+        "3L1"
+      ],
+      "larvitar": [
+        "3L1",
+        "3S0"
+      ]
+    },
+    "blizzard": {
+      "tyranitar": [
+        "3M"
+      ]
+    },
+    "bodyslam": {
+      "tyranitar": [
+        "3T"
+      ],
+      "pupitar": [
+        "3T"
+      ],
+      "larvitar": [
+        "3T"
+      ]
+    },
+    "brickbreak": {
+      "tyranitar": [
+        "3M"
+      ],
+      "pupitar": [
+        "3M"
+      ],
+      "larvitar": [
+        "3M"
+      ]
+    },
+    "counter": {
+      "tyranitar": [
+        "3T"
+      ]
+    },
+    "crunch": {
+      "tyranitar": [
+        "3L47",
+        "3S0"
+      ],
+      "pupitar": [
+        "3L47"
+      ],
+      "larvitar": [
+        "3L43"
+      ]
+    },
+    "curse": {
+      "larvitar": [
+        "3E"
+      ]
+    },
+    "cut": {
+      "tyranitar": [
+        "3M"
+      ]
+    },
+    "dig": {
+      "tyranitar": [
+        "3M"
+      ],
+      "pupitar": [
+        "3M"
+      ],
+      "larvitar": [
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "tyranitar": [
+        "3T"
+      ],
+      "pupitar": [
+        "3T"
+      ],
+      "larvitar": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "tyranitar": [
+        "3M"
+      ],
+      "pupitar": [
+        "3M"
+      ],
+      "larvitar": [
+        "3M"
+      ]
+    },
+    "dragonclaw": {
+      "tyranitar": [
+        "3M"
+      ]
+    },
+    "dragondance": {
+      "larvitar": [
+        "3E",
+        "3S0"
+      ]
+    },
+    "dynamicpunch": {
+      "tyranitar": [
+        "3T"
+      ]
+    },
+    "earthquake": {
+      "tyranitar": [
+        "3L61",
+        "3M",
+        "3S0"
+      ],
+      "pupitar": [
+        "3L56",
+        "3M"
+      ],
+      "larvitar": [
+        "3L50",
+        "3M"
+      ]
+    },
+    "endure": {
+      "tyranitar": [
+        "3T"
+      ],
+      "pupitar": [
+        "3T"
+      ],
+      "larvitar": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "tyranitar": [
+        "3M"
+      ],
+      "pupitar": [
+        "3M"
+      ],
+      "larvitar": [
+        "3M"
+      ]
+    },
+    "fireblast": {
+      "tyranitar": [
+        "3M"
+      ]
+    },
+    "firepunch": {
+      "tyranitar": [
+        "3T"
+      ]
+    },
+    "flamethrower": {
+      "tyranitar": [
+        "3M"
+      ]
+    },
+    "focusenergy": {
+      "larvitar": [
+        "3E"
+      ]
+    },
+    "focuspunch": {
+      "tyranitar": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "tyranitar": [
+        "3M"
+      ],
+      "pupitar": [
+        "3M"
+      ],
+      "larvitar": [
+        "3M"
+      ]
+    },
+    "furycutter": {
+      "tyranitar": [
+        "3T"
+      ]
+    },
+    "hiddenpower": {
+      "tyranitar": [
+        "3M"
+      ],
+      "pupitar": [
+        "3M"
+      ],
+      "larvitar": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "tyranitar": [
+        "3L75",
+        "3M"
+      ],
+      "pupitar": [
+        "3L65",
+        "3M"
+      ],
+      "larvitar": [
+        "3L57",
+        "3M"
+      ]
+    },
+    "icebeam": {
+      "tyranitar": [
+        "3M"
+      ]
+    },
+    "irontail": {
+      "tyranitar": [
+        "3M"
+      ]
+    },
+    "leer": {
+      "tyranitar": [
+        "3L1"
+      ],
+      "pupitar": [
+        "3L1"
+      ],
+      "larvitar": [
+        "3L1"
+      ]
+    },
+    "megakick": {
+      "tyranitar": [
+        "3T"
+      ]
+    },
+    "megapunch": {
+      "tyranitar": [
+        "3T"
+      ]
+    },
+    "mimic": {
+      "tyranitar": [
+        "3T"
+      ],
+      "pupitar": [
+        "3T"
+      ],
+      "larvitar": [
+        "3T"
+      ]
+    },
+    "mudslap": {
+      "tyranitar": [
+        "3T"
+      ],
+      "pupitar": [
+        "3T"
+      ],
+      "larvitar": [
+        "3T"
+      ]
+    },
+    "nightmare": {
+      "tyranitar": [
+        "3T"
+      ]
+    },
+    "outrage": {
+      "larvitar": [
+        "3E",
+        "3S0"
+      ]
+    },
+    "protect": {
+      "tyranitar": [
+        "3M"
+      ],
+      "pupitar": [
+        "3M"
+      ],
+      "larvitar": [
+        "3M"
+      ]
+    },
+    "pursuit": {
+      "larvitar": [
+        "3E"
+      ]
+    },
+    "raindance": {
+      "tyranitar": [
+        "3M"
+      ],
+      "pupitar": [
+        "3M"
+      ],
+      "larvitar": [
+        "3M"
+      ]
+    },
+    "rest": {
+      "tyranitar": [
+        "3M"
+      ],
+      "pupitar": [
+        "3M"
+      ],
+      "larvitar": [
+        "3M"
+      ]
+    },
+    "return": {
+      "tyranitar": [
+        "3M"
+      ],
+      "pupitar": [
+        "3M"
+      ],
+      "larvitar": [
+        "3M"
+      ]
+    },
+    "roar": {
+      "tyranitar": [
+        "3M"
+      ]
+    },
+    "rockslide": {
+      "tyranitar": [
+        "3L22",
+        "3T"
+      ],
+      "pupitar": [
+        "3L22",
+        "3T"
+      ],
+      "larvitar": [
+        "3L22",
+        "3T"
+      ]
+    },
+    "rocksmash": {
+      "tyranitar": [
+        "3M"
+      ],
+      "pupitar": [
+        "3M"
+      ],
+      "larvitar": [
+        "3M"
+      ]
+    },
+    "rocktomb": {
+      "tyranitar": [
+        "3M"
+      ]
+    },
+    "sandstorm": {
+      "tyranitar": [
+        "3L1",
+        "3M"
+      ],
+      "pupitar": [
+        "3L1",
+        "3M"
+      ],
+      "larvitar": [
+        "3L8",
+        "3M",
+        "3S0"
+      ]
+    },
+    "scaryface": {
+      "tyranitar": [
+        "3L38",
+        "3S0"
+      ],
+      "pupitar": [
+        "3L38"
+      ],
+      "larvitar": [
+        "3L36"
+      ]
+    },
+    "screech": {
+      "tyranitar": [
+        "3L1"
+      ],
+      "pupitar": [
+        "3L1"
+      ],
+      "larvitar": [
+        "3L15"
+      ]
+    },
+    "secretpower": {
+      "tyranitar": [
+        "3M"
+      ],
+      "pupitar": [
+        "3M"
+      ],
+      "larvitar": [
+        "3M"
+      ]
+    },
+    "seismictoss": {
+      "tyranitar": [
+        "3T"
+      ]
+    },
+    "shockwave": {
+      "tyranitar": [
+        "3M"
+      ]
+    },
+    "sleeptalk": {
+      "tyranitar": [
+        "3T"
+      ],
+      "pupitar": [
+        "3T"
+      ],
+      "larvitar": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "tyranitar": [
+        "3T"
+      ],
+      "pupitar": [
+        "3T"
+      ],
+      "larvitar": [
+        "3T"
+      ]
+    },
+    "stomp": {
+      "larvitar": [
+        "3E"
+      ]
+    },
+    "strength": {
+      "tyranitar": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "tyranitar": [
+        "3T"
+      ],
+      "pupitar": [
+        "3T"
+      ],
+      "larvitar": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "tyranitar": [
+        "3M"
+      ],
+      "pupitar": [
+        "3M"
+      ],
+      "larvitar": [
+        "3M"
+      ]
+    },
+    "surf": {
+      "tyranitar": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "tyranitar": [
+        "3T"
+      ],
+      "pupitar": [
+        "3T"
+      ],
+      "larvitar": [
+        "3T"
+      ]
+    },
+    "taunt": {
+      "tyranitar": [
+        "3M"
+      ],
+      "pupitar": [
+        "3M"
+      ],
+      "larvitar": [
+        "3M"
+      ]
+    },
+    "thrash": {
+      "tyranitar": [
+        "3L29",
+        "3S0"
+      ],
+      "pupitar": [
+        "3L29"
+      ],
+      "larvitar": [
+        "3L29"
+      ]
+    },
+    "thunder": {
+      "tyranitar": [
+        "3M"
+      ]
+    },
+    "thunderbolt": {
+      "tyranitar": [
+        "3M"
+      ]
+    },
+    "thunderwave": {
+      "tyranitar": [
+        "3T"
+      ]
+    },
+    "torment": {
+      "tyranitar": [
+        "3M"
+      ],
+      "pupitar": [
+        "3M"
+      ],
+      "larvitar": [
+        "3M"
+      ]
+    },
+    "toxic": {
+      "tyranitar": [
+        "3M"
+      ],
+      "pupitar": [
+        "3M"
+      ],
+      "larvitar": [
+        "3M"
+      ]
+    },
+    "waterpulse": {
+      "tyranitar": [
+        "3M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "aerialace",
+    "ancientpower",
+    "bodyslam",
+    "brickbreak",
+    "counter",
+    "crunch",
+    "curse",
+    "doubleedge",
+    "dragonclaw",
+    "dragondance",
+    "earthquake",
+    "endure",
+    "fireblast",
+    "firepunch",
+    "flamethrower",
+    "focuspunch",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "icebeam",
+    "protect",
+    "pursuit",
+    "raindance",
+    "rest",
+    "return",
+    "roar",
+    "rockslide",
+    "screech",
+    "seismictoss",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "surf",
+    "taunt",
+    "thunder",
+    "thunderbolt",
+    "thunderwave",
+    "torment",
+    "toxic"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.63671,
+    "rawCount": 209589,
+    "weightedCount": 3330.65,
+    "moves": {
+      "rockslide": 0.6152,
+      "earthquake": 0.5791,
+      "crunch": 0.4415,
+      "focuspunch": 0.3593,
+      "dragondance": 0.3098,
+      "pursuit": 0.2813,
+      "hiddenpowerbug": 0.2388,
+      "fireblast": 0.2012,
+      "brickbreak": 0.2,
+      "hiddenpowergrass": 0.1796,
+      "doubleedge": 0.1477,
+      "icebeam": 0.1169,
+      "flamethrower": 0.1063,
+      "substitute": 0.0835,
+      "roar": 0.0378,
+      "taunt": 0.0246,
+      "thunder": 0.0219,
+      "counter": 0.021,
+      "thunderbolt": 0.013,
+      "hiddenpowerghost": 0.0059,
+      "toxic": 0.0044,
+      "ancientpower": 0.0035,
+      "thunderwave": 0.003,
+      "raindance": 0.0019
+    },
+    "abilities": {
+      "sandstream": 1.0
+    },
+    "items": {
+      "leftovers": 0.6877,
+      "lumberry": 0.1579,
+      "blackglasses": 0.062,
+      "choiceband": 0.0354,
+      "blackbelt": 0.0314,
+      "hardstone": 0.0103,
+      "softsand": 0.0088
+    },
+    "spreads": [
+      {
+        "nature": "Lonely",
+        "evs": {
+          "hp": 184,
+          "atk": 100,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 224
+        },
+        "share": 0.0753
+      },
+      {
+        "nature": "Relaxed",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 56,
+          "spa": 204,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0694
+      },
+      {
+        "nature": "Quiet",
+        "evs": {
+          "hp": 224,
+          "atk": 0,
+          "def": 0,
+          "spa": 236,
+          "spd": 0,
+          "spe": 48
+        },
+        "share": 0.0535
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0517
+      },
+      {
+        "nature": "Mild",
+        "evs": {
+          "hp": 184,
+          "atk": 0,
+          "def": 0,
+          "spa": 100,
+          "spd": 0,
+          "spe": 224
+        },
+        "share": 0.0392
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 252,
+          "atk": 244,
+          "def": 8,
+          "spa": 0,
+          "spd": 4,
+          "spe": 0
+        },
+        "share": 0.031
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0275
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 4,
+          "spe": 252
+        },
+        "share": 0.0255
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 88,
+          "spe": 168
+        },
+        "share": 0.0244
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 184,
+          "atk": 104,
+          "def": 28,
+          "spa": 0,
+          "spd": 0,
+          "spe": 192
+        },
+        "share": 0.0222
+      }
+    ],
+    "teammates": {
+      "swampert": 0.6656,
+      "skarmory": 0.4225,
+      "salamence": 0.3559,
+      "forretress": 0.3255,
+      "aerodactyl": 0.2682,
+      "gengar": 0.2674,
+      "registeel": 0.2429,
+      "metagross": 0.2428,
+      "blissey": 0.2425,
+      "celebi": 0.2165,
+      "starmie": 0.2043,
+      "zapdos": 0.1997,
+      "jirachi": 0.1958,
+      "magneton": 0.111,
+      "jolteon": 0.0927
+    }
+  }
+}

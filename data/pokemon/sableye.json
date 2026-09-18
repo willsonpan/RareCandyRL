@@ -1,0 +1,578 @@
+{
+  "id": "sableye",
+  "name": "Sableye",
+  "num": 302,
+  "gen": 3,
+  "types": [
+    "Dark",
+    "Ghost"
+  ],
+  "baseStats": {
+    "hp": 50,
+    "atk": 75,
+    "def": 75,
+    "spa": 65,
+    "spd": 65,
+    "spe": 50
+  },
+  "abilities": [
+    "keeneye"
+  ],
+  "heightm": 0.5,
+  "weightkg": 11,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": null,
+  "evos": [],
+  "tierGen3": "NU",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "aerialace": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "astonish": {
+      "sableye": [
+        "3L13"
+      ]
+    },
+    "attract": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "bodyslam": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "brickbreak": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "calmmind": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "confuseray": {
+      "sableye": [
+        "3L37"
+      ]
+    },
+    "counter": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "cut": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "detect": {
+      "sableye": [
+        "3L25"
+      ]
+    },
+    "dig": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "dreameater": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "dynamicpunch": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "endure": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "fakeout": {
+      "sableye": [
+        "3L21"
+      ]
+    },
+    "feintattack": {
+      "sableye": [
+        "3L29",
+        "3S1"
+      ]
+    },
+    "firepunch": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "flash": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "focuspunch": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "foresight": {
+      "sableye": [
+        "3L5",
+        "3S0"
+      ]
+    },
+    "frustration": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "furycutter": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "furyswipes": {
+      "sableye": [
+        "3L17"
+      ]
+    },
+    "helpinghand": {
+      "sableye": [
+        "3S1"
+      ]
+    },
+    "hiddenpower": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "icepunch": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "knockoff": {
+      "sableye": [
+        "3L33"
+      ]
+    },
+    "leer": {
+      "sableye": [
+        "3L1",
+        "3S0"
+      ]
+    },
+    "meanlook": {
+      "sableye": [
+        "3L45"
+      ]
+    },
+    "megakick": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "megapunch": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "metronome": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "mimic": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "moonlight": {
+      "sableye": [
+        "3E"
+      ]
+    },
+    "mudslap": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "nightmare": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "nightshade": {
+      "sableye": [
+        "3L9",
+        "3S0"
+      ]
+    },
+    "protect": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "psychic": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "psychup": {
+      "sableye": [
+        "3E",
+        "3T"
+      ]
+    },
+    "raindance": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "recover": {
+      "sableye": [
+        "3E",
+        "3S1"
+      ]
+    },
+    "rest": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "return": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "rocksmash": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "rocktomb": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "scratch": {
+      "sableye": [
+        "3L1",
+        "3S0"
+      ]
+    },
+    "secretpower": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "seismictoss": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "shadowball": {
+      "sableye": [
+        "3L41",
+        "3M",
+        "3S1"
+      ]
+    },
+    "shockwave": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "sleeptalk": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "snatch": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "snore": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "substitute": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "taunt": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "thief": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "thunderpunch": {
+      "sableye": [
+        "3T"
+      ]
+    },
+    "torment": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "toxic": {
+      "sableye": [
+        "3M"
+      ]
+    },
+    "waterpulse": {
+      "sableye": [
+        "3M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "aerialace",
+    "bodyslam",
+    "brickbreak",
+    "calmmind",
+    "counter",
+    "doubleedge",
+    "endure",
+    "fakeout",
+    "firepunch",
+    "focuspunch",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "icepunch",
+    "knockoff",
+    "meanlook",
+    "nightshade",
+    "protect",
+    "psychic",
+    "psychup",
+    "raindance",
+    "recover",
+    "rest",
+    "return",
+    "seismictoss",
+    "shadowball",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "taunt",
+    "thief",
+    "thunderpunch",
+    "torment",
+    "toxic"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.01041,
+    "rawCount": 2432,
+    "weightedCount": 53.82,
+    "moves": {
+      "knockoff": 1.0,
+      "recover": 0.9999,
+      "psychup": 0.9767,
+      "seismictoss": 0.9721,
+      "toxic": 0.0233,
+      "shadowball": 0.0173,
+      "hiddenpowerfighting": 0.0099
+    },
+    "abilities": {
+      "keeneye": 1.0
+    },
+    "items": {
+      "leftovers": 1.0
+    },
+    "spreads": [
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 252,
+          "spa": 0,
+          "spd": 8,
+          "spe": 0
+        },
+        "share": 0.7802
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 0,
+          "spd": 4,
+          "spe": 0
+        },
+        "share": 0.1559
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 0,
+          "spd": 0,
+          "spe": 4
+        },
+        "share": 0.031
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 4,
+          "def": 252,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0173
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 0,
+          "spd": 4,
+          "spe": 0
+        },
+        "share": 0.0099
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 240,
+          "spa": 0,
+          "spd": 0,
+          "spe": 16
+        },
+        "share": 0.0049
+      },
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 60,
+          "spe": 168
+        },
+        "share": 0.0007
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 4,
+          "spe": 0
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 128,
+          "spa": 0,
+          "spd": 128,
+          "spe": 0
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 176,
+          "spa": 0,
+          "spd": 80,
+          "spe": 0
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "blissey": 0.9985,
+      "skarmory": 0.9353,
+      "starmie": 0.8642,
+      "swampert": 0.788,
+      "zapdos": 0.788,
+      "suicune": 0.0988,
+      "claydol": 0.0969,
+      "jirachi": 0.0791,
+      "flygon": 0.0791,
+      "salamence": 0.0739,
+      "forretress": 0.0658,
+      "donphan": 0.0307,
+      "dugtrio": 0.0224,
+      "milotic": 0.0203,
+      "aerodactyl": 0.0189
+    }
+  }
+}

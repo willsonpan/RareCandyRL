@@ -1,0 +1,36 @@
+{
+  "id": "sturdy",
+  "name": "Sturdy",
+  "num": 5,
+  "rating": 0,
+  "flags": {
+    "breakable": 1
+  },
+  "onDamagePriority": -30,
+  "handlers": [
+    "onTryHit"
+  ],
+  "desc": "OHKO moves fail when used against this Pokemon.",
+  "shortDesc": "OHKO moves fail when used against this Pokemon.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "species": [
+    "aggron",
+    "aron",
+    "donphan",
+    "forretress",
+    "geodude",
+    "golem",
+    "graveler",
+    "lairon",
+    "magnemite",
+    "magneton",
+    "nosepass",
+    "onix",
+    "pineco",
+    "shuckle",
+    "skarmory",
+    "steelix",
+    "sudowoodo"
+  ]
+}

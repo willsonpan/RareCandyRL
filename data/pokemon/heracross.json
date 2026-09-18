@@ -1,0 +1,481 @@
+{
+  "id": "heracross",
+  "name": "Heracross",
+  "num": 214,
+  "gen": 2,
+  "types": [
+    "Bug",
+    "Fighting"
+  ],
+  "baseStats": {
+    "hp": 80,
+    "atk": 125,
+    "def": 75,
+    "spa": 40,
+    "spd": 95,
+    "spe": 85
+  },
+  "abilities": [
+    "swarm",
+    "guts"
+  ],
+  "heightm": 1.5,
+  "weightkg": 54,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": null,
+  "evos": [],
+  "tierGen3": "OU",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "attract": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "bide": {
+      "heracross": [
+        "3E"
+      ]
+    },
+    "bodyslam": {
+      "heracross": [
+        "3T"
+      ]
+    },
+    "brickbreak": {
+      "heracross": [
+        "3L23",
+        "3M"
+      ]
+    },
+    "bulkup": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "counter": {
+      "heracross": [
+        "3L30",
+        "3T"
+      ]
+    },
+    "cut": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "dig": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "heracross": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "earthquake": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "endure": {
+      "heracross": [
+        "3L11",
+        "3T"
+      ]
+    },
+    "facade": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "falseswipe": {
+      "heracross": [
+        "3E"
+      ]
+    },
+    "flail": {
+      "heracross": [
+        "3E"
+      ]
+    },
+    "focuspunch": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "furyattack": {
+      "heracross": [
+        "3L17"
+      ]
+    },
+    "furycutter": {
+      "heracross": [
+        "3T"
+      ]
+    },
+    "harden": {
+      "heracross": [
+        "3E"
+      ]
+    },
+    "hiddenpower": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "hornattack": {
+      "heracross": [
+        "3L6"
+      ]
+    },
+    "hyperbeam": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "leer": {
+      "heracross": [
+        "3L1"
+      ]
+    },
+    "megahorn": {
+      "heracross": [
+        "3L53"
+      ]
+    },
+    "mimic": {
+      "heracross": [
+        "3T"
+      ]
+    },
+    "protect": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "raindance": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "rest": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "return": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "reversal": {
+      "heracross": [
+        "3L45"
+      ]
+    },
+    "rockslide": {
+      "heracross": [
+        "3T"
+      ]
+    },
+    "rocksmash": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "rocktomb": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "secretpower": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "seismictoss": {
+      "heracross": [
+        "3T"
+      ]
+    },
+    "sleeptalk": {
+      "heracross": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "heracross": [
+        "3T"
+      ]
+    },
+    "strength": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "heracross": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "heracross": [
+        "3T"
+      ]
+    },
+    "swordsdance": {
+      "heracross": [
+        "3T"
+      ]
+    },
+    "tackle": {
+      "heracross": [
+        "3L1"
+      ]
+    },
+    "takedown": {
+      "heracross": [
+        "3L37"
+      ]
+    },
+    "thief": {
+      "heracross": [
+        "3M"
+      ]
+    },
+    "toxic": {
+      "heracross": [
+        "3M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "brickbreak",
+    "bulkup",
+    "counter",
+    "doubleedge",
+    "earthquake",
+    "endure",
+    "focuspunch",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "megahorn",
+    "protect",
+    "raindance",
+    "rest",
+    "return",
+    "reversal",
+    "rockslide",
+    "seismictoss",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "swordsdance",
+    "thief",
+    "toxic"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.06553,
+    "rawCount": 39561,
+    "weightedCount": 342.16,
+    "moves": {
+      "megahorn": 0.9883,
+      "rockslide": 0.6083,
+      "swordsdance": 0.6024,
+      "brickbreak": 0.4018,
+      "focuspunch": 0.3911,
+      "reversal": 0.3518,
+      "endure": 0.3455,
+      "substitute": 0.2446,
+      "hiddenpowerghost": 0.0306,
+      "sleeptalk": 0.0099,
+      "hiddenpowerbug": 0.0088,
+      "thief": 0.0072,
+      "raindance": 0.0037,
+      "earthquake": 0.0021,
+      "bulkup": 0.0014
+    },
+    "abilities": {
+      "guts": 0.6623,
+      "swarm": 0.3377
+    },
+    "items": {
+      "salacberry": 0.5428,
+      "choiceband": 0.2676,
+      "leftovers": 0.1817
+    },
+    "spreads": [
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.4327
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 4,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.1169
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 4,
+          "spe": 252
+        },
+        "share": 0.0971
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0684
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 4,
+          "spe": 252
+        },
+        "share": 0.0581
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 192,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 64
+        },
+        "share": 0.0484
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 76,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 180
+        },
+        "share": 0.0397
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0275
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 44,
+          "spe": 208
+        },
+        "share": 0.0259
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 56,
+          "atk": 248,
+          "def": 28,
+          "spa": 0,
+          "spd": 0,
+          "spe": 176
+        },
+        "share": 0.0201
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.5081,
+      "metagross": 0.4503,
+      "salamence": 0.4343,
+      "magneton": 0.4005,
+      "dugtrio": 0.3078,
+      "tyranitar": 0.2722,
+      "kingdra": 0.2511,
+      "jynx": 0.2155,
+      "suicune": 0.2106,
+      "swampert": 0.205,
+      "gyarados": 0.1542,
+      "jirachi": 0.1532,
+      "gardevoir": 0.1394,
+      "zapdos": 0.1234,
+      "starmie": 0.1212
+    }
+  }
+}

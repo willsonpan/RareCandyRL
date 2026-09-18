@@ -1,0 +1,940 @@
+{
+  "id": "slaking",
+  "name": "Slaking",
+  "num": 289,
+  "gen": 3,
+  "types": [
+    "Normal"
+  ],
+  "baseStats": {
+    "hp": 150,
+    "atk": 160,
+    "def": 100,
+    "spa": 95,
+    "spd": 65,
+    "spe": 100
+  },
+  "abilities": [
+    "truant"
+  ],
+  "heightm": 2,
+  "weightkg": 130.5,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "vigoroth",
+  "evos": [],
+  "evoLevel": 36,
+  "tierGen3": "UUBL",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "aerialace": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "amnesia": {
+      "slaking": [
+        "3L25"
+      ],
+      "slakoth": [
+        "3L25"
+      ]
+    },
+    "attract": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "blizzard": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "bodyslam": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3E",
+        "3T"
+      ]
+    },
+    "brickbreak": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "bulkup": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "counter": {
+      "slaking": [
+        "3L37",
+        "3T"
+      ],
+      "vigoroth": [
+        "3L37",
+        "3T"
+      ],
+      "slakoth": [
+        "3L37",
+        "3T"
+      ]
+    },
+    "covet": {
+      "slaking": [
+        "3L31"
+      ],
+      "slakoth": [
+        "3L31"
+      ]
+    },
+    "crushclaw": {
+      "slakoth": [
+        "3E"
+      ]
+    },
+    "curse": {
+      "slakoth": [
+        "3E"
+      ]
+    },
+    "cut": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "dynamicpunch": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3T"
+      ]
+    },
+    "earthquake": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ]
+    },
+    "encore": {
+      "slaking": [
+        "3L1"
+      ],
+      "vigoroth": [
+        "3L1"
+      ],
+      "slakoth": [
+        "3L7"
+      ]
+    },
+    "endure": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3L25",
+        "3T"
+      ],
+      "slakoth": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "feintattack": {
+      "slaking": [
+        "3L19"
+      ],
+      "slakoth": [
+        "3L19"
+      ]
+    },
+    "fireblast": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "firepunch": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3T"
+      ]
+    },
+    "flail": {
+      "slaking": [
+        "3L43"
+      ],
+      "slakoth": [
+        "3L43"
+      ]
+    },
+    "flamethrower": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "focusenergy": {
+      "vigoroth": [
+        "3L1"
+      ]
+    },
+    "focuspunch": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3L43",
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "furycutter": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3T"
+      ]
+    },
+    "furyswipes": {
+      "vigoroth": [
+        "3L19"
+      ]
+    },
+    "hiddenpower": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "slaking": [
+        "3M"
+      ]
+    },
+    "icebeam": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "icepunch": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3T"
+      ]
+    },
+    "icywind": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3T"
+      ]
+    },
+    "megakick": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3T"
+      ]
+    },
+    "megapunch": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3T"
+      ]
+    },
+    "mimic": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3T"
+      ]
+    },
+    "mudslap": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3T"
+      ]
+    },
+    "protect": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "pursuit": {
+      "slakoth": [
+        "3E"
+      ]
+    },
+    "raindance": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "rest": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "return": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "reversal": {
+      "vigoroth": [
+        "3L49"
+      ]
+    },
+    "roar": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ]
+    },
+    "rockslide": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3T"
+      ]
+    },
+    "rocksmash": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "scratch": {
+      "slaking": [
+        "3L1"
+      ],
+      "vigoroth": [
+        "3L1"
+      ],
+      "slakoth": [
+        "3L1"
+      ]
+    },
+    "secretpower": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "seismictoss": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3T"
+      ]
+    },
+    "shadowball": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "shockwave": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "slackoff": {
+      "slaking": [
+        "3L1"
+      ],
+      "slakoth": [
+        "3L13"
+      ]
+    },
+    "slash": {
+      "vigoroth": [
+        "3L31"
+      ],
+      "slakoth": [
+        "3E"
+      ]
+    },
+    "sleeptalk": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3E",
+        "3T"
+      ]
+    },
+    "snore": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3E",
+        "3T"
+      ]
+    },
+    "solarbeam": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "strength": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "slaking": [
+        "3L36",
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3T"
+      ]
+    },
+    "taunt": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ]
+    },
+    "thunder": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "thunderbolt": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "thunderpunch": {
+      "slaking": [
+        "3T"
+      ],
+      "vigoroth": [
+        "3T"
+      ],
+      "slakoth": [
+        "3T"
+      ]
+    },
+    "toxic": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "uproar": {
+      "vigoroth": [
+        "3L1"
+      ]
+    },
+    "waterpulse": {
+      "slaking": [
+        "3M"
+      ],
+      "vigoroth": [
+        "3M"
+      ],
+      "slakoth": [
+        "3M"
+      ]
+    },
+    "yawn": {
+      "slaking": [
+        "3L1"
+      ],
+      "slakoth": [
+        "3L1"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "aerialace",
+    "bodyslam",
+    "brickbreak",
+    "bulkup",
+    "counter",
+    "curse",
+    "doubleedge",
+    "earthquake",
+    "encore",
+    "endure",
+    "fireblast",
+    "firepunch",
+    "flamethrower",
+    "focuspunch",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "icebeam",
+    "icepunch",
+    "icywind",
+    "protect",
+    "pursuit",
+    "raindance",
+    "rest",
+    "return",
+    "reversal",
+    "roar",
+    "rockslide",
+    "seismictoss",
+    "shadowball",
+    "sleeptalk",
+    "solarbeam",
+    "substitute",
+    "sunnyday",
+    "taunt",
+    "thunder",
+    "thunderbolt",
+    "thunderpunch",
+    "toxic"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.00412,
+    "rawCount": 6795,
+    "weightedCount": 21.57,
+    "moves": {
+      "earthquake": 0.9656,
+      "shadowball": 0.8027,
+      "encore": 0.6152,
+      "doubleedge": 0.6149,
+      "return": 0.3777,
+      "focuspunch": 0.3433,
+      "brickbreak": 0.1397,
+      "hyperbeam": 0.1282,
+      "facade": 0.005,
+      "toxic": 0.003,
+      "hiddenpowerbug": 0.0015,
+      "bodyslam": 0.0012
+    },
+    "abilities": {
+      "truant": 1.0
+    },
+    "items": {
+      "choiceband": 0.9999
+    },
+    "spreads": [
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 4,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.4726
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.2817
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.1997
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 4,
+          "spe": 252
+        },
+        "share": 0.0419
+      },
+      {
+        "nature": "Naughty",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.003
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 4,
+          "spe": 252
+        },
+        "share": 0.0003
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 4,
+          "atk": 0,
+          "def": 252,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0003
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 4,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0002
+      },
+      {
+        "nature": "Naughty",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 0,
+          "spa": 4,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0001
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 176,
+          "atk": 252,
+          "def": 44,
+          "spa": 0,
+          "spd": 36,
+          "spe": 0
+        },
+        "share": 0.0001
+      }
+    ],
+    "teammates": {
+      "blissey": 0.7851,
+      "claydol": 0.4754,
+      "zapdos": 0.4625,
+      "vaporeon": 0.4434,
+      "nosepass": 0.443,
+      "forretress": 0.2764,
+      "swampert": 0.275,
+      "celebi": 0.265,
+      "moltres": 0.2088,
+      "umbreon": 0.2024,
+      "magneton": 0.1071,
+      "misdreavus": 0.0964,
+      "snorlax": 0.0864,
+      "miltank": 0.0732,
+      "smeargle": 0.0724
+    }
+  }
+}

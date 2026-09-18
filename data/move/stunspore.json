@@ -1,0 +1,33 @@
+{
+  "id": "stunspore",
+  "name": "Stun Spore",
+  "num": 78,
+  "gen": 1,
+  "type": "Grass",
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": 75,
+  "pp": 30,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "powder": 1,
+    "protect": 1,
+    "reflectable": 1
+  },
+  "status": "par",
+  "handlers": [],
+  "desc": "Paralyzes the target. This move does not ignore type immunity.",
+  "shortDesc": "Paralyzes the target.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.00049,
+    "speciesUsing": [
+      "breloom"
+    ]
+  }
+}

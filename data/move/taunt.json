@@ -1,0 +1,51 @@
+{
+  "id": "taunt",
+  "name": "Taunt",
+  "num": 269,
+  "gen": 3,
+  "type": "Dark",
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "bypasssub": 1,
+    "metronome": 1,
+    "protect": 1
+  },
+  "volatileStatus": "taunt",
+  "condition": {
+    "duration": 2,
+    "inherit": true,
+    "handlers": [
+      "onEnd"
+    ]
+  },
+  "handlers": [],
+  "desc": "For 2 turns, prevents the target from using non-damaging moves.",
+  "shortDesc": "For 2 turns, the target can't use status moves.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.00613,
+    "speciesUsing": [
+      "banette",
+      "gardevoir",
+      "gengar",
+      "glalie",
+      "gyarados",
+      "houndoom",
+      "jynx",
+      "misdreavus",
+      "nosepass",
+      "skarmory",
+      "smeargle",
+      "steelix",
+      "tyranitar",
+      "weezing"
+    ]
+  }
+}

@@ -1,0 +1,510 @@
+{
+  "id": "duskull",
+  "name": "Duskull",
+  "num": 355,
+  "gen": 3,
+  "types": [
+    "Ghost"
+  ],
+  "baseStats": {
+    "hp": 20,
+    "atk": 40,
+    "def": 90,
+    "spa": 30,
+    "spd": 90,
+    "spe": 25
+  },
+  "abilities": [
+    "levitate"
+  ],
+  "heightm": 0.8,
+  "weightkg": 15,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": null,
+  "evos": [
+    "dusclops"
+  ],
+  "tierGen3": "PU",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "astonish": {
+      "duskull": [
+        "3L16",
+        "3S1"
+      ]
+    },
+    "attract": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "blizzard": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "bodyslam": {
+      "duskull": [
+        "3T"
+      ]
+    },
+    "calmmind": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "confuseray": {
+      "duskull": [
+        "3L23",
+        "3S1"
+      ]
+    },
+    "curse": {
+      "duskull": [
+        "3L34",
+        "3S0"
+      ]
+    },
+    "destinybond": {
+      "duskull": [
+        "3E"
+      ]
+    },
+    "disable": {
+      "duskull": [
+        "3L5"
+      ]
+    },
+    "doubleedge": {
+      "duskull": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "dreameater": {
+      "duskull": [
+        "3T"
+      ]
+    },
+    "endure": {
+      "duskull": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "feintattack": {
+      "duskull": [
+        "3E"
+      ]
+    },
+    "flash": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "foresight": {
+      "duskull": [
+        "3L12"
+      ]
+    },
+    "frustration": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "futuresight": {
+      "duskull": [
+        "3L49"
+      ]
+    },
+    "grudge": {
+      "duskull": [
+        "3E"
+      ]
+    },
+    "helpinghand": {
+      "duskull": [
+        "3S1"
+      ]
+    },
+    "hiddenpower": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "icebeam": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "icywind": {
+      "duskull": [
+        "3T"
+      ]
+    },
+    "imprison": {
+      "duskull": [
+        "3E"
+      ]
+    },
+    "leer": {
+      "duskull": [
+        "3L1"
+      ]
+    },
+    "meanlook": {
+      "duskull": [
+        "3L45",
+        "3S0"
+      ]
+    },
+    "memento": {
+      "duskull": [
+        "3E"
+      ]
+    },
+    "mimic": {
+      "duskull": [
+        "3T"
+      ]
+    },
+    "nightmare": {
+      "duskull": [
+        "3T"
+      ]
+    },
+    "nightshade": {
+      "duskull": [
+        "3L1"
+      ]
+    },
+    "painsplit": {
+      "duskull": [
+        "3E"
+      ]
+    },
+    "protect": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "psychic": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "psychup": {
+      "duskull": [
+        "3T"
+      ]
+    },
+    "pursuit": {
+      "duskull": [
+        "3L27",
+        "3S0"
+      ]
+    },
+    "raindance": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "rest": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "return": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "secretpower": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "shadowball": {
+      "duskull": [
+        "3M",
+        "3S1"
+      ]
+    },
+    "skillswap": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "sleeptalk": {
+      "duskull": [
+        "3T"
+      ]
+    },
+    "snatch": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "snore": {
+      "duskull": [
+        "3T"
+      ]
+    },
+    "substitute": {
+      "duskull": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "duskull": [
+        "3T"
+      ]
+    },
+    "taunt": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "thief": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "torment": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "toxic": {
+      "duskull": [
+        "3M"
+      ]
+    },
+    "willowisp": {
+      "duskull": [
+        "3L38",
+        "3S0"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "calmmind",
+    "curse",
+    "destinybond",
+    "doubleedge",
+    "endure",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "icebeam",
+    "icywind",
+    "imprison",
+    "meanlook",
+    "memento",
+    "nightshade",
+    "painsplit",
+    "protect",
+    "psychic",
+    "psychup",
+    "pursuit",
+    "raindance",
+    "rest",
+    "return",
+    "shadowball",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "taunt",
+    "thief",
+    "torment",
+    "toxic",
+    "willowisp"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.00388,
+    "rawCount": 820,
+    "weightedCount": 20.42,
+    "moves": {
+      "painsplit": 1.0,
+      "willowisp": 0.9997,
+      "curse": 0.9795,
+      "protect": 0.8697,
+      "meanlook": 0.0689,
+      "nightshade": 0.0615,
+      "thief": 0.0208
+    },
+    "abilities": {
+      "levitate": 1.0
+    },
+    "items": {
+      "leftovers": 0.9628
+    },
+    "spreads": [
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 16,
+          "spa": 0,
+          "spd": 180,
+          "spe": 60
+        },
+        "share": 0.7417
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 144,
+          "spe": 68
+        },
+        "share": 0.0926
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 4,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.0635
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 200,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 252,
+          "spe": 56
+        },
+        "share": 0.0317
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 228,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 216,
+          "spe": 64
+        },
+        "share": 0.0309
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 72,
+          "atk": 0,
+          "def": 184,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.0263
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 24,
+          "spa": 0,
+          "spd": 104,
+          "spe": 68
+        },
+        "share": 0.008
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 4,
+          "atk": 0,
+          "def": 252,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.003
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 84,
+          "atk": 0,
+          "def": 172,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.0016
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 4,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.0003
+      }
+    ],
+    "teammates": {
+      "skarmory": 0.9231,
+      "blissey": 0.8769,
+      "claydol": 0.6815,
+      "suicune": 0.6749,
+      "aerodactyl": 0.6737,
+      "flygon": 0.2484,
+      "jirachi": 0.1346,
+      "tyranitar": 0.1345,
+      "zapdos": 0.1231,
+      "moltres": 0.105,
+      "gengar": 0.1004,
+      "dugtrio": 0.0677,
+      "metagross": 0.0593,
+      "forretress": 0.0309,
+      "starmie": 0.0309
+    }
+  }
+}

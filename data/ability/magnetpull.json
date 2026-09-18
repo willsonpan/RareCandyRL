@@ -1,0 +1,20 @@
+{
+  "id": "magnetpull",
+  "name": "Magnet Pull",
+  "num": 42,
+  "rating": 4,
+  "flags": {},
+  "handlers": [
+    "onAnyMaybeTrapPokemon",
+    "onAnyTrapPokemon"
+  ],
+  "desc": "Prevents Steel-type Pokemon from choosing to switch out, other than this Pokemon.",
+  "shortDesc": "Prevents Steel-type Pokemon from choosing to switch out, other than this Pokemon.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "species": [
+    "magnemite",
+    "magneton",
+    "nosepass"
+  ]
+}

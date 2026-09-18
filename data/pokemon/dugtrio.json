@@ -1,0 +1,591 @@
+{
+  "id": "dugtrio",
+  "name": "Dugtrio",
+  "num": 51,
+  "gen": 1,
+  "types": [
+    "Ground"
+  ],
+  "baseStats": {
+    "hp": 35,
+    "atk": 80,
+    "def": 50,
+    "spa": 50,
+    "spd": 70,
+    "spe": 120
+  },
+  "abilities": [
+    "sandveil",
+    "arenatrap"
+  ],
+  "heightm": 0.7,
+  "weightkg": 33.3,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "diglett",
+  "evos": [],
+  "evoLevel": 26,
+  "tierGen3": "OU",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "aerialace": {
+      "dugtrio": [
+        "3M"
+      ],
+      "diglett": [
+        "3M"
+      ]
+    },
+    "ancientpower": {
+      "diglett": [
+        "3E"
+      ]
+    },
+    "attract": {
+      "dugtrio": [
+        "3M"
+      ],
+      "diglett": [
+        "3M"
+      ]
+    },
+    "beatup": {
+      "diglett": [
+        "3E"
+      ]
+    },
+    "bodyslam": {
+      "dugtrio": [
+        "3T"
+      ],
+      "diglett": [
+        "3T"
+      ]
+    },
+    "charm": {
+      "dugtrio": [
+        "3S0"
+      ]
+    },
+    "cut": {
+      "dugtrio": [
+        "3M"
+      ],
+      "diglett": [
+        "3M"
+      ]
+    },
+    "dig": {
+      "dugtrio": [
+        "3L17",
+        "3M"
+      ],
+      "diglett": [
+        "3L17",
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "dugtrio": [
+        "3T"
+      ],
+      "diglett": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "dugtrio": [
+        "3M"
+      ],
+      "diglett": [
+        "3M"
+      ]
+    },
+    "earthquake": {
+      "dugtrio": [
+        "3L51",
+        "3M",
+        "3S0"
+      ],
+      "diglett": [
+        "3L41",
+        "3M"
+      ]
+    },
+    "endure": {
+      "dugtrio": [
+        "3T"
+      ],
+      "diglett": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "dugtrio": [
+        "3M"
+      ],
+      "diglett": [
+        "3M"
+      ]
+    },
+    "feintattack": {
+      "diglett": [
+        "3E"
+      ]
+    },
+    "fissure": {
+      "dugtrio": [
+        "3L64"
+      ],
+      "diglett": [
+        "3L49"
+      ]
+    },
+    "frustration": {
+      "dugtrio": [
+        "3M"
+      ],
+      "diglett": [
+        "3M"
+      ]
+    },
+    "furyswipes": {
+      "dugtrio": [
+        "3L21"
+      ],
+      "diglett": [
+        "3L21"
+      ]
+    },
+    "growl": {
+      "dugtrio": [
+        "3L1"
+      ],
+      "diglett": [
+        "3L5"
+      ]
+    },
+    "hiddenpower": {
+      "dugtrio": [
+        "3M"
+      ],
+      "diglett": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "dugtrio": [
+        "3M"
+      ]
+    },
+    "magnitude": {
+      "dugtrio": [
+        "3L9"
+      ],
+      "diglett": [
+        "3L9"
+      ]
+    },
+    "mimic": {
+      "dugtrio": [
+        "3T"
+      ],
+      "diglett": [
+        "3T"
+      ]
+    },
+    "mudslap": {
+      "dugtrio": [
+        "3L25",
+        "3T"
+      ],
+      "diglett": [
+        "3L25",
+        "3T"
+      ]
+    },
+    "protect": {
+      "dugtrio": [
+        "3M"
+      ],
+      "diglett": [
+        "3M"
+      ]
+    },
+    "pursuit": {
+      "diglett": [
+        "3E"
+      ]
+    },
+    "rest": {
+      "dugtrio": [
+        "3M"
+      ],
+      "diglett": [
+        "3M"
+      ]
+    },
+    "return": {
+      "dugtrio": [
+        "3M"
+      ],
+      "diglett": [
+        "3M"
+      ]
+    },
+    "rockslide": {
+      "dugtrio": [
+        "3T"
+      ],
+      "diglett": [
+        "3E",
+        "3T"
+      ]
+    },
+    "rocksmash": {
+      "dugtrio": [
+        "3M"
+      ],
+      "diglett": [
+        "3M"
+      ]
+    },
+    "rocktomb": {
+      "dugtrio": [
+        "3M"
+      ],
+      "diglett": [
+        "3M"
+      ]
+    },
+    "sandattack": {
+      "dugtrio": [
+        "3L1"
+      ],
+      "diglett": [
+        "3L1"
+      ]
+    },
+    "sandstorm": {
+      "dugtrio": [
+        "3S0"
+      ]
+    },
+    "sandtomb": {
+      "dugtrio": [
+        "3L26"
+      ]
+    },
+    "scratch": {
+      "dugtrio": [
+        "3L1"
+      ],
+      "diglett": [
+        "3L1"
+      ]
+    },
+    "screech": {
+      "diglett": [
+        "3E"
+      ]
+    },
+    "secretpower": {
+      "dugtrio": [
+        "3M"
+      ],
+      "diglett": [
+        "3M"
+      ]
+    },
+    "slash": {
+      "dugtrio": [
+        "3L38"
+      ],
+      "diglett": [
+        "3L33"
+      ]
+    },
+    "sleeptalk": {
+      "dugtrio": [
+        "3T"
+      ],
+      "diglett": [
+        "3T"
+      ]
+    },
+    "sludgebomb": {
+      "dugtrio": [
+        "3M"
+      ],
+      "diglett": [
+        "3M"
+      ]
+    },
+    "snore": {
+      "dugtrio": [
+        "3T"
+      ],
+      "diglett": [
+        "3T"
+      ]
+    },
+    "substitute": {
+      "dugtrio": [
+        "3T"
+      ],
+      "diglett": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "dugtrio": [
+        "3M"
+      ],
+      "diglett": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "dugtrio": [
+        "3T"
+      ],
+      "diglett": [
+        "3T"
+      ]
+    },
+    "thief": {
+      "dugtrio": [
+        "3M"
+      ],
+      "diglett": [
+        "3M"
+      ]
+    },
+    "toxic": {
+      "dugtrio": [
+        "3M"
+      ],
+      "diglett": [
+        "3M"
+      ]
+    },
+    "triattack": {
+      "dugtrio": [
+        "3L1",
+        "3S0"
+      ]
+    },
+    "uproar": {
+      "diglett": [
+        "3E"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "aerialace",
+    "ancientpower",
+    "beatup",
+    "bodyslam",
+    "charm",
+    "doubleedge",
+    "earthquake",
+    "endure",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "protect",
+    "pursuit",
+    "rest",
+    "return",
+    "rockslide",
+    "screech",
+    "sleeptalk",
+    "sludgebomb",
+    "substitute",
+    "sunnyday",
+    "thief",
+    "toxic"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.16792,
+    "rawCount": 92740,
+    "weightedCount": 877.24,
+    "moves": {
+      "earthquake": 0.9999,
+      "hiddenpowerbug": 0.9842,
+      "aerialace": 0.9106,
+      "rockslide": 0.5147,
+      "beatup": 0.2397,
+      "sunnyday": 0.1534,
+      "screech": 0.0827,
+      "substitute": 0.057,
+      "rocktomb": 0.027,
+      "toxic": 0.0065,
+      "protect": 0.0056,
+      "hiddenpowergrass": 0.0053,
+      "sludgebomb": 0.005,
+      "thief": 0.0035,
+      "hiddenpowerflying": 0.0012,
+      "ancientpower": 0.0012
+    },
+    "abilities": {
+      "arenatrap": 1.0
+    },
+    "items": {
+      "choiceband": 0.9922
+    },
+    "spreads": [
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 4,
+          "spe": 252
+        },
+        "share": 0.2004
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.1631
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 4,
+          "spe": 252
+        },
+        "share": 0.0887
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 4,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0491
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 8,
+          "atk": 248,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0461
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 80,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 172,
+          "spe": 4
+        },
+        "share": 0.0407
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 40,
+          "atk": 140,
+          "def": 0,
+          "spa": 0,
+          "spd": 100,
+          "spe": 228
+        },
+        "share": 0.0338
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 8,
+          "atk": 228,
+          "def": 0,
+          "spa": 0,
+          "spd": 164,
+          "spe": 108
+        },
+        "share": 0.0328
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.028
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 40,
+          "atk": 144,
+          "def": 0,
+          "spa": 0,
+          "spd": 100,
+          "spe": 224
+        },
+        "share": 0.026
+      }
+    ],
+    "teammates": {
+      "suicune": 0.4107,
+      "blissey": 0.4009,
+      "zapdos": 0.3797,
+      "gengar": 0.3219,
+      "claydol": 0.299,
+      "skarmory": 0.2903,
+      "tyranitar": 0.2498,
+      "jirachi": 0.2364,
+      "snorlax": 0.2334,
+      "metagross": 0.1709,
+      "jynx": 0.1625,
+      "magneton": 0.1616,
+      "kingdra": 0.1604,
+      "forretress": 0.148,
+      "celebi": 0.1384
+    }
+  }
+}

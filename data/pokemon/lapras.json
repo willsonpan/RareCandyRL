@@ -1,0 +1,520 @@
+{
+  "id": "lapras",
+  "name": "Lapras",
+  "num": 131,
+  "gen": 1,
+  "types": [
+    "Water",
+    "Ice"
+  ],
+  "baseStats": {
+    "hp": 130,
+    "atk": 85,
+    "def": 80,
+    "spa": 85,
+    "spd": 95,
+    "spe": 60
+  },
+  "abilities": [
+    "waterabsorb",
+    "shellarmor"
+  ],
+  "heightm": 2.5,
+  "weightkg": 220,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": null,
+  "evos": [],
+  "tierGen3": "UU",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "attract": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "blizzard": {
+      "lapras": [
+        "3M",
+        "3S0"
+      ]
+    },
+    "bodyslam": {
+      "lapras": [
+        "3L13",
+        "3T"
+      ]
+    },
+    "confuseray": {
+      "lapras": [
+        "3L19"
+      ]
+    },
+    "curse": {
+      "lapras": [
+        "3E"
+      ]
+    },
+    "dive": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "lapras": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "dragondance": {
+      "lapras": [
+        "3E"
+      ]
+    },
+    "dreameater": {
+      "lapras": [
+        "3T"
+      ]
+    },
+    "endure": {
+      "lapras": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "foresight": {
+      "lapras": [
+        "3E"
+      ]
+    },
+    "frustration": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "growl": {
+      "lapras": [
+        "3L1"
+      ]
+    },
+    "hail": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "healbell": {
+      "lapras": [
+        "3S0"
+      ]
+    },
+    "hiddenpower": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "horndrill": {
+      "lapras": [
+        "3E"
+      ]
+    },
+    "hydropump": {
+      "lapras": [
+        "3L49",
+        "3S0"
+      ]
+    },
+    "hyperbeam": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "icebeam": {
+      "lapras": [
+        "3L31",
+        "3M"
+      ]
+    },
+    "icywind": {
+      "lapras": [
+        "3T"
+      ]
+    },
+    "irontail": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "mimic": {
+      "lapras": [
+        "3T"
+      ]
+    },
+    "mist": {
+      "lapras": [
+        "3L7"
+      ]
+    },
+    "nightmare": {
+      "lapras": [
+        "3T"
+      ]
+    },
+    "perishsong": {
+      "lapras": [
+        "3L25"
+      ]
+    },
+    "protect": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "psychic": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "raindance": {
+      "lapras": [
+        "3L37",
+        "3M",
+        "3S0"
+      ]
+    },
+    "refresh": {
+      "lapras": [
+        "3E"
+      ]
+    },
+    "rest": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "return": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "roar": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "rocksmash": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "safeguard": {
+      "lapras": [
+        "3L43",
+        "3M"
+      ]
+    },
+    "secretpower": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "sheercold": {
+      "lapras": [
+        "3L55"
+      ]
+    },
+    "shockwave": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "sing": {
+      "lapras": [
+        "3L1"
+      ]
+    },
+    "sleeptalk": {
+      "lapras": [
+        "3E",
+        "3T"
+      ]
+    },
+    "snore": {
+      "lapras": [
+        "3T"
+      ]
+    },
+    "strength": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "lapras": [
+        "3E",
+        "3T"
+      ]
+    },
+    "surf": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "lapras": [
+        "3T"
+      ]
+    },
+    "thunder": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "thunderbolt": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "tickle": {
+      "lapras": [
+        "3E"
+      ]
+    },
+    "toxic": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "waterfall": {
+      "lapras": [
+        "3M"
+      ]
+    },
+    "watergun": {
+      "lapras": [
+        "3L1"
+      ]
+    },
+    "waterpulse": {
+      "lapras": [
+        "3M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "curse",
+    "doubleedge",
+    "dragondance",
+    "endure",
+    "healbell",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hydropump",
+    "hyperbeam",
+    "icebeam",
+    "icywind",
+    "perishsong",
+    "protect",
+    "psychic",
+    "raindance",
+    "refresh",
+    "rest",
+    "return",
+    "roar",
+    "sleeptalk",
+    "substitute",
+    "surf",
+    "thunder",
+    "thunderbolt",
+    "tickle",
+    "toxic"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.00538,
+    "rawCount": 3514,
+    "weightedCount": 28.01,
+    "moves": {
+      "icebeam": 0.9839,
+      "healbell": 0.9552,
+      "hydropump": 0.8953,
+      "thunderbolt": 0.6598,
+      "roar": 0.3306,
+      "perishsong": 0.091,
+      "surf": 0.0467,
+      "toxic": 0.0192,
+      "nightmare": 0.0084,
+      "icywind": 0.0032,
+      "rest": 0.002,
+      "sleeptalk": 0.0019
+    },
+    "abilities": {
+      "waterabsorb": 1.0,
+      "shellarmor": 0.0
+    },
+    "items": {
+      "leftovers": 0.967,
+      "salacberry": 0.0329
+    },
+    "spreads": [
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 40,
+          "spe": 216
+        },
+        "share": 0.5699
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 32,
+          "atk": 0,
+          "def": 120,
+          "spa": 216,
+          "spd": 0,
+          "spe": 140
+        },
+        "share": 0.3178
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 72,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 184
+        },
+        "share": 0.0329
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 164,
+          "spa": 92,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0275
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 64,
+          "atk": 0,
+          "def": 252,
+          "spa": 136,
+          "spd": 24,
+          "spe": 32
+        },
+        "share": 0.015
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 128,
+          "spa": 128,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0137
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 120,
+          "spd": 136,
+          "spe": 0
+        },
+        "share": 0.0067
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 4,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.0032
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 8,
+          "spe": 0
+        },
+        "share": 0.0031
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 36,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 220
+        },
+        "share": 0.0022
+      }
+    ],
+    "teammates": {
+      "charizard": 0.9059,
+      "tyranitar": 0.894,
+      "claydol": 0.6096,
+      "breloom": 0.5834,
+      "registeel": 0.5769,
+      "forretress": 0.3376,
+      "jirachi": 0.3261,
+      "flygon": 0.3178,
+      "metagross": 0.0559,
+      "celebi": 0.0385,
+      "dugtrio": 0.0364,
+      "snorlax": 0.0353,
+      "suicune": 0.0329,
+      "salamence": 0.0212,
+      "starmie": 0.0204
+    }
+  }
+}

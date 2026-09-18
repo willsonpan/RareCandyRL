@@ -1,0 +1,30 @@
+{
+  "id": "innerfocus",
+  "name": "Inner Focus",
+  "num": 39,
+  "rating": 1,
+  "flags": {
+    "breakable": 1
+  },
+  "handlers": [
+    "onTryAddVolatile"
+  ],
+  "desc": "This Pokemon cannot be made to flinch.",
+  "shortDesc": "This Pokemon cannot be made to flinch.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "species": [
+    "abra",
+    "alakazam",
+    "crobat",
+    "dragonite",
+    "farfetchd",
+    "girafarig",
+    "glalie",
+    "golbat",
+    "kadabra",
+    "sneasel",
+    "snorunt",
+    "zubat"
+  ]
+}

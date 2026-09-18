@@ -1,0 +1,43 @@
+{
+  "id": "wish",
+  "name": "Wish",
+  "num": 273,
+  "gen": 3,
+  "type": "Normal",
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 10,
+  "priority": 0,
+  "target": "self",
+  "flags": {
+    "heal": 1,
+    "metronome": 1
+  },
+  "slotCondition": "Wish",
+  "condition": {
+    "duration": 2,
+    "onResidualOrder": 7,
+    "handlers": [
+      "onEnd"
+    ]
+  },
+  "handlers": [],
+  "desc": "At the end of the next turn, the Pokemon at the user's position has 1/2 of its maximum HP restored to it, rounded down. Fails if this move is already in effect for the user's position.",
+  "shortDesc": "Next turn, heals 50% of the recipient's max HP.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.00905,
+    "speciesUsing": [
+      "blissey",
+      "gardevoir",
+      "jirachi",
+      "jolteon",
+      "salamence",
+      "umbreon",
+      "vaporeon"
+    ]
+  }
+}

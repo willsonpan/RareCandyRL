@@ -1,0 +1,35 @@
+{
+  "id": "chlorophyll",
+  "name": "Chlorophyll",
+  "num": 34,
+  "rating": 3,
+  "flags": {},
+  "handlers": [
+    "onModifySpe"
+  ],
+  "desc": "If Sun is active, this Pokemon's Speed is doubled.",
+  "shortDesc": "If Sun is active, this Pokemon's Speed is doubled.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "species": [
+    "bellossom",
+    "bellsprout",
+    "exeggcute",
+    "exeggutor",
+    "gloom",
+    "hoppip",
+    "jumpluff",
+    "nuzleaf",
+    "oddish",
+    "seedot",
+    "shiftry",
+    "skiploom",
+    "sunflora",
+    "sunkern",
+    "tangela",
+    "tropius",
+    "victreebel",
+    "vileplume",
+    "weepinbell"
+  ]
+}

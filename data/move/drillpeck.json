@@ -1,0 +1,32 @@
+{
+  "id": "drillpeck",
+  "name": "Drill Peck",
+  "num": 65,
+  "gen": 1,
+  "type": "Flying",
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 80,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "any",
+  "flags": {
+    "contact": 1,
+    "distance": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "handlers": [],
+  "shortDesc": "No additional effect.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.01254,
+    "speciesUsing": [
+      "skarmory",
+      "zapdos"
+    ]
+  }
+}

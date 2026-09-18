@@ -1,0 +1,28 @@
+{
+  "id": "owntempo",
+  "name": "Own Tempo",
+  "num": 20,
+  "rating": 1.5,
+  "flags": {
+    "breakable": 1
+  },
+  "handlers": [
+    "onHit",
+    "onTryAddVolatile",
+    "onUpdate"
+  ],
+  "desc": "This Pokemon cannot be confused. Gaining this Ability while confused cures it.",
+  "shortDesc": "This Pokemon cannot be confused.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "species": [
+    "grumpig",
+    "lickitung",
+    "slowbro",
+    "slowking",
+    "slowpoke",
+    "smeargle",
+    "spinda",
+    "spoink"
+  ]
+}

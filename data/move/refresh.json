@@ -1,0 +1,34 @@
+{
+  "id": "refresh",
+  "name": "Refresh",
+  "num": 287,
+  "gen": 3,
+  "type": "Normal",
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 20,
+  "priority": 0,
+  "target": "self",
+  "flags": {
+    "metronome": 1,
+    "snatch": 1
+  },
+  "handlers": [
+    "onHit"
+  ],
+  "desc": "The user cures its burn, poison, or paralysis. Fails if the user is not burned, poisoned, or paralyzed.",
+  "shortDesc": "User cures its burn, poison, or paralysis.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.00449,
+    "speciesUsing": [
+      "claydol",
+      "milotic",
+      "salamence",
+      "swampert"
+    ]
+  }
+}

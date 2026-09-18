@@ -1,0 +1,23 @@
+{
+  "id": "blackglasses",
+  "name": "Black Glasses",
+  "num": 240,
+  "gen": 2,
+  "isBerry": false,
+  "isChoice": false,
+  "onBasePowerPriority": 15,
+  "onModifySpAPriority": 1,
+  "handlers": [
+    "onModifySpA"
+  ],
+  "shortDesc": "Holder's Dark-type attacks have 1.1× power.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfItemSlots": 0.00701,
+    "speciesUsing": [
+      "houndoom",
+      "tyranitar"
+    ]
+  }
+}

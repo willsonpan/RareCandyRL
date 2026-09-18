@@ -1,0 +1,40 @@
+{
+  "id": "meteormash",
+  "name": "Meteor Mash",
+  "num": 309,
+  "gen": 3,
+  "type": "Steel",
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 100,
+  "accuracy": 85,
+  "pp": 10,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1,
+    "punch": 1
+  },
+  "secondary": {
+    "chance": 20,
+    "self": {
+      "boosts": {
+        "atk": 1
+      }
+    }
+  },
+  "handlers": [],
+  "desc": "Has a 20% chance to raise the user's Attack by 1 stage.",
+  "shortDesc": "20% chance to raise the user's Attack by 1.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.01214,
+    "speciesUsing": [
+      "metagross"
+    ]
+  }
+}

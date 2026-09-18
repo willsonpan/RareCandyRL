@@ -1,0 +1,23 @@
+{
+  "id": "nevermeltice",
+  "name": "Never-Melt Ice",
+  "num": 246,
+  "gen": 2,
+  "isBerry": false,
+  "isChoice": false,
+  "onBasePowerPriority": 15,
+  "onModifySpAPriority": 1,
+  "handlers": [
+    "onModifySpA"
+  ],
+  "shortDesc": "Holder's Ice-type attacks have 1.1× power.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfItemSlots": 0.00042,
+    "speciesUsing": [
+      "articuno",
+      "jynx"
+    ]
+  }
+}

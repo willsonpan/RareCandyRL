@@ -1,0 +1,632 @@
+{
+  "id": "exeggutor",
+  "name": "Exeggutor",
+  "num": 103,
+  "gen": 1,
+  "types": [
+    "Grass",
+    "Psychic"
+  ],
+  "baseStats": {
+    "hp": 95,
+    "atk": 95,
+    "def": 85,
+    "spa": 125,
+    "spd": 65,
+    "spe": 55
+  },
+  "abilities": [
+    "chlorophyll"
+  ],
+  "heightm": 2,
+  "weightkg": 120,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "exeggcute",
+  "evos": [],
+  "tierGen3": "UUBL",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "ancientpower": {
+      "exeggutor": [
+        "3S0"
+      ],
+      "exeggcute": [
+        "3E"
+      ]
+    },
+    "attract": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "barrage": {
+      "exeggutor": [
+        "3L1"
+      ],
+      "exeggcute": [
+        "3L1"
+      ]
+    },
+    "bulletseed": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "confusion": {
+      "exeggutor": [
+        "3L1"
+      ],
+      "exeggcute": [
+        "3L19"
+      ]
+    },
+    "curse": {
+      "exeggcute": [
+        "3E"
+      ]
+    },
+    "doubleedge": {
+      "exeggutor": [
+        "3T"
+      ],
+      "exeggcute": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "dreameater": {
+      "exeggutor": [
+        "3T"
+      ],
+      "exeggcute": [
+        "3T"
+      ]
+    },
+    "eggbomb": {
+      "exeggutor": [
+        "3L31"
+      ]
+    },
+    "endure": {
+      "exeggutor": [
+        "3T"
+      ],
+      "exeggcute": [
+        "3T"
+      ]
+    },
+    "explosion": {
+      "exeggutor": [
+        "3T"
+      ],
+      "exeggcute": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "flash": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "gigadrain": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "hiddenpower": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "exeggutor": [
+        "3M"
+      ]
+    },
+    "hypnosis": {
+      "exeggutor": [
+        "3L1",
+        "3S0"
+      ],
+      "exeggcute": [
+        "3L1"
+      ]
+    },
+    "ingrain": {
+      "exeggcute": [
+        "3E"
+      ]
+    },
+    "leechseed": {
+      "exeggcute": [
+        "3L13"
+      ]
+    },
+    "lightscreen": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "mimic": {
+      "exeggutor": [
+        "3T"
+      ],
+      "exeggcute": [
+        "3T"
+      ]
+    },
+    "moonlight": {
+      "exeggcute": [
+        "3E"
+      ]
+    },
+    "nightmare": {
+      "exeggutor": [
+        "3T"
+      ],
+      "exeggcute": [
+        "3T"
+      ]
+    },
+    "poisonpowder": {
+      "exeggcute": [
+        "3L31"
+      ]
+    },
+    "protect": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "psychic": {
+      "exeggutor": [
+        "3M",
+        "3S0"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "psychup": {
+      "exeggutor": [
+        "3T"
+      ],
+      "exeggcute": [
+        "3E",
+        "3T"
+      ]
+    },
+    "reflect": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3E",
+        "3L7",
+        "3M"
+      ]
+    },
+    "refresh": {
+      "exeggutor": [
+        "3S0"
+      ]
+    },
+    "rest": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "return": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "rollout": {
+      "exeggutor": [
+        "3T"
+      ],
+      "exeggcute": [
+        "3T"
+      ]
+    },
+    "secretpower": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "selfdestruct": {
+      "exeggutor": [
+        "3T"
+      ],
+      "exeggcute": [
+        "3T"
+      ]
+    },
+    "skillswap": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "sleeppowder": {
+      "exeggcute": [
+        "3L37"
+      ]
+    },
+    "sleeptalk": {
+      "exeggutor": [
+        "3T"
+      ],
+      "exeggcute": [
+        "3T"
+      ]
+    },
+    "sludgebomb": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "snore": {
+      "exeggutor": [
+        "3T"
+      ],
+      "exeggcute": [
+        "3T"
+      ]
+    },
+    "solarbeam": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3L43",
+        "3M"
+      ]
+    },
+    "stomp": {
+      "exeggutor": [
+        "3L19"
+      ]
+    },
+    "strength": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "stunspore": {
+      "exeggcute": [
+        "3L25"
+      ]
+    },
+    "substitute": {
+      "exeggutor": [
+        "3T"
+      ],
+      "exeggcute": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "exeggutor": [
+        "3T"
+      ],
+      "exeggcute": [
+        "3T"
+      ]
+    },
+    "sweetscent": {
+      "exeggcute": [
+        "3S0"
+      ]
+    },
+    "synthesis": {
+      "exeggcute": [
+        "3E"
+      ]
+    },
+    "thief": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "toxic": {
+      "exeggutor": [
+        "3M"
+      ],
+      "exeggcute": [
+        "3M"
+      ]
+    },
+    "uproar": {
+      "exeggcute": [
+        "3L1"
+      ]
+    },
+    "wish": {
+      "exeggcute": [
+        "3S0"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "ancientpower",
+    "curse",
+    "doubleedge",
+    "endure",
+    "explosion",
+    "gigadrain",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "hypnosis",
+    "leechseed",
+    "lightscreen",
+    "protect",
+    "psychic",
+    "psychup",
+    "refresh",
+    "rest",
+    "return",
+    "selfdestruct",
+    "sleeppowder",
+    "sleeptalk",
+    "sludgebomb",
+    "solarbeam",
+    "stunspore",
+    "substitute",
+    "sunnyday",
+    "thief",
+    "toxic",
+    "wish"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.00407,
+    "rawCount": 5271,
+    "weightedCount": 21.29,
+    "moves": {
+      "hiddenpowerfire": 0.8939,
+      "psychic": 0.8675,
+      "gigadrain": 0.8658,
+      "explosion": 0.8025,
+      "sunnyday": 0.3109,
+      "solarbeam": 0.1325,
+      "hiddenpowerice": 0.0987,
+      "sleeppowder": 0.0124,
+      "leechseed": 0.0102,
+      "substitute": 0.0053
+    },
+    "abilities": {
+      "chlorophyll": 1.0
+    },
+    "items": {
+      "leftovers": 0.8171,
+      "lumberry": 0.1793
+    },
+    "spreads": [
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 60,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 196
+        },
+        "share": 0.3426
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 4,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.2532
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 44,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 212
+        },
+        "share": 0.2365
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 68,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 188
+        },
+        "share": 0.0576
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 36,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 220
+        },
+        "share": 0.0293
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 20,
+          "atk": 0,
+          "def": 0,
+          "spa": 100,
+          "spd": 156,
+          "spe": 232
+        },
+        "share": 0.0282
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 48,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 208
+        },
+        "share": 0.016
+      },
+      {
+        "nature": "Rash",
+        "evs": {
+          "hp": 44,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 212
+        },
+        "share": 0.0129
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 52,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 204
+        },
+        "share": 0.0077
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 36,
+          "spa": 0,
+          "spd": 0,
+          "spe": 220
+        },
+        "share": 0.0053
+      }
+    ],
+    "teammates": {
+      "raikou": 0.7382,
+      "swampert": 0.6913,
+      "salamence": 0.6632,
+      "tyranitar": 0.6569,
+      "registeel": 0.6524,
+      "dugtrio": 0.2896,
+      "zapdos": 0.2843,
+      "snorlax": 0.2069,
+      "metagross": 0.2016,
+      "kingdra": 0.1675,
+      "vileplume": 0.0828,
+      "diglett": 0.0724,
+      "charizard": 0.0346,
+      "heracross": 0.0342,
+      "jynx": 0.0341
+    }
+  }
+}

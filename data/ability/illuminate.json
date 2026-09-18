@@ -1,0 +1,19 @@
+{
+  "id": "illuminate",
+  "name": "Illuminate",
+  "num": 35,
+  "rating": 0,
+  "flags": {},
+  "handlers": [],
+  "desc": "No competitive use.",
+  "shortDesc": "No competitive use.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "species": [
+    "chinchou",
+    "lanturn",
+    "starmie",
+    "staryu",
+    "volbeat"
+  ]
+}

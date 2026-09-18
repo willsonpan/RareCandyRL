@@ -1,0 +1,43 @@
+{
+  "id": "leechseed",
+  "name": "Leech Seed",
+  "num": 73,
+  "gen": 1,
+  "type": "Grass",
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": 90,
+  "pp": 10,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1,
+    "reflectable": 1
+  },
+  "volatileStatus": "leechseed",
+  "condition": {
+    "inherit": true,
+    "onResidualOrder": 10,
+    "onResidualSubOrder": 5
+  },
+  "handlers": [
+    "onTryImmunity"
+  ],
+  "desc": "The Pokemon at the user's position steals 1/8 of the target's maximum HP, rounded down, at the end of each turn. If the target uses Baton Pass, the replacement will continue being leeched. If the target switches out or uses Rapid Spin, the effect ends. Grass-type Pokemon are immune to this move on use, but not its effect.",
+  "shortDesc": "1/8 of target's HP is restored to user every turn.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.00847,
+    "speciesUsing": [
+      "breloom",
+      "celebi",
+      "exeggutor",
+      "ludicolo",
+      "venusaur"
+    ]
+  }
+}

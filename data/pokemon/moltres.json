@@ -1,0 +1,442 @@
+{
+  "id": "moltres",
+  "name": "Moltres",
+  "num": 146,
+  "gen": 1,
+  "types": [
+    "Fire",
+    "Flying"
+  ],
+  "baseStats": {
+    "hp": 90,
+    "atk": 100,
+    "def": 90,
+    "spa": 125,
+    "spd": 85,
+    "spe": 90
+  },
+  "abilities": [
+    "pressure"
+  ],
+  "heightm": 2,
+  "weightkg": 60,
+  "gender": "N",
+  "prevo": null,
+  "evos": [],
+  "tierGen3": "OU",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "aerialace": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "agility": {
+      "moltres": [
+        "3L25",
+        "3S0",
+        "3S1"
+      ]
+    },
+    "doubleedge": {
+      "moltres": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "ember": {
+      "moltres": [
+        "3L1"
+      ]
+    },
+    "endure": {
+      "moltres": [
+        "3L37",
+        "3S0",
+        "3S1",
+        "3T"
+      ]
+    },
+    "extrasensory": {
+      "moltres": [
+        "3S2"
+      ]
+    },
+    "facade": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "fireblast": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "firespin": {
+      "moltres": [
+        "3L13",
+        "3S0"
+      ]
+    },
+    "flamethrower": {
+      "moltres": [
+        "3L49",
+        "3M",
+        "3S0",
+        "3S1",
+        "3S2"
+      ]
+    },
+    "fly": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "heatwave": {
+      "moltres": [
+        "3L73"
+      ]
+    },
+    "hiddenpower": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "mimic": {
+      "moltres": [
+        "3T"
+      ]
+    },
+    "morningsun": {
+      "moltres": [
+        "3S2"
+      ]
+    },
+    "mudslap": {
+      "moltres": [
+        "3T"
+      ]
+    },
+    "overheat": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "protect": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "raindance": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "rest": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "return": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "roar": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "rocksmash": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "safeguard": {
+      "moltres": [
+        "3L61",
+        "3M",
+        "3S1"
+      ]
+    },
+    "sandstorm": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "secretpower": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "skyattack": {
+      "moltres": [
+        "3L85",
+        "3T"
+      ]
+    },
+    "sleeptalk": {
+      "moltres": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "moltres": [
+        "3T"
+      ]
+    },
+    "steelwing": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "moltres": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "moltres": [
+        "3T"
+      ]
+    },
+    "swift": {
+      "moltres": [
+        "3T"
+      ]
+    },
+    "toxic": {
+      "moltres": [
+        "3M"
+      ]
+    },
+    "willowisp": {
+      "moltres": [
+        "3S2"
+      ]
+    },
+    "wingattack": {
+      "moltres": [
+        "3L1"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "aerialace",
+    "agility",
+    "doubleedge",
+    "endure",
+    "fireblast",
+    "flamethrower",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "overheat",
+    "protect",
+    "raindance",
+    "rest",
+    "return",
+    "roar",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "toxic",
+    "willowisp"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.04979,
+    "rawCount": 20028,
+    "weightedCount": 259.56,
+    "moves": {
+      "flamethrower": 0.9919,
+      "hiddenpowergrass": 0.9117,
+      "willowisp": 0.8319,
+      "overheat": 0.4493,
+      "roar": 0.3568,
+      "protect": 0.1962,
+      "rest": 0.084,
+      "toxic": 0.0827,
+      "morningsun": 0.0339,
+      "sunnyday": 0.0324,
+      "substitute": 0.0094,
+      "hiddenpowerice": 0.0084,
+      "fireblast": 0.0081
+    },
+    "abilities": {
+      "pressure": 1.0
+    },
+    "items": {
+      "leftovers": 0.9986
+    },
+    "spreads": [
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "share": 0.4561
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "share": 0.1771
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 4,
+          "spa": 252,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0544
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 20,
+          "spe": 236
+        },
+        "share": 0.0509
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 4,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.0319
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 180,
+          "spd": 112,
+          "spe": 216
+        },
+        "share": 0.0276
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 4,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0268
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 28,
+          "spe": 228
+        },
+        "share": 0.0204
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 8,
+          "atk": 0,
+          "def": 0,
+          "spa": 180,
+          "spd": 84,
+          "spe": 236
+        },
+        "share": 0.0173
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 248,
+          "spa": 0,
+          "spd": 0,
+          "spe": 8
+        },
+        "share": 0.0153
+      }
+    ],
+    "teammates": {
+      "tyranitar": 0.8126,
+      "swampert": 0.7708,
+      "forretress": 0.6191,
+      "registeel": 0.4909,
+      "skarmory": 0.3202,
+      "blissey": 0.2191,
+      "celebi": 0.1906,
+      "starmie": 0.1674,
+      "jirachi": 0.1514,
+      "gengar": 0.1447,
+      "zapdos": 0.1321,
+      "salamence": 0.1269,
+      "flygon": 0.1129,
+      "aerodactyl": 0.1108,
+      "raikou": 0.0548
+    }
+  }
+}

@@ -1,0 +1,668 @@
+{
+  "id": "houndoom",
+  "name": "Houndoom",
+  "num": 229,
+  "gen": 2,
+  "types": [
+    "Dark",
+    "Fire"
+  ],
+  "baseStats": {
+    "hp": 75,
+    "atk": 90,
+    "def": 50,
+    "spa": 110,
+    "spd": 80,
+    "spe": 95
+  },
+  "abilities": [
+    "earlybird",
+    "flashfire"
+  ],
+  "heightm": 1.4,
+  "weightkg": 35,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "houndour",
+  "evos": [],
+  "evoLevel": 24,
+  "tierGen3": "UUBL",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "attract": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "beatup": {
+      "houndour": [
+        "3E"
+      ]
+    },
+    "bite": {
+      "houndoom": [
+        "3L27"
+      ],
+      "houndour": [
+        "3L25"
+      ]
+    },
+    "bodyslam": {
+      "houndoom": [
+        "3T"
+      ],
+      "houndour": [
+        "3T"
+      ]
+    },
+    "charm": {
+      "houndour": [
+        "3S1"
+      ]
+    },
+    "counter": {
+      "houndoom": [
+        "3T"
+      ],
+      "houndour": [
+        "3E",
+        "3T"
+      ]
+    },
+    "crunch": {
+      "houndoom": [
+        "3L59"
+      ],
+      "houndour": [
+        "3L49"
+      ]
+    },
+    "doubleedge": {
+      "houndoom": [
+        "3T"
+      ],
+      "houndour": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "dreameater": {
+      "houndoom": [
+        "3T"
+      ],
+      "houndour": [
+        "3T"
+      ]
+    },
+    "ember": {
+      "houndoom": [
+        "3L1"
+      ],
+      "houndour": [
+        "3L1",
+        "3S0",
+        "3S1"
+      ]
+    },
+    "endure": {
+      "houndoom": [
+        "3T"
+      ],
+      "houndour": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "feintattack": {
+      "houndoom": [
+        "3L43"
+      ],
+      "houndour": [
+        "3L37",
+        "3S1"
+      ]
+    },
+    "fireblast": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "firespin": {
+      "houndour": [
+        "3E"
+      ]
+    },
+    "flamethrower": {
+      "houndoom": [
+        "3L51",
+        "3M"
+      ],
+      "houndour": [
+        "3L43",
+        "3M"
+      ]
+    },
+    "frustration": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "hiddenpower": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "howl": {
+      "houndoom": [
+        "3L1"
+      ],
+      "houndour": [
+        "3L7",
+        "3S0"
+      ]
+    },
+    "hyperbeam": {
+      "houndoom": [
+        "3M"
+      ]
+    },
+    "irontail": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "leer": {
+      "houndoom": [
+        "3L1"
+      ],
+      "houndour": [
+        "3L1",
+        "3S0"
+      ]
+    },
+    "mimic": {
+      "houndoom": [
+        "3T"
+      ],
+      "houndour": [
+        "3T"
+      ]
+    },
+    "mudslap": {
+      "houndoom": [
+        "3T"
+      ],
+      "houndour": [
+        "3T"
+      ]
+    },
+    "nightmare": {
+      "houndoom": [
+        "3T"
+      ],
+      "houndour": [
+        "3T"
+      ]
+    },
+    "odorsleuth": {
+      "houndoom": [
+        "3L35"
+      ],
+      "houndour": [
+        "3L31"
+      ]
+    },
+    "overheat": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "protect": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "pursuit": {
+      "houndour": [
+        "3E"
+      ]
+    },
+    "rage": {
+      "houndour": [
+        "3E"
+      ]
+    },
+    "rest": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "return": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "reversal": {
+      "houndour": [
+        "3E"
+      ]
+    },
+    "roar": {
+      "houndoom": [
+        "3L19",
+        "3M"
+      ],
+      "houndour": [
+        "3L19",
+        "3M",
+        "3S1"
+      ]
+    },
+    "rocksmash": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "secretpower": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "shadowball": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "sleeptalk": {
+      "houndoom": [
+        "3T"
+      ],
+      "houndour": [
+        "3T"
+      ]
+    },
+    "sludgebomb": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "smog": {
+      "houndoom": [
+        "3L13"
+      ],
+      "houndour": [
+        "3L13"
+      ]
+    },
+    "snatch": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "snore": {
+      "houndoom": [
+        "3T"
+      ],
+      "houndour": [
+        "3T"
+      ]
+    },
+    "solarbeam": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "spite": {
+      "houndour": [
+        "3E"
+      ]
+    },
+    "strength": {
+      "houndoom": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "houndoom": [
+        "3T"
+      ],
+      "houndour": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "houndoom": [
+        "3T"
+      ],
+      "houndour": [
+        "3T"
+      ]
+    },
+    "swift": {
+      "houndoom": [
+        "3T"
+      ],
+      "houndour": [
+        "3T"
+      ]
+    },
+    "taunt": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "thief": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "torment": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "toxic": {
+      "houndoom": [
+        "3M"
+      ],
+      "houndour": [
+        "3M"
+      ]
+    },
+    "willowisp": {
+      "houndour": [
+        "3E"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "beatup",
+    "bodyslam",
+    "charm",
+    "counter",
+    "crunch",
+    "doubleedge",
+    "endure",
+    "fireblast",
+    "flamethrower",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "overheat",
+    "protect",
+    "pursuit",
+    "rest",
+    "return",
+    "reversal",
+    "roar",
+    "shadowball",
+    "sleeptalk",
+    "sludgebomb",
+    "solarbeam",
+    "substitute",
+    "sunnyday",
+    "taunt",
+    "thief",
+    "torment",
+    "toxic",
+    "willowisp"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.0198,
+    "rawCount": 11699,
+    "weightedCount": 104.51,
+    "moves": {
+      "pursuit": 0.984,
+      "crunch": 0.8225,
+      "willowisp": 0.6394,
+      "fireblast": 0.6088,
+      "beatup": 0.3844,
+      "taunt": 0.3143,
+      "flamethrower": 0.0715,
+      "roar": 0.0612,
+      "hiddenpowergrass": 0.0416,
+      "overheat": 0.0342,
+      "sunnyday": 0.0242,
+      "hiddenpowerice": 0.0097,
+      "thief": 0.0023
+    },
+    "abilities": {
+      "flashfire": 0.8072,
+      "earlybird": 0.1928
+    },
+    "items": {
+      "leftovers": 0.8811,
+      "blackglasses": 0.1003,
+      "lumberry": 0.0161
+    },
+    "spreads": [
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 40,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 24,
+          "spe": 192
+        },
+        "share": 0.3299
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 64,
+          "atk": 0,
+          "def": 0,
+          "spa": 204,
+          "spd": 48,
+          "spe": 192
+        },
+        "share": 0.1028
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 56,
+          "atk": 0,
+          "def": 0,
+          "spa": 248,
+          "spd": 12,
+          "spe": 192
+        },
+        "share": 0.0818
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 72,
+          "atk": 0,
+          "def": 0,
+          "spa": 196,
+          "spd": 48,
+          "spe": 192
+        },
+        "share": 0.0705
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 176,
+          "spd": 140,
+          "spe": 192
+        },
+        "share": 0.0562
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 4,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0423
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 72,
+          "atk": 0,
+          "def": 0,
+          "spa": 160,
+          "spd": 84,
+          "spe": 192
+        },
+        "share": 0.0408
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 160,
+          "spe": 96
+        },
+        "share": 0.0358
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 196,
+          "spd": 216,
+          "spe": 96
+        },
+        "share": 0.0347
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 72,
+          "atk": 0,
+          "def": 0,
+          "spa": 208,
+          "spd": 48,
+          "spe": 180
+        },
+        "share": 0.0332
+      }
+    ],
+    "teammates": {
+      "salamence": 0.4771,
+      "steelix": 0.348,
+      "starmie": 0.3398,
+      "forretress": 0.3236,
+      "skarmory": 0.3029,
+      "swampert": 0.2779,
+      "miltank": 0.2758,
+      "snorlax": 0.2552,
+      "celebi": 0.2311,
+      "metagross": 0.2207,
+      "tyranitar": 0.2163,
+      "ludicolo": 0.176,
+      "breloom": 0.1478,
+      "claydol": 0.1452,
+      "vaporeon": 0.1243
+    }
+  }
+}

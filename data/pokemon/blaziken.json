@@ -1,0 +1,869 @@
+{
+  "id": "blaziken",
+  "name": "Blaziken",
+  "num": 257,
+  "gen": 3,
+  "types": [
+    "Fire",
+    "Fighting"
+  ],
+  "baseStats": {
+    "hp": 80,
+    "atk": 120,
+    "def": 70,
+    "spa": 110,
+    "spd": 70,
+    "spe": 80
+  },
+  "abilities": [
+    "blaze"
+  ],
+  "heightm": 1.9,
+  "weightkg": 52,
+  "genderRatio": {
+    "F": 0.125,
+    "M": 0.875
+  },
+  "prevo": "combusken",
+  "evos": [],
+  "evoLevel": 36,
+  "tierGen3": "UUBL",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "aerialace": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "attract": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "blazekick": {
+      "blaziken": [
+        "3L36",
+        "3S0"
+      ]
+    },
+    "bodyslam": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ],
+      "torchic": [
+        "3T"
+      ]
+    },
+    "brickbreak": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ]
+    },
+    "bulkup": {
+      "blaziken": [
+        "3L28",
+        "3M"
+      ],
+      "combusken": [
+        "3L28",
+        "3M"
+      ]
+    },
+    "counter": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ],
+      "torchic": [
+        "3E",
+        "3T"
+      ]
+    },
+    "cut": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "dig": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ],
+      "torchic": [
+        "3T"
+      ]
+    },
+    "doublekick": {
+      "blaziken": [
+        "3L16"
+      ],
+      "combusken": [
+        "3L16"
+      ]
+    },
+    "doubleteam": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "dynamicpunch": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ]
+    },
+    "earthquake": {
+      "blaziken": [
+        "3M"
+      ]
+    },
+    "ember": {
+      "blaziken": [
+        "3L1"
+      ],
+      "combusken": [
+        "3L1"
+      ],
+      "torchic": [
+        "3L10",
+        "3S0"
+      ]
+    },
+    "endure": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ],
+      "torchic": [
+        "3E",
+        "3T"
+      ]
+    },
+    "facade": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "fireblast": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "firepunch": {
+      "blaziken": [
+        "3L1",
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ]
+    },
+    "firespin": {
+      "torchic": [
+        "3L25"
+      ]
+    },
+    "flamethrower": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3L43",
+        "3M"
+      ]
+    },
+    "focusenergy": {
+      "blaziken": [
+        "3L1"
+      ],
+      "combusken": [
+        "3L1"
+      ],
+      "torchic": [
+        "3L7",
+        "3S0"
+      ]
+    },
+    "focuspunch": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "furycutter": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ]
+    },
+    "growl": {
+      "blaziken": [
+        "3L1"
+      ],
+      "combusken": [
+        "3L1"
+      ],
+      "torchic": [
+        "3L1",
+        "3S0"
+      ]
+    },
+    "hiddenpower": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "blaziken": [
+        "3M"
+      ]
+    },
+    "megakick": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ],
+      "torchic": [
+        "3T"
+      ]
+    },
+    "megapunch": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ],
+      "torchic": [
+        "3T"
+      ]
+    },
+    "mimic": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ],
+      "torchic": [
+        "3T"
+      ]
+    },
+    "mirrormove": {
+      "blaziken": [
+        "3L49",
+        "3S0"
+      ],
+      "combusken": [
+        "3L43"
+      ],
+      "torchic": [
+        "3L37"
+      ]
+    },
+    "mudslap": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ],
+      "torchic": [
+        "3T"
+      ]
+    },
+    "overheat": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "peck": {
+      "blaziken": [
+        "3L17"
+      ],
+      "combusken": [
+        "3L17"
+      ],
+      "torchic": [
+        "3L16"
+      ]
+    },
+    "protect": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "quickattack": {
+      "blaziken": [
+        "3L32"
+      ],
+      "combusken": [
+        "3L32"
+      ],
+      "torchic": [
+        "3L28"
+      ]
+    },
+    "rest": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "return": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "reversal": {
+      "torchic": [
+        "3E"
+      ]
+    },
+    "roar": {
+      "blaziken": [
+        "3M"
+      ]
+    },
+    "rockslide": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ],
+      "torchic": [
+        "3E",
+        "3T"
+      ]
+    },
+    "rocksmash": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "rocktomb": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "sandattack": {
+      "blaziken": [
+        "3L21"
+      ],
+      "combusken": [
+        "3L21"
+      ],
+      "torchic": [
+        "3L19"
+      ]
+    },
+    "scratch": {
+      "blaziken": [
+        "3L1"
+      ],
+      "combusken": [
+        "3L1"
+      ],
+      "torchic": [
+        "3L1",
+        "3S0"
+      ]
+    },
+    "secretpower": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "seismictoss": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ],
+      "torchic": [
+        "3T"
+      ]
+    },
+    "skyuppercut": {
+      "blaziken": [
+        "3L59",
+        "3S0"
+      ],
+      "combusken": [
+        "3L50"
+      ]
+    },
+    "slash": {
+      "blaziken": [
+        "3L42",
+        "3S0"
+      ],
+      "combusken": [
+        "3L39"
+      ],
+      "torchic": [
+        "3L34"
+      ]
+    },
+    "sleeptalk": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ],
+      "torchic": [
+        "3T"
+      ]
+    },
+    "smellingsalts": {
+      "torchic": [
+        "3E"
+      ]
+    },
+    "snore": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ],
+      "torchic": [
+        "3T"
+      ]
+    },
+    "strength": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ],
+      "torchic": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ],
+      "torchic": [
+        "3E",
+        "3T"
+      ]
+    },
+    "swift": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ],
+      "torchic": [
+        "3T"
+      ]
+    },
+    "swordsdance": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ],
+      "torchic": [
+        "3T"
+      ]
+    },
+    "thunderpunch": {
+      "blaziken": [
+        "3T"
+      ],
+      "combusken": [
+        "3T"
+      ]
+    },
+    "toxic": {
+      "blaziken": [
+        "3M"
+      ],
+      "combusken": [
+        "3M"
+      ],
+      "torchic": [
+        "3M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "aerialace",
+    "bodyslam",
+    "brickbreak",
+    "bulkup",
+    "counter",
+    "doubleedge",
+    "earthquake",
+    "endure",
+    "fireblast",
+    "firepunch",
+    "flamethrower",
+    "focuspunch",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "overheat",
+    "protect",
+    "rest",
+    "return",
+    "reversal",
+    "roar",
+    "rockslide",
+    "seismictoss",
+    "skyuppercut",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "swordsdance",
+    "thunderpunch",
+    "toxic"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.00504,
+    "rawCount": 10309,
+    "weightedCount": 26.29,
+    "moves": {
+      "fireblast": 0.9722,
+      "substitute": 0.7682,
+      "hiddenpowergrass": 0.7506,
+      "focuspunch": 0.4842,
+      "skyuppercut": 0.4597,
+      "rockslide": 0.1548,
+      "hiddenpowerice": 0.124,
+      "reversal": 0.1099,
+      "endure": 0.0474,
+      "swordsdance": 0.0463,
+      "thunderpunch": 0.0406,
+      "flamethrower": 0.0165,
+      "overheat": 0.0115,
+      "brickbreak": 0.004,
+      "hiddenpowerghost": 0.0026,
+      "earthquake": 0.0026,
+      "toxic": 0.0018,
+      "bodyslam": 0.0014,
+      "quickattack": 0.0012
+    },
+    "abilities": {
+      "blaze": 1.0
+    },
+    "items": {
+      "petayaberry": 0.6663,
+      "leftovers": 0.2149,
+      "salacberry": 0.1101
+    },
+    "spreads": [
+      {
+        "nature": "Mild",
+        "evs": {
+          "hp": 76,
+          "atk": 0,
+          "def": 0,
+          "spa": 216,
+          "spd": 0,
+          "spe": 216
+        },
+        "share": 0.645
+      },
+      {
+        "nature": "Rash",
+        "evs": {
+          "hp": 0,
+          "atk": 4,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.1011
+      },
+      {
+        "nature": "Rash",
+        "evs": {
+          "hp": 16,
+          "atk": 56,
+          "def": 0,
+          "spa": 240,
+          "spd": 0,
+          "spe": 196
+        },
+        "share": 0.0412
+      },
+      {
+        "nature": "Mild",
+        "evs": {
+          "hp": 0,
+          "atk": 160,
+          "def": 0,
+          "spa": 136,
+          "spd": 0,
+          "spe": 212
+        },
+        "share": 0.032
+      },
+      {
+        "nature": "Mild",
+        "evs": {
+          "hp": 0,
+          "atk": 28,
+          "def": 0,
+          "spa": 220,
+          "spd": 60,
+          "spe": 200
+        },
+        "share": 0.0281
+      },
+      {
+        "nature": "Hasty",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 0,
+          "spa": 4,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0222
+      },
+      {
+        "nature": "Mild",
+        "evs": {
+          "hp": 72,
+          "atk": 0,
+          "def": 0,
+          "spa": 216,
+          "spd": 0,
+          "spe": 220
+        },
+        "share": 0.0212
+      },
+      {
+        "nature": "Mild",
+        "evs": {
+          "hp": 0,
+          "atk": 4,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0192
+      },
+      {
+        "nature": "Hasty",
+        "evs": {
+          "hp": 0,
+          "atk": 140,
+          "def": 0,
+          "spa": 116,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0147
+      },
+      {
+        "nature": "Hasty",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 0,
+          "spa": 76,
+          "spd": 0,
+          "spe": 180
+        },
+        "share": 0.0123
+      }
+    ],
+    "teammates": {
+      "salamence": 0.895,
+      "metagross": 0.8891,
+      "tyranitar": 0.7577,
+      "gardevoir": 0.6789,
+      "scizor": 0.3961,
+      "suicune": 0.2795,
+      "celebi": 0.1601,
+      "swampert": 0.1039,
+      "cloyster": 0.095,
+      "dragonite": 0.0657,
+      "zapdos": 0.0613,
+      "snorlax": 0.0612,
+      "heracross": 0.0498,
+      "breloom": 0.0453,
+      "porygon2": 0.0428
+    }
+  }
+}

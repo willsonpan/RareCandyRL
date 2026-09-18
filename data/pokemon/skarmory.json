@@ -1,0 +1,469 @@
+{
+  "id": "skarmory",
+  "name": "Skarmory",
+  "num": 227,
+  "gen": 2,
+  "types": [
+    "Steel",
+    "Flying"
+  ],
+  "baseStats": {
+    "hp": 65,
+    "atk": 80,
+    "def": 140,
+    "spa": 40,
+    "spd": 70,
+    "spe": 70
+  },
+  "abilities": [
+    "keeneye",
+    "sturdy"
+  ],
+  "heightm": 1.7,
+  "weightkg": 50.5,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": null,
+  "evos": [],
+  "tierGen3": "OU",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "aerialace": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "agility": {
+      "skarmory": [
+        "3L16"
+      ]
+    },
+    "aircutter": {
+      "skarmory": [
+        "3L29"
+      ]
+    },
+    "attract": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "counter": {
+      "skarmory": [
+        "3T"
+      ]
+    },
+    "curse": {
+      "skarmory": [
+        "3E"
+      ]
+    },
+    "cut": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "skarmory": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "drillpeck": {
+      "skarmory": [
+        "3E"
+      ]
+    },
+    "endure": {
+      "skarmory": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "fly": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "furyattack": {
+      "skarmory": [
+        "3L26"
+      ]
+    },
+    "hiddenpower": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "leer": {
+      "skarmory": [
+        "3L1"
+      ]
+    },
+    "metalsound": {
+      "skarmory": [
+        "3L45"
+      ]
+    },
+    "mimic": {
+      "skarmory": [
+        "3T"
+      ]
+    },
+    "mudslap": {
+      "skarmory": [
+        "3T"
+      ]
+    },
+    "peck": {
+      "skarmory": [
+        "3L1"
+      ]
+    },
+    "protect": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "pursuit": {
+      "skarmory": [
+        "3E"
+      ]
+    },
+    "rest": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "return": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "roar": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "rockslide": {
+      "skarmory": [
+        "3T"
+      ]
+    },
+    "rocksmash": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "sandattack": {
+      "skarmory": [
+        "3L10"
+      ]
+    },
+    "sandstorm": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "secretpower": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "skyattack": {
+      "skarmory": [
+        "3E",
+        "3T"
+      ]
+    },
+    "sleeptalk": {
+      "skarmory": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "skarmory": [
+        "3T"
+      ]
+    },
+    "spikes": {
+      "skarmory": [
+        "3L42"
+      ]
+    },
+    "steelwing": {
+      "skarmory": [
+        "3L32",
+        "3M"
+      ]
+    },
+    "substitute": {
+      "skarmory": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "skarmory": [
+        "3T"
+      ]
+    },
+    "swift": {
+      "skarmory": [
+        "3L13",
+        "3T"
+      ]
+    },
+    "taunt": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "thief": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "torment": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "toxic": {
+      "skarmory": [
+        "3M"
+      ]
+    },
+    "whirlwind": {
+      "skarmory": [
+        "3E"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "aerialace",
+    "agility",
+    "counter",
+    "curse",
+    "doubleedge",
+    "drillpeck",
+    "endure",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "metalsound",
+    "protect",
+    "pursuit",
+    "rest",
+    "return",
+    "roar",
+    "rockslide",
+    "sleeptalk",
+    "spikes",
+    "substitute",
+    "sunnyday",
+    "taunt",
+    "thief",
+    "torment",
+    "toxic"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.39388,
+    "rawCount": 145014,
+    "weightedCount": 2058.67,
+    "moves": {
+      "spikes": 0.9999,
+      "roar": 0.9888,
+      "drillpeck": 0.6102,
+      "toxic": 0.4999,
+      "protect": 0.4647,
+      "thief": 0.1349,
+      "taunt": 0.1272,
+      "hiddenpowersteel": 0.0633,
+      "rest": 0.035,
+      "hiddenpowerfighting": 0.0228,
+      "counter": 0.0183,
+      "pursuit": 0.0116,
+      "hiddenpowerground": 0.011,
+      "whirlwind": 0.0066,
+      "hiddenpowerfire": 0.0025,
+      "torment": 0.0022
+    },
+    "abilities": {
+      "keeneye": 0.9928,
+      "sturdy": 0.0072
+    },
+    "items": {
+      "leftovers": 0.8633
+    },
+    "spreads": [
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 252,
+          "spe": 4
+        },
+        "share": 0.2039
+      },
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 248,
+          "spe": 12
+        },
+        "share": 0.1407
+      },
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 4,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.1388
+      },
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 244,
+          "spe": 16
+        },
+        "share": 0.0674
+      },
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 252,
+          "spe": 8
+        },
+        "share": 0.0507
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 160,
+          "spa": 0,
+          "spd": 96,
+          "spe": 0
+        },
+        "share": 0.0406
+      },
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 248,
+          "spe": 8
+        },
+        "share": 0.0365
+      },
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 8,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.0263
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 136,
+          "spa": 0,
+          "spd": 120,
+          "spe": 0
+        },
+        "share": 0.0199
+      },
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 240,
+          "spe": 16
+        },
+        "share": 0.0148
+      }
+    ],
+    "teammates": {
+      "tyranitar": 0.6835,
+      "swampert": 0.5014,
+      "blissey": 0.4451,
+      "aerodactyl": 0.3746,
+      "gengar": 0.3044,
+      "starmie": 0.2916,
+      "celebi": 0.2785,
+      "zapdos": 0.2113,
+      "metagross": 0.1951,
+      "claydol": 0.188,
+      "magneton": 0.158,
+      "salamence": 0.1521,
+      "jirachi": 0.1451,
+      "dugtrio": 0.1237,
+      "suicune": 0.1213
+    }
+  }
+}

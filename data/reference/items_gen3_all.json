@@ -1,0 +1,1923 @@
+{
+  "masterball": {
+    "id": "masterball",
+    "name": "Master Ball",
+    "num": 1,
+    "gen": 1,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "The best Ball with the ultimate performance. It will catch any wild Pokemon.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "ultraball": {
+    "id": "ultraball",
+    "name": "Ultra Ball",
+    "num": 2,
+    "gen": 1,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "An ultra-performance Ball that provides a higher catch rate than a Great Ball.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "greatball": {
+    "id": "greatball",
+    "name": "Great Ball",
+    "num": 3,
+    "gen": 1,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "A high-performance Ball that provides a higher catch rate than a Poke Ball.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "pokeball": {
+    "id": "pokeball",
+    "name": "Poke Ball",
+    "num": 4,
+    "gen": 1,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "A device for catching wild Pokemon. It is designed as a capsule system.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "netball": {
+    "id": "netball",
+    "name": "Net Ball",
+    "num": 6,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "A Poke Ball that works especially well on Water- and Bug-type Pokemon.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "diveball": {
+    "id": "diveball",
+    "name": "Dive Ball",
+    "num": 7,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "A Poke Ball that works especially well on Pokemon that live underwater.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "nestball": {
+    "id": "nestball",
+    "name": "Nest Ball",
+    "num": 8,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "A Poke Ball that works especially well on weaker Pokemon in the wild.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "repeatball": {
+    "id": "repeatball",
+    "name": "Repeat Ball",
+    "num": 9,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "A Poke Ball that works well on Pokemon species that were previously caught.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "timerball": {
+    "id": "timerball",
+    "name": "Timer Ball",
+    "num": 10,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "A Poke Ball that becomes better the more turns there are in a battle.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "luxuryball": {
+    "id": "luxuryball",
+    "name": "Luxury Ball",
+    "num": 11,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "A comfortable Poke Ball that makes a caught wild Pokemon quickly grow friendly.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "premierball": {
+    "id": "premierball",
+    "name": "Premier Ball",
+    "num": 12,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "A rare Poke Ball that has been crafted to commemorate an event.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "sunstone": {
+    "id": "sunstone",
+    "name": "Sun Stone",
+    "num": 80,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "desc": "Evolves Gloom into Bellossom, Sunkern into Sunflora, Cottonee into Whimsicott, Petilil into Lilligant, and Helioptile into Heliolisk when used.",
+    "shortDesc": "Evolves certain species of Pokemon when used.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "moonstone": {
+    "id": "moonstone",
+    "name": "Moon Stone",
+    "num": 81,
+    "gen": 1,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "desc": "Evolves Nidorina into Nidoqueen, Nidorino into Nidoking, Clefairy into Clefable, Jigglypuff into Wigglytuff, Skitty into Delcatty, and Munna into Musharna when used.",
+    "shortDesc": "Evolves certain species of Pokemon when used.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "firestone": {
+    "id": "firestone",
+    "name": "Fire Stone",
+    "num": 82,
+    "gen": 1,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "desc": "Evolves Vulpix into Ninetales, Growlithe into Arcanine, Eevee into Flareon, and Pansear into Simisear when used.",
+    "shortDesc": "Evolves certain species of Pokemon when used.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "thunderstone": {
+    "id": "thunderstone",
+    "name": "Thunder Stone",
+    "num": 83,
+    "gen": 1,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "desc": "Evolves Pikachu into Raichu or Alolan Raichu, Eevee into Jolteon, and Eelektrik into Eelektross when used.",
+    "shortDesc": "Evolves certain species of Pokemon when used.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "waterstone": {
+    "id": "waterstone",
+    "name": "Water Stone",
+    "num": 84,
+    "gen": 1,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "desc": "Evolves Poliwhirl into Poliwrath, Shellder into Cloyster, Staryu into Starmie, Eevee into Vaporeon, Lombre into Ludicolo, and Panpour into Simipour when used.",
+    "shortDesc": "Evolves certain species of Pokemon when used.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "leafstone": {
+    "id": "leafstone",
+    "name": "Leaf Stone",
+    "num": 85,
+    "gen": 1,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "desc": "Evolves Gloom into Vileplume, Weepinbell into Victreebel, Exeggcute into Exeggutor or Alolan Exeggutor, Nuzleaf into Shiftry, and Pansage into Simisage when used.",
+    "shortDesc": "Evolves certain species of Pokemon when used.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "rootfossil": {
+    "id": "rootfossil",
+    "name": "Root Fossil",
+    "num": 99,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "Can be revived into Lileep.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "clawfossil": {
+    "id": "clawfossil",
+    "name": "Claw Fossil",
+    "num": 100,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "Can be revived into Anorith.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "helixfossil": {
+    "id": "helixfossil",
+    "name": "Helix Fossil",
+    "num": 101,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "Can be revived into Omanyte.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "domefossil": {
+    "id": "domefossil",
+    "name": "Dome Fossil",
+    "num": 102,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "Can be revived into Kabuto.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "oldamber": {
+    "id": "oldamber",
+    "name": "Old Amber",
+    "num": 103,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "Can be revived into Aerodactyl.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "mail": {
+    "id": "mail",
+    "name": "Mail",
+    "num": 137,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [
+      "onTakeItem"
+    ],
+    "shortDesc": "Cannot be given to or taken from a Pokemon, except by Covet/Knock Off/Thief.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "cheriberry": {
+    "id": "cheriberry",
+    "name": "Cheri Berry",
+    "num": 149,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "handlers": [
+      "onEat",
+      "onUpdate"
+    ],
+    "shortDesc": "Holder cures itself if it is paralyzed. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 1e-05,
+      "speciesUsing": []
+    }
+  },
+  "chestoberry": {
+    "id": "chestoberry",
+    "name": "Chesto Berry",
+    "num": 150,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "handlers": [
+      "onEat",
+      "onUpdate"
+    ],
+    "shortDesc": "Holder wakes up if it is asleep. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": true,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.00081,
+      "speciesUsing": [
+        "poliwrath"
+      ]
+    }
+  },
+  "pechaberry": {
+    "id": "pechaberry",
+    "name": "Pecha Berry",
+    "num": 151,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "handlers": [
+      "onEat",
+      "onUpdate"
+    ],
+    "shortDesc": "Holder is cured if it is poisoned. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "rawstberry": {
+    "id": "rawstberry",
+    "name": "Rawst Berry",
+    "num": 152,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "handlers": [
+      "onEat",
+      "onUpdate"
+    ],
+    "shortDesc": "Holder is cured if it is burned. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "aspearberry": {
+    "id": "aspearberry",
+    "name": "Aspear Berry",
+    "num": 153,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "handlers": [
+      "onEat",
+      "onUpdate"
+    ],
+    "shortDesc": "Holder is cured if it is frozen. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "leppaberry": {
+    "id": "leppaberry",
+    "name": "Leppa Berry",
+    "num": 154,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "handlers": [
+      "onEat",
+      "onUpdate"
+    ],
+    "shortDesc": "Restores 10 PP to the first of the holder's moves to reach 0 PP. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "oranberry": {
+    "id": "oranberry",
+    "name": "Oran Berry",
+    "num": 155,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onResidualOrder": 10,
+    "onResidualSubOrder": 4,
+    "handlers": [
+      "onEat",
+      "onResidual",
+      "onTryEatItem"
+    ],
+    "shortDesc": "Restores 10 HP when at 1/2 max HP or less. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "persimberry": {
+    "id": "persimberry",
+    "name": "Persim Berry",
+    "num": 156,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "handlers": [
+      "onEat",
+      "onUpdate"
+    ],
+    "shortDesc": "Holder is cured if it is confused. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "lumberry": {
+    "id": "lumberry",
+    "name": "Lum Berry",
+    "num": 157,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onAfterSetStatusPriority": -1,
+    "handlers": [
+      "onAfterSetStatus",
+      "onEat",
+      "onUpdate"
+    ],
+    "shortDesc": "Holder cures itself if it has a non-volatile status or is confused. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": true,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.02752,
+      "speciesUsing": [
+        "alakazam",
+        "exeggutor",
+        "houndoom",
+        "jolteon",
+        "jynx",
+        "kingdra",
+        "ludicolo",
+        "medicham",
+        "metagross",
+        "regirock",
+        "scizor",
+        "smeargle",
+        "snorlax",
+        "tyranitar"
+      ]
+    }
+  },
+  "sitrusberry": {
+    "id": "sitrusberry",
+    "name": "Sitrus Berry",
+    "num": 158,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onResidualOrder": 10,
+    "onResidualSubOrder": 4,
+    "handlers": [
+      "onEat",
+      "onResidual",
+      "onTryEatItem"
+    ],
+    "shortDesc": "Restores 30 HP when at 1/2 max HP or less. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "figyberry": {
+    "id": "figyberry",
+    "name": "Figy Berry",
+    "num": 159,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onResidualOrder": 10,
+    "onResidualSubOrder": 4,
+    "handlers": [
+      "onEat",
+      "onResidual",
+      "onTryEatItem"
+    ],
+    "shortDesc": "Restores 1/8 max HP at 1/2 max HP or less; confuses if -Atk Nature. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "wikiberry": {
+    "id": "wikiberry",
+    "name": "Wiki Berry",
+    "num": 160,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onResidualOrder": 10,
+    "onResidualSubOrder": 4,
+    "handlers": [
+      "onEat",
+      "onResidual",
+      "onTryEatItem"
+    ],
+    "shortDesc": "Restores 1/8 max HP at 1/2 max HP or less; confuses if -SpA Nature. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "magoberry": {
+    "id": "magoberry",
+    "name": "Mago Berry",
+    "num": 161,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onResidualOrder": 10,
+    "onResidualSubOrder": 4,
+    "handlers": [
+      "onEat",
+      "onResidual",
+      "onTryEatItem"
+    ],
+    "shortDesc": "Restores 1/8 max HP at 1/2 max HP or less; confuses if -Spe Nature. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "aguavberry": {
+    "id": "aguavberry",
+    "name": "Aguav Berry",
+    "num": 162,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onResidualOrder": 10,
+    "onResidualSubOrder": 4,
+    "handlers": [
+      "onEat",
+      "onResidual",
+      "onTryEatItem"
+    ],
+    "shortDesc": "Restores 1/8 max HP at 1/2 max HP or less; confuses if -SpD Nature. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "iapapaberry": {
+    "id": "iapapaberry",
+    "name": "Iapapa Berry",
+    "num": 163,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onResidualOrder": 10,
+    "onResidualSubOrder": 4,
+    "handlers": [
+      "onEat",
+      "onResidual",
+      "onTryEatItem"
+    ],
+    "shortDesc": "Restores 1/8 max HP at 1/2 max HP or less; confuses if -Def Nature. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "razzberry": {
+    "id": "razzberry",
+    "name": "Razz Berry",
+    "num": 164,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "blukberry": {
+    "id": "blukberry",
+    "name": "Bluk Berry",
+    "num": 165,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "nanabberry": {
+    "id": "nanabberry",
+    "name": "Nanab Berry",
+    "num": 166,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "wepearberry": {
+    "id": "wepearberry",
+    "name": "Wepear Berry",
+    "num": 167,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "pinapberry": {
+    "id": "pinapberry",
+    "name": "Pinap Berry",
+    "num": 168,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "pomegberry": {
+    "id": "pomegberry",
+    "name": "Pomeg Berry",
+    "num": 169,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "kelpsyberry": {
+    "id": "kelpsyberry",
+    "name": "Kelpsy Berry",
+    "num": 170,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "qualotberry": {
+    "id": "qualotberry",
+    "name": "Qualot Berry",
+    "num": 171,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "hondewberry": {
+    "id": "hondewberry",
+    "name": "Hondew Berry",
+    "num": 172,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "grepaberry": {
+    "id": "grepaberry",
+    "name": "Grepa Berry",
+    "num": 173,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "tamatoberry": {
+    "id": "tamatoberry",
+    "name": "Tamato Berry",
+    "num": 174,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "cornnberry": {
+    "id": "cornnberry",
+    "name": "Cornn Berry",
+    "num": 175,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "magostberry": {
+    "id": "magostberry",
+    "name": "Magost Berry",
+    "num": 176,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "rabutaberry": {
+    "id": "rabutaberry",
+    "name": "Rabuta Berry",
+    "num": 177,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "nomelberry": {
+    "id": "nomelberry",
+    "name": "Nomel Berry",
+    "num": 178,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "spelonberry": {
+    "id": "spelonberry",
+    "name": "Spelon Berry",
+    "num": 179,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "pamtreberry": {
+    "id": "pamtreberry",
+    "name": "Pamtre Berry",
+    "num": 180,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "watmelberry": {
+    "id": "watmelberry",
+    "name": "Watmel Berry",
+    "num": 181,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "durinberry": {
+    "id": "durinberry",
+    "name": "Durin Berry",
+    "num": 182,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "belueberry": {
+    "id": "belueberry",
+    "name": "Belue Berry",
+    "num": 183,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onEat": false,
+    "handlers": [],
+    "shortDesc": "Cannot be eaten by the holder. No effect when eaten with Bug Bite or Pluck.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "liechiberry": {
+    "id": "liechiberry",
+    "name": "Liechi Berry",
+    "num": 201,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onResidualOrder": 10,
+    "onResidualSubOrder": 4,
+    "handlers": [
+      "onEat",
+      "onResidual"
+    ],
+    "shortDesc": "Raises holder's Attack by 1 stage when at 1/4 max HP or less. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": true,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.00972,
+      "speciesUsing": [
+        "aerodactyl",
+        "breloom",
+        "gyarados",
+        "metagross",
+        "scizor"
+      ]
+    }
+  },
+  "ganlonberry": {
+    "id": "ganlonberry",
+    "name": "Ganlon Berry",
+    "num": 202,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onResidualOrder": 10,
+    "onResidualSubOrder": 4,
+    "handlers": [
+      "onEat",
+      "onResidual"
+    ],
+    "shortDesc": "Raises holder's Defense by 1 stage when at 1/4 max HP or less. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "salacberry": {
+    "id": "salacberry",
+    "name": "Salac Berry",
+    "num": 203,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onResidualOrder": 10,
+    "onResidualSubOrder": 4,
+    "handlers": [
+      "onEat",
+      "onResidual"
+    ],
+    "shortDesc": "Raises holder's Speed by 1 stage when at 1/4 max HP or less. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": true,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.03042,
+      "speciesUsing": [
+        "blaziken",
+        "flygon",
+        "glalie",
+        "heracross",
+        "lapras",
+        "magneton",
+        "medicham",
+        "scizor",
+        "smeargle",
+        "swampert",
+        "walrein"
+      ]
+    }
+  },
+  "petayaberry": {
+    "id": "petayaberry",
+    "name": "Petaya Berry",
+    "num": 204,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onResidualOrder": 10,
+    "onResidualSubOrder": 4,
+    "handlers": [
+      "onEat",
+      "onResidual"
+    ],
+    "shortDesc": "Raises holder's Sp. Atk by 1 stage when at 1/4 max HP or less. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": true,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.00125,
+      "speciesUsing": [
+        "blaziken",
+        "charizard",
+        "kingdra",
+        "vaporeon"
+      ]
+    }
+  },
+  "apicotberry": {
+    "id": "apicotberry",
+    "name": "Apicot Berry",
+    "num": 205,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onResidualOrder": 10,
+    "onResidualSubOrder": 4,
+    "handlers": [
+      "onEat",
+      "onResidual"
+    ],
+    "shortDesc": "Raises holder's Sp. Def by 1 stage when at 1/4 max HP or less. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "lansatberry": {
+    "id": "lansatberry",
+    "name": "Lansat Berry",
+    "num": 206,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onResidualOrder": 10,
+    "onResidualSubOrder": 4,
+    "handlers": [
+      "onEat",
+      "onResidual"
+    ],
+    "shortDesc": "Holder gains the Focus Energy effect when at 1/4 max HP or less. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 5e-05,
+      "speciesUsing": []
+    }
+  },
+  "starfberry": {
+    "id": "starfberry",
+    "name": "Starf Berry",
+    "num": 207,
+    "gen": 3,
+    "isBerry": true,
+    "isChoice": false,
+    "onResidualOrder": 10,
+    "onResidualSubOrder": 4,
+    "handlers": [
+      "onEat",
+      "onResidual"
+    ],
+    "shortDesc": "Raises a random stat by 2 when at 1/4 max HP or less (not acc/eva). Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "brightpowder": {
+    "id": "brightpowder",
+    "name": "Bright Powder",
+    "num": 213,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onModifyAccuracyPriority": 5,
+    "handlers": [
+      "onModifyAccuracy"
+    ],
+    "shortDesc": "The accuracy of attacks against the holder is 0.9×.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "whiteherb": {
+    "id": "whiteherb",
+    "name": "White Herb",
+    "num": 214,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "onAnySwitchInPriority": -2,
+    "onResidualOrder": 29,
+    "handlers": [
+      "onAnyAfterMega",
+      "onAnyAfterMove",
+      "onAnySwitchIn",
+      "onResidual",
+      "onStart",
+      "onUse"
+    ],
+    "shortDesc": "Restores all lowered stat stages to 0 when one is less than 0. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 1e-05,
+      "speciesUsing": []
+    }
+  },
+  "machobrace": {
+    "id": "machobrace",
+    "name": "Macho Brace",
+    "num": 215,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "ignoreKlutz": true,
+    "handlers": [
+      "onModifySpe"
+    ],
+    "shortDesc": "Holder's Speed is halved. The Klutz Ability does not ignore this effect.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "quickclaw": {
+    "id": "quickclaw",
+    "name": "Quick Claw",
+    "num": 217,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onFractionalPriorityPriority": -2,
+    "handlers": [],
+    "shortDesc": "Each turn, holder has a 20% chance to move first in its priority bracket.",
+    "bannedInGen3OU": true,
+    "inPool": false
+  },
+  "mentalherb": {
+    "id": "mentalherb",
+    "name": "Mental Herb",
+    "num": 219,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [
+      "onUpdate"
+    ],
+    "shortDesc": "Holder is cured if it is infatuated. Single use.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "choiceband": {
+    "id": "choiceband",
+    "name": "Choice Band",
+    "num": 220,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": true,
+    "onModifyAtkPriority": 1,
+    "handlers": [
+      "onAfterMove",
+      "onModifyAtk"
+    ],
+    "shortDesc": "Holder's Attack is 1.5×, but it can only select the first move it executes.",
+    "bannedInGen3OU": false,
+    "inPool": true,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.08358,
+      "speciesUsing": [
+        "aerodactyl",
+        "alakazam",
+        "camerupt",
+        "dragonite",
+        "dugtrio",
+        "flygon",
+        "gengar",
+        "glalie",
+        "heracross",
+        "machamp",
+        "medicham",
+        "metagross",
+        "regirock",
+        "salamence",
+        "slaking",
+        "snorlax",
+        "tyranitar"
+      ]
+    }
+  },
+  "kingsrock": {
+    "id": "kingsrock",
+    "name": "King's Rock",
+    "num": 221,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onModifyMovePriority": -1,
+    "handlers": [
+      "onModifyMove"
+    ],
+    "desc": "Holder's attacks without a chance to make the target flinch gain a 10% chance to make the target flinch. Evolves Poliwhirl into Politoed and Slowpoke into Slowking when traded.",
+    "shortDesc": "Holder's attacks without a chance to flinch gain a 10% chance to flinch.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 1e-05,
+      "speciesUsing": []
+    }
+  },
+  "silverpowder": {
+    "id": "silverpowder",
+    "name": "Silver Powder",
+    "num": 222,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifyAtkPriority": 1,
+    "handlers": [
+      "onModifyAtk"
+    ],
+    "shortDesc": "Holder's Bug-type attacks have 1.1× power.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "souldew": {
+    "id": "souldew",
+    "name": "Soul Dew",
+    "num": 225,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "itemUser": [
+      "Latios",
+      "Latias"
+    ],
+    "onBasePowerPriority": 15,
+    "onModifySpAPriority": 1,
+    "onModifySpDPriority": 2,
+    "handlers": [
+      "onModifySpA",
+      "onModifySpD"
+    ],
+    "shortDesc": "If held by a Latias or a Latios, its Sp. Atk and Sp. Def are 1.5×.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "deepseatooth": {
+    "id": "deepseatooth",
+    "name": "Deep Sea Tooth",
+    "num": 226,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "itemUser": [
+      "Clamperl"
+    ],
+    "onModifySpAPriority": 1,
+    "handlers": [
+      "onModifySpA"
+    ],
+    "desc": "If held by a Clamperl, its Sp. Atk is doubled. Evolves Clamperl into Huntail when traded.",
+    "shortDesc": "If held by a Clamperl, its Sp. Atk is doubled.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "deepseascale": {
+    "id": "deepseascale",
+    "name": "Deep Sea Scale",
+    "num": 227,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "itemUser": [
+      "Clamperl"
+    ],
+    "onModifySpDPriority": 2,
+    "handlers": [
+      "onModifySpD"
+    ],
+    "desc": "If held by a Clamperl, its Sp. Def is doubled. Evolves Clamperl into Gorebyss when traded.",
+    "shortDesc": "If held by a Clamperl, its Sp. Def is doubled.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "focusband": {
+    "id": "focusband",
+    "name": "Focus Band",
+    "num": 230,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onDamagePriority": -40,
+    "handlers": [
+      "onDamage"
+    ],
+    "shortDesc": "Holder has a 10% chance to survive an attack that would KO it with 1 HP.",
+    "bannedInGen3OU": false,
+    "inPool": true,
+    "usageGen3OU": {
+      "shareOfItemSlots": 6e-05,
+      "speciesUsing": [
+        "camerupt"
+      ]
+    }
+  },
+  "scopelens": {
+    "id": "scopelens",
+    "name": "Scope Lens",
+    "num": 232,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [
+      "onModifyCritRatio"
+    ],
+    "shortDesc": "Holder's critical hit ratio is raised by 1 stage.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 3e-05,
+      "speciesUsing": []
+    }
+  },
+  "metalcoat": {
+    "id": "metalcoat",
+    "name": "Metal Coat",
+    "num": 233,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifyAtkPriority": 1,
+    "handlers": [
+      "onModifyAtk"
+    ],
+    "desc": "Holder's Steel-type attacks have 1.1× power. Evolves Onix into Steelix and Scyther into Scizor when traded.",
+    "shortDesc": "Holder's Steel-type attacks have 1.1× power.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "leftovers": {
+    "id": "leftovers",
+    "name": "Leftovers",
+    "num": 234,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onResidualOrder": 10,
+    "onResidualSubOrder": 4,
+    "handlers": [
+      "onResidual"
+    ],
+    "shortDesc": "At the end of every turn, holder restores 1/16 of its max HP.",
+    "bannedInGen3OU": false,
+    "inPool": true,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.80695,
+      "speciesUsing": [
+        "aerodactyl",
+        "alakazam",
+        "armaldo",
+        "articuno",
+        "banette",
+        "blaziken",
+        "blissey",
+        "breloom",
+        "camerupt",
+        "celebi",
+        "charizard",
+        "claydol",
+        "cloyster",
+        "donphan",
+        "dragonite",
+        "dusclops",
+        "duskull",
+        "entei",
+        "exeggutor",
+        "flygon",
+        "forretress",
+        "gardevoir",
+        "gengar",
+        "glalie",
+        "gyarados",
+        "hariyama",
+        "heracross",
+        "houndoom",
+        "jirachi",
+        "jolteon",
+        "jynx",
+        "kingdra",
+        "lanturn",
+        "lapras",
+        "ludicolo",
+        "machamp",
+        "magneton",
+        "medicham",
+        "metagross",
+        "milotic",
+        "miltank",
+        "misdreavus",
+        "moltres",
+        "nidoqueen",
+        "nosepass",
+        "poliwrath",
+        "porygon2",
+        "quagsire",
+        "raikou",
+        "regice",
+        "regirock",
+        "registeel",
+        "sableye",
+        "salamence",
+        "scizor",
+        "skarmory",
+        "smeargle",
+        "snorlax",
+        "starmie",
+        "steelix",
+        "suicune",
+        "swampert",
+        "tyranitar",
+        "umbreon",
+        "ursaring",
+        "vaporeon",
+        "venusaur",
+        "walrein",
+        "weezing",
+        "zapdos"
+      ]
+    }
+  },
+  "dragonscale": {
+    "id": "dragonscale",
+    "name": "Dragon Scale",
+    "num": 235,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "Evolves Seadra into Kingdra when traded.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "lightball": {
+    "id": "lightball",
+    "name": "Light Ball",
+    "num": 236,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "itemUser": [
+      "Pikachu",
+      "Pikachu-Cosplay",
+      "Pikachu-Rock-Star",
+      "Pikachu-Belle",
+      "Pikachu-Pop-Star",
+      "Pikachu-PhD",
+      "Pikachu-Libre",
+      "Pikachu-Original",
+      "Pikachu-Hoenn",
+      "Pikachu-Sinnoh",
+      "Pikachu-Unova",
+      "Pikachu-Kalos",
+      "Pikachu-Alola",
+      "Pikachu-Partner",
+      "Pikachu-Starter",
+      "Pikachu-World"
+    ],
+    "onModifyAtkPriority": 1,
+    "onModifySpAPriority": 1,
+    "handlers": [
+      "onModifySpA"
+    ],
+    "shortDesc": "If held by a Pikachu, its Special Attack is doubled.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "softsand": {
+    "id": "softsand",
+    "name": "Soft Sand",
+    "num": 237,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifyAtkPriority": 1,
+    "handlers": [
+      "onModifyAtk"
+    ],
+    "shortDesc": "Holder's Ground-type attacks have 1.1× power.",
+    "bannedInGen3OU": false,
+    "inPool": true,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.00102,
+      "speciesUsing": []
+    }
+  },
+  "hardstone": {
+    "id": "hardstone",
+    "name": "Hard Stone",
+    "num": 238,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifyAtkPriority": 1,
+    "handlers": [
+      "onModifyAtk"
+    ],
+    "shortDesc": "Holder's Rock-type attacks have 1.1× power.",
+    "bannedInGen3OU": false,
+    "inPool": true,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.00112,
+      "speciesUsing": [
+        "tyranitar"
+      ]
+    }
+  },
+  "miracleseed": {
+    "id": "miracleseed",
+    "name": "Miracle Seed",
+    "num": 239,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifySpAPriority": 1,
+    "handlers": [
+      "onModifySpA"
+    ],
+    "shortDesc": "Holder's Grass-type attacks have 1.1× power.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 1e-05,
+      "speciesUsing": []
+    }
+  },
+  "blackglasses": {
+    "id": "blackglasses",
+    "name": "Black Glasses",
+    "num": 240,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifySpAPriority": 1,
+    "handlers": [
+      "onModifySpA"
+    ],
+    "shortDesc": "Holder's Dark-type attacks have 1.1× power.",
+    "bannedInGen3OU": false,
+    "inPool": true,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.00701,
+      "speciesUsing": [
+        "houndoom",
+        "tyranitar"
+      ]
+    }
+  },
+  "blackbelt": {
+    "id": "blackbelt",
+    "name": "Black Belt",
+    "num": 241,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifyAtkPriority": 1,
+    "handlers": [
+      "onModifyAtk"
+    ],
+    "shortDesc": "Holder's Fighting-type attacks have 1.1× power.",
+    "bannedInGen3OU": false,
+    "inPool": true,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.00399,
+      "speciesUsing": [
+        "breloom",
+        "medicham",
+        "tyranitar"
+      ]
+    }
+  },
+  "magnet": {
+    "id": "magnet",
+    "name": "Magnet",
+    "num": 242,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifySpAPriority": 1,
+    "handlers": [
+      "onModifySpA"
+    ],
+    "shortDesc": "Holder's Electric-type attacks have 1.1× power.",
+    "bannedInGen3OU": false,
+    "inPool": true,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.02002,
+      "speciesUsing": [
+        "magneton"
+      ]
+    }
+  },
+  "mysticwater": {
+    "id": "mysticwater",
+    "name": "Mystic Water",
+    "num": 243,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifySpAPriority": 1,
+    "handlers": [
+      "onModifySpA"
+    ],
+    "shortDesc": "Holder's Water-type attacks have 1.1× power.",
+    "bannedInGen3OU": false,
+    "inPool": true,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.00208,
+      "speciesUsing": [
+        "starmie"
+      ]
+    }
+  },
+  "sharpbeak": {
+    "id": "sharpbeak",
+    "name": "Sharp Beak",
+    "num": 244,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifyAtkPriority": 1,
+    "handlers": [
+      "onModifyAtk"
+    ],
+    "shortDesc": "Holder's Flying-type attacks have 1.1× power.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "poisonbarb": {
+    "id": "poisonbarb",
+    "name": "Poison Barb",
+    "num": 245,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifyAtkPriority": 1,
+    "handlers": [
+      "onModifyAtk"
+    ],
+    "shortDesc": "Holder's Poison-type attacks have 1.1× power.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "nevermeltice": {
+    "id": "nevermeltice",
+    "name": "Never-Melt Ice",
+    "num": 246,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifySpAPriority": 1,
+    "handlers": [
+      "onModifySpA"
+    ],
+    "shortDesc": "Holder's Ice-type attacks have 1.1× power.",
+    "bannedInGen3OU": false,
+    "inPool": true,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.00042,
+      "speciesUsing": [
+        "articuno",
+        "jynx"
+      ]
+    }
+  },
+  "spelltag": {
+    "id": "spelltag",
+    "name": "Spell Tag",
+    "num": 247,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifyAtkPriority": 1,
+    "handlers": [
+      "onModifyAtk"
+    ],
+    "shortDesc": "Holder's Ghost-type attacks have 1.1× power.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "twistedspoon": {
+    "id": "twistedspoon",
+    "name": "Twisted Spoon",
+    "num": 248,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifySpAPriority": 1,
+    "handlers": [
+      "onModifySpA"
+    ],
+    "shortDesc": "Holder's Psychic-type attacks have 1.1× power.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "charcoal": {
+    "id": "charcoal",
+    "name": "Charcoal",
+    "num": 249,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifySpAPriority": 1,
+    "handlers": [
+      "onModifySpA"
+    ],
+    "shortDesc": "Holder's Fire-type attacks have 1.1× power.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.00033,
+      "speciesUsing": []
+    }
+  },
+  "dragonfang": {
+    "id": "dragonfang",
+    "name": "Dragon Fang",
+    "num": 250,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifySpAPriority": 1,
+    "handlers": [
+      "onModifySpA"
+    ],
+    "shortDesc": "Holder's Dragon-type attacks have 1.1× power.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "silkscarf": {
+    "id": "silkscarf",
+    "name": "Silk Scarf",
+    "num": 251,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifyAtkPriority": 1,
+    "handlers": [
+      "onModifyAtk"
+    ],
+    "shortDesc": "Holder's Normal-type attacks have 1.1× power.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.00011,
+      "speciesUsing": []
+    }
+  },
+  "upgrade": {
+    "id": "upgrade",
+    "name": "Up-Grade",
+    "num": 252,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "Evolves Porygon into Porygon2 when traded.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "shellbell": {
+    "id": "shellbell",
+    "name": "Shell Bell",
+    "num": 253,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "onAfterMoveSecondarySelfPriority": -1,
+    "handlers": [
+      "onAfterMoveSecondarySelf"
+    ],
+    "shortDesc": "After an attack, holder gains 1/8 of the damage in HP dealt to other Pokemon.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "seaincense": {
+    "id": "seaincense",
+    "name": "Sea Incense",
+    "num": 254,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "onBasePowerPriority": 15,
+    "onModifySpAPriority": 1,
+    "handlers": [
+      "onModifySpA"
+    ],
+    "shortDesc": "Holder's Water-type attacks have 1.05× power.",
+    "bannedInGen3OU": false,
+    "inPool": false,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.0,
+      "speciesUsing": []
+    }
+  },
+  "laxincense": {
+    "id": "laxincense",
+    "name": "Lax Incense",
+    "num": 255,
+    "gen": 3,
+    "isBerry": false,
+    "isChoice": false,
+    "onModifyAccuracyPriority": 5,
+    "handlers": [
+      "onModifyAccuracy"
+    ],
+    "shortDesc": "The accuracy of attacks against the holder is 0.95×.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "luckypunch": {
+    "id": "luckypunch",
+    "name": "Lucky Punch",
+    "num": 256,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "itemUser": [
+      "Chansey"
+    ],
+    "handlers": [
+      "onModifyCritRatio"
+    ],
+    "shortDesc": "If held by a Chansey, its critical hit ratio is raised by 2 stages.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "metalpowder": {
+    "id": "metalpowder",
+    "name": "Metal Powder",
+    "num": 257,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "itemUser": [
+      "Ditto"
+    ],
+    "onModifyDefPriority": 2,
+    "handlers": [
+      "onModifyDef"
+    ],
+    "shortDesc": "If held by a Ditto that hasn't Transformed, its Defense is doubled.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "thickclub": {
+    "id": "thickclub",
+    "name": "Thick Club",
+    "num": 258,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "itemUser": [
+      "Marowak",
+      "Marowak-Alola",
+      "Marowak-Alola-Totem",
+      "Cubone"
+    ],
+    "onModifyAtkPriority": 1,
+    "handlers": [
+      "onModifyAtk"
+    ],
+    "shortDesc": "If held by a Cubone or a Marowak, its Attack is doubled.",
+    "bannedInGen3OU": false,
+    "inPool": true,
+    "usageGen3OU": {
+      "shareOfItemSlots": 0.00347,
+      "speciesUsing": [
+        "marowak"
+      ]
+    }
+  },
+  "stick": {
+    "id": "stick",
+    "name": "Stick",
+    "num": 259,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "itemUser": [
+      "Farfetch’d"
+    ],
+    "handlers": [
+      "onModifyCritRatio"
+    ],
+    "shortDesc": "If held by a Farfetch’d, its critical hit ratio is raised by 2 stages.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  },
+  "friendball": {
+    "id": "friendball",
+    "name": "Friend Ball",
+    "num": 497,
+    "gen": 2,
+    "isBerry": false,
+    "isChoice": false,
+    "handlers": [],
+    "shortDesc": "A Poke Ball that makes caught Pokemon more friendly.",
+    "bannedInGen3OU": false,
+    "inPool": false
+  }
+}

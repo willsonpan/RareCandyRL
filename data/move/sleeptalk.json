@@ -1,0 +1,40 @@
+{
+  "id": "sleeptalk",
+  "name": "Sleep Talk",
+  "num": 214,
+  "gen": 2,
+  "type": "Normal",
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 10,
+  "priority": 0,
+  "target": "self",
+  "flags": {
+    "failcopycat": 1,
+    "noassist": 1,
+    "nosleeptalk": 1
+  },
+  "callsMove": true,
+  "sleepUsable": true,
+  "handlers": [
+    "onHit",
+    "onTry",
+    "onTryHit"
+  ],
+  "desc": "One of the user's known moves, besides this move, is selected for use at random. Fails if the user is not asleep. The selected move does not have PP deducted from it, but if it currently has 0 PP it will fail to be used. This move cannot select Assist, Bide, Focus Punch, Metronome, Mirror Move, Sleep Talk, Uproar, or any two-turn move.",
+  "shortDesc": "User must be asleep. Uses another known move.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.00187,
+    "speciesUsing": [
+      "articuno",
+      "hariyama",
+      "snorlax",
+      "suicune",
+      "zapdos"
+    ]
+  }
+}

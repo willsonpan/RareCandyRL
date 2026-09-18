@@ -1,0 +1,572 @@
+{
+  "id": "glalie",
+  "name": "Glalie",
+  "num": 362,
+  "gen": 3,
+  "types": [
+    "Ice"
+  ],
+  "baseStats": {
+    "hp": 80,
+    "atk": 80,
+    "def": 80,
+    "spa": 80,
+    "spd": 80,
+    "spe": 80
+  },
+  "abilities": [
+    "innerfocus"
+  ],
+  "heightm": 1.5,
+  "weightkg": 256.5,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "snorunt",
+  "evos": [],
+  "evoLevel": 42,
+  "tierGen3": "NUBL",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "attract": {
+      "glalie": [
+        "3M"
+      ],
+      "snorunt": [
+        "3M"
+      ]
+    },
+    "bite": {
+      "glalie": [
+        "3L1"
+      ],
+      "snorunt": [
+        "3L10",
+        "3S0"
+      ]
+    },
+    "blizzard": {
+      "glalie": [
+        "3L53",
+        "3M"
+      ],
+      "snorunt": [
+        "3L43",
+        "3M"
+      ]
+    },
+    "block": {
+      "snorunt": [
+        "3E"
+      ]
+    },
+    "bodyslam": {
+      "glalie": [
+        "3T"
+      ],
+      "snorunt": [
+        "3T"
+      ]
+    },
+    "crunch": {
+      "glalie": [
+        "3L28"
+      ],
+      "snorunt": [
+        "3L28"
+      ]
+    },
+    "defensecurl": {
+      "glalie": [
+        "3T"
+      ]
+    },
+    "doubleedge": {
+      "glalie": [
+        "3T"
+      ],
+      "snorunt": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "glalie": [
+        "3L1",
+        "3M"
+      ],
+      "snorunt": [
+        "3L7",
+        "3M"
+      ]
+    },
+    "earthquake": {
+      "glalie": [
+        "3M"
+      ]
+    },
+    "endure": {
+      "glalie": [
+        "3T"
+      ],
+      "snorunt": [
+        "3T"
+      ]
+    },
+    "explosion": {
+      "glalie": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "glalie": [
+        "3M"
+      ],
+      "snorunt": [
+        "3M"
+      ]
+    },
+    "flash": {
+      "glalie": [
+        "3M"
+      ],
+      "snorunt": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "glalie": [
+        "3M"
+      ],
+      "snorunt": [
+        "3M"
+      ]
+    },
+    "hail": {
+      "glalie": [
+        "3L42",
+        "3M"
+      ],
+      "snorunt": [
+        "3L37",
+        "3M"
+      ]
+    },
+    "headbutt": {
+      "glalie": [
+        "3L19"
+      ],
+      "snorunt": [
+        "3L19"
+      ]
+    },
+    "hiddenpower": {
+      "glalie": [
+        "3M"
+      ],
+      "snorunt": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "glalie": [
+        "3M"
+      ]
+    },
+    "icebeam": {
+      "glalie": [
+        "3L34",
+        "3M"
+      ],
+      "snorunt": [
+        "3L34",
+        "3M"
+      ]
+    },
+    "icywind": {
+      "glalie": [
+        "3L16",
+        "3T"
+      ],
+      "snorunt": [
+        "3L16",
+        "3S0",
+        "3T"
+      ]
+    },
+    "leer": {
+      "glalie": [
+        "3L1"
+      ],
+      "snorunt": [
+        "3L1"
+      ]
+    },
+    "lightscreen": {
+      "glalie": [
+        "3M"
+      ],
+      "snorunt": [
+        "3M"
+      ]
+    },
+    "mimic": {
+      "glalie": [
+        "3T"
+      ],
+      "snorunt": [
+        "3T"
+      ]
+    },
+    "powdersnow": {
+      "glalie": [
+        "3L1"
+      ],
+      "snorunt": [
+        "3L1"
+      ]
+    },
+    "protect": {
+      "glalie": [
+        "3L25",
+        "3M"
+      ],
+      "snorunt": [
+        "3L25",
+        "3M"
+      ]
+    },
+    "raindance": {
+      "glalie": [
+        "3M"
+      ],
+      "snorunt": [
+        "3M"
+      ]
+    },
+    "rest": {
+      "glalie": [
+        "3M"
+      ],
+      "snorunt": [
+        "3M"
+      ]
+    },
+    "return": {
+      "glalie": [
+        "3M"
+      ],
+      "snorunt": [
+        "3M"
+      ]
+    },
+    "rollout": {
+      "glalie": [
+        "3T"
+      ]
+    },
+    "safeguard": {
+      "glalie": [
+        "3M"
+      ],
+      "snorunt": [
+        "3M"
+      ]
+    },
+    "secretpower": {
+      "glalie": [
+        "3M"
+      ],
+      "snorunt": [
+        "3M"
+      ]
+    },
+    "selfdestruct": {
+      "glalie": [
+        "3T"
+      ]
+    },
+    "shadowball": {
+      "glalie": [
+        "3M"
+      ],
+      "snorunt": [
+        "3M"
+      ]
+    },
+    "sheercold": {
+      "glalie": [
+        "3L61"
+      ]
+    },
+    "sing": {
+      "snorunt": [
+        "3S0"
+      ]
+    },
+    "sleeptalk": {
+      "glalie": [
+        "3T"
+      ],
+      "snorunt": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "glalie": [
+        "3T"
+      ],
+      "snorunt": [
+        "3T"
+      ]
+    },
+    "spikes": {
+      "snorunt": [
+        "3E"
+      ]
+    },
+    "substitute": {
+      "glalie": [
+        "3T"
+      ],
+      "snorunt": [
+        "3T"
+      ]
+    },
+    "swagger": {
+      "glalie": [
+        "3T"
+      ],
+      "snorunt": [
+        "3T"
+      ]
+    },
+    "taunt": {
+      "glalie": [
+        "3M"
+      ]
+    },
+    "torment": {
+      "glalie": [
+        "3M"
+      ]
+    },
+    "toxic": {
+      "glalie": [
+        "3M"
+      ],
+      "snorunt": [
+        "3M"
+      ]
+    },
+    "waterpulse": {
+      "glalie": [
+        "3M"
+      ],
+      "snorunt": [
+        "3M",
+        "3S0"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "crunch",
+    "doubleedge",
+    "earthquake",
+    "endure",
+    "explosion",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "icebeam",
+    "icywind",
+    "lightscreen",
+    "protect",
+    "raindance",
+    "rest",
+    "return",
+    "selfdestruct",
+    "shadowball",
+    "sleeptalk",
+    "spikes",
+    "substitute",
+    "taunt",
+    "torment",
+    "toxic"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.00433,
+    "rawCount": 5975,
+    "weightedCount": 22.61,
+    "moves": {
+      "spikes": 1.0,
+      "explosion": 0.9993,
+      "icebeam": 0.9957,
+      "taunt": 0.7617,
+      "hiddenpowerfire": 0.1488,
+      "hiddenpowerfighting": 0.0777,
+      "earthquake": 0.0088,
+      "substitute": 0.0053
+    },
+    "abilities": {
+      "innerfocus": 1.0
+    },
+    "items": {
+      "leftovers": 0.7042,
+      "salacberry": 0.2639,
+      "choiceband": 0.0303
+    },
+    "spreads": [
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 216,
+          "spe": 40
+        },
+        "share": 0.5404
+      },
+      {
+        "nature": "Rash",
+        "evs": {
+          "hp": 52,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 204
+        },
+        "share": 0.1199
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 140,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 192,
+          "spe": 176
+        },
+        "share": 0.0816
+      },
+      {
+        "nature": "Gentle",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 180,
+          "spe": 76
+        },
+        "share": 0.0581
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 40,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 252,
+          "spe": 216
+        },
+        "share": 0.0457
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 4,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0307
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 68,
+          "spa": 0,
+          "spd": 96,
+          "spe": 92
+        },
+        "share": 0.02
+      },
+      {
+        "nature": "Naughty",
+        "evs": {
+          "hp": 252,
+          "atk": 200,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 56
+        },
+        "share": 0.0179
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 56,
+          "spe": 200
+        },
+        "share": 0.016
+      },
+      {
+        "nature": "Naughty",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0112
+      }
+    ],
+    "teammates": {
+      "tyranitar": 0.6776,
+      "metagross": 0.5112,
+      "aerodactyl": 0.4635,
+      "swampert": 0.4502,
+      "salamence": 0.4047,
+      "starmie": 0.3632,
+      "regirock": 0.2963,
+      "jolteon": 0.2814,
+      "vaporeon": 0.262,
+      "venusaur": 0.2619,
+      "charizard": 0.2139,
+      "jirachi": 0.1869,
+      "gengar": 0.1726,
+      "zapdos": 0.1269,
+      "dugtrio": 0.0385
+    }
+  }
+}

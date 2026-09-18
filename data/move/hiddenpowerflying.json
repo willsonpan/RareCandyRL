@@ -1,0 +1,32 @@
+{
+  "id": "hiddenpowerflying",
+  "name": "Hidden Power Flying",
+  "num": 237,
+  "gen": 2,
+  "type": "Flying",
+  "category": "Physical",
+  "categoryModern": "Special",
+  "basePower": 70,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "mirror": 1,
+    "protect": 1
+  },
+  "placeholderFor": "Hidden Power",
+  "handlers": [],
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.01337,
+    "speciesUsing": [
+      "aerodactyl",
+      "donphan",
+      "dragonite",
+      "gyarados",
+      "salamence"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "ancientpower",
+  "name": "Ancient Power",
+  "num": 246,
+  "gen": 2,
+  "type": "Rock",
+  "category": "Physical",
+  "categoryModern": "Special",
+  "basePower": 60,
+  "accuracy": 100,
+  "pp": 5,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "secondary": {
+    "chance": 10,
+    "self": {
+      "boosts": {
+        "atk": 1,
+        "def": 1,
+        "spa": 1,
+        "spd": 1,
+        "spe": 1
+      }
+    }
+  },
+  "handlers": [],
+  "desc": "Has a 10% chance to raise the user's Attack, Defense, Special Attack, Special Defense, and Speed by 1 stage.",
+  "shortDesc": "10% chance to raise all stats by 1 (not acc/eva).",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.0003,
+    "speciesUsing": [
+      "marowak"
+    ]
+  }
+}

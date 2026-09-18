@@ -1,0 +1,36 @@
+{
+  "id": "fakeout",
+  "name": "Fake Out",
+  "num": 252,
+  "gen": 3,
+  "type": "Normal",
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 40,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 1,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "secondary": {
+    "chance": 100,
+    "volatileStatus": "flinch"
+  },
+  "handlers": [
+    "onTry"
+  ],
+  "desc": "Has a 100% chance to make the target flinch. Fails unless it is the user's first turn on the field.",
+  "shortDesc": "Hits first. First turn out only. 100% flinch chance.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.00031,
+    "speciesUsing": [
+      "medicham"
+    ]
+  }
+}

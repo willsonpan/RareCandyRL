@@ -1,0 +1,605 @@
+{
+  "id": "scizor",
+  "name": "Scizor",
+  "num": 212,
+  "gen": 2,
+  "types": [
+    "Bug",
+    "Steel"
+  ],
+  "baseStats": {
+    "hp": 70,
+    "atk": 130,
+    "def": 100,
+    "spa": 55,
+    "spd": 80,
+    "spe": 65
+  },
+  "abilities": [
+    "swarm"
+  ],
+  "heightm": 1.8,
+  "weightkg": 118,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "scyther",
+  "evos": [],
+  "tierGen3": "UUBL",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "aerialace": {
+      "scizor": [
+        "3M"
+      ],
+      "scyther": [
+        "3M"
+      ]
+    },
+    "agility": {
+      "scizor": [
+        "3L21"
+      ],
+      "scyther": [
+        "3L21"
+      ]
+    },
+    "attract": {
+      "scizor": [
+        "3M"
+      ],
+      "scyther": [
+        "3M"
+      ]
+    },
+    "batonpass": {
+      "scyther": [
+        "3E"
+      ]
+    },
+    "counter": {
+      "scizor": [
+        "3T"
+      ],
+      "scyther": [
+        "3E",
+        "3T"
+      ]
+    },
+    "cut": {
+      "scizor": [
+        "3M"
+      ],
+      "scyther": [
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "scizor": [
+        "3T"
+      ],
+      "scyther": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "scizor": [
+        "3L41",
+        "3M"
+      ],
+      "scyther": [
+        "3L41",
+        "3M"
+      ]
+    },
+    "endure": {
+      "scizor": [
+        "3T"
+      ],
+      "scyther": [
+        "3E",
+        "3T"
+      ]
+    },
+    "facade": {
+      "scizor": [
+        "3M"
+      ],
+      "scyther": [
+        "3M"
+      ]
+    },
+    "falseswipe": {
+      "scizor": [
+        "3L16"
+      ],
+      "scyther": [
+        "3L16"
+      ]
+    },
+    "focusenergy": {
+      "scizor": [
+        "3L6"
+      ],
+      "scyther": [
+        "3L6",
+        "3S0"
+      ]
+    },
+    "frustration": {
+      "scizor": [
+        "3M"
+      ],
+      "scyther": [
+        "3M"
+      ]
+    },
+    "furycutter": {
+      "scizor": [
+        "3L46",
+        "3S0",
+        "3T"
+      ],
+      "scyther": [
+        "3L46",
+        "3T"
+      ]
+    },
+    "hiddenpower": {
+      "scizor": [
+        "3M"
+      ],
+      "scyther": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "scizor": [
+        "3M"
+      ],
+      "scyther": [
+        "3M"
+      ]
+    },
+    "irondefense": {
+      "scizor": [
+        "3L41"
+      ]
+    },
+    "leer": {
+      "scizor": [
+        "3L1"
+      ],
+      "scyther": [
+        "3L1",
+        "3S0"
+      ]
+    },
+    "lightscreen": {
+      "scyther": [
+        "3E"
+      ]
+    },
+    "metalclaw": {
+      "scizor": [
+        "3L26",
+        "3S0"
+      ]
+    },
+    "mimic": {
+      "scizor": [
+        "3T"
+      ],
+      "scyther": [
+        "3T"
+      ]
+    },
+    "morningsun": {
+      "scyther": [
+        "3S1"
+      ]
+    },
+    "protect": {
+      "scizor": [
+        "3M"
+      ],
+      "scyther": [
+        "3M"
+      ]
+    },
+    "pursuit": {
+      "scizor": [
+        "3L11"
+      ],
+      "scyther": [
+        "3L11"
+      ]
+    },
+    "quickattack": {
+      "scizor": [
+        "3L1"
+      ],
+      "scyther": [
+        "3L1",
+        "3S0"
+      ]
+    },
+    "raindance": {
+      "scizor": [
+        "3M"
+      ],
+      "scyther": [
+        "3M"
+      ]
+    },
+    "razorwind": {
+      "scyther": [
+        "3E",
+        "3S1"
+      ]
+    },
+    "rest": {
+      "scizor": [
+        "3M"
+      ],
+      "scyther": [
+        "3M"
+      ]
+    },
+    "return": {
+      "scizor": [
+        "3M"
+      ],
+      "scyther": [
+        "3M"
+      ]
+    },
+    "reversal": {
+      "scyther": [
+        "3E"
+      ]
+    },
+    "rocksmash": {
+      "scizor": [
+        "3M"
+      ],
+      "scyther": [
+        "3M"
+      ]
+    },
+    "safeguard": {
+      "scyther": [
+        "3E"
+      ]
+    },
+    "sandstorm": {
+      "scizor": [
+        "3M"
+      ]
+    },
+    "secretpower": {
+      "scizor": [
+        "3M"
+      ],
+      "scyther": [
+        "3M"
+      ]
+    },
+    "silverwind": {
+      "scyther": [
+        "3E",
+        "3S1"
+      ]
+    },
+    "slash": {
+      "scizor": [
+        "3L31",
+        "3S0"
+      ],
+      "scyther": [
+        "3L31",
+        "3S1"
+      ]
+    },
+    "sleeptalk": {
+      "scizor": [
+        "3T"
+      ],
+      "scyther": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "scizor": [
+        "3T"
+      ],
+      "scyther": [
+        "3T"
+      ]
+    },
+    "steelwing": {
+      "scizor": [
+        "3M"
+      ],
+      "scyther": [
+        "3M"
+      ]
+    },
+    "strength": {
+      "scizor": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "scizor": [
+        "3T"
+      ],
+      "scyther": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "scizor": [
+        "3M"
+      ],
+      "scyther": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "scizor": [
+        "3T"
+      ],
+      "scyther": [
+        "3T"
+      ]
+    },
+    "swift": {
+      "scizor": [
+        "3T"
+      ],
+      "scyther": [
+        "3T"
+      ]
+    },
+    "swordsdance": {
+      "scizor": [
+        "3L36",
+        "3S0",
+        "3T"
+      ],
+      "scyther": [
+        "3L36",
+        "3T"
+      ]
+    },
+    "thief": {
+      "scizor": [
+        "3M"
+      ],
+      "scyther": [
+        "3M"
+      ]
+    },
+    "toxic": {
+      "scizor": [
+        "3M"
+      ],
+      "scyther": [
+        "3M"
+      ]
+    },
+    "wingattack": {
+      "scyther": [
+        "3L26"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "aerialace",
+    "agility",
+    "batonpass",
+    "counter",
+    "doubleedge",
+    "endure",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "lightscreen",
+    "protect",
+    "pursuit",
+    "raindance",
+    "rest",
+    "return",
+    "reversal",
+    "silverwind",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "swordsdance",
+    "thief",
+    "toxic"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.00438,
+    "rawCount": 6403,
+    "weightedCount": 22.67,
+    "moves": {
+      "hiddenpowerrock": 0.8539,
+      "agility": 0.8054,
+      "silverwind": 0.7992,
+      "swordsdance": 0.7938,
+      "substitute": 0.1978,
+      "batonpass": 0.1376,
+      "hiddenpowerbug": 0.1311,
+      "steelwing": 0.0734,
+      "endure": 0.069,
+      "reversal": 0.0622,
+      "slash": 0.0586,
+      "hiddenpowerfighting": 0.0078,
+      "hiddenpowerghost": 0.0054,
+      "quickattack": 0.0024
+    },
+    "abilities": {
+      "swarm": 1.0
+    },
+    "items": {
+      "lumberry": 0.6031,
+      "liechiberry": 0.2009,
+      "leftovers": 0.1398,
+      "salacberry": 0.0562
+    },
+    "spreads": [
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 100,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 156
+        },
+        "share": 0.5732
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 28,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 228
+        },
+        "share": 0.1917
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 108,
+          "atk": 148,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.1253
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 4,
+          "spe": 252
+        },
+        "share": 0.0549
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 108,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 148
+        },
+        "share": 0.0282
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 4,
+          "def": 252,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0067
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 124,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 132
+        },
+        "share": 0.006
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0037
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 120,
+          "spe": 136
+        },
+        "share": 0.0027
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 116,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 140
+        },
+        "share": 0.002
+      }
+    ],
+    "teammates": {
+      "tyranitar": 0.9757,
+      "metagross": 0.6629,
+      "salamence": 0.6065,
+      "gardevoir": 0.5994,
+      "blaziken": 0.4595,
+      "gyarados": 0.3082,
+      "celebi": 0.1927,
+      "blissey": 0.192,
+      "hitmontop": 0.1914,
+      "breloom": 0.1494,
+      "magneton": 0.1432,
+      "flygon": 0.1012,
+      "snorlax": 0.0688,
+      "suicune": 0.0605,
+      "hariyama": 0.046
+    }
+  }
+}

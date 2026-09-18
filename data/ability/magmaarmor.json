@@ -1,0 +1,21 @@
+{
+  "id": "magmaarmor",
+  "name": "Magma Armor",
+  "num": 40,
+  "rating": 1,
+  "flags": {
+    "breakable": 1
+  },
+  "handlers": [
+    "onImmunity",
+    "onUpdate"
+  ],
+  "shortDesc": "This Pokemon cannot be frozen. Gaining this Ability while frozen cures it.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "species": [
+    "camerupt",
+    "magcargo",
+    "slugma"
+  ]
+}

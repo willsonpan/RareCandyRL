@@ -1,0 +1,16 @@
+{
+  "id": "sandstream",
+  "name": "Sand Stream",
+  "num": 45,
+  "rating": 4,
+  "flags": {},
+  "handlers": [
+    "onStart"
+  ],
+  "shortDesc": "On switch-in, this Pokemon summons Sandstorm.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "species": [
+    "tyranitar"
+  ]
+}

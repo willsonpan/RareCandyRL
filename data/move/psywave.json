@@ -1,0 +1,32 @@
+{
+  "id": "psywave",
+  "name": "Psywave",
+  "num": 149,
+  "gen": 1,
+  "type": "Psychic",
+  "category": "Special",
+  "categoryModern": "Special",
+  "basePower": 0,
+  "accuracy": 80,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "handlers": [
+    "damageCallback"
+  ],
+  "desc": "Deals damage to the target equal to (user's level) × (X × 10 + 50) / 100, where X is a random number from 0 to 10, rounded down, but not less than 1 HP.",
+  "shortDesc": "Random damage equal to 0.5×-1.5× user's level.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 4e-05,
+    "speciesUsing": [
+      "misdreavus"
+    ]
+  }
+}

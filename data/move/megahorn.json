@@ -1,0 +1,30 @@
+{
+  "id": "megahorn",
+  "name": "Megahorn",
+  "num": 224,
+  "gen": 2,
+  "type": "Bug",
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 120,
+  "accuracy": 85,
+  "pp": 10,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "handlers": [],
+  "shortDesc": "No additional effect.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.00271,
+    "speciesUsing": [
+      "heracross"
+    ]
+  }
+}

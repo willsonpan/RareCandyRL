@@ -1,0 +1,856 @@
+{
+  "id": "machamp",
+  "name": "Machamp",
+  "num": 68,
+  "gen": 1,
+  "types": [
+    "Fighting"
+  ],
+  "baseStats": {
+    "hp": 90,
+    "atk": 130,
+    "def": 80,
+    "spa": 65,
+    "spd": 85,
+    "spe": 55
+  },
+  "abilities": [
+    "guts"
+  ],
+  "heightm": 1.6,
+  "weightkg": 130,
+  "genderRatio": {
+    "F": 0.25,
+    "M": 0.75
+  },
+  "prevo": "machoke",
+  "evos": [],
+  "tierGen3": "UUBL",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "attract": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "bodyslam": {
+      "machamp": [
+        "3T"
+      ],
+      "machoke": [
+        "3T"
+      ],
+      "machop": [
+        "3T"
+      ]
+    },
+    "brickbreak": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "bulkup": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "counter": {
+      "machamp": [
+        "3T"
+      ],
+      "machoke": [
+        "3T"
+      ],
+      "machop": [
+        "3E",
+        "3T"
+      ]
+    },
+    "crosschop": {
+      "machamp": [
+        "3L46"
+      ],
+      "machoke": [
+        "3L46"
+      ],
+      "machop": [
+        "3L40"
+      ]
+    },
+    "dig": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "machamp": [
+        "3T"
+      ],
+      "machoke": [
+        "3T"
+      ],
+      "machop": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "dynamicpunch": {
+      "machamp": [
+        "3L59",
+        "3T"
+      ],
+      "machoke": [
+        "3L59",
+        "3T"
+      ],
+      "machop": [
+        "3L49",
+        "3T"
+      ]
+    },
+    "earthquake": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "encore": {
+      "machop": [
+        "3E"
+      ]
+    },
+    "endure": {
+      "machamp": [
+        "3T"
+      ],
+      "machoke": [
+        "3T"
+      ],
+      "machop": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "fireblast": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "firepunch": {
+      "machamp": [
+        "3T"
+      ],
+      "machoke": [
+        "3T"
+      ],
+      "machop": [
+        "3T"
+      ]
+    },
+    "flamethrower": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "focusenergy": {
+      "machamp": [
+        "3L1"
+      ],
+      "machoke": [
+        "3L1"
+      ],
+      "machop": [
+        "3L7"
+      ]
+    },
+    "focuspunch": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "foresight": {
+      "machamp": [
+        "3L22",
+        "3S0"
+      ],
+      "machoke": [
+        "3L22"
+      ],
+      "machop": [
+        "3L22"
+      ]
+    },
+    "frustration": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "hiddenpower": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "machamp": [
+        "3M"
+      ]
+    },
+    "icepunch": {
+      "machamp": [
+        "3T"
+      ],
+      "machoke": [
+        "3T"
+      ],
+      "machop": [
+        "3T"
+      ]
+    },
+    "karatechop": {
+      "machamp": [
+        "3L13"
+      ],
+      "machoke": [
+        "3L13"
+      ],
+      "machop": [
+        "3L13"
+      ]
+    },
+    "leer": {
+      "machamp": [
+        "3L1"
+      ],
+      "machoke": [
+        "3L1"
+      ],
+      "machop": [
+        "3L1"
+      ]
+    },
+    "lightscreen": {
+      "machop": [
+        "3E"
+      ]
+    },
+    "lowkick": {
+      "machamp": [
+        "3L1"
+      ],
+      "machoke": [
+        "3L1"
+      ],
+      "machop": [
+        "3L1"
+      ]
+    },
+    "meditate": {
+      "machop": [
+        "3E"
+      ]
+    },
+    "megakick": {
+      "machamp": [
+        "3T"
+      ],
+      "machoke": [
+        "3T"
+      ],
+      "machop": [
+        "3T"
+      ]
+    },
+    "megapunch": {
+      "machamp": [
+        "3T"
+      ],
+      "machoke": [
+        "3T"
+      ],
+      "machop": [
+        "3T"
+      ]
+    },
+    "metronome": {
+      "machamp": [
+        "3T"
+      ],
+      "machoke": [
+        "3T"
+      ],
+      "machop": [
+        "3T"
+      ]
+    },
+    "mimic": {
+      "machamp": [
+        "3T"
+      ],
+      "machoke": [
+        "3T"
+      ],
+      "machop": [
+        "3T"
+      ]
+    },
+    "mudslap": {
+      "machamp": [
+        "3T"
+      ],
+      "machoke": [
+        "3T"
+      ],
+      "machop": [
+        "3T"
+      ]
+    },
+    "protect": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "raindance": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "rest": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "return": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "revenge": {
+      "machamp": [
+        "3L25",
+        "3S0"
+      ],
+      "machoke": [
+        "3L25"
+      ],
+      "machop": [
+        "3L25"
+      ]
+    },
+    "rockslide": {
+      "machamp": [
+        "3T"
+      ],
+      "machoke": [
+        "3T"
+      ],
+      "machop": [
+        "3E",
+        "3T"
+      ]
+    },
+    "rocksmash": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "rocktomb": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "rollingkick": {
+      "machop": [
+        "3E"
+      ]
+    },
+    "scaryface": {
+      "machamp": [
+        "3L51"
+      ],
+      "machoke": [
+        "3L51"
+      ],
+      "machop": [
+        "3L43"
+      ]
+    },
+    "secretpower": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "seismictoss": {
+      "machamp": [
+        "3L19",
+        "3S0",
+        "3T"
+      ],
+      "machoke": [
+        "3L19",
+        "3T"
+      ],
+      "machop": [
+        "3L19",
+        "3T"
+      ]
+    },
+    "sleeptalk": {
+      "machamp": [
+        "3T"
+      ],
+      "machoke": [
+        "3T"
+      ],
+      "machop": [
+        "3T"
+      ]
+    },
+    "smellingsalts": {
+      "machop": [
+        "3E"
+      ]
+    },
+    "snore": {
+      "machamp": [
+        "3T"
+      ],
+      "machoke": [
+        "3T"
+      ],
+      "machop": [
+        "3T"
+      ]
+    },
+    "strength": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "submission": {
+      "machamp": [
+        "3L41"
+      ],
+      "machoke": [
+        "3L41"
+      ],
+      "machop": [
+        "3L37"
+      ]
+    },
+    "substitute": {
+      "machamp": [
+        "3T"
+      ],
+      "machoke": [
+        "3T"
+      ],
+      "machop": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "machamp": [
+        "3T"
+      ],
+      "machoke": [
+        "3T"
+      ],
+      "machop": [
+        "3T"
+      ]
+    },
+    "thief": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "thunderpunch": {
+      "machamp": [
+        "3T"
+      ],
+      "machoke": [
+        "3T"
+      ],
+      "machop": [
+        "3T"
+      ]
+    },
+    "toxic": {
+      "machamp": [
+        "3M"
+      ],
+      "machoke": [
+        "3M"
+      ],
+      "machop": [
+        "3M"
+      ]
+    },
+    "vitalthrow": {
+      "machamp": [
+        "3L33",
+        "3S0"
+      ],
+      "machoke": [
+        "3L33"
+      ],
+      "machop": [
+        "3L31"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "brickbreak",
+    "bulkup",
+    "counter",
+    "crosschop",
+    "doubleedge",
+    "earthquake",
+    "encore",
+    "endure",
+    "fireblast",
+    "firepunch",
+    "flamethrower",
+    "focuspunch",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "icepunch",
+    "lightscreen",
+    "protect",
+    "raindance",
+    "rest",
+    "return",
+    "rockslide",
+    "seismictoss",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "thief",
+    "thunderpunch",
+    "toxic"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.02066,
+    "rawCount": 7609,
+    "weightedCount": 109.49,
+    "moves": {
+      "rockslide": 0.9966,
+      "crosschop": 0.9928,
+      "bulkup": 0.9197,
+      "hiddenpowerbug": 0.5282,
+      "hiddenpowerghost": 0.4498,
+      "focuspunch": 0.0635,
+      "lowkick": 0.0242,
+      "earthquake": 0.0089,
+      "sleeptalk": 0.0067,
+      "brickbreak": 0.003,
+      "lightscreen": 0.0027,
+      "encore": 0.0014
+    },
+    "abilities": {
+      "guts": 1.0
+    },
+    "items": {
+      "leftovers": 0.9476,
+      "choiceband": 0.0443,
+      "scopelens": 0.0073
+    },
+    "spreads": [
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 80,
+          "atk": 216,
+          "def": 0,
+          "spa": 0,
+          "spd": 36,
+          "spe": 176
+        },
+        "share": 0.2654
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 88,
+          "atk": 148,
+          "def": 0,
+          "spa": 0,
+          "spd": 48,
+          "spe": 224
+        },
+        "share": 0.1763
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 252,
+          "atk": 220,
+          "def": 36,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.1678
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 252,
+          "atk": 216,
+          "def": 12,
+          "spa": 0,
+          "spd": 0,
+          "spe": 28
+        },
+        "share": 0.042
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 80,
+          "atk": 216,
+          "def": 0,
+          "spa": 0,
+          "spd": 40,
+          "spe": 172
+        },
+        "share": 0.0403
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 60,
+          "atk": 216,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 232
+        },
+        "share": 0.0374
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 76,
+          "atk": 216,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 216
+        },
+        "share": 0.0329
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 252,
+          "atk": 216,
+          "def": 16,
+          "spa": 0,
+          "spd": 0,
+          "spe": 24
+        },
+        "share": 0.0314
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0237
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 184,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 72
+        },
+        "share": 0.0234
+      }
+    ],
+    "teammates": {
+      "salamence": 0.6991,
+      "snorlax": 0.6112,
+      "metagross": 0.5864,
+      "suicune": 0.4481,
+      "vaporeon": 0.3508,
+      "raikou": 0.3314,
+      "claydol": 0.2838,
+      "registeel": 0.2558,
+      "starmie": 0.245,
+      "celebi": 0.2397,
+      "zapdos": 0.1865,
+      "tyranitar": 0.1485,
+      "jirachi": 0.1227,
+      "swampert": 0.0551,
+      "blissey": 0.0445
+    }
+  }
+}

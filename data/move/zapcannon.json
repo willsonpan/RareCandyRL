@@ -1,0 +1,36 @@
+{
+  "id": "zapcannon",
+  "name": "Zap Cannon",
+  "num": 192,
+  "gen": 2,
+  "type": "Electric",
+  "category": "Special",
+  "categoryModern": "Special",
+  "basePower": 100,
+  "accuracy": 50,
+  "pp": 5,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "bullet": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "secondary": {
+    "chance": 100,
+    "status": "par"
+  },
+  "handlers": [],
+  "desc": "Has a 100% chance to paralyze the target.",
+  "shortDesc": "100% chance to paralyze the target.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.00134,
+    "speciesUsing": [
+      "forretress",
+      "registeel"
+    ]
+  }
+}

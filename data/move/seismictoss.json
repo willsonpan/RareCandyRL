@@ -1,0 +1,41 @@
+{
+  "id": "seismictoss",
+  "name": "Seismic Toss",
+  "num": 69,
+  "gen": 1,
+  "type": "Fighting",
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 0,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "nonsky": 1,
+    "protect": 1
+  },
+  "damage": "level",
+  "handlers": [],
+  "desc": "Deals damage to the target equal to the user's level.",
+  "shortDesc": "Does damage equal to the user's level.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.01791,
+    "speciesUsing": [
+      "alakazam",
+      "blissey",
+      "dusclops",
+      "jynx",
+      "miltank",
+      "regice",
+      "registeel",
+      "sableye",
+      "smeargle"
+    ]
+  }
+}

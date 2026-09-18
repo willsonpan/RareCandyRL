@@ -1,0 +1,36 @@
+{
+  "id": "sunnyday",
+  "name": "Sunny Day",
+  "num": 241,
+  "gen": 2,
+  "type": "Fire",
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 5,
+  "priority": 0,
+  "target": "all",
+  "flags": {
+    "metronome": 1
+  },
+  "weather": "sunnyday",
+  "handlers": [],
+  "desc": "For 5 turns, the weather becomes Sun. The damage of Fire-type attacks is multiplied by 1.5 and the damage of Water-type attacks is multiplied by 0.5 during the effect. Fails if the current weather is Sun.",
+  "shortDesc": "For 5 turns, intense sunlight powers Fire moves.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.00177,
+    "speciesUsing": [
+      "camerupt",
+      "claydol",
+      "dugtrio",
+      "exeggutor",
+      "houndoom",
+      "jolteon",
+      "magneton",
+      "moltres"
+    ]
+  }
+}

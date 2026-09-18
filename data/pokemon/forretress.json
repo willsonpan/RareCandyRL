@@ -1,0 +1,600 @@
+{
+  "id": "forretress",
+  "name": "Forretress",
+  "num": 205,
+  "gen": 2,
+  "types": [
+    "Bug",
+    "Steel"
+  ],
+  "baseStats": {
+    "hp": 75,
+    "atk": 90,
+    "def": 140,
+    "spa": 60,
+    "spd": 60,
+    "spe": 40
+  },
+  "abilities": [
+    "sturdy"
+  ],
+  "heightm": 1.2,
+  "weightkg": 125.8,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "pineco",
+  "evos": [],
+  "evoLevel": 31,
+  "tierGen3": "OU",
+  "bannedInGen3OU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnsetGen3": {
+    "attract": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "bide": {
+      "forretress": [
+        "3L29"
+      ],
+      "pineco": [
+        "3L29"
+      ]
+    },
+    "bodyslam": {
+      "forretress": [
+        "3T"
+      ],
+      "pineco": [
+        "3T"
+      ]
+    },
+    "counter": {
+      "forretress": [
+        "3T"
+      ],
+      "pineco": [
+        "3E",
+        "3S1",
+        "3T"
+      ]
+    },
+    "defensecurl": {
+      "forretress": [
+        "3T"
+      ],
+      "pineco": [
+        "3T"
+      ]
+    },
+    "dig": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "forretress": [
+        "3L59",
+        "3T"
+      ],
+      "pineco": [
+        "3L50",
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "earthquake": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "endure": {
+      "forretress": [
+        "3T"
+      ],
+      "pineco": [
+        "3T"
+      ]
+    },
+    "explosion": {
+      "forretress": [
+        "3L39",
+        "3T"
+      ],
+      "pineco": [
+        "3L36",
+        "3T"
+      ]
+    },
+    "facade": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "flail": {
+      "pineco": [
+        "3E"
+      ]
+    },
+    "frustration": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "gigadrain": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "hiddenpower": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "forretress": [
+        "3M"
+      ]
+    },
+    "lightscreen": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "mimic": {
+      "forretress": [
+        "3T"
+      ],
+      "pineco": [
+        "3T"
+      ]
+    },
+    "pinmissile": {
+      "pineco": [
+        "3E",
+        "3S1"
+      ]
+    },
+    "protect": {
+      "forretress": [
+        "3L1",
+        "3M"
+      ],
+      "pineco": [
+        "3L1",
+        "3M",
+        "3S0"
+      ]
+    },
+    "rapidspin": {
+      "forretress": [
+        "3L22"
+      ],
+      "pineco": [
+        "3L22"
+      ]
+    },
+    "reflect": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3E",
+        "3M"
+      ]
+    },
+    "refresh": {
+      "pineco": [
+        "3S1"
+      ]
+    },
+    "rest": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "return": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "rockslide": {
+      "forretress": [
+        "3T"
+      ],
+      "pineco": [
+        "3T"
+      ]
+    },
+    "rocksmash": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "rollout": {
+      "forretress": [
+        "3T"
+      ],
+      "pineco": [
+        "3T"
+      ]
+    },
+    "sandstorm": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "sandtomb": {
+      "pineco": [
+        "3E"
+      ]
+    },
+    "secretpower": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "selfdestruct": {
+      "forretress": [
+        "3L1",
+        "3T"
+      ],
+      "pineco": [
+        "3L8",
+        "3S0",
+        "3T"
+      ]
+    },
+    "sleeptalk": {
+      "forretress": [
+        "3T"
+      ],
+      "pineco": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "forretress": [
+        "3T"
+      ],
+      "pineco": [
+        "3T"
+      ]
+    },
+    "solarbeam": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "spikes": {
+      "forretress": [
+        "3L49"
+      ],
+      "pineco": [
+        "3L43",
+        "3S1"
+      ]
+    },
+    "strength": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "forretress": [
+        "3T"
+      ],
+      "pineco": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "forretress": [
+        "3T"
+      ],
+      "pineco": [
+        "3T"
+      ]
+    },
+    "swift": {
+      "pineco": [
+        "3E"
+      ]
+    },
+    "tackle": {
+      "forretress": [
+        "3L1"
+      ],
+      "pineco": [
+        "3L1",
+        "3S0"
+      ]
+    },
+    "takedown": {
+      "forretress": [
+        "3L15"
+      ],
+      "pineco": [
+        "3L15"
+      ]
+    },
+    "toxic": {
+      "forretress": [
+        "3M"
+      ],
+      "pineco": [
+        "3M"
+      ]
+    },
+    "zapcannon": {
+      "forretress": [
+        "3L31"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "counter",
+    "doubleedge",
+    "earthquake",
+    "endure",
+    "explosion",
+    "gigadrain",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "lightscreen",
+    "protect",
+    "rapidspin",
+    "refresh",
+    "rest",
+    "return",
+    "rockslide",
+    "selfdestruct",
+    "sleeptalk",
+    "solarbeam",
+    "spikes",
+    "substitute",
+    "sunnyday",
+    "toxic",
+    "zapcannon"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.23883,
+    "rawCount": 47568,
+    "weightedCount": 1248.32,
+    "moves": {
+      "spikes": 0.9947,
+      "rapidspin": 0.9153,
+      "explosion": 0.8195,
+      "hiddenpowerghost": 0.527,
+      "hiddenpowerbug": 0.383,
+      "earthquake": 0.1193,
+      "zapcannon": 0.1031,
+      "counter": 0.0662,
+      "hiddenpowerfire": 0.0297,
+      "toxic": 0.0226,
+      "rest": 0.0127,
+      "protect": 0.0059
+    },
+    "abilities": {
+      "sturdy": 1.0
+    },
+    "items": {
+      "leftovers": 0.9998
+    },
+    "spreads": [
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 248,
+          "spe": 12
+        },
+        "share": 0.2901
+      },
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 4,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.2089
+      },
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 8,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.1235
+      },
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 252,
+          "spe": 8
+        },
+        "share": 0.0694
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 4,
+          "def": 0,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.0671
+      },
+      {
+        "nature": "Sassy",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 8,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.0411
+      },
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 252,
+          "spe": 4
+        },
+        "share": 0.0282
+      },
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "atk": 4,
+          "def": 0,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.0264
+      },
+      {
+        "nature": "Sassy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 4,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.0203
+      },
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 248,
+          "atk": 8,
+          "def": 0,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.0203
+      }
+    ],
+    "teammates": {
+      "tyranitar": 0.8684,
+      "swampert": 0.6721,
+      "salamence": 0.4905,
+      "blissey": 0.4239,
+      "registeel": 0.4108,
+      "jirachi": 0.2488,
+      "gengar": 0.1914,
+      "starmie": 0.1404,
+      "zapdos": 0.1385,
+      "moltres": 0.1287,
+      "dugtrio": 0.104,
+      "celebi": 0.1,
+      "vaporeon": 0.0843,
+      "aerodactyl": 0.0778,
+      "raikou": 0.0706
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "serenegrace",
+  "name": "Serene Grace",
+  "num": 32,
+  "rating": 3.5,
+  "flags": {},
+  "onModifyMovePriority": -2,
+  "handlers": [
+    "onModifyMove"
+  ],
+  "desc": "This Pokemon's moves have their secondary effect chance doubled.",
+  "shortDesc": "This Pokemon's moves have their secondary effect chance doubled.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "species": [
+    "blissey",
+    "chansey",
+    "dunsparce",
+    "jirachi",
+    "togepi",
+    "togetic"
+  ]
+}

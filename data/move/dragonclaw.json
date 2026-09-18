@@ -1,0 +1,33 @@
+{
+  "id": "dragonclaw",
+  "name": "Dragon Claw",
+  "num": 337,
+  "gen": 3,
+  "type": "Dragon",
+  "category": "Special",
+  "categoryModern": "Physical",
+  "basePower": 80,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "handlers": [],
+  "shortDesc": "No additional effect.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.00592,
+    "speciesUsing": [
+      "charizard",
+      "dragonite",
+      "flygon",
+      "salamence"
+    ]
+  }
+}

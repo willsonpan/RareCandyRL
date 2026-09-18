@@ -1,0 +1,131 @@
+# pokemon_battle
+
+Gen 3 (Ruby/Sapphire/Emerald) competitive Pokémon battle project: a rule-exact
+simulator for training, RL battle agents, a team-completion model, an
+opponent-inference model, and a game engine / interface for human play.
+
+This directory currently contains the **data layer** only.
+
+## Layout
+
+```
+pokemon_battle/
+  data/
+    pokemon/<id>.json      73 species in the gen3ou pool (one file each)
+    move/<id>.json         113 moves in the pool (one file each)
+    ability/<id>.json      44 abilities carried by pool species
+    item/<id>.json         16 items in the pool
+    typechart.json         gen 3 type chart, status/weather immunities, Hidden Power IVs
+    natures.json           nature stat multipliers
+    format_gen3ou.json     Smogon [Gen 3] OU ruleset and banlist
+    pools.json             pool membership, selection parameters, coverage numbers
+    reference/             complete gen 3 tables (392 species, 370 moves, 76 abilities,
+                           106 items, all learnsets) for legality checks / expansion
+    raw/                   upstream downloads (git-ignored except MANIFEST.json and
+                           Showdown's gen 3 mechanics mod, kept as engine reference)
+  scripts/
+    fetch_raw.py           download upstream sources into data/raw/
+    build_data.py          build everything under data/ from data/raw/
+    tsparse.py             tolerant parser for Showdown's TypeScript data files
+```
+
+Regenerate with (Python 3.10+, standard library only):
+
+```
+python scripts/fetch_raw.py --month 2026-08
+python scripts/build_data.py --clean
+```
+
+## Sources
+
+| Data | Source |
+|---|---|
+| Species, moves, type chart, learnsets, natures | [poke-env](https://github.com/hsahovic/poke-env) static exports of Pokémon Showdown `Dex.forGen(3)` |
+| Items, abilities, descriptions, format rules, gen 3 mod | [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) `data/*.ts`, `data/text/*.ts`, `data/mods/gen{3..8}/*.ts`, `config/formats.ts` (MIT) |
+| Usage statistics | [Smogon usage stats](https://www.smogon.com/stats/), `2026-08/chaos/gen3ou-1760.json` (high ladder, 217k battles) |
+
+Showdown's `.ts` files are parsed as data, never executed. Function-valued
+properties (event handlers) are recorded by name in a `handlers` list so the
+engine author can see which entries need custom logic.
+
+## Pool selection
+
+All pools come from gen3ou usage at the 1760 rating cutoff (`pools.json` records the
+exact parameters):
+
+* **Species (73):** most-used species until cumulative usage ≥ 99.5% of team slots.
+* **Moves (113):** usage-weighted over pool species until ≥ 99.5% of move slots
+  (100 moves), plus any move with ≥ 10% share on some pool species, plus `struggle`
+  and the base `hiddenpower`. Covers 99.7% of high-ladder move slots. Each Hidden
+  Power type is a separate move id (Showdown convention); 10 types are in the pool.
+* **Items (16):** ≥ 99.9% of item slots plus any item ≥ 2% on some pool species.
+* **Abilities (44):** every ability a pool species can have. `sandveil` is included
+  for completeness but flagged `bannedInGen3OU`.
+
+Everything outside the pool is still present in `data/reference/` so the team
+builder can check legality and the vocabulary can be widened later.
+
+## Schema
+
+Field names follow Showdown's dex schema (camelCase) so entries can be
+cross-referenced with Showdown's implementation. Fields added by this project:
+
+### `pokemon/<id>.json`
+
+| Field | Meaning |
+|---|---|
+| `id`, `name`, `num`, `gen` | Showdown id, display name, dex number, generation introduced |
+| `types`, `baseStats` | gen 3 values (e.g. Alakazam SpD 85) |
+| `abilities` | gen 3 legal abilities only (later-gen slots removed) |
+| `heightm`, `weightkg` | weight matters for Low Kick in gen 3 |
+| `gender` / `genderRatio` | for Attract / Cute Charm |
+| `prevo`, `evos`, `evoLevel` | evolution chain (gen 3 species only) |
+| `tierGen3`, `bannedInGen3OU` | Smogon gen 3 tier; `true` if Uber |
+| `canSketch` | Smeargle: any move is legal |
+| `learnsetGen3` | `{move: {species_in_evo_chain: [source codes]}}` — gen 3 sources only (`3L` level, `3M` TM/HM, `3T` tutor, `3E` egg, `3S` event); moves inherited from pre-evolutions are included |
+| `learnsetPool` | intersection of the gen 3 learnset with the move pool (Hidden Power expanded to pool types) |
+| `usageGen3OU` | usage share, weighted count, per-set shares of moves / abilities / items, top 10 spreads (nature + EVs), top 15 teammates |
+
+### `move/<id>.json`
+
+| Field | Meaning |
+|---|---|
+| `category` | **gen 3 category, derived from type**: Normal/Fighting/Flying/Poison/Ground/Rock/Bug/Ghost/Steel are Physical, everything else Special. `categoryModern` keeps the gen 4+ value |
+| `basePower`, `accuracy`, `pp`, `priority`, `target`, `flags` | gen 3 values from Showdown's gen 3 mod (`accuracy: true` = never misses) |
+| `secondary`, `secondaries`, `boosts`, `status`, `volatileStatus`, `self`, `drain`, `recoil`, `multihit`, `critRatio`, `heal`, `weather`, `sideCondition`, `selfSwitch`, `forceSwitch`, `ohko`, `damage`, ... | Showdown declarative effect fields, present only when relevant |
+| `condition` | data for the volatile / side condition the move creates, with its own `handlers` |
+| `handlers` | Showdown event handlers implemented in code for this move (e.g. Counter: `damageCallback`, `onTry`). 42 of the 113 pool moves have any; the rest are fully declarative |
+| `desc`, `shortDesc` | gen 3 wording where Showdown provides a gen-specific override (e.g. Crunch lowers Sp. Def in gen 3) |
+| `bannedInGen3OU`, `inPool`, `usageGen3OU` | flags and usage share |
+
+### `ability/<id>.json`, `item/<id>.json`
+
+`name`, `num`, `gen`, `rating`/`flags`, Showdown declarative fields (`isBerry`,
+`isChoice`, `boosts`, ...), `handlers` (after applying Showdown's gen 8→3 mod
+chain, so e.g. Choice Band shows the gen 3 `onModifyAtk` handler),
+`desc`/`shortDesc`, `bannedInGen3OU`, `inPool`, `species` (abilities) or
+`usageGen3OU`.
+
+### `typechart.json`
+
+`damageTaken` codes: `0` neutral, `1` weak (×2), `2` resist (×½), `3` immune.
+Includes gen 3 specifics (Steel resists Ghost and Dark; no Fairy type) and
+status/weather immunities (`psn`, `tox`, `sandstorm`, ...).
+
+## Gen 3 mechanics the engine must implement (data provided here)
+
+* Type-based physical/special split (`category`).
+* Abilities (76) and held items (106), including weather-setting abilities and
+  pinch berries.
+* Weather: Rain, Sun, Sandstorm, Hail (5 turns from a move, indefinite from an ability).
+* Major statuses, volatile statuses and side conditions referenced by `status`,
+  `volatileStatus`, `sideCondition`, `condition`.
+* Priority brackets and `target` semantics (singles only).
+* Smogon [Gen 3] OU clauses (`format_gen3ou.json`): Species, Sleep, Evasion, OHKO,
+  Freeze, One Boost Passer, Speed Pass, Accuracy Trap; bans on Sand Veil, Soundproof,
+  Quick Claw, Assist, Swagger and the Baton Pass trapping combos. No Team Preview.
+
+Exact numeric mechanics (damage formula, crit rate 1/16 and ×2, paralysis Speed ×¼,
+burn 1/8, sleep 1–4 turns, etc.) are documented in Showdown's gen 3 mod under
+`data/raw/showdown/data/mods/gen3/` (`scripts.ts`, `conditions.ts`, `moves.ts`),
+kept in the repository as the reference implementation.

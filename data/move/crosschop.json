@@ -1,0 +1,33 @@
+{
+  "id": "crosschop",
+  "name": "Cross Chop",
+  "num": 238,
+  "gen": 2,
+  "type": "Fighting",
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 100,
+  "accuracy": 80,
+  "pp": 5,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "critRatio": 2,
+  "handlers": [],
+  "desc": "Has a higher chance for a critical hit.",
+  "shortDesc": "High critical hit ratio.",
+  "bannedInGen3OU": false,
+  "inPool": true,
+  "usageGen3OU": {
+    "shareOfMoveSlots": 0.0009,
+    "speciesUsing": [
+      "hariyama",
+      "machamp"
+    ]
+  }
+}

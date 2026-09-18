@@ -1,0 +1,351 @@
+{
+  "id": "smeargle",
+  "name": "Smeargle",
+  "num": 235,
+  "gen": 2,
+  "types": [
+    "Normal"
+  ],
+  "baseStats": {
+    "hp": 55,
+    "atk": 20,
+    "def": 35,
+    "spa": 20,
+    "spd": 45,
+    "spe": 75
+  },
+  "abilities": [
+    "owntempo"
+  ],
+  "heightm": 1.2,
+  "weightkg": 58,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": null,
+  "evos": [],
+  "tierGen3": "UUBL",
+  "bannedInGen3OU": false,
+  "canSketch": true,
+  "inPool": true,
+  "learnsetGen3": {
+    "doubleslap": {
+      "smeargle": [
+        "3S1"
+      ]
+    },
+    "irontail": {
+      "smeargle": [
+        "3S1"
+      ]
+    },
+    "sketch": {
+      "smeargle": [
+        "3L1",
+        "3S0",
+        "3S1"
+      ]
+    },
+    "tailwhip": {
+      "smeargle": [
+        "3S1"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "aerialace",
+    "agility",
+    "ancientpower",
+    "aromatherapy",
+    "batonpass",
+    "beatup",
+    "bodyslam",
+    "brickbreak",
+    "bulkup",
+    "calmmind",
+    "charm",
+    "counter",
+    "crosschop",
+    "crunch",
+    "curse",
+    "destinybond",
+    "doubleedge",
+    "dragonclaw",
+    "dragondance",
+    "drillpeck",
+    "earthquake",
+    "encore",
+    "endeavor",
+    "endure",
+    "explosion",
+    "fakeout",
+    "fireblast",
+    "firepunch",
+    "flamethrower",
+    "focuspunch",
+    "gigadrain",
+    "haze",
+    "healbell",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hydropump",
+    "hyperbeam",
+    "hypnosis",
+    "icebeam",
+    "icepunch",
+    "icywind",
+    "imprison",
+    "knockoff",
+    "leechseed",
+    "lightscreen",
+    "lovelykiss",
+    "machpunch",
+    "meanlook",
+    "megahorn",
+    "memento",
+    "metalsound",
+    "meteormash",
+    "milkdrink",
+    "nightshade",
+    "overheat",
+    "painsplit",
+    "perishsong",
+    "protect",
+    "psychic",
+    "psychup",
+    "psywave",
+    "pursuit",
+    "raindance",
+    "rapidspin",
+    "recover",
+    "refresh",
+    "rest",
+    "return",
+    "reversal",
+    "roar",
+    "rockblast",
+    "rockslide",
+    "screech",
+    "seismictoss",
+    "selfdestruct",
+    "shadowball",
+    "silverwind",
+    "skyuppercut",
+    "sleeppowder",
+    "sleeptalk",
+    "sludgebomb",
+    "softboiled",
+    "solarbeam",
+    "spikes",
+    "spore",
+    "struggle",
+    "stunspore",
+    "substitute",
+    "sunnyday",
+    "superpower",
+    "surf",
+    "swordsdance",
+    "taunt",
+    "thief",
+    "thunder",
+    "thunderbolt",
+    "thunderpunch",
+    "thunderwave",
+    "tickle",
+    "torment",
+    "toxic",
+    "willowisp",
+    "wish",
+    "zapcannon"
+  ],
+  "usageGen3OU": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.02448,
+    "rawCount": 13955,
+    "weightedCount": 128.04,
+    "moves": {
+      "spore": 0.9978,
+      "spikes": 0.9372,
+      "encore": 0.8361,
+      "destinybond": 0.5999,
+      "agility": 0.2583,
+      "substitute": 0.0679,
+      "explosion": 0.0432,
+      "batonpass": 0.0405,
+      "bellydrum": 0.0374,
+      "willowisp": 0.0324,
+      "transform": 0.0257,
+      "whirlwind": 0.0197,
+      "seismictoss": 0.0128,
+      "roar": 0.0112,
+      "aromatherapy": 0.0105,
+      "knockoff": 0.0103,
+      "taunt": 0.0102,
+      "perishsong": 0.0089,
+      "leechseed": 0.0083,
+      "rapidspin": 0.0072,
+      "endure": 0.0068,
+      "extremespeed": 0.006,
+      "dragondance": 0.0032,
+      "thunderwave": 0.0028,
+      "sketch": 0.002
+    },
+    "abilities": {
+      "owntempo": 1.0
+    },
+    "items": {
+      "salacberry": 0.6603,
+      "leftovers": 0.2898,
+      "lumberry": 0.0458
+    },
+    "spreads": [
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 68,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 188,
+          "spe": 252
+        },
+        "share": 0.4046
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 92,
+          "spa": 0,
+          "spd": 100,
+          "spe": 64
+        },
+        "share": 0.2211
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 4,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.1275
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 4,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0826
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 92,
+          "spa": 96,
+          "spd": 0,
+          "spe": 64
+        },
+        "share": 0.0262
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 4,
+          "spe": 252
+        },
+        "share": 0.0221
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 4,
+          "spa": 0,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.016
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 60,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 196,
+          "spe": 252
+        },
+        "share": 0.0145
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 36,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 220,
+          "spe": 252
+        },
+        "share": 0.0123
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 72,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 184,
+          "spe": 252
+        },
+        "share": 0.0109
+      }
+    ],
+    "teammates": {
+      "swampert": 0.8489,
+      "gengar": 0.8392,
+      "tyranitar": 0.8215,
+      "metagross": 0.7306,
+      "zapdos": 0.5914,
+      "salamence": 0.2566,
+      "jirachi": 0.1937,
+      "aerodactyl": 0.0945,
+      "raikou": 0.0885,
+      "snorlax": 0.0777,
+      "vaporeon": 0.0629,
+      "heracross": 0.0602,
+      "jolteon": 0.0454,
+      "celebi": 0.0412,
+      "magneton": 0.0332
+    }
+  }
+}
