@@ -25,7 +25,7 @@ def _tox_residual(b: "Battle", p: "Pokemon", st: dict) -> None:
 
 
 def _brn_residual(b: "Battle", p: "Pokemon", st: dict) -> None:
-    b.damage(p, p.maxhp // 8, effect="brn")
+    b.damage(p, p.maxhp // (16 if b.rules["burn_damage"] == "sixteenth" else 8), effect="brn")
 
 
 STATUSES: dict[str, dict[str, Any]] = {
@@ -43,7 +43,12 @@ def _leechseed_residual(b: "Battle", p: "Pokemon", st: dict) -> None:
     drainer = st["source_side"].active
     if drainer is None or drainer.fainted:
         return
-    dmg = b.damage(p, p.maxhp // 8, effect="leechseed")
+    amount = p.maxhp // 8
+    if b.rules["leech_seed_toxic_counter"] and p.status == "tox":
+        # gen 1-2: Leech Seed shares (and advances) the Toxic counter
+        p.status_state["stage"] = min(15, p.status_state.get("stage", 0) + 1)
+        amount = max(1, p.maxhp // 16) * p.status_state["stage"]
+    dmg = b.damage(p, amount, effect="leechseed")
     if dmg:
         b.heal(drainer, dmg, effect="leechseed")
 
@@ -132,7 +137,7 @@ def _sand_residual(b: "Battle", p: "Pokemon") -> None:
     if b.run_immunity(p, "sandstorm") is False:
         return
     b.log(f"{p.name} is buffeted by the sandstorm!")
-    b.damage(p, p.maxhp // 16, effect="sandstorm")
+    b.damage(p, p.maxhp // (8 if b.rules["sandstorm_damage"] == "eighth" else 16), effect="sandstorm")
 
 
 def _hail_residual(b: "Battle", p: "Pokemon") -> None:

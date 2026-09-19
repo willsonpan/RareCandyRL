@@ -89,6 +89,42 @@ def test_bot_battle_full_game(client):
     assert r.status_code == 400
 
 
+def test_rules_schema_and_validation(client):
+    sc = client.get("/api/rules/schema").get_json()
+    assert len(sc["presets"]) == 12 and any(f["key"] == "struggle" for f in sc["fields"])
+    # normalisation: turning items off derives the item clauses; contradictions are impossible by construction
+    r = client.post("/api/rules/validate", json={"rules": {"preset": "gen3_ou", "values": {"held_items": False, "item_clause": True}}}).get_json()
+    assert r["ok"] and r["rules"]["values"]["item_clause"] is False and "item_clause" in r["derived"]
+    assert r["summary"] == "[Gen 3] OU (modified)"
+    bad = client.post("/api/rules/validate", json={"rules": {"preset": "gen3_ou", "values": {"struggle": "nope"}}}).get_json()
+    assert bad["ok"] is False and bad["problems"]
+    # random teams and validation respect the rules (UU bans OU species)
+    team = client.post("/api/random_team", json={"rules": {"preset": "gen3_uu"}}).get_json()["team"]
+    assert client.post("/api/validate", json={"team": team, "rules": {"preset": "gen3_uu"}}).get_json()["ok"]
+    ttar = [{"species": "tyranitar", "moves": ["rockslide"], "ability": "sandstream"}]
+    assert client.post("/api/validate", json={"team": ttar, "rules": {"preset": "gen3_ou"}}).get_json()["ok"]
+    assert client.post("/api/validate", json={"team": ttar, "rules": {"preset": "gen3_uu"}}).get_json()["ok"] is False
+
+
+def test_room_rules_flow_and_gen1_battle(client):
+    r = client.post("/api/room", json={"mode": "bot", "bot": "random", "name": "A", "rules": {"preset": "gen1_ou"}}).get_json()
+    code, token = r["code"], r["token"]
+    assert r["rules"]["summary"] == "[Gen 1] OU" and r["rules"]["canEdit"]
+    # creator can change rules before the battle; the bot's team is regenerated for them
+    r2 = client.post(f"/api/room/{code}/rules", json={"token": token, "rules": {"preset": "gen2_ou", "values": {"sleep_clause": False}}}).get_json()
+    assert r2["rules"]["summary"] == "[Gen 2] OU (modified)"
+    team = client.post("/api/random_team", json={"rules": {"preset": "gen2_ou"}}).get_json()["team"]
+    assert client.post(f"/api/room/{code}/team", json={"token": token, "team": team}).status_code == 200
+    v = client.get(f"/api/room/{code}/state?token={token}").get_json()
+    assert v["phase"] == "battle" and v["rules"]["canEdit"] is False and v["rules"]["mechanics"] == "gen2"
+    # no abilities / items under gen 2 mechanics
+    assert all(p["ability"] == "" for p in v["battle"]["me"]["team"])
+    # rules cannot change once the battle started
+    assert client.post(f"/api/room/{code}/rules", json={"token": token, "rules": {"preset": "gen3_ou"}}).status_code == 400
+    final = _play_until_end(client, code, token, random.Random(3))
+    assert final["battle"]["ended"]
+
+
 def test_pvp_room_flow(client):
     r1 = client.post("/api/room", json={"mode": "pvp", "name": "P1"}).get_json()
     code = r1["code"]

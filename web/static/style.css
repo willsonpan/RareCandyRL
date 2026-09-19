@@ -88,6 +88,19 @@ label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 2px
 .mode-card.disabled { opacity: .5; cursor: not-allowed; }
 .mode-card h2 { font-size: 16px; }
 textarea.io { width: 100%; min-height: 160px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+/* rules page */
+.rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+@media (max-width: 1000px) { .rules-grid { grid-template-columns: 1fr; } }
+.rule-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); }
+.rule-row:first-of-type { border-top: none; }
+.rule-row.unmet { opacity: .7; }
+.rule-control { display: flex; flex-direction: column; gap: 4px; }
+.opt { display: block; font-size: 13px; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+.opt:hover { background: var(--panel2); }
+.opt.off { opacity: .5; cursor: not-allowed; }
+.opt input { margin-right: 6px; }
+.opt-desc { font-size: 11px; color: var(--muted); margin-left: 22px; }
+.derived { font-size: 11px; color: var(--yellow); }
 /* modal (dictionary / rule book) */
 .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 20; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; width: min(1100px, 100%); height: min(88vh, 900px); display: flex; flex-direction: column; overflow: hidden; }

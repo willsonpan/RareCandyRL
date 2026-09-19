@@ -20,6 +20,7 @@ from .dex import Dex, Move
 from .effects import ABILITIES, CONDITIONS, ITEMS, MOVES, SIDE_CONDITIONS, WEATHERS
 from .effects.conditions import SLOT_CONDITIONS, STATUSES
 from .rng import BattleRNG
+from .rules import Rules
 from .state import Field, Pokemon, PokemonSet, Side
 from .stats import ACC_TABLE, modify
 
@@ -80,23 +81,25 @@ class QueueItem:
 
 class Battle:
     def __init__(self, dex: Dex, team0: list[PokemonSet], team1: list[PokemonSet], seed: int | None = None,
-                 names: tuple[str, str] = ("P1", "P2"), log: bool = True, max_turns: int = 1000,
-                 sleep_clause: bool = True, freeze_clause: bool = True):
+                 names: tuple[str, str] = ("P1", "P2"), log: bool = True, max_turns: int | None = None,
+                 rules: Rules | None = None):
         self.dex = dex
+        self.rules = rules if rules is not None else Rules()
         self.rng = BattleRNG(seed)
         self.field = Field()
         self.sides = [Side(self, 0, names[0]), Side(self, 1, names[1])]
         for side, team in zip(self.sides, (team0, team1)):
-            if not 1 <= len(team) <= 6:
-                raise ValueError("teams must have 1-6 Pokemon")
-            side.team = [Pokemon(pset, dex, side, i) for i, pset in enumerate(team)]
+            if not 1 <= len(team) <= self.rules["team_size"]:
+                raise ValueError(f"teams must have 1-{self.rules['team_size']} Pokemon")
+            side.team = [Pokemon(pset, dex, side, i, self.rules) for i, pset in enumerate(team)]
         self.turn = 0
         self.phase = "start"
         self.ended = False
         self.winner: int | None = None
-        self.max_turns = max_turns
-        self.sleep_clause = sleep_clause
-        self.freeze_clause = freeze_clause
+        self.max_turns = max_turns if max_turns is not None else self.rules["turn_limit"]
+        self.sleep_clause = self.rules["sleep_clause"]
+        self.freeze_clause = self.rules["freeze_clause"]
+        self.last_self_ko_side: int | None = None   # for the Self-KO Clause
         self.log_enabled = log
         self.log_lines: list[str] = []
         self.queue: list[QueueItem] = []
@@ -307,10 +310,14 @@ class Battle:
     # ------------------------------------------------------------------ turn flow
     def action_speed(self, p: Pokemon) -> int:
         spe = p.stage_stat("spe")
-        if p.status == "par":
-            spe = modify(spe, 0.25)
+        if p.status == "par" and self._status_penalty_applies(p):
+            spe = modify(spe, 0.25 if self.rules["paralysis_speed"] == "quarter" else 0.5)
         spe = self.run_modify(p, "on_modify_spe", spe)
         return spe
+
+    def _status_penalty_applies(self, p: Pokemon) -> bool:
+        """Gen 1 glitch: paralysis/burn stat drops vanish after any later stat change."""
+        return p.status_penalty or not self.rules["status_stat_glitch"]
 
     def _move_for_action(self, p: Pokemon, action: Action) -> Move | None:
         if action.kind != "move":
@@ -336,7 +343,9 @@ class Battle:
             side.pending_action = None
             speed = self.action_speed(p)
             if a.kind == "switch":
-                items.append(QueueItem("switch", side, p, a, 0, speed, self.rng.range(0, 1 << 30)))
+                # Switch Priority Clause Mod off: player 1 always switches first (gen 3 link-battle behaviour)
+                sw_speed = speed if self.rules["switch_priority_clause"] else (1 - side.index)
+                items.append(QueueItem("switch", side, p, a, 0, sw_speed, self.rng.range(0, 1 << 30)))
             else:
                 mv = self._move_for_action(p, a)
                 prio = mv.priority if mv else 0
@@ -396,7 +405,11 @@ class Battle:
         if all(alive):
             return
         if not alive[0] and not alive[1]:
-            self._end(None, "both sides are out of Pokemon")
+            if self.rules["self_ko_clause"] and self.last_self_ko_side is not None:
+                self.log("Self-KO Clause: the user of the self-KO move loses.")
+                self._end(1 - self.last_self_ko_side)
+            else:
+                self._end(None, "both sides are out of Pokemon")
         elif not alive[0]:
             self._end(1)
         else:
@@ -557,12 +570,16 @@ class Battle:
             st["time"] = st.get("time", 1) - (2 if p.has_ability("earlybird") else 1)
             if st["time"] <= 0:
                 self.cure_status(p)
+                if self.rules["sleep_rule"] in ("gen1", "gen2"):
+                    return False           # gen 1-2: the waking turn is lost
             else:
                 self.log(f"{p.name} is fast asleep.")
                 if not move.sleep_usable:
                     return False
         if p.status == "frz":
-            if self.rng.chance(1, 5):
+            rule = self.rules["freeze_rule"]
+            thawed = (rule == "thaw_20" and self.rng.chance(1, 5)) or (rule == "thaw_10" and self.rng.chance(25, 256))
+            if thawed:
                 self.cure_status(p)
             else:
                 self.log(f"{p.name} is frozen solid!")
@@ -614,6 +631,7 @@ class Battle:
             for q in self.actives():
                 if self.run_try(q, "on_any_try_move", move, user) is False:
                     return False
+            self.last_self_ko_side = user.side.index
             self.faint(user, effect=move)
 
         hook = hooks.get("on_try")
@@ -659,7 +677,12 @@ class Battle:
         sid = move.side_condition
         if not sid:
             return False
-        spec = SIDE_CONDITIONS.get(sid, {})
+        spec = dict(SIDE_CONDITIONS.get(sid, {}))
+        if sid == "spikes":
+            spec["max_layers"] = self.rules["spikes_layers"]
+            if spec["max_layers"] == 0:
+                self.log("But it failed!")
+                return False
         st = side.conditions.get(sid)
         if st is not None:
             if "max_layers" in spec and st["layers"] < spec["max_layers"]:
@@ -705,6 +728,8 @@ class Battle:
             acc = acc / ACC_TABLE[e] if e > 0 else acc * ACC_TABLE[-e]
             acc = self.run_modify(target, "on_modify_accuracy", acc, user, move)
         hit = acc is True or self.rng.chance(acc, 100)
+        if hit and acc is not True and self.rules["miss_1_256"] and self.rng.chance(1, 256):
+            hit = False   # gen 1: every accuracy check has a 1/256 chance to fail
         if not hit:
             if immune:
                 self.log(f"It doesn't affect {target.name}...")
@@ -845,6 +870,7 @@ class Battle:
                 return False
             did_something = True
         if move.selfdestruct == "ifHit":
+            self.last_self_ko_side = user.side.index
             self.faint(user, effect=move)
         if move.force_switch:
             if not self.force_switch(target):
@@ -852,7 +878,7 @@ class Battle:
                 return False
             did_something = True
         self._apply_secondaries(user, target, move)
-        self._apply_self_effects(user, move)
+        self._apply_self_effects(user, move, target)
         if move.category == "Status" and not did_something:
             self.log("But it failed!")
             return False
@@ -876,7 +902,7 @@ class Battle:
             if sec.get("boosts"):
                 self.boost(target, sec["boosts"], source=user, effect=move)
 
-    def _apply_self_effects(self, user: Pokemon, move: ActiveMove) -> None:
+    def _apply_self_effects(self, user: Pokemon, move: ActiveMove, target: Pokemon | None = None) -> None:
         se = move.self_effect
         if not se or user.fainted:
             return
@@ -885,6 +911,9 @@ class Battle:
             if chance is None or self.rng.chance(chance, 100):
                 self.boost(user, se["boosts"], source=user, effect=move)
         if se.get("volatileStatus"):
+            if se["volatileStatus"] == "mustrecharge" and target is not None and target.fainted \
+                    and not self.rules["hyper_beam_recharge_on_ko"]:
+                return   # gen 1: no recharge after a KO
             self.add_volatile(user, se["volatileStatus"], source=user, effect=move)
 
     def _recoil(self, user: Pokemon, dealt: int, move: ActiveMove) -> None:
@@ -916,9 +945,17 @@ class Battle:
             bp = hooks["base_power"](self, user, target, move)
         if not bp:
             return None
-        # critical hit
-        stage = max(0, min(5, move.crit_ratio))
-        crit = self.rng.chance(1, CRIT_CHANCE[stage]) if stage else False
+        # critical hit (rule-dependent chance and what the crit ignores)
+        crit_rule = self.rules["crit_rule"]
+        high = move.crit_ratio >= 2
+        if crit_rule == "gen1":
+            num = min(255, user.species.base_stats["spe"] * (8 if high else 1) // 2)
+            crit = self.rng.chance(max(1, num), 512)
+        elif crit_rule == "gen2":
+            crit = self.rng.chance(64 if high else 17, 256)
+        else:
+            stage = max(0, min(5, move.crit_ratio))
+            crit = self.rng.chance(1, CRIT_CHANCE[stage]) if stage else False
         if crit and ABILITIES.get(target.ability, {}).get("blocks_crit"):
             crit = False
         move.crit = crit
@@ -928,17 +965,30 @@ class Battle:
         bp = max(1, int(bp))
         physical = move.category == "Physical"
         atk_stat, def_stat = ("atk", "def") if physical else ("spa", "spd")
-        attack = user.stage_stat(atk_stat, ignore_negative=crit)
-        defense = target.stage_stat(def_stat, ignore_positive=crit)
+        # which stat stages the crit ignores
+        if crit and crit_rule == "gen1":
+            ignore_atk_neg, ignore_def_pos, ignore_all = True, True, True
+        elif crit and crit_rule == "gen2":
+            ignore_all = user.boosts[atk_stat] <= target.boosts[def_stat]
+            ignore_atk_neg = ignore_def_pos = ignore_all
+        else:
+            ignore_all = False
+            ignore_atk_neg = ignore_def_pos = crit
+        if ignore_all:
+            attack, defense = user.stats[atk_stat], target.stats[def_stat]
+        else:
+            attack = user.stage_stat(atk_stat, ignore_negative=ignore_atk_neg)
+            defense = target.stage_stat(def_stat, ignore_positive=ignore_def_pos)
         attack = self.run_modify(user, "on_modify_" + atk_stat, attack, move, target)
         defense = self.run_modify(target, "on_modify_" + def_stat, defense, move, user)
-        if move.id in ("explosion", "selfdestruct"):
+        if move.id in ("explosion", "selfdestruct") and self.rules["explosion_halves_defense"]:
             defense = max(1, defense // 2)
         attack, defense = max(1, attack), max(1, defense)
         level = user.level
         base = (((2 * level) // 5 + 2) * bp * attack // defense) // 50
         # --- gen 3 modifyDamage
-        if user.status == "brn" and physical and not ABILITIES.get(user.ability, {}).get("ignores_burn"):
+        if user.status == "brn" and physical and not ABILITIES.get(user.ability, {}).get("ignores_burn") \
+                and self._status_penalty_applies(user) and not ignore_all:
             base = modify(base, 0.5)
         screen = "reflect" if physical else "lightscreen"
         if screen in target.side.conditions and not crit and target is not user:
@@ -953,7 +1003,8 @@ class Battle:
             base = 1
         base += 2
         if crit:
-            base = modify(base, 2)
+            # gen 1 crit multiplier is (2L+5)/(L+5); gen 2+ is x2
+            base = modify(base, (2 * level + 5) / (level + 5) if crit_rule == "gen1" else 2)
             self.log("A critical hit!")
         if move.type != "???" and user.has_type(move.type):
             base = modify(base, 1.5)
@@ -1026,6 +1077,7 @@ class Battle:
         if "destinybond" in p.volatiles and self.is_move_effect(effect) and source is not None \
                 and source is not p and not source.fainted:
             self.log(f"{p.name} took {source.name} down with it!")
+            self.last_self_ko_side = p.side.index
             self.faint(source, effect="destinybond")
         p.volatiles = {}
         p.boosts = {k: 0 for k in p.boosts}
@@ -1053,6 +1105,8 @@ class Battle:
                 self.log(f"{target.name}'s {stat} {'rose' if delta > 0 else 'fell'} to {new:+d}")
             else:
                 self.log(f"{target.name}'s {stat} won't go any {'higher' if delta > 0 else 'lower'}!")
+        if changed and self.rules["status_stat_glitch"]:
+            target.status_penalty = False   # gen 1: paralysis / burn drop is recalculated away
         return changed
 
     def set_status(self, target: Pokemon, status: str, source: Pokemon | None = None, effect: Any = None) -> bool:
@@ -1077,9 +1131,11 @@ class Battle:
             self.log("Freeze Clause Mod activated.")
             return False
         target.status = status
+        target.status_penalty = True
         self_inflicted = source is not None and source.side is target.side
         if status == "slp":
-            target.status_state = {"time": self.rng.range(2, 6), "self_inflicted": self_inflicted}   # 1-4 turns
+            max_turns = {"gen1": 7, "gen2": 6}.get(self.rules["sleep_rule"], 4)
+            target.status_state = {"time": self.rng.range(2, max_turns + 2), "self_inflicted": self_inflicted}
         elif status == "tox":
             target.status_state = {"stage": 0}
         else:
@@ -1128,6 +1184,9 @@ class Battle:
             self.run_each(p, "on_update")
 
     def set_weather(self, weather: str, source: Pokemon | None = None, indefinite: bool = False) -> bool:
+        rule = self.rules["weather"]
+        if rule == "none" or (indefinite and rule != "moves_and_abilities"):
+            return False
         if self.field.weather == weather:
             return False
         self.field.weather = weather
@@ -1186,11 +1245,13 @@ class Battle:
         # 5. volatile durations (Taunt, Encore, Protect, Perish Song...)
         for p in self._by_speed():
             for vid, st in list(p.volatiles.items()):
+                if p.fainted or vid not in p.volatiles:   # an earlier on_end (Perish Song) may have fainted it
+                    break
                 if "duration" not in st:
                     continue
                 st["duration"] -= 1
                 if st["duration"] <= 0:
-                    p.volatiles.pop(vid)
+                    p.volatiles.pop(vid, None)
                     fn = CONDITIONS.get(vid, {}).get("on_end")
                     if fn:
                         fn(self, p, st)

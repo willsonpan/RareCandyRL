@@ -19,8 +19,8 @@ class RandomBot:
     def __init__(self, seed: int | None = None):
         self.rng = random.Random(seed)
 
-    def team(self, dex: Dex) -> list[PokemonSet]:
-        return random_team(dex, rng=self.rng)
+    def team(self, dex: Dex, rules=None) -> list[PokemonSet]:
+        return random_team(dex, rng=self.rng, rules=rules)
 
     def choose(self, battle: Battle, side: int) -> Action:
         req = battle.request(side)

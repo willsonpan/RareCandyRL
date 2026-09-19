@@ -25,8 +25,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from engine import Action, Battle, Dex, PokemonSet, TeamValidationError, random_team, validate_team  # noqa: E402
+from engine import Action, Battle, Dex, PokemonSet, Rules, TeamValidationError, random_team, validate_team  # noqa: E402
 from engine.dex import DATA_DIR  # noqa: E402
+from engine.rules import schema as rules_schema  # noqa: E402
 from web.bots import BOTS, RandomBot  # noqa: E402
 from web.text import MECHANICS, MOVE_SUMMARY  # noqa: E402
 
@@ -104,15 +105,29 @@ class Slot:
 
 
 class Room:
-    def __init__(self, code: str, mode: str, bot_id: str | None):
+    def __init__(self, code: str, mode: str, bot_id: str | None, rules: Rules | None = None):
         self.code = code
         self.mode = mode                       # "bot" | "pvp"
         self.bot_id = bot_id
+        self.rules = rules if rules is not None else Rules()
         self.created = time.time()
         self.slots: list[Slot | None] = [None, None]
         self.battle: Battle | None = None
         self.seed = secrets.randbits(31)
         self.error: str | None = None
+
+    def set_rules(self, rules: Rules) -> None:
+        """Replace the rules before the battle starts; teams must be re-submitted (legality changed)."""
+        if self.battle is not None:
+            raise ValueError("battle already started")
+        self.rules = rules
+        for slot in self.slots:
+            if slot is None:
+                continue
+            if slot.is_bot:
+                slot.team = slot.bot.team(dex, rules)
+            else:
+                slot.team = None
 
     # -- players
     def add_player(self, name: str) -> tuple[str, int]:
@@ -134,9 +149,14 @@ class Room:
 
     def start(self) -> None:
         names = tuple(s.name for s in self.slots)
-        self.battle = Battle(dex, self.slots[0].team, self.slots[1].team, seed=self.seed, names=names)
+        self.battle = Battle(dex, self.slots[0].team, self.slots[1].team, seed=self.seed, names=names, rules=self.rules)
         self.battle.start()
         self.advance()
+
+    def rules_view(self, side: int) -> dict:
+        return {"summary": self.rules.summary(), "preset": self.rules.preset, "values": self.rules.values,
+                "derived": self.rules.derived, "mechanics": self.rules.generation_mechanics,
+                "canEdit": side == 0 and self.battle is None}
 
     # -- battle flow
     def advance(self) -> None:
@@ -181,6 +201,7 @@ class Room:
             "players": [{"name": s.name if s else None, "isBot": bool(s and s.is_bot), "ready": bool(s and s.team is not None), "joined": s is not None}
                         for s in self.slots],
             "phase": "battle" if b else "teambuilder",
+            "rules": self.rules_view(side),
         }
         if b is None:
             return out
@@ -220,7 +241,7 @@ class Room:
             d = self._pokemon_common(p)
             d.update({
                 "hp": p.hp, "maxhp": p.maxhp, "item": p.item, "itemName": dex.items[p.item].name if p.item in dex.items else p.item,
-                "ability": p.ability, "abilityName": dex.abilities[p.ability].name if p.ability in dex.abilities else p.ability,
+                "ability": p.ability, "abilityName": dex.abilities[p.ability].name if p.ability in dex.abilities else (p.ability or "no ability"),
                 "stats": p.stats, "level": p.level,
                 "moves": [{"id": ms.id, "name": dex.moves[ms.id].name, "pp": ms.pp, "maxpp": ms.maxpp,
                            "type": dex.moves[ms.id].type, "category": dex.moves[ms.id].category,
@@ -287,7 +308,7 @@ def _lan_ip() -> str:
         return "127.0.0.1"
 
 
-def _parse_team(raw) -> list[PokemonSet]:
+def _parse_team(raw, rules: Rules) -> list[PokemonSet]:
     if not isinstance(raw, list) or not raw:
         raise ValueError("team must be a non-empty list")
     team = []
@@ -296,8 +317,15 @@ def _parse_team(raw) -> list[PokemonSet]:
             team.append(PokemonSet.from_dict(d))
         except (KeyError, TypeError) as e:
             raise ValueError(f"slot {i + 1}: malformed set ({e})")
-    validate_team(dex, team)
+    validate_team(dex, team, rules)
     return team
+
+
+def _parse_rules(raw) -> Rules:
+    try:
+        return Rules.from_dict(raw) if raw else Rules()
+    except (ValueError, TypeError, KeyError) as e:
+        raise ValueError(f"invalid rules: {e}")
 
 
 # --------------------------------------------------------------------------- routes
@@ -320,16 +348,40 @@ def api_info():
     return jsonify({"lanUrl": f"http://{_lan_ip()}:{app.config.get('PORT', 5000)}"})
 
 
+@app.get("/api/rules/schema")
+def api_rules_schema():
+    return jsonify(rules_schema())
+
+
+@app.post("/api/rules/validate")
+def api_rules_validate():
+    """Normalise a rule configuration: returns the effective values, derived fields and problems."""
+    body = request.get_json(force=True) or {}
+    try:
+        r = _parse_rules(body.get("rules"))
+    except ValueError as e:
+        return jsonify({"ok": False, "problems": [str(e)]})
+    return jsonify({"ok": True, "problems": [], "rules": r.to_dict(), "derived": r.derived,
+                    "summary": r.summary(), "mechanics": r.generation_mechanics})
+
+
 @app.post("/api/random_team")
 def api_random_team():
-    team = random_team(dex, seed=secrets.randbits(31))
+    body = request.get_json(silent=True) or {}
+    try:
+        rules = _parse_rules(body.get("rules"))
+    except ValueError as e:
+        return _err(str(e))
+    team = random_team(dex, seed=secrets.randbits(31), rules=rules)
     return jsonify({"team": [p.to_dict() for p in team]})
 
 
 @app.post("/api/validate")
 def api_validate():
+    body = request.get_json(force=True) or {}
     try:
-        _parse_team(request.get_json(force=True).get("team"))
+        rules = _parse_rules(body.get("rules"))
+        _parse_team(body.get("team"), rules)
     except TeamValidationError as e:
         return jsonify({"ok": False, "problems": e.problems})
     except ValueError as e:
@@ -351,20 +403,40 @@ def api_create_room():
             return _err("unknown bot")
         if not getattr(bot_cls, "available", True):
             return _err(f"{bot_cls.name} is not available yet")
+    try:
+        rules = _parse_rules(body.get("rules"))
+    except ValueError as e:
+        return _err(str(e))
     with LOCK:
         _cleanup()
         code = secrets.token_hex(2).upper()
         while code in ROOMS:
             code = secrets.token_hex(2).upper()
-        room = Room(code, mode, bot_id)
+        room = Room(code, mode, bot_id, rules)
         token, side = room.add_player(name)
         if mode == "bot":
             bot = bot_cls(seed=room.seed)
             slot = Slot(bot.name, None, bot)
-            slot.team = bot.team(dex)
+            slot.team = bot.team(dex, rules)
             room.slots[1] = slot
         ROOMS[code] = room
-    return jsonify({"code": code, "token": token, "side": side, "mode": mode})
+    return jsonify({"code": code, "token": token, "side": side, "mode": mode, "rules": room.rules_view(side)})
+
+
+@app.post("/api/room/<code>/rules")
+def api_set_rules(code):
+    """Room creator changes the rules before the battle; all human teams must be re-submitted."""
+    body = request.get_json(force=True) or {}
+    with LOCK:
+        try:
+            room = _room(code)
+            side = room.side_of(body.get("token", ""))
+            if side != 0:
+                return _err("only the room creator can change the rules")
+            room.set_rules(_parse_rules(body.get("rules")))
+        except ValueError as e:
+            return _err(str(e))
+        return jsonify({"ok": True, "rules": room.rules_view(side)})
 
 
 @app.post("/api/room/<code>/join")
@@ -391,7 +463,7 @@ def api_set_team(code):
             side = room.side_of(body.get("token", ""))
             if room.battle is not None:
                 return _err("battle already started")
-            room.slots[side].team = _parse_team(body.get("team"))
+            room.slots[side].team = _parse_team(body.get("team"), room.rules)
             if room.ready_to_start():
                 room.start()
         except TeamValidationError as e:

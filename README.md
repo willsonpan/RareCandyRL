@@ -73,16 +73,51 @@ tables: 392 species, 370 moves, 76 abilities, 106 items, all learnsets). Not
 committed; only needed if the agent must recognise out-of-pool Pokémon (e.g. playing
 on Showdown) or the team builder is opened to the full dex.
 
+## Rules (`engine/rules.py`)
+
+Every generation-dependent decision in the engine reads a `Rules` object. The schema covers
+all selectable gen 1-3 rules in seven groups (core mechanics, damage and accuracy, statuses,
+weather and hazards, move behaviour, format, clauses):
+
+* **Mutually exclusive choices are enumerations** (crit rule gen 1 / 2 / 3, sleep rule, freeze
+  rule, Struggle variant, weather sources, Spikes layers, stat formula, Special stat, tier...),
+  so contradictory selections such as "Struggle typeless" and "Struggle Normal-type" cannot both
+  be set.
+* **Independent switches are booleans** (abilities, held items, 1/256 miss, stat glitch, every
+  clause).
+* **Dependencies** (`requires`) are declared per field. An option whose prerequisite is off is
+  *derived*: it is reset automatically (e.g. turning held items off switches off Item Clause),
+  reported in `Rules.derived`, and greyed out in the interface. Options that need data the
+  project does not have yet (gen 1/2 species pools, gen 1 type chart, Team Preview) are marked
+  `engine=False` and cannot be activated.
+* **Presets** `gen{1,2,3}_{ou,uu,nu,ubers}` are complete assignments. Gen 1 and gen 2 presets
+  apply those generations' *mechanics* (DVs and maxed stat experience, no natures, single Special
+  stat and no items in gen 1, Speed-based or 17/256 crits, 1/256 miss, longer sleep with the
+  waking turn lost, permanent or 10% freeze, Toxic becoming poison on switch, Leech Seed sharing
+  the Toxic counter, the stat-recalculation glitch, no or move-only weather, 1/8 sandstorm,
+  one Spikes layer, Normal-type Struggle, no Hyper Beam recharge after a KO) to the current gen 3
+  pool until the gen 1/2 pools are built.
+* `Rules.vector()` is the fixed-length rule vector for the models; `Rules.banlist()` and
+  `validate_team(dex, team, rules)` enforce tiers (OU/UU/NU/Ubers ladders from Smogon tiers),
+  the banned abilities/items/moves/combinations, Species/Item/Sleep-Moves clauses and the Baton
+  Pass clauses (One Boost Passer, Speed Pass, One Baton Pass, Baton Pass Stat).
+
+In the interface, choosing a mode opens a **rules page** (preset dropdown plus every field,
+with unavailable options disabled) before the team builder; the builder shows the effective
+rules and a **Change rules** button (room creator, until teams are ready; other players get a
+read-only view). Changing rules re-validates teams and regenerates the bot's team.
+
 ## Engine
 
 ```python
-from engine import Dex, Battle, PokemonSet, random_team, validate_team
+from engine import Dex, Battle, PokemonSet, Rules, random_team, validate_team
 
 dex = Dex.load()
-team_a, team_b = random_team(dex, seed=1), random_team(dex, seed=2)   # or build PokemonSet lists by hand
-validate_team(dex, team_a)
+rules = Rules(preset="gen3_ou")                                        # or Rules(values={...}, preset=...)
+team_a, team_b = random_team(dex, seed=1, rules=rules), random_team(dex, seed=2, rules=rules)
+validate_team(dex, team_a, rules)
 
-battle = Battle(dex, team_a, team_b, seed=42)
+battle = Battle(dex, team_a, team_b, seed=42, rules=rules)
 battle.start()
 while not battle.ended:
     choices = {}

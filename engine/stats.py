@@ -20,6 +20,14 @@ def calc_stat(base: int, iv: int, ev: int, level: int, nature_mult: float) -> in
     return int(raw * nature_mult)
 
 
+def calc_stat_dv(base: int, dv: int, level: int, hp: bool = False) -> int:
+    """Gen 1-2 formula with DVs (0-15) and maxed stat experience (65535 -> +64)."""
+    if hp and base == 1:
+        return 1
+    raw = (((base + dv) * 2 + 64) * level) // 100
+    return raw + level + 10 if hp else raw + 5
+
+
 def apply_stage(stat: int, stage: int) -> int:
     stage = max(-6, min(6, stage))
     return (stat * STAGE_NUM[stage + 6]) // STAGE_DEN[stage + 6]

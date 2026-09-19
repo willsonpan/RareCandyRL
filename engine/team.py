@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import random
-import re
 
 from .dex import STATS, Dex
 from .state import PokemonSet
@@ -15,37 +14,59 @@ class TeamValidationError(ValueError):
         self.problems = problems
 
 
-def _to_id(name: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", name.lower())
+SPEED_BOOST_ITEMS = {"salacberry"}
+BOOST_ITEMS = {"salacberry", "liechiberry", "petayaberry"}
+SLEEP_MOVES_STATUS = "slp"
 
 
-def _banned_ids(dex: Dex) -> tuple[set[str], set[tuple[str, ...]]]:
-    singles, combos = set(), set()
-    for entry in dex.format_rules.get("banlist", []):
-        if "+" in entry:
-            combos.add(tuple(sorted(_to_id(x) for x in entry.split("+"))))
-        else:
-            singles.add(_to_id(entry))
-    return singles, combos
+def _boosting_moves(dex: Dex, pset: PokemonSet) -> list[str]:
+    """Moves on the set that can raise the user's own stats (for the Baton Pass clauses)."""
+    out = []
+    for m in pset.moves:
+        mv = dex.moves.get(m)
+        if mv is None:
+            continue
+        self_boost = mv.target == "self" and mv.boosts and any(v > 0 for v in mv.boosts.values())
+        self_eff = mv.self_effect and mv.self_effect.get("boosts") and any(v > 0 for v in mv.self_effect["boosts"].values())
+        sec = any("self" in s and s["self"].get("boosts") and any(v > 0 for v in s["self"]["boosts"].values())
+                  for s in (mv.secondaries or ([mv.secondary] if mv.secondary else [])))
+        if self_boost or self_eff or sec or m == "curse":
+            out.append(m)
+    return out
 
 
-def validate_set(dex: Dex, pset: PokemonSet) -> list[str]:
+def _speed_boosting(dex: Dex, pset: PokemonSet) -> bool:
+    for m in _boosting_moves(dex, pset):
+        mv = dex.moves[m]
+        if (mv.boosts or {}).get("spe", 0) > 0:
+            return True
+        for s in (mv.secondaries or ([mv.secondary] if mv.secondary else [])):
+            if "self" in s and s["self"].get("boosts", {}).get("spe", 0) > 0:
+                return True
+    return pset.item in SPEED_BOOST_ITEMS
+
+
+def validate_set(dex: Dex, pset: PokemonSet, rules=None) -> list[str]:
+    from .rules import Rules
+    rules = rules if rules is not None else Rules()
     problems: list[str] = []
-    banned, combos = _banned_ids(dex)
+    bl = rules.banlist()
     sp = dex.species.get(pset.species)
     if sp is None:
         return [f"{pset.species}: not in the species pool"]
     name = sp.name
-    if sp.tier == "Uber":
-        problems.append(f"{name}: Uber is banned in OU")
+    if sp.tier in bl["tiers"]:
+        problems.append(f"{name}: {sp.tier} is banned in this tier")
+    if pset.species in bl["species"]:
+        problems.append(f"{name}: species is banned")
     if pset.ability not in sp.abilities:
         problems.append(f"{name}: illegal ability {pset.ability} (allowed: {', '.join(sp.abilities)})")
-    if pset.ability in banned:
+    if rules["abilities"] and pset.ability in bl["abilities"]:
         problems.append(f"{name}: ability {pset.ability} is banned")
-    if pset.item is not None:
+    if pset.item is not None and rules["held_items"]:
         if pset.item not in dex.items:
             problems.append(f"{name}: item {pset.item} not in the item pool")
-        if pset.item in banned:
+        if pset.item in bl["items"]:
             problems.append(f"{name}: item {pset.item} is banned")
     if not 1 <= len(pset.moves) <= 4:
         problems.append(f"{name}: must have 1-4 moves")
@@ -56,45 +77,72 @@ def validate_set(dex: Dex, pset: PokemonSet) -> list[str]:
         if m not in dex.moves:
             problems.append(f"{name}: move {m} not in the move pool")
             continue
-        if m in banned:
+        mv = dex.moves[m]
+        if m in bl["moves"]:
             problems.append(f"{name}: move {m} is banned")
         if not sp.can_sketch and m not in sp.learnset_pool:
             problems.append(f"{name}: cannot learn {m}")
-        if dex.moves[m].base_id == "hiddenpower":
+        if mv.base_id == "hiddenpower":
             hp_variants += 1
+        if rules["sleep_moves_clause"] and mv.status == SLEEP_MOVES_STATUS:
+            problems.append(f"{name}: Sleep Moves Clause bans {mv.name}")
+        if rules["ohko_clause"] and mv.ohko:
+            problems.append(f"{name}: OHKO Clause bans {mv.name}")
+        if rules["evasion_moves_clause"] and mv.target == "self" and (mv.boosts or {}).get("evasion", 0) > 0:
+            problems.append(f"{name}: Evasion Moves Clause bans {mv.name}")
     if hp_variants > 1:
         problems.append(f"{name}: only one Hidden Power type per set")
-    move_ids = set(pset.moves)
-    for combo in combos:
-        if all(c in move_ids for c in combo):
+    ids = set(pset.moves) | {pset.species}
+    for combo in bl["combos"]:
+        if all(c in ids for c in combo):
             problems.append(f"{name}: banned combination {' + '.join(combo)}")
+    if "batonpass" in pset.moves and rules["baton_pass_stat_clause"] and (_boosting_moves(dex, pset) or pset.item in BOOST_ITEMS):
+        problems.append(f"{name}: Baton Pass Stat Clause: a Baton Passer may not boost its stats")
+    if "batonpass" in pset.moves and rules["speed_pass_clause"] and _speed_boosting(dex, pset):
+        problems.append(f"{name}: Speed Pass Clause: a Baton Passer may not boost its Speed")
     if pset.nature not in dex.natures:
         problems.append(f"{name}: unknown nature {pset.nature}")
-    if not 1 <= pset.level <= 100:
-        problems.append(f"{name}: level must be 1-100")
-    total_ev = 0
-    for s in STATS:
-        ev, iv = pset.evs.get(s, 0), pset.ivs.get(s, 31)
-        if not 0 <= ev <= 255:
-            problems.append(f"{name}: {s} EV out of range")
-        if not 0 <= iv <= 31:
-            problems.append(f"{name}: {s} IV out of range")
-        total_ev += ev
-    if total_ev > 510:
-        problems.append(f"{name}: EV total {total_ev} > 510")
+    if rules["stat_formula"] == "iv_ev_nature":
+        total_ev = 0
+        for s in STATS:
+            ev, iv = pset.evs.get(s, 0), pset.ivs.get(s, 31)
+            if not 0 <= ev <= 255:
+                problems.append(f"{name}: {s} EV out of range")
+            if not 0 <= iv <= 31:
+                problems.append(f"{name}: {s} IV out of range")
+            total_ev += ev
+        if total_ev > 510:
+            problems.append(f"{name}: EV total {total_ev} > 510")
     return problems
 
 
-def validate_team(dex: Dex, team: list[PokemonSet]) -> None:
-    """Raise :class:`TeamValidationError` if the team is not legal for the pool / format."""
+def validate_team(dex: Dex, team: list[PokemonSet], rules=None) -> None:
+    """Raise :class:`TeamValidationError` if the team is not legal for the pool / rules."""
+    from .rules import Rules
+    rules = rules if rules is not None else Rules()
     problems: list[str] = []
-    if not 1 <= len(team) <= 6:
-        problems.append("team must have 1-6 Pokemon")
+    if not 1 <= len(team) <= rules["team_size"]:
+        problems.append(f"team must have 1-{rules['team_size']} Pokemon")
     species = [p.species for p in team]
-    if len(set(species)) != len(species):
+    if rules["species_clause"] and len(set(species)) != len(species):
         problems.append("Species Clause: duplicate species")
+    if rules["item_clause"] and rules["held_items"]:
+        items = [p.item for p in team if p.item]
+        if len(set(items)) != len(items):
+            problems.append("Item Clause: duplicate held items")
+    passers = [p for p in team if "batonpass" in p.moves]
+    if rules["one_baton_pass_clause"] and len(passers) > 1:
+        problems.append("One Baton Pass Clause: only one Pokemon may have Baton Pass")
+    if rules["one_boost_passer_clause"]:
+        boosting_passers = [p for p in passers if _boosting_moves(dex, p) or p.item in BOOST_ITEMS]
+        if len(boosting_passers) > 1:
+            problems.append("One Boost Passer Clause: only one Baton Passer may be able to boost its stats")
+        for p in boosting_passers:
+            ways = len(_boosting_moves(dex, p)) + (1 if p.item in BOOST_ITEMS else 0)
+            if ways > 1:
+                problems.append(f"One Boost Passer Clause: {dex.species[p.species].name} has more than one way to boost stats")
     for pset in team:
-        problems += validate_set(dex, pset)
+        problems += validate_set(dex, pset, rules)
     if problems:
         raise TeamValidationError(problems)
 
@@ -117,12 +165,16 @@ def _weighted_sample(rng: random.Random, weights: dict[str, float], k: int, excl
     return picked
 
 
-def random_set(dex: Dex, species_id: str, rng: random.Random | None = None) -> PokemonSet:
+def random_set(dex: Dex, species_id: str, rng: random.Random | None = None, rules=None) -> PokemonSet:
     """Sample a legal set for *species_id* from its gen3ou usage statistics."""
+    from .rules import Rules
+    rules = rules if rules is not None else Rules()
     rng = rng or random.Random()
     sp = dex.species[species_id]
     usage = sp.usage or {}
-    banned, combos = _banned_ids(dex)
+    bl = rules.banlist()
+    banned = set(bl["abilities"]) | set(bl["items"]) | set(bl["moves"])
+    combos = [tuple(c) for c in bl["combos"]]
 
     abilities = {a: w for a, w in usage.get("abilities", {}).items() if a in sp.abilities and a not in banned}
     ability = _weighted_sample(rng, abilities, 1)[0] if abilities else next(a for a in sp.abilities if a not in banned)
@@ -142,9 +194,14 @@ def random_set(dex: Dex, species_id: str, rng: random.Random | None = None) -> P
         if dex.moves[m].base_id == "hiddenpower" and any(dex.moves[x].base_id == "hiddenpower" for x in moves):
             exclude.add(m)
             continue
-        if any(all(c in moves + [m] for c in combo) for combo in combos):
+        if any(all(c in moves + [m, species_id] for c in combo) for combo in combos):
             exclude.add(m)
             continue
+        if "batonpass" in moves + [m] and (rules["speed_pass_clause"] or rules["baton_pass_stat_clause"]):
+            trial = PokemonSet(species=species_id, moves=moves + [m], ability=ability, item=item)
+            if (rules["baton_pass_stat_clause"] and _boosting_moves(dex, trial)) or (rules["speed_pass_clause"] and _speed_boosting(dex, trial)):
+                exclude.add(m)
+                continue
         moves.append(m)
     if not moves:  # no usage data: fall back to the first legal moves
         moves = sorted(legal_moves)[:4]
@@ -166,11 +223,26 @@ def random_set(dex: Dex, species_id: str, rng: random.Random | None = None) -> P
     return PokemonSet(species=species_id, moves=moves, ability=ability, item=item, nature=nature, evs=evs, gender=gender)
 
 
-def random_team(dex: Dex, n: int = 6, rng: random.Random | None = None, seed: int | None = None) -> list[PokemonSet]:
-    """Sample *n* distinct species by usage and build a set for each."""
+def random_team(dex: Dex, n: int | None = None, rng: random.Random | None = None, seed: int | None = None,
+                rules=None) -> list[PokemonSet]:
+    """Sample *n* distinct species by usage and build a set for each, legal under *rules*."""
+    from .rules import Rules
+    rules = rules if rules is not None else Rules()
+    n = min(n if n is not None else 6, rules["team_size"])
     rng = rng or random.Random(seed)
-    weights = {s: w for s, w in dex.pools["speciesUsage"].items() if s in dex.species and dex.species[s].tier != "Uber"}
-    species = _weighted_sample(rng, weights, n)
-    team = [random_set(dex, s, rng) for s in species]
-    validate_team(dex, team)
+    bl = rules.banlist()
+    weights = {s: w for s, w in dex.pools["speciesUsage"].items()
+               if s in dex.species and dex.species[s].tier not in bl["tiers"] and s not in bl["species"]}
+    for _ in range(20):   # retry: the Baton Pass team clauses can reject a sampled team
+        species = _weighted_sample(rng, weights, n)
+        team = [random_set(dex, s, rng, rules) for s in species]
+        try:
+            validate_team(dex, team, rules)
+            return team
+        except TeamValidationError:
+            continue
+    # last resort: strip Baton Pass from every set and validate again
+    for p in team:
+        p.moves = [m for m in p.moves if m != "batonpass"] or p.moves
+    validate_team(dex, team, rules)
     return team

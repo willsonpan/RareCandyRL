@@ -19,7 +19,28 @@ const S = {
   ioText: "",
   joinCode: "",
   submittingTeam: false,
+  schema: null,                     // /api/rules/schema
+  rules: loadRules(),               // {preset, values} being edited / to be used for the next room
+  rulesInfo: null,                  // server normalisation result: {summary, derived, mechanics, problems}
+  pendingMode: null,                // {mode, bot} chosen in the lobby, awaiting the rules page
+  rulesReturn: "lobby",             // where "Back" on the rules page goes
+  rulesReadOnly: false,
 };
+
+function loadRules() {
+  try {
+    const r = JSON.parse(localStorage.getItem("pb.rules") || "null");
+    if (r && r.preset && r.values) return r;
+  } catch (e) { /* ignore */ }
+  return null;
+}
+function saveRules() { if (S.rules) localStorage.setItem("pb.rules", JSON.stringify(S.rules)); }
+/* rules currently governing the room (from the server view) or being edited */
+function currentRules() {
+  if (S.view && S.view.rules) return { preset: S.view.rules.preset, values: S.view.rules.values };
+  return S.rules || { preset: "gen3_ou", values: S.schema ? S.schema.presets.gen3_ou.values : {} };
+}
+function rv(key) { const r = currentRules(); return r.values ? r.values[key] : undefined; }
 
 const STATS = ["hp", "atk", "def", "spa", "spd", "spe"];
 const STAT_NAMES = { hp: "HP", atk: "Atk", def: "Def", spa: "SpA", spd: "SpD", spe: "Spe" };
@@ -109,17 +130,23 @@ function randomSet(speciesId) {
 function calcStats(set) {
   const sp = S.dex.species[set.species];
   const nat = S.dex.natures[set.nature] || {};
+  const L = rv("level") || 100;
+  const dvs = rv("stat_formula") === "dv_statexp";
   const out = {};
   for (const s of STATS) {
     const base = sp.baseStats[s], ev = Number(set.evs[s] || 0);
-    if (s === "hp") out[s] = 2 * base + 31 + Math.floor(ev / 4) + 110;
+    if (dvs) {
+      const raw = Math.floor(((base + 15) * 2 + 64) * L / 100);
+      out[s] = s === "hp" ? raw + L + 10 : raw + 5;
+    } else if (s === "hp") out[s] = Math.floor((2 * base + 31 + Math.floor(ev / 4)) * L / 100) + L + 10;
     else {
-      let v = 2 * base + 31 + Math.floor(ev / 4) + 5;
+      let v = Math.floor((2 * base + 31 + Math.floor(ev / 4)) * L / 100) + 5;
       if (nat.plus === s) v = Math.floor(v * 1.1);
       if (nat.minus === s) v = Math.floor(v * 0.9);
       out[s] = v;
     }
   }
+  if (rv("special_stat") === "single") out.spd = out.spa;
   return out;
 }
 function evTotal(set) { return STATS.reduce((a, s) => a + Number(set.evs[s] || 0), 0); }
@@ -146,10 +173,12 @@ function render() {
   const app = $("#app");
   if (!S.dex) { app.innerHTML = `<div class="card">Loading data&hellip;</div>`; return; }
   if (S.screen === "lobby") app.innerHTML = renderLobby();
+  else if (S.screen === "rules") app.innerHTML = renderRules();
   else if (S.screen === "builder") app.innerHTML = renderBuilder();
   else if (S.screen === "battle") app.innerHTML = renderBattle();
+  const rulesSummary = S.view && S.view.rules ? ` &middot; ${esc(S.view.rules.summary)}` : "";
   $("#topbar-info").innerHTML = S.room
-    ? `Room <b>${esc(S.room.code)}</b> &middot; ${S.room.mode === "pvp" ? "Multiplayer" : "vs Bot"} &middot; you are ${esc(S.name || "Player")}`
+    ? `Room <b>${esc(S.room.code)}</b> &middot; ${S.room.mode === "pvp" ? "Multiplayer" : "vs Bot"}${rulesSummary} &middot; you are ${esc(S.name || "Player")}`
     : (S.info ? `LAN: ${esc(S.info.lanUrl)}` : "");
   bind();
 }
@@ -187,6 +216,97 @@ function renderLobby() {
     </div>`;
 }
 
+// ------------------------------------------------------------------ rules page
+function requirementsMet(field, values) {
+  return Object.entries(field.requires || {}).every(([dep, allowed]) => allowed.includes(values[dep]));
+}
+function requirementText(field) {
+  return Object.entries(field.requires || {}).map(([dep, allowed]) => {
+    const f = S.schema.fields.find((x) => x.key === dep);
+    const labels = allowed.map((v) => { const o = (f.options || []).find((x) => x.value === v); return o ? o.label : String(v); });
+    return `${f.label}: ${labels.join(" or ")}`;
+  }).join("; ");
+}
+
+function renderRules() {
+  const sc = S.schema;
+  if (!sc) return `<div class="card">Loading rules&hellip;</div>`;
+  if (!S.rules) S.rules = { preset: "gen3_ou", values: { ...sc.presets.gen3_ou.values } };
+  const r = S.rules, ro = S.rulesReadOnly;
+  const info = S.rulesInfo || {};
+  const presetOpts = Object.entries(sc.presets).map(([k, p]) => `<option value="${k}" ${r.preset === k ? "selected" : ""}>${esc(p.label)}</option>`).join("");
+  const note = sc.presets[r.preset] && sc.presets[r.preset].note;
+  const derived = new Set(info.derived || []);
+  const groups = sc.groups.map((g) => {
+    const fields = sc.fields.filter((f) => f.group === g);
+    const rows = fields.map((f) => {
+      const v = r.values[f.key];
+      const met = requirementsMet(f, r.values);
+      const isDerived = derived.has(f.key);
+      const dis = ro || !met || (!f.engine && f.type !== "enum");
+      let control = "";
+      if (f.type === "enum") {
+        control = f.options.map((o) => {
+          const unavailable = !f.engine && o.value !== f.default;
+          const optDis = ro || unavailable || (!met && o.value !== f.default);
+          return `<label class="opt ${optDis ? "off" : ""}" title="${esc(o.desc)}">
+            <input type="radio" name="rule-${f.key}" value="${esc(String(o.value))}" data-rule="${f.key}" data-vtype="${typeof o.value}" ${String(v) === String(o.value) ? "checked" : ""} ${optDis ? "disabled" : ""}>
+            ${esc(o.label)}${unavailable ? ' <span class="muted">(not available yet)</span>' : ""}${o.desc ? `<div class="opt-desc">${esc(o.desc)}</div>` : ""}</label>`;
+        }).join("");
+      } else if (f.type === "bool") {
+        control = `<label class="opt ${dis ? "off" : ""}"><input type="checkbox" data-rule="${f.key}" data-vtype="boolean" ${v ? "checked" : ""} ${dis ? "disabled" : ""}> ${v ? "On" : "Off"}</label>`;
+      } else {
+        control = `<input type="number" data-rule="${f.key}" data-vtype="number" value="${v}" min="${f.min}" max="${f.max}" ${dis ? "disabled" : ""} style="width:110px">`;
+      }
+      const req = f.requires && Object.keys(f.requires).length ? `<div class="muted" style="font-size:11px">Requires ${esc(requirementText(f))}${met ? "" : " &mdash; currently unavailable"}</div>` : "";
+      const der = isDerived ? `<div class="derived">Set automatically because a prerequisite is off.</div>` : "";
+      return `<div class="rule-row ${met ? "" : "unmet"}"><div class="rule-label"><b>${esc(f.label)}</b><div class="muted" style="font-size:12px">${esc(f.desc)}</div>${req}${der}</div><div class="rule-control">${control}</div></div>`;
+    }).join("");
+    return `<div class="card"><h3>${esc(g)}</h3>${rows}</div>`;
+  }).join("");
+  const backLabel = S.rulesReturn === "builder" ? "&larr; Team builder" : "&larr; Lobby";
+  const cont = ro ? "" : `<button class="primary" data-act="rules-continue">${S.rulesReturn === "builder" ? "Apply rules" : "Continue to team builder"}</button>`;
+  return `
+    <div class="col">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Battle rules${ro ? ' <span class="muted">(read-only, set by the room creator)</span>' : ""}</h2>
+        <div class="row"><button data-act="rules-back">${backLabel}</button><button data-act="rules-reset" ${ro ? "disabled" : ""}>Reset to preset</button><button data-modal="rules">Rule book</button>${cont}</div>
+      </div>
+      <div class="card sub">
+        <div class="row"><div class="field"><label>Preset</label><select id="rule-preset" ${ro ? "disabled" : ""}>${presetOpts}</select></div>
+          <div>Effective: <b>${esc(info.summary || sc.presets[r.preset].label)}</b>${info.mechanics ? ` <span class="badge">${esc(info.mechanics)} mechanics</span>` : ""}</div></div>
+        ${note ? `<div class="muted" style="margin-top:6px">${esc(note)}</div>` : ""}
+        <div class="muted" style="margin-top:6px">Mutually exclusive choices are single selections; options whose prerequisites are off are greyed out and reset automatically, so no contradictory combination can be submitted.</div>
+        ${(info.problems || []).length ? `<div class="problems" style="margin-top:6px">${esc(info.problems.join("\n"))}</div>` : ""}
+      </div>
+      <div class="rules-grid">${groups}</div>
+    </div>`;
+}
+
+async function normalizeRules() {
+  const r = await api("/api/rules/validate", "POST", { rules: S.rules });
+  if (r.ok) {
+    S.rules = { preset: r.rules.preset, values: r.rules.values };
+    S.rulesInfo = { summary: r.summary, derived: r.derived, mechanics: r.mechanics, problems: [] };
+  } else {
+    S.rulesInfo = { ...(S.rulesInfo || {}), problems: r.problems };
+  }
+  saveRules();
+}
+function openRulesPage(returnTo, readOnly = false) {
+  S.rulesReturn = returnTo;
+  S.rulesReadOnly = readOnly;
+  if (readOnly && S.view && S.view.rules) S.rules = { preset: S.view.rules.preset, values: { ...S.view.rules.values } };
+  if (!S.rules) S.rules = { preset: "gen3_ou", values: { ...S.schema.presets.gen3_ou.values } };
+  S.screen = "rules";
+  render();
+  normalizeRules().then(render).catch((e) => toast(e.message));
+}
+function applyPreset(preset) {
+  S.rules = { preset, values: { ...S.schema.presets[preset].values } };
+  S.rulesInfo = null;
+}
+
 function renderBuilder() {
   const room = S.room;
   const v = S.view;
@@ -205,6 +325,13 @@ function renderBuilder() {
   }
   const ready = v && v.players[room.side] && v.players[room.side].ready;
   const slots = S.team.map((set, i) => renderSlot(set, i, ready)).join("");
+  const rules = v && v.rules;
+  const rulesBar = rules ? `<div class="card sub row" style="justify-content:space-between">
+      <div>Rules: <b>${esc(rules.summary)}</b> <span class="badge">${esc(rules.mechanics)} mechanics</span>
+        ${rv("abilities") === false ? '<span class="badge">no abilities</span>' : ""}${rv("held_items") === false ? '<span class="badge">no items</span>' : ""}
+        ${rv("stat_formula") === "dv_statexp" ? '<span class="badge">DVs, no natures/EVs</span>' : ""}</div>
+      <button data-act="change-rules" ${ready ? "disabled" : ""}>${rules.canEdit ? "Change rules" : "View rules"}</button>
+    </div>` : "";
   return `
     <div class="col">
       <div class="row" style="justify-content:space-between">
@@ -220,6 +347,7 @@ function renderBuilder() {
           <button data-act="ready" class="primary" ${ready || S.submittingTeam ? "disabled" : ""}>${ready ? "Ready &mdash; waiting&hellip;" : "Ready"}</button>
         </div>
       </div>
+      ${rulesBar}
       ${roomInfo}
       ${S.showIO ? `<div class="card"><label>Team JSON (edit and click Import, or copy to save)</label><textarea class="io" id="io">${esc(S.ioText || JSON.stringify(teamForServer(), null, 1))}</textarea>
         <div class="row" style="margin-top:8px"><button data-act="import">Import</button><button data-act="export">Refresh export</button></div></div>` : ""}
@@ -229,10 +357,17 @@ function renderBuilder() {
     </div>`;
 }
 
+function bannedTiers() {
+  const tier = rv("tier");
+  return new Set(S.schema && tier ? (S.schema.tierBans[tier] || []) : ["Uber"]);
+}
+
 function renderSlot(set, i, locked) {
+  const bt = bannedTiers();
   const speciesOpts = Object.entries(S.dex.species).sort((a, b) => a[1].name.localeCompare(b[1].name))
-    .map(([id, sp]) => `<option value="${id}" ${set && set.species === id ? "selected" : ""}>${esc(sp.name)}</option>`).join("");
+    .map(([id, sp]) => `<option value="${id}" ${set && set.species === id ? "selected" : ""}>${esc(sp.name)}${bt.has(sp.tier) ? ` (banned: ${esc(sp.tier)})` : ""}</option>`).join("");
   const dis = locked ? "disabled" : "";
+  const noItems = rv("held_items") === false, noAbilities = rv("abilities") === false, dvs = rv("stat_formula") === "dv_statexp";
   let body = `<div class="muted">Empty slot</div>`;
   if (set) {
     const sp = S.dex.species[set.species];
@@ -254,17 +389,17 @@ function renderSlot(set, i, locked) {
     body = `
       <div class="row" style="margin-bottom:6px">${sp.types.map(typeBadge).join(" ")} <span class="muted"><b>Base stats:</b> ${STATS.map((s) => `${STAT_NAMES[s]} ${sp.baseStats[s]}`).join(" / ")}</span></div>
       <div class="grid-2">
-        <div class="field"><label>Ability</label><select data-slot="${i}" data-field="ability" ${dis}>${abilityOpts}</select><div class="desc">${esc(ability.shortDesc || "")}</div></div>
-        <div class="field"><label>Item</label><select data-slot="${i}" data-field="item" ${dis}>${itemOpts}</select><div class="desc">${esc(item.shortDesc || "No held item.")}</div></div>
+        <div class="field"><label>Ability${noAbilities ? " (disabled by rules)" : ""}</label><select data-slot="${i}" data-field="ability" ${dis} ${noAbilities ? "disabled" : ""}>${abilityOpts}</select><div class="desc">${noAbilities ? "Abilities do not exist under these rules." : esc(ability.shortDesc || "")}</div></div>
+        <div class="field"><label>Item${noItems ? " (disabled by rules)" : ""}</label><select data-slot="${i}" data-field="item" ${dis} ${noItems ? "disabled" : ""}>${itemOpts}</select><div class="desc">${noItems ? "Held items do not exist under these rules." : esc(item.shortDesc || "No held item.")}</div></div>
       </div>
       <label style="margin-top:6px">Moves</label>
       <div class="grid-2">${moveSel}</div>
       <div class="grid-2" style="margin-top:6px">
-        <div class="field"><label>Nature</label><select data-slot="${i}" data-field="nature" ${dis}>${natureOpts}</select></div>
-        <div class="field"><label>EV total</label><div class="ev-total ${total > 510 ? "bad" : ""}">${total} / 510</div></div>
+        <div class="field"><label>Nature${dvs ? " (ignored: DV rules)" : ""}</label><select data-slot="${i}" data-field="nature" ${dis} ${dvs ? "disabled" : ""}>${natureOpts}</select></div>
+        <div class="field"><label>EV total${dvs ? " (ignored: stat experience is maxed)" : ""}</label><div class="ev-total ${total > 510 && !dvs ? "bad" : ""}">${dvs ? "n/a" : total + " / 510"}</div></div>
       </div>
-      <div class="grid-6" style="margin-top:6px">${evInputs}</div>
-      <label style="margin-top:6px">Final stats (level 100, 31 IVs)</label>
+      <div class="grid-6" style="margin-top:6px">${dvs ? evInputs.replace(/<input /g, "<input disabled ") : evInputs}</div>
+      <label style="margin-top:6px">Final stats (level ${rv("level") || 100}${dvs ? ", DVs 15, max stat exp" : ", 31 IVs"})</label>
       <div class="stats">${STATS.map((s) => `<div>${STAT_NAMES[s]}<b>${st[s]}</b></div>`).join("")}</div>`;
   }
   return `
@@ -390,11 +525,35 @@ function bind() {
     if (!el || el.disabled || el.classList.contains("disabled")) return;
     const act = el.dataset.act;
     try {
-      if (act === "bot") await createRoom("bot", el.dataset.bot);
-      else if (act === "create-pvp") await createRoom("pvp");
+      if (act === "bot" || act === "create-pvp") {
+        S.name = ($("#name") && $("#name").value.trim()) || S.name || "Player";
+        localStorage.setItem("pb.name", S.name);
+        S.pendingMode = { mode: act === "bot" ? "bot" : "pvp", bot: el.dataset.bot || null };
+        openRulesPage("lobby");
+      }
       else if (act === "join-pvp") await joinRoom(($("#join-code").value || "").trim().toUpperCase());
+      else if (act === "rules-back") {
+        if (S.rulesReturn === "builder") { S.screen = "builder"; render(); }
+        else { S.pendingMode = null; S.screen = "lobby"; render(); }
+      }
+      else if (act === "rules-reset") { applyPreset(S.rules.preset); await normalizeRules(); render(); }
+      else if (act === "rules-continue") {
+        await normalizeRules();
+        if (S.rulesInfo && S.rulesInfo.problems && S.rulesInfo.problems.length) { toast("Fix the rule problems first"); render(); return; }
+        if (S.rulesReturn === "builder" && S.room) {
+          await api(`/api/room/${S.room.code}/rules`, "POST", { token: S.room.token, rules: S.rules });
+          S.problems = []; S.validMsg = "";
+          S.screen = "builder";
+          await refresh(true);
+          toast("Rules updated; teams must be validated again", true);
+        } else if (S.pendingMode) {
+          await createRoom(S.pendingMode.mode, S.pendingMode.bot);
+          S.pendingMode = null;
+        }
+      }
+      else if (act === "change-rules") openRulesPage("builder", !(S.view && S.view.rules && S.view.rules.canEdit));
       else if (act === "back") { stopPoll(); S.room = null; S.view = null; S.problems = []; S.screen = "lobby"; sessionStorage.removeItem("pb.room"); render(); }
-      else if (act === "random-team") { const r = await api("/api/random_team", "POST", {}); S.team = r.team.map((s) => ({ ...s })); while (S.team.length < 6) S.team.push(null); saveTeam(); S.problems = []; render(); }
+      else if (act === "random-team") { const r = await api("/api/random_team", "POST", { rules: currentRules() }); S.team = r.team.map((s) => ({ ...s })); while (S.team.length < 6) S.team.push(null); saveTeam(); S.problems = []; render(); }
       else if (act === "clear-team") { S.team = [null, null, null, null, null, null]; saveTeam(); render(); }
       else if (act === "toggle-io") { S.showIO = !S.showIO; S.ioText = ""; render(); }
       else if (act === "export") { S.ioText = ""; render(); }
@@ -420,6 +579,19 @@ function bind() {
     if (el.id === "name") { S.name = el.value.trim(); localStorage.setItem("pb.name", S.name); return; }
     if (el.id === "join-code") { S.joinCode = el.value; return; }
     if (el.id === "io") { S.ioText = el.value; return; }
+    if (el.id === "rule-preset") { applyPreset(el.value); render(); normalizeRules().then(render).catch((e) => toast(e.message)); return; }
+    if (el.dataset.rule) {
+      const key = el.dataset.rule, t = el.dataset.vtype;
+      let val;
+      if (t === "boolean") val = el.checked;
+      else if (t === "number") val = Number(el.value);
+      else val = el.value;
+      if (t === "number" && el.type === "radio") val = Number(el.value);   // numeric enum option (Spikes layers)
+      S.rules.values[key] = val;
+      render();
+      normalizeRules().then(render).catch((e) => toast(e.message));       // server normalises dependants
+      return;
+    }
     const i = el.dataset.slot;
     if (i == null) return;
     const field = el.dataset.field;
@@ -464,7 +636,7 @@ function enterRoom(r, bot) {
 async function createRoom(mode, bot) {
   S.name = ($("#name") && $("#name").value.trim()) || S.name || "Player";
   localStorage.setItem("pb.name", S.name);
-  const r = await api("/api/room", "POST", { mode, bot, name: S.name });
+  const r = await api("/api/room", "POST", { mode, bot, name: S.name, rules: S.rules });
   enterRoom(r, bot);
 }
 async function joinRoom(code) {
@@ -477,7 +649,7 @@ async function joinRoom(code) {
 async function validateTeam(quiet = false) {
   const team = teamForServer();
   if (!team.length) { S.problems = ["Add at least one Pokemon"]; S.validMsg = ""; render(); return false; }
-  const r = await api("/api/validate", "POST", { team });
+  const r = await api("/api/validate", "POST", { team, rules: currentRules() });
   S.problems = r.ok ? [] : r.problems;
   S.validMsg = r.ok && !quiet ? `Team is valid (${team.length} Pokemon).` : "";
   render();
@@ -638,7 +810,8 @@ function bindModal() {
   render();
   bindModal();
   try {
-    [S.dex, S.info] = await Promise.all([api("/api/dex"), api("/api/info").catch(() => null)]);
+    [S.dex, S.info, S.schema] = await Promise.all([api("/api/dex"), api("/api/info").catch(() => null), api("/api/rules/schema")]);
+    if (S.rules && !S.schema.presets[S.rules.preset]) S.rules = null;   // stale saved rules
   } catch (e) { $("#app").innerHTML = `<div class="card problems">Failed to load data: ${esc(e.message)}</div>`; return; }
   if (!S.dex.mechanics) toast("The server is running an older version - restart 'python -m web.server' and reload.");
   // resume a room from this tab if the page was reloaded

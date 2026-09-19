@@ -1,0 +1,399 @@
+"""Battle rule schema: every selectable rule for generations 1-3, with presets.
+
+Design:
+* Mutually exclusive choices are *enumerations* (one field, several values), so two
+  contradictory settings (e.g. Struggle typeless AND Normal-type) cannot both be
+  selected.  Independent switches are booleans.
+* Each field may declare ``requires``: a mapping ``{other_field: allowed_values}``.
+  A configuration violating a requirement is rejected by :meth:`Rules.validate`
+  and the interface disables the offending choice.
+* Presets are complete assignments (every field set), e.g. ``gen3_ou``.  Players
+  start from a preset and may change individual fields.
+* ``Rules.vector()`` produces the fixed-length numeric rule vector consumed by the
+  models (one-hot per enum, one bit per boolean, scaled ints).
+
+The engine reads a ``Rules`` instance for every generation-dependent decision.
+Fields marked ``engine=False`` are recorded and validated but do not yet change
+engine behaviour (they need data the project does not have yet, e.g. gen 1 species).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+
+@dataclass(frozen=True)
+class Option:
+    value: Any
+    label: str
+    desc: str = ""
+
+
+@dataclass(frozen=True)
+class RuleField:
+    key: str
+    group: str
+    label: str
+    desc: str
+    type: str                                  # "enum" | "bool" | "int"
+    options: tuple[Option, ...] = ()           # enum only
+    default: Any = None
+    requires: dict[str, tuple] = field(default_factory=dict)   # {field: allowed values}
+    engine: bool = True                        # implemented in the engine
+    minimum: int | None = None
+    maximum: int | None = None
+
+    def active(self, value: Any) -> bool:
+        """Whether *value* turns this rule 'on' (requirements only apply to active values)."""
+        if self.type == "bool":
+            return value is True
+        return value != self.default
+
+    def allowed(self, value: Any) -> bool:
+        if self.type == "enum":
+            return any(o.value == value for o in self.options)
+        if self.type == "bool":
+            return isinstance(value, bool)
+        if self.type == "int":
+            return isinstance(value, int) and not isinstance(value, bool) and \
+                (self.minimum is None or value >= self.minimum) and (self.maximum is None or value <= self.maximum)
+        return False
+
+
+def _enum(key, group, label, desc, options, default, requires=None, engine=True):
+    return RuleField(key, group, label, desc, "enum", tuple(Option(*o) for o in options), default, requires or {}, engine)
+
+
+def _bool(key, group, label, desc, default, requires=None, engine=True):
+    return RuleField(key, group, label, desc, "bool", (), default, requires or {}, engine)
+
+
+def _int(key, group, label, desc, default, lo, hi, requires=None, engine=True):
+    return RuleField(key, group, label, desc, "int", (), default, requires or {}, engine, lo, hi)
+
+
+G_CORE = "Core mechanics"
+G_STATUS = "Status conditions"
+G_DMG = "Damage and accuracy"
+G_FIELD = "Weather and hazards"
+G_MOVES = "Move behaviour"
+G_FORMAT = "Format and team building"
+G_CLAUSE = "Clauses"
+
+FIELDS: tuple[RuleField, ...] = (
+    # ---------------------------------------------------------------- core
+    _enum("species_pool", G_CORE, "Species / move pool",
+          "Which Pokemon, moves, items and abilities exist. Gen 1 and gen 2 pools require data not yet built.",
+          [("gen3", "Gen 3 pool (73 species / 113 moves)", "Current OU-usage pool."),
+           ("gen2", "Gen 2 pool", "Not available yet."),
+           ("gen1", "Gen 1 pool", "Not available yet.")], "gen3", engine=False),
+    _enum("type_chart", G_CORE, "Type chart",
+          "Gen 1 has 15 types (no Dark/Steel), Psychic immune to Ghost, Bug/Poison mutually super effective, Ice neutral to Fire. Gen 2 and 3 share one chart.",
+          [("gen2_3", "Gen 2-3 chart (17 types)", ""),
+           ("gen1", "Gen 1 chart (15 types)", "Requires the gen 1 pool.")], "gen2_3",
+          requires={"species_pool": ("gen1",)}, engine=False),
+    _enum("stat_formula", G_CORE, "Stat formula",
+          "Gen 1-2 use DVs (0-15) and stat experience, no natures. Gen 3 uses IVs (0-31), EVs and natures.",
+          [("iv_ev_nature", "IVs / EVs / natures (gen 3)", ""),
+           ("dv_statexp", "DVs / stat experience, no natures (gen 1-2)", "Natures are ignored; IVs are halved to DVs; stat experience is maxed.")],
+          "iv_ev_nature"),
+    _enum("special_stat", G_CORE, "Special stat",
+          "Gen 1 has a single Special stat used for both attacking and defending.",
+          [("split", "Sp. Atk and Sp. Def (gen 2+)", ""), ("single", "Single Special stat (gen 1)", "Sp. Def is replaced by Sp. Atk. Requires the DV formula.")], "split",
+          requires={"stat_formula": ("dv_statexp",)}),
+    _bool("abilities", G_CORE, "Abilities", "Abilities exist and take effect (gen 3+). Off: every Pokemon behaves as if it had no ability.", True),
+    _bool("held_items", G_CORE, "Held items", "Held items take effect (gen 2+). Off: items are removed at the start of the battle.", True),
+    _bool("team_preview", G_CORE, "Team Preview", "Both teams are revealed before turn 1 (gen 5+). Not available in gen 1-3.", False, engine=False),
+    _int("level", G_CORE, "Level", "Level of every Pokemon.", 100, 1, 100),
+
+    # ---------------------------------------------------------------- damage / accuracy
+    _enum("crit_rule", G_DMG, "Critical hits",
+          "How critical hits are rolled and what they ignore.",
+          [("gen3", "1/16 base, x2 (gen 3)", "High-crit moves 1/8. Ignores the attacker's negative and the defender's positive stages, and screens."),
+           ("gen2", "17/256 base, x2 (gen 2)", "High-crit moves 1/4. Ignores stages and screens unless the attacker's offensive stage exceeds the defender's defensive stage."),
+           ("gen1", "Base-Speed based (gen 1)", "Chance = base Speed / 512 (high-crit x8). Damage x(2L+5)/(L+5). Ignores all stat stages and screens.")], "gen3"),
+    _bool("miss_1_256", G_DMG, "1/256 miss", "Every accuracy check fails 1 time in 256, even at 100% accuracy (gen 1).", False),
+    _enum("category_rule", G_DMG, "Physical / special split",
+          "Gen 1-3 decide the category by the move's type; gen 4+ per move.",
+          [("by_type", "By type (gen 1-3)", ""), ("by_move", "Per move (gen 4+)", "Not available yet.")], "by_type",
+          requires={"species_pool": ()}, engine=False),
+    _bool("explosion_halves_defense", G_DMG, "Explosion halves Defense", "Explosion / Self-Destruct halve the target's Defense (gen 1-4).", True),
+
+    # ---------------------------------------------------------------- statuses
+    _enum("sleep_rule", G_STATUS, "Sleep",
+          "Duration and whether the Pokemon can act on the turn it wakes up.",
+          [("gen3", "1-4 turns, acts on waking (gen 3)", ""),
+           ("gen2", "1-6 turns, loses the waking turn (gen 2)", ""),
+           ("gen1", "1-7 turns, loses the waking turn (gen 1)", "")], "gen3"),
+    _enum("freeze_rule", G_STATUS, "Freeze",
+          "How a frozen Pokemon thaws.",
+          [("thaw_20", "20% per turn or Fire move (gen 3)", ""),
+           ("thaw_10", "~10% per turn or Fire move (gen 2)", ""),
+           ("permanent", "Only a Fire move thaws (gen 1)", "")], "thaw_20"),
+    _enum("paralysis_speed", G_STATUS, "Paralysis Speed", "Speed multiplier while paralyzed.",
+          [("quarter", "x1/4 (gen 1-6)", ""), ("half", "x1/2 (gen 7+)", "")], "quarter"),
+    _enum("burn_damage", G_STATUS, "Burn damage", "Burn damage per turn.",
+          [("eighth", "1/8 max HP (gen 1-6)", ""), ("sixteenth", "1/16 max HP (gen 7+)", "")], "eighth"),
+    _enum("toxic_switch", G_STATUS, "Bad poison on switching out",
+          "What happens to Toxic's counter when the Pokemon switches out.",
+          [("reset_counter", "Counter resets, stays badly poisoned (gen 3+)", ""),
+           ("becomes_poison", "Becomes regular poison (gen 1-2)", "")], "reset_counter"),
+    _bool("leech_seed_toxic_counter", G_STATUS, "Leech Seed shares the Toxic counter",
+          "Leech Seed drain grows with (and advances) the Toxic counter (gen 1-2).", False),
+    _bool("status_stat_glitch", G_STATUS, "Stat-recalculation glitch",
+          "Paralysis' Speed drop and burn's Attack drop are undone by any later stat change (gen 1).", False),
+
+    # ---------------------------------------------------------------- field
+    _enum("weather", G_FIELD, "Weather",
+          "Which weather sources exist.",
+          [("moves_and_abilities", "Moves (5 turns) and abilities (permanent) (gen 3)", ""),
+           ("moves_only", "Moves only, 5 turns (gen 2)", ""),
+           ("none", "No weather (gen 1)", "Weather moves fail; Sand Stream does nothing.")], "moves_and_abilities"),
+    _enum("sandstorm_damage", G_FIELD, "Sandstorm chip damage", "Damage to non-Rock/Ground/Steel Pokemon each turn.",
+          [("sixteenth", "1/16 (gen 3+)", ""), ("eighth", "1/8 (gen 2)", "")], "sixteenth",
+          requires={"weather": ("moves_and_abilities", "moves_only")}),
+    _enum("spikes_layers", G_FIELD, "Spikes", "Maximum Spikes layers on a side.",
+          [(3, "Up to 3 layers: 1/8, 1/6, 1/4 (gen 3+)", ""), (1, "One layer: 1/8 (gen 2)", ""), (0, "No Spikes (gen 1)", "Spikes fails.")], 3),
+
+    # ---------------------------------------------------------------- moves
+    _enum("struggle", G_MOVES, "Struggle",
+          "The move used when out of PP.",
+          [("typeless", "Typeless, 1/4 recoil of damage dealt (gen 2-3)", "Hits every type neutrally, no STAB."),
+           ("gen1_normal", "Normal-type, 1/2 recoil of damage dealt (gen 1)", "Ghost immune, Rock resists, STAB applies.")], "typeless"),
+    _bool("hyper_beam_recharge_on_ko", G_MOVES, "Hyper Beam recharges after a KO",
+          "Off (gen 1): no recharge turn if Hyper Beam knocks out the target.", True),
+    _bool("rest_full_heal", G_MOVES, "Rest heals fully", "Rest restores all HP and sleeps for 2 turns (all gens).", True, engine=False),
+
+    # ---------------------------------------------------------------- format
+    _enum("tier", G_FORMAT, "Tier (banlist)",
+          "Smogon tier. Lower tiers ban everything used in the tiers above them.",
+          [("ubers", "Ubers (no species bans)", ""), ("ou", "OU (bans Ubers)", ""), ("uu", "UU (bans OU and UUBL)", ""),
+           ("nu", "NU (bans UU and above, RU, NUBL)", ""), ("custom", "Custom (no tier bans)", "Use the banlists below.")], "ou"),
+    _int("team_size", G_FORMAT, "Maximum team size", "Pokemon per team.", 6, 1, 6),
+    _bool("species_clause", G_CLAUSE, "Species Clause", "No two Pokemon of the same species on a team.", True),
+    _bool("item_clause", G_CLAUSE, "Item Clause", "No two Pokemon holding the same item.", False, requires={"held_items": (True,)}),
+    _bool("sleep_clause", G_CLAUSE, "Sleep Clause Mod", "You cannot put a second opposing Pokemon to sleep while one is asleep from your move.", True),
+    _bool("freeze_clause", G_CLAUSE, "Freeze Clause Mod", "You cannot freeze a second opposing Pokemon while one is frozen.", True),
+    _bool("ohko_clause", G_CLAUSE, "OHKO Clause", "One-hit-KO moves are banned (none in the pool).", True),
+    _bool("evasion_moves_clause", G_CLAUSE, "Evasion Moves Clause", "Moves that raise evasion are banned (none in the pool).", True),
+    _bool("evasion_items_clause", G_CLAUSE, "Evasion Items Clause", "Accuracy-lowering items are banned (none in the pool).", True,
+          requires={"held_items": (True,)}),
+    _bool("sleep_moves_clause", G_CLAUSE, "Sleep Moves Clause", "Sleep-inducing moves are banned.", False),
+    _bool("baton_pass_trap_clause", G_CLAUSE, "Baton Pass + trapping ban", "Baton Pass and Mean Look on one Pokemon is banned.", True),
+    _bool("one_boost_passer_clause", G_CLAUSE, "One Boost Passer Clause",
+          "At most one Baton Passer that can boost its stats, and it may have only one boosting move.", True),
+    _bool("speed_pass_clause", G_CLAUSE, "Speed Pass Clause", "No Baton Passer may be able to boost its Speed.", True),
+    _bool("one_baton_pass_clause", G_CLAUSE, "One Baton Pass Clause", "At most one Pokemon with Baton Pass.", False),
+    _bool("baton_pass_stat_clause", G_CLAUSE, "Baton Pass Stat Clause", "No Baton Passer may have any stat-boosting move.", False),
+    _bool("switch_priority_clause", G_CLAUSE, "Switch Priority Clause Mod",
+          "When both players switch, the faster Pokemon switches first (off: player 1 first, as in gen 3 link battles).", True),
+    _bool("self_ko_clause", G_CLAUSE, "Self-KO Clause",
+          "If both players' last Pokemon faint in the same turn, the user of the self-KO move (Explosion, Destiny Bond...) loses instead of a tie.", False),
+    _int("turn_limit", G_CLAUSE, "Turn limit", "The battle is a tie after this many turns (Endless Battle Clause stand-in).", 1000, 50, 5000),
+)
+
+FIELD_MAP: dict[str, RuleField] = {f.key: f for f in FIELDS}
+GROUPS: tuple[str, ...] = (G_CORE, G_DMG, G_STATUS, G_FIELD, G_MOVES, G_FORMAT, G_CLAUSE)
+
+# Banned entities per generation (ids); the gen 3 OU list is authoritative for the current pool.
+BANLISTS: dict[str, dict[str, list[str]]] = {
+    "gen3": {"abilities": ["sandveil", "soundproof"], "items": ["quickclaw"], "moves": ["assist", "swagger"],
+             "combos": [["batonpass", "meanlook"], ["batonpass", "block"], ["batonpass", "spiderweb"], ["smeargle", "ingrain"]]},
+    "gen2": {"abilities": [], "items": [], "moves": [],
+             "combos": [["batonpass", "meanlook"], ["batonpass", "spiderweb"], ["hypnosis", "meanlook"], ["lovelykiss", "meanlook"],
+                        ["sing", "meanlook"], ["sleeppowder", "meanlook"], ["spore", "meanlook"]]},
+    "gen1": {"abilities": [], "items": [], "moves": ["dig", "fly"], "combos": []},
+}
+
+# Tier ladders: which species tiers are banned in each selectable tier.
+TIER_BANS: dict[str, set[str]] = {
+    "ubers": set(),
+    "ou": {"Uber"},
+    "uu": {"Uber", "OU", "(OU)", "UUBL"},
+    "nu": {"Uber", "OU", "(OU)", "UUBL", "UU", "RUBL", "RU", "NUBL"},
+    "custom": set(),
+}
+
+
+def _base_gen3() -> dict[str, Any]:
+    return {f.key: f.default for f in FIELDS}
+
+
+def _gen2_mechanics(d: dict[str, Any]) -> dict[str, Any]:
+    d.update(stat_formula="dv_statexp", abilities=False, crit_rule="gen2", sleep_rule="gen2", freeze_rule="thaw_10",
+             toxic_switch="becomes_poison", leech_seed_toxic_counter=True, weather="moves_only", sandstorm_damage="eighth",
+             spikes_layers=1, one_boost_passer_clause=False, speed_pass_clause=False, evasion_items_clause=True)
+    return d
+
+
+def _gen1_mechanics(d: dict[str, Any]) -> dict[str, Any]:
+    d = _gen2_mechanics(d)
+    d.update(special_stat="single", held_items=False, crit_rule="gen1", miss_1_256=True, sleep_rule="gen1",
+             freeze_rule="permanent", status_stat_glitch=True, weather="none", spikes_layers=0, struggle="gen1_normal",
+             hyper_beam_recharge_on_ko=False, evasion_items_clause=False, item_clause=False, baton_pass_trap_clause=False)
+    d["sandstorm_damage"] = "sixteenth"   # irrelevant without weather; keep the default value
+    return d
+
+
+def _with_tier(d: dict[str, Any], tier: str) -> dict[str, Any]:
+    d["tier"] = tier
+    if tier == "ubers":
+        d.update(one_boost_passer_clause=False, speed_pass_clause=False, one_baton_pass_clause=True)
+    if tier in ("uu", "nu"):
+        d.update(one_boost_passer_clause=tier == "nu", speed_pass_clause=False)
+    return d
+
+
+PRESETS: dict[str, dict[str, Any]] = {}
+for _gen, _mech in (("gen3", lambda d: d), ("gen2", _gen2_mechanics), ("gen1", _gen1_mechanics)):
+    for _tier in ("ou", "uu", "nu", "ubers"):
+        _d = _with_tier(_mech(_base_gen3()), _tier)
+        PRESETS[f"{_gen}_{_tier}"] = _d
+PRESET_LABELS: dict[str, str] = {
+    **{f"gen{g}_{t}": f"[Gen {g}] {t.upper() if t != 'ubers' else 'Ubers'}" for g in (3, 2, 1) for t in ("ou", "uu", "nu", "ubers")},
+}
+PRESET_NOTES: dict[str, str] = {
+    "gen2": "Gen 2 mechanics applied to the gen 3 pool until the gen 2 pool/data is built.",
+    "gen1": "Gen 1 mechanics applied to the gen 3 pool until the gen 1 pool/data (15-type chart, gen 1 species) is built.",
+}
+
+
+class Rules:
+    """A complete, validated rule configuration."""
+
+    def __init__(self, values: dict[str, Any] | None = None, preset: str = "gen3_ou",
+                 banned_species: list[str] | None = None, banned_moves: list[str] | None = None,
+                 banned_items: list[str] | None = None, banned_abilities: list[str] | None = None):
+        if preset not in PRESETS:
+            raise ValueError(f"unknown preset {preset!r}")
+        self.preset = preset
+        self.values: dict[str, Any] = dict(PRESETS[preset])
+        if values:
+            unknown = set(values) - set(FIELD_MAP)
+            if unknown:
+                raise ValueError(f"unknown rule fields: {sorted(unknown)}")
+            self.values.update(values)
+        self.banned_species = sorted(set(banned_species or []))
+        self.banned_moves = sorted(set(banned_moves or []))
+        self.banned_items = sorted(set(banned_items or []))
+        self.banned_abilities = sorted(set(banned_abilities or []))
+        self.derived: list[str] = self._normalize()
+        self.validate()
+
+    def _normalize(self) -> list[str]:
+        """Force options whose prerequisites are not met back to their inactive value.
+
+        e.g. turning held items off silently switches off Item Clause and Evasion Items
+        Clause; picking the IV/EV formula switches the Special stat back to 'split'.
+        Returns the keys that were changed so the interface can show them as derived.
+        """
+        changed: list[str] = []
+        for _ in range(3):   # dependencies are shallow; a few passes reach a fixed point
+            for f in FIELDS:
+                v = self.values.get(f.key)
+                if not f.requires or not f.active(v):
+                    continue
+                if any(self.values.get(dep) not in allowed for dep, allowed in f.requires.items()):
+                    self.values[f.key] = False if f.type == "bool" else f.default
+                    changed.append(f.key)
+        return sorted(set(changed))
+
+    # -- access
+    def __getitem__(self, key: str) -> Any:
+        return self.values[key]
+
+    def get(self, key: str, default=None) -> Any:
+        return self.values.get(key, default)
+
+    @property
+    def generation_mechanics(self) -> str:
+        """Best-effort label of which generation's mechanics this configuration resembles."""
+        for g in ("gen3", "gen2", "gen1"):
+            mech = {k: v for k, v in PRESETS[f"{g}_ou"].items() if FIELD_MAP[k].group not in (G_FORMAT, G_CLAUSE)}
+            if all(self.values[k] == v for k, v in mech.items()):
+                return g
+        return "custom"
+
+    # -- validation
+    def problems(self) -> list[str]:
+        out = []
+        for f in FIELDS:
+            v = self.values.get(f.key)
+            if not f.allowed(v):
+                out.append(f"{f.label}: invalid value {v!r}")
+                continue
+            for dep, allowed in f.requires.items():
+                if f.active(v) and self.values.get(dep) not in allowed:
+                    out.append(f"{f.label} = {v!r} requires {FIELD_MAP[dep].label} in {list(allowed)}")
+            if not f.engine and v != f.default:
+                out.append(f"{f.label} = {v!r} is not available yet")
+        return out
+
+    def validate(self) -> None:
+        p = self.problems()
+        if p:
+            raise ValueError("; ".join(p))
+
+    # -- derived
+    def banlist(self) -> dict[str, list[str]]:
+        gen = self.generation_mechanics if self.generation_mechanics != "custom" else "gen3"
+        base = BANLISTS[gen]
+        return {
+            "abilities": sorted(set(base["abilities"]) | set(self.banned_abilities)),
+            "items": sorted(set(base["items"]) | set(self.banned_items)),
+            "moves": sorted(set(base["moves"]) | set(self.banned_moves)),
+            "species": list(self.banned_species),
+            "combos": [list(c) for c in base["combos"]] if self.values["baton_pass_trap_clause"] else
+                      [list(c) for c in base["combos"] if "batonpass" not in c],
+            "tiers": sorted(TIER_BANS[self.values["tier"]]),
+        }
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"preset": self.preset, "values": dict(self.values), "bannedSpecies": self.banned_species,
+                "bannedMoves": self.banned_moves, "bannedItems": self.banned_items, "bannedAbilities": self.banned_abilities}
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any] | None) -> "Rules":
+        d = d or {}
+        return cls(values=d.get("values"), preset=d.get("preset", "gen3_ou"), banned_species=d.get("bannedSpecies"),
+                   banned_moves=d.get("bannedMoves"), banned_items=d.get("bannedItems"), banned_abilities=d.get("bannedAbilities"))
+
+    def summary(self) -> str:
+        label = PRESET_LABELS.get(self.preset, self.preset)
+        changed = [k for k, v in self.values.items() if PRESETS[self.preset][k] != v]
+        extra = bool(self.banned_species or self.banned_moves or self.banned_items or self.banned_abilities)
+        return label + (" (modified)" if changed or extra else "")
+
+    # -- model input
+    def vector(self) -> list[float]:
+        out: list[float] = []
+        for f in FIELDS:
+            v = self.values[f.key]
+            if f.type == "enum":
+                out += [1.0 if o.value == v else 0.0 for o in f.options]
+            elif f.type == "bool":
+                out.append(1.0 if v else 0.0)
+            else:
+                out.append(v / (f.maximum or 1))
+        return out
+
+    @staticmethod
+    def vector_size() -> int:
+        return sum(len(f.options) if f.type == "enum" else 1 for f in FIELDS)
+
+
+def schema() -> dict[str, Any]:
+    """JSON-friendly description of the schema for the interface."""
+    return {
+        "groups": list(GROUPS),
+        "fields": [{
+            "key": f.key, "group": f.group, "label": f.label, "desc": f.desc, "type": f.type, "default": f.default,
+            "options": [{"value": o.value, "label": o.label, "desc": o.desc} for o in f.options],
+            "requires": {k: list(v) for k, v in f.requires.items()}, "engine": f.engine,
+            "min": f.minimum, "max": f.maximum,
+        } for f in FIELDS],
+        "presets": {k: {"label": PRESET_LABELS[k], "values": v, "note": PRESET_NOTES.get(k.split("_")[0], "")} for k, v in PRESETS.items()},
+        "tierBans": {k: sorted(v) for k, v in TIER_BANS.items()},
+        "banlists": BANLISTS,
+    }

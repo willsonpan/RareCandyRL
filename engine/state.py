@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from .dex import BOOSTABLE, STATS, Dex, Move, Species
-from .stats import apply_stage, calc_hp, calc_stat
+from .stats import apply_stage, calc_hp, calc_stat, calc_stat_dv
 
 if TYPE_CHECKING:
     from .battle import Battle
@@ -63,29 +63,37 @@ class MoveSlot:
 class Pokemon:
     """One Pokemon during a battle."""
 
-    def __init__(self, pset: PokemonSet, dex: Dex, side: "Side", position: int):
+    def __init__(self, pset: PokemonSet, dex: Dex, side: "Side", position: int, rules=None):
+        from .rules import Rules  # local import to avoid a cycle
         self.set = pset
         self.dex = dex
         self.side = side
         self.position = position                  # index in the team
+        self.rules = rules if rules is not None else Rules()
         self.species: Species = dex.species[pset.species]
         self.name = pset.nickname or self.species.name
-        self.level = pset.level
+        self.level = self.rules["level"]
         self.types: list[str] = list(self.species.types)
         nature = dex.natures[pset.nature]
         self.stats: dict[str, int] = {}
         for s in STATS:
             base = self.species.base_stats[s]
             iv, ev = pset.ivs.get(s, 31), pset.evs.get(s, 0)
-            self.stats[s] = calc_hp(base, iv, ev, self.level) if s == "hp" else calc_stat(base, iv, ev, self.level, nature.multiplier(s))
+            if self.rules["stat_formula"] == "dv_statexp":
+                self.stats[s] = calc_stat_dv(base, iv // 2, self.level, hp=(s == "hp"))
+            else:
+                self.stats[s] = calc_hp(base, iv, ev, self.level) if s == "hp" else calc_stat(base, iv, ev, self.level, nature.multiplier(s))
+        if self.rules["special_stat"] == "single":
+            self.stats["spd"] = self.stats["spa"]     # gen 1: one Special stat
         self.maxhp = self.stats["hp"]
         self.hp = self.maxhp
         self.gender = pset.gender
         self.happiness = pset.happiness
 
-        self.base_ability = pset.ability
-        self.ability = pset.ability
-        self.item: str | None = pset.item
+        self.base_ability = pset.ability if self.rules["abilities"] else ""
+        self.ability = self.base_ability
+        self.item: str | None = pset.item if self.rules["held_items"] else None
+        self.status_penalty = True                # gen 1 stat-recalculation glitch bookkeeping
         self.item_consumed: str | None = None     # berry eaten / item knocked off (for record)
         self.moves: list[MoveSlot] = []
         for mid in pset.moves:
@@ -174,9 +182,12 @@ class Pokemon:
         self.stall_counter = 0
         self.stalled_last_turn = False
         if self.status == "tox":
-            self.status_state["stage"] = 0
-        if self.status == "slp":
-            self.status_state.pop("sleep_talk_turns", None)
+            if self.rules["toxic_switch"] == "becomes_poison":   # gen 1-2
+                self.status = "psn"
+                self.status_state = {}
+            else:
+                self.status_state["stage"] = 0
+        self.status_penalty = True
 
 
 class Side:

@@ -127,8 +127,11 @@ def _beatup_try(b: "Battle", user: "Pokemon", target: "Pokemon", move: "ActiveMo
 
 
 # ------------------------------------------------------------------ type / accuracy tweaks
-def _struggle_modify(b, user, move: "ActiveMove") -> None:
-    move.type = "???"
+def _struggle_modify(b: "Battle", user, move: "ActiveMove") -> None:
+    if b.rules["struggle"] == "gen1_normal":
+        move.recoil = (1, 2)      # Normal-type, half the damage dealt as recoil
+    else:
+        move.type = "???"         # gen 2-3: typeless, 1/4 recoil (from data)
 
 
 def _hiddenpower_modify(b, user, move: "ActiveMove") -> None:

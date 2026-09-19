@@ -25,6 +25,7 @@ under ``data/raw/showdown/data/mods/gen3`` as the reference.
 from .actions import Action, Request
 from .battle import Battle
 from .dex import Dex
+from .rules import PRESETS, Rules
 from .state import PokemonSet
 from .team import TeamValidationError, random_set, random_team, validate_team
 
@@ -32,8 +33,10 @@ __all__ = [
     "Action",
     "Battle",
     "Dex",
+    "PRESETS",
     "PokemonSet",
     "Request",
+    "Rules",
     "TeamValidationError",
     "random_set",
     "random_team",
