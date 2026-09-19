@@ -889,7 +889,10 @@ class Battle:
 
     def _recoil(self, user: Pokemon, dealt: int, move: ActiveMove) -> None:
         amt = max(1, int(dealt * move.recoil[0] / move.recoil[1] + 0.5))
-        if self.damage(user, amt, source=user, effect="recoil"):
+        # Gen 2-3 cartridge behaviour: Rock Head does not prevent Struggle's recoil
+        # (Showdown's gen 3 mod treats it as ordinary recoil; we follow the games here).
+        effect = "strugglerecoil" if move.id == "struggle" else "recoil"
+        if self.damage(user, amt, source=user, effect=effect):
             self.log(f"{user.name} is damaged by recoil!")
 
     def _drain(self, user: Pokemon, dealt: int, move: ActiveMove) -> None:

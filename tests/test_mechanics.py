@@ -367,6 +367,21 @@ def test_hyper_beam_recharge_and_struggle(dex):
     assert b.sides[0].active.hp < hp0                # recoil
 
 
+def test_struggle_is_typeless_and_ignores_rock_head(dex):
+    # typeless: hits a Ghost (Normal would be immune); recoil applies even with Rock Head
+    b = make_battle(dex, [mk(dex, "aerodactyl", ["rockslide"], ability="rockhead")], [dummy(dex, "gengar")])
+    aero, gengar = b.sides[0].active, b.sides[1].active
+    aero.moves[0].pp = 0
+    assert b.legal_actions(0) == [Action.struggle()]
+    turn(b, Action.struggle(), NOOP)
+    assert gengar.hp < gengar.maxhp
+    assert aero.hp < aero.maxhp
+    # ordinary recoil (Double-Edge) is blocked by Rock Head
+    b2 = make_battle(dex, [mk(dex, "aerodactyl", ["doubleedge"], ability="rockhead")], [dummy(dex)])
+    turn(b2, "doubleedge", NOOP)
+    assert b2.sides[0].active.hp == b2.sides[0].active.maxhp
+
+
 def test_solar_beam_charges_unless_sunny(dex):
     b = make_battle(dex, [mk(dex, "venusaur", ["solarbeam", "sunnyday"])], [dummy(dex, "swampert")])
     pert = b.sides[1].active
