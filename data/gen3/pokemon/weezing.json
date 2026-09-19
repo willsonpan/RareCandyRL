@@ -1,0 +1,610 @@
+{
+  "id": "weezing",
+  "name": "Weezing",
+  "num": 110,
+  "gen": 1,
+  "types": [
+    "Poison"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Poison"
+    ],
+    "gen2_5": [
+      "Poison"
+    ]
+  },
+  "baseStats": {
+    "hp": 65,
+    "atk": 90,
+    "def": 120,
+    "spa": 85,
+    "spd": 70,
+    "spe": 60
+  },
+  "abilities": [
+    "levitate"
+  ],
+  "heightm": 1.2,
+  "weightkg": 9.5,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "koffing",
+  "evos": [],
+  "evoLevel": 35,
+  "tier": "UUBL",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "destinybond": {
+      "weezing": [
+        "3L51"
+      ],
+      "koffing": [
+        "3E",
+        "3L45"
+      ]
+    },
+    "doubleteam": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "endure": {
+      "weezing": [
+        "3T"
+      ],
+      "koffing": [
+        "3T"
+      ]
+    },
+    "explosion": {
+      "weezing": [
+        "3L44",
+        "3T"
+      ],
+      "koffing": [
+        "3L41",
+        "3T"
+      ]
+    },
+    "facade": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "fireblast": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "flamethrower": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "flash": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "haze": {
+      "weezing": [
+        "3L33"
+      ],
+      "koffing": [
+        "3L33"
+      ]
+    },
+    "hiddenpower": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "weezing": [
+        "3M"
+      ]
+    },
+    "memento": {
+      "weezing": [
+        "3L58"
+      ],
+      "koffing": [
+        "3L49"
+      ]
+    },
+    "mimic": {
+      "weezing": [
+        "3T"
+      ],
+      "koffing": [
+        "3T"
+      ]
+    },
+    "painsplit": {
+      "koffing": [
+        "3E"
+      ]
+    },
+    "poisongas": {
+      "weezing": [
+        "3L1"
+      ],
+      "koffing": [
+        "3L1"
+      ]
+    },
+    "protect": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "psybeam": {
+      "koffing": [
+        "3E"
+      ]
+    },
+    "psywave": {
+      "koffing": [
+        "3E"
+      ]
+    },
+    "raindance": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "rest": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "return": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "rollout": {
+      "weezing": [
+        "3T"
+      ],
+      "koffing": [
+        "3T"
+      ]
+    },
+    "screech": {
+      "koffing": [
+        "3E"
+      ]
+    },
+    "secretpower": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "selfdestruct": {
+      "weezing": [
+        "3L1",
+        "3T"
+      ],
+      "koffing": [
+        "3L17",
+        "3T"
+      ]
+    },
+    "shadowball": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "shockwave": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "sleeptalk": {
+      "weezing": [
+        "3T"
+      ],
+      "koffing": [
+        "3T"
+      ]
+    },
+    "sludge": {
+      "weezing": [
+        "3L21"
+      ],
+      "koffing": [
+        "3L21"
+      ]
+    },
+    "sludgebomb": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "smog": {
+      "weezing": [
+        "3L1"
+      ],
+      "koffing": [
+        "3L9"
+      ]
+    },
+    "smokescreen": {
+      "weezing": [
+        "3L25"
+      ],
+      "koffing": [
+        "3L25"
+      ]
+    },
+    "snore": {
+      "weezing": [
+        "3T"
+      ],
+      "koffing": [
+        "3T"
+      ]
+    },
+    "substitute": {
+      "weezing": [
+        "3T"
+      ],
+      "koffing": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "weezing": [
+        "3T"
+      ],
+      "koffing": [
+        "3T"
+      ]
+    },
+    "tackle": {
+      "weezing": [
+        "3L1"
+      ],
+      "koffing": [
+        "3L1"
+      ]
+    },
+    "taunt": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "thief": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "thunder": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "thunderbolt": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "torment": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "toxic": {
+      "weezing": [
+        "3M"
+      ],
+      "koffing": [
+        "3M"
+      ]
+    },
+    "willowisp": {
+      "koffing": [
+        "3E"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "destinybond",
+    "endure",
+    "explosion",
+    "fireblast",
+    "flamethrower",
+    "haze",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "memento",
+    "painsplit",
+    "protect",
+    "psywave",
+    "raindance",
+    "rest",
+    "return",
+    "screech",
+    "selfdestruct",
+    "shadowball",
+    "sleeptalk",
+    "sludgebomb",
+    "substitute",
+    "sunnyday",
+    "taunt",
+    "thief",
+    "thunder",
+    "thunderbolt",
+    "torment",
+    "toxic",
+    "willowisp"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.0035,
+    "rawCount": 7314,
+    "weightedCount": 18.37,
+    "moves": {
+      "willowisp": 0.9849,
+      "sludgebomb": 0.9405,
+      "painsplit": 0.7034,
+      "taunt": 0.4833,
+      "haze": 0.4311,
+      "explosion": 0.2734,
+      "fireblast": 0.0364,
+      "thunder": 0.0231,
+      "flamethrower": 0.0225,
+      "memento": 0.022,
+      "hiddenpowerice": 0.0204,
+      "raindance": 0.0186,
+      "rest": 0.0142,
+      "hiddenpowerfighting": 0.0073,
+      "sleeptalk": 0.0069,
+      "thunderbolt": 0.0045,
+      "protect": 0.0032,
+      "hiddenpowergrass": 0.0017
+    },
+    "abilities": {
+      "levitate": 1.0
+    },
+    "items": {
+      "leftovers": 1.0
+    },
+    "spreads": [
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 0,
+          "spd": 0,
+          "spe": 4
+        },
+        "share": 0.4177
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 216,
+          "spa": 0,
+          "spd": 12,
+          "spe": 28
+        },
+        "share": 0.2706
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 4,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.1824
+      },
+      {
+        "nature": "Relaxed",
+        "evs": {
+          "hp": 244,
+          "atk": 0,
+          "def": 96,
+          "spa": 0,
+          "spd": 120,
+          "spe": 48
+        },
+        "share": 0.0203
+      },
+      {
+        "nature": "Relaxed",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 4,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0187
+      },
+      {
+        "nature": "Brave",
+        "evs": {
+          "hp": 252,
+          "atk": 176,
+          "def": 0,
+          "spa": 68,
+          "spd": 0,
+          "spe": 12
+        },
+        "share": 0.016
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 4,
+          "def": 252,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0139
+      },
+      {
+        "nature": "Relaxed",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 56,
+          "spa": 24,
+          "spd": 108,
+          "spe": 68
+        },
+        "share": 0.0106
+      },
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 4,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.0075
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 252,
+          "spa": 0,
+          "spd": 0,
+          "spe": 8
+        },
+        "share": 0.007
+      }
+    ],
+    "teammates": {
+      "blissey": 0.8663,
+      "skarmory": 0.8588,
+      "flygon": 0.4008,
+      "gengar": 0.3226,
+      "zapdos": 0.3163,
+      "tyranitar": 0.3052,
+      "moltres": 0.2875,
+      "starmie": 0.2717,
+      "quagsire": 0.2701,
+      "swampert": 0.2102,
+      "aerodactyl": 0.1867,
+      "articuno": 0.0973,
+      "metagross": 0.0674,
+      "claydol": 0.0466,
+      "snorlax": 0.0457
+    }
+  }
+}

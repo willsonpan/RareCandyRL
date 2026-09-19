@@ -13,11 +13,13 @@ class Action:
       "move"     use move slot ``index`` (0-3); ``index == -1`` means Struggle
       "switch"   switch to team member ``index``
       "recharge" Hyper Beam recharge turn (the only legal action that turn)
+      "item"     use bag item ``item_id`` on team member ``index`` (bag_items rule)
     """
 
     kind: str
     index: int = 0
     move_id: str | None = field(default=None, compare=False)
+    item_id: str | None = None
 
     @staticmethod
     def move(index: int, move_id: str | None = None) -> "Action":
@@ -26,6 +28,10 @@ class Action:
     @staticmethod
     def switch(index: int) -> "Action":
         return Action("switch", index)
+
+    @staticmethod
+    def item(item_id: str, index: int) -> "Action":
+        return Action("item", index, None, item_id)
 
     @staticmethod
     def struggle() -> "Action":
@@ -40,6 +46,8 @@ class Action:
             return f"move:{self.move_id or self.index}"
         if self.kind == "switch":
             return f"switch:{self.index}"
+        if self.kind == "item":
+            return f"item:{self.item_id}->{self.index}"
         return self.kind
 
 

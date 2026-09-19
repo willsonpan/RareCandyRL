@@ -80,6 +80,45 @@ def _flashfire_modify(b: "Battle", p: "Pokemon", st: dict, value: int, move, oth
     return None
 
 
+def _partialtrap_duration(b: "Battle", p: "Pokemon", source) -> int | None:
+    # gen 2-3 "chip" mode: 2-5 turns of residual damage; gen 1 mode is driven by the user's lock instead
+    if b.rules["partial_trap"] == "chip":
+        return b.rng.sample([2, 2, 2, 3, 3, 3, 4, 5])
+    return None
+
+
+def _partialtrap_residual(b: "Battle", p: "Pokemon", st: dict) -> None:
+    if b.rules["partial_trap"] != "chip":
+        return
+    src = st.get("source")
+    if src is None or not src.is_active or src.fainted:
+        p.volatiles.pop("partiallytrapped", None)
+        return
+    b.log(f"{p.name} is hurt by {st.get('move', 'the trap')}!")
+    b.damage(p, p.maxhp // 16, effect="partiallytrapped")
+
+
+def _nightmare_residual(b: "Battle", p: "Pokemon", st: dict) -> None:
+    if p.status != "slp":
+        p.volatiles.pop("nightmare", None)
+        return
+    b.log(f"{p.name} is locked in a nightmare!")
+    b.damage(p, p.maxhp // 4, effect="nightmare")
+
+
+def _gen1_reflect(b: "Battle", p: "Pokemon", st: dict, value: int, move, other) -> int | None:
+    # gen 1 Reflect: a volatile that doubles the user's Defense against physical hits (not on crits)
+    if move is not None and move.category == "Physical" and not getattr(move, "crit", False):
+        return value * 2
+    return None
+
+
+def _gen1_lightscreen(b: "Battle", p: "Pokemon", st: dict, value: int, move, other) -> int | None:
+    if move is not None and move.category == "Special" and not getattr(move, "crit", False):
+        return value * 2
+    return None
+
+
 CONDITIONS: dict[str, dict[str, Any]] = {
     # id: {duration, no_copy, handlers...}
     "flinch": {"duration": 1, "no_copy": True},
@@ -102,6 +141,13 @@ CONDITIONS: dict[str, dict[str, Any]] = {
     "curse": {"on_residual": _curse_residual, "residual_order": 10.8},
     "perishsong": {"duration": 4, "on_end": _perish_end},
     "trapped": {},
+    "confusion": {},                                   # "time" counter handled in Battle._before_move
+    "partiallytrapped": {"duration": _partialtrap_duration, "on_residual": _partialtrap_residual, "residual_order": 11},
+    "partialtrappinglock": {"no_copy": True},
+    "nightmare": {"on_residual": _nightmare_residual, "residual_order": 9.5},
+    "reflect": {"on_modify_def": _gen1_reflect},       # gen 1 volatile form (gen 2+ Reflect is a side condition)
+    "lightscreen": {"on_modify_spd": _gen1_lightscreen},
+    "defensecurl": {"no_copy": True},
 }
 
 

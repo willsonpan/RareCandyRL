@@ -1,0 +1,41 @@
+{
+  "id": "whirlwind",
+  "name": "Whirlwind",
+  "num": 18,
+  "gen": 1,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": "Normal",
+    "gen2_5": "Normal"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": -1,
+  "target": "normal",
+  "flags": {
+    "bypasssub": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "forceSwitch": true,
+  "handlers": [
+    "onTryHit"
+  ],
+  "desc": "The target is forced to switch out and be replaced with a random unfainted ally. Fails if the target is the last unfainted Pokemon in its party, or if the user moves before the target.",
+  "shortDesc": "Forces the target to switch to a random ally.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.01597,
+    "speciesUsing": [
+      "articuno",
+      "skarmory",
+      "venomoth",
+      "zapdos"
+    ]
+  }
+}

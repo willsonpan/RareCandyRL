@@ -1,0 +1,550 @@
+{
+  "id": "magneton",
+  "name": "Magneton",
+  "num": 82,
+  "gen": 1,
+  "types": [
+    "Electric",
+    "Steel"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Electric"
+    ],
+    "gen2_5": [
+      "Electric",
+      "Steel"
+    ]
+  },
+  "baseStats": {
+    "hp": 50,
+    "atk": 60,
+    "def": 95,
+    "spa": 120,
+    "spd": 70,
+    "spe": 70
+  },
+  "abilities": [
+    "magnetpull",
+    "sturdy"
+  ],
+  "heightm": 1,
+  "weightkg": 60,
+  "gender": "N",
+  "prevo": "magnemite",
+  "evos": [],
+  "evoLevel": 30,
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "doubleedge": {
+      "magneton": [
+        "3S0",
+        "3T"
+      ],
+      "magnemite": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "magneton": [
+        "3M"
+      ],
+      "magnemite": [
+        "3M"
+      ]
+    },
+    "endure": {
+      "magneton": [
+        "3T"
+      ],
+      "magnemite": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "magneton": [
+        "3M"
+      ],
+      "magnemite": [
+        "3M"
+      ]
+    },
+    "flash": {
+      "magneton": [
+        "3M"
+      ],
+      "magnemite": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "magneton": [
+        "3M"
+      ],
+      "magnemite": [
+        "3M"
+      ]
+    },
+    "hiddenpower": {
+      "magneton": [
+        "3M"
+      ],
+      "magnemite": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "magneton": [
+        "3M"
+      ]
+    },
+    "lockon": {
+      "magneton": [
+        "3L35"
+      ],
+      "magnemite": [
+        "3L32"
+      ]
+    },
+    "metalsound": {
+      "magneton": [
+        "3L1"
+      ],
+      "magnemite": [
+        "3L1"
+      ]
+    },
+    "mimic": {
+      "magneton": [
+        "3T"
+      ],
+      "magnemite": [
+        "3T"
+      ]
+    },
+    "protect": {
+      "magneton": [
+        "3M"
+      ],
+      "magnemite": [
+        "3M"
+      ]
+    },
+    "raindance": {
+      "magneton": [
+        "3M",
+        "3S0"
+      ],
+      "magnemite": [
+        "3M"
+      ]
+    },
+    "reflect": {
+      "magneton": [
+        "3M"
+      ],
+      "magnemite": [
+        "3M"
+      ]
+    },
+    "refresh": {
+      "magneton": [
+        "3S0"
+      ]
+    },
+    "rest": {
+      "magneton": [
+        "3M"
+      ],
+      "magnemite": [
+        "3M"
+      ]
+    },
+    "return": {
+      "magneton": [
+        "3M"
+      ],
+      "magnemite": [
+        "3M"
+      ]
+    },
+    "rollout": {
+      "magneton": [
+        "3T"
+      ],
+      "magnemite": [
+        "3T"
+      ]
+    },
+    "screech": {
+      "magneton": [
+        "3L53"
+      ],
+      "magnemite": [
+        "3L44"
+      ]
+    },
+    "secretpower": {
+      "magneton": [
+        "3M"
+      ],
+      "magnemite": [
+        "3M"
+      ]
+    },
+    "shockwave": {
+      "magneton": [
+        "3M"
+      ],
+      "magnemite": [
+        "3M"
+      ]
+    },
+    "sleeptalk": {
+      "magneton": [
+        "3T"
+      ],
+      "magnemite": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "magneton": [
+        "3T"
+      ],
+      "magnemite": [
+        "3T"
+      ]
+    },
+    "sonicboom": {
+      "magneton": [
+        "3L16"
+      ],
+      "magnemite": [
+        "3L16"
+      ]
+    },
+    "spark": {
+      "magneton": [
+        "3L26"
+      ],
+      "magnemite": [
+        "3L26"
+      ]
+    },
+    "substitute": {
+      "magneton": [
+        "3T"
+      ],
+      "magnemite": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "magneton": [
+        "3M"
+      ],
+      "magnemite": [
+        "3M"
+      ]
+    },
+    "supersonic": {
+      "magneton": [
+        "3L1"
+      ],
+      "magnemite": [
+        "3L11"
+      ]
+    },
+    "swagger": {
+      "magneton": [
+        "3T"
+      ],
+      "magnemite": [
+        "3T"
+      ]
+    },
+    "swift": {
+      "magneton": [
+        "3T"
+      ],
+      "magnemite": [
+        "3L38",
+        "3T"
+      ]
+    },
+    "tackle": {
+      "magneton": [
+        "3L1"
+      ],
+      "magnemite": [
+        "3L1"
+      ]
+    },
+    "thunder": {
+      "magneton": [
+        "3M",
+        "3S0"
+      ],
+      "magnemite": [
+        "3M"
+      ]
+    },
+    "thunderbolt": {
+      "magneton": [
+        "3M"
+      ],
+      "magnemite": [
+        "3M"
+      ]
+    },
+    "thundershock": {
+      "magneton": [
+        "3L1"
+      ],
+      "magnemite": [
+        "3L6"
+      ]
+    },
+    "thunderwave": {
+      "magneton": [
+        "3L21",
+        "3T"
+      ],
+      "magnemite": [
+        "3L21",
+        "3T"
+      ]
+    },
+    "toxic": {
+      "magneton": [
+        "3M"
+      ],
+      "magnemite": [
+        "3M"
+      ]
+    },
+    "triattack": {
+      "magneton": [
+        "3L44"
+      ]
+    },
+    "zapcannon": {
+      "magneton": [
+        "3L62"
+      ],
+      "magnemite": [
+        "3L50"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "doubleedge",
+    "endure",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "metalsound",
+    "protect",
+    "raindance",
+    "refresh",
+    "rest",
+    "return",
+    "screech",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "thunder",
+    "thunderbolt",
+    "thunderwave",
+    "toxic",
+    "zapcannon"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.14373,
+    "rawCount": 84301,
+    "weightedCount": 752.49,
+    "moves": {
+      "thunderbolt": 0.9958,
+      "hiddenpowerfire": 0.654,
+      "toxic": 0.6498,
+      "substitute": 0.5456,
+      "thunderwave": 0.3305,
+      "hiddenpowergrass": 0.2512,
+      "raindance": 0.199,
+      "protect": 0.1391,
+      "metalsound": 0.1097,
+      "rest": 0.0365,
+      "sunnyday": 0.035,
+      "endure": 0.0175,
+      "reflect": 0.0154,
+      "screech": 0.008,
+      "hiddenpowerice": 0.0066,
+      "thunder": 0.0048,
+      "sleeptalk": 0.0012
+    },
+    "abilities": {
+      "magnetpull": 1.0,
+      "sturdy": 0.0
+    },
+    "items": {
+      "magnet": 0.8177,
+      "leftovers": 0.1422,
+      "salacberry": 0.021,
+      "charcoal": 0.0088,
+      "lumberry": 0.0081
+    },
+    "spreads": [
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "share": 0.3453
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 4,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.2528
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 236,
+          "spe": 20
+        },
+        "share": 0.0367
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0324
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 56,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 200
+        },
+        "share": 0.0275
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 76,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 180
+        },
+        "share": 0.027
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "share": 0.0261
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 240,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 16
+        },
+        "share": 0.0232
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 140,
+          "spd": 52,
+          "spe": 64
+        },
+        "share": 0.0226
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 48,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 208
+        },
+        "share": 0.0219
+      }
+    ],
+    "teammates": {
+      "celebi": 0.5161,
+      "tyranitar": 0.4911,
+      "swampert": 0.4542,
+      "skarmory": 0.4324,
+      "aerodactyl": 0.3986,
+      "snorlax": 0.3738,
+      "metagross": 0.3272,
+      "salamence": 0.2584,
+      "dugtrio": 0.1884,
+      "heracross": 0.1821,
+      "gyarados": 0.1617,
+      "suicune": 0.1491,
+      "blissey": 0.1456,
+      "starmie": 0.1212,
+      "jynx": 0.1086
+    }
+  }
+}

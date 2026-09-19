@@ -1,0 +1,49 @@
+{
+  "id": "brickbreak",
+  "name": "Brick Break",
+  "num": 280,
+  "gen": 3,
+  "type": "Fighting",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Fighting"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 75,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "handlers": [
+    "onTryHit"
+  ],
+  "desc": "If this attack does not miss and whether or not the target is immune, the effects of Reflect and Light Screen end for the opponent's side of the field before damage is calculated.",
+  "shortDesc": "Destroys screens, unless the target is immune.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.02016,
+    "speciesUsing": [
+      "breloom",
+      "dragonite",
+      "gengar",
+      "hariyama",
+      "heracross",
+      "medicham",
+      "metagross",
+      "miltank",
+      "poliwrath",
+      "salamence",
+      "slaking",
+      "snorlax",
+      "tyranitar"
+    ]
+  }
+}

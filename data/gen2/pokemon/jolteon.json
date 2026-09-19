@@ -1,0 +1,581 @@
+{
+  "id": "jolteon",
+  "name": "Jolteon",
+  "num": 135,
+  "gen": 1,
+  "types": [
+    "Electric"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Electric"
+    ],
+    "gen2_5": [
+      "Electric"
+    ]
+  },
+  "baseStats": {
+    "hp": 65,
+    "atk": 65,
+    "def": 60,
+    "spa": 110,
+    "spd": 95,
+    "spe": 130
+  },
+  "abilities": [],
+  "heightm": 0.8,
+  "weightkg": 24.5,
+  "genderRatio": {
+    "F": 0.125,
+    "M": 0.875
+  },
+  "prevo": "eevee",
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "agility": {
+      "jolteon": [
+        "1L44",
+        "1L47",
+        "2L47"
+      ]
+    },
+    "attract": {
+      "jolteon": [
+        "2M"
+      ],
+      "eevee": [
+        "2M"
+      ]
+    },
+    "batonpass": {
+      "eevee": [
+        "2L36"
+      ]
+    },
+    "bide": {
+      "jolteon": [
+        "1M"
+      ],
+      "eevee": [
+        "1M"
+      ]
+    },
+    "bite": {
+      "eevee": [
+        "1L30",
+        "1L37",
+        "2L30"
+      ]
+    },
+    "bodyslam": {
+      "jolteon": [
+        "1M"
+      ],
+      "eevee": [
+        "1M"
+      ]
+    },
+    "charm": {
+      "eevee": [
+        "2E"
+      ]
+    },
+    "curse": {
+      "jolteon": [
+        "2M"
+      ],
+      "eevee": [
+        "2M"
+      ]
+    },
+    "detect": {
+      "jolteon": [
+        "2M"
+      ],
+      "eevee": [
+        "2M"
+      ]
+    },
+    "doubleedge": {
+      "jolteon": [
+        "1M"
+      ],
+      "eevee": [
+        "1M"
+      ]
+    },
+    "doublekick": {
+      "jolteon": [
+        "1L30",
+        "1L42",
+        "2L30"
+      ]
+    },
+    "doubleteam": {
+      "jolteon": [
+        "1M",
+        "2M"
+      ],
+      "eevee": [
+        "1M",
+        "2M"
+      ]
+    },
+    "endure": {
+      "jolteon": [
+        "2M"
+      ],
+      "eevee": [
+        "2M"
+      ]
+    },
+    "flail": {
+      "eevee": [
+        "2E"
+      ]
+    },
+    "flash": {
+      "jolteon": [
+        "1M",
+        "2M"
+      ]
+    },
+    "focusenergy": {
+      "eevee": [
+        "1L36",
+        "2L36"
+      ]
+    },
+    "frustration": {
+      "jolteon": [
+        "2M"
+      ],
+      "eevee": [
+        "2M"
+      ]
+    },
+    "growl": {
+      "eevee": [
+        "1L16",
+        "2L16"
+      ]
+    },
+    "growth": {
+      "eevee": [
+        "2S0"
+      ]
+    },
+    "headbutt": {
+      "jolteon": [
+        "2M"
+      ],
+      "eevee": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "jolteon": [
+        "2M"
+      ],
+      "eevee": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "jolteon": [
+        "1M",
+        "2M"
+      ]
+    },
+    "irontail": {
+      "jolteon": [
+        "2M"
+      ],
+      "eevee": [
+        "2M"
+      ]
+    },
+    "mimic": {
+      "jolteon": [
+        "1M"
+      ],
+      "eevee": [
+        "1M"
+      ]
+    },
+    "mudslap": {
+      "jolteon": [
+        "2M"
+      ],
+      "eevee": [
+        "2M"
+      ]
+    },
+    "pinmissile": {
+      "jolteon": [
+        "1L36",
+        "1L48",
+        "2L36"
+      ]
+    },
+    "protect": {
+      "jolteon": [
+        "2M"
+      ],
+      "eevee": [
+        "2M"
+      ]
+    },
+    "quickattack": {
+      "jolteon": [
+        "1L1",
+        "1L23",
+        "1L27",
+        "2L23"
+      ],
+      "eevee": [
+        "1L23",
+        "1L27",
+        "2L23"
+      ]
+    },
+    "rage": {
+      "jolteon": [
+        "1M"
+      ],
+      "eevee": [
+        "1M"
+      ]
+    },
+    "raindance": {
+      "jolteon": [
+        "2M"
+      ],
+      "eevee": [
+        "2M"
+      ]
+    },
+    "reflect": {
+      "jolteon": [
+        "1M"
+      ],
+      "eevee": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "jolteon": [
+        "1M",
+        "2M"
+      ],
+      "eevee": [
+        "1M",
+        "2M"
+      ]
+    },
+    "return": {
+      "jolteon": [
+        "2M"
+      ],
+      "eevee": [
+        "2M"
+      ]
+    },
+    "roar": {
+      "jolteon": [
+        "2M"
+      ]
+    },
+    "sandattack": {
+      "jolteon": [
+        "1L1",
+        "1L8",
+        "2L8"
+      ],
+      "eevee": [
+        "1L1",
+        "1L8",
+        "2L8"
+      ]
+    },
+    "shadowball": {
+      "jolteon": [
+        "2M"
+      ],
+      "eevee": [
+        "2M"
+      ]
+    },
+    "skullbash": {
+      "jolteon": [
+        "1M"
+      ],
+      "eevee": [
+        "1M"
+      ]
+    },
+    "sleeptalk": {
+      "jolteon": [
+        "2M"
+      ],
+      "eevee": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "jolteon": [
+        "2M"
+      ],
+      "eevee": [
+        "2M"
+      ]
+    },
+    "substitute": {
+      "jolteon": [
+        "1M"
+      ],
+      "eevee": [
+        "1M"
+      ]
+    },
+    "sunnyday": {
+      "jolteon": [
+        "2M"
+      ],
+      "eevee": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "jolteon": [
+        "2M"
+      ],
+      "eevee": [
+        "2M"
+      ]
+    },
+    "swift": {
+      "jolteon": [
+        "1M",
+        "2M"
+      ],
+      "eevee": [
+        "1M",
+        "2M"
+      ]
+    },
+    "tackle": {
+      "jolteon": [
+        "1L1",
+        "2L1"
+      ],
+      "eevee": [
+        "1L1",
+        "2L1",
+        "2S0"
+      ]
+    },
+    "tailwhip": {
+      "jolteon": [
+        "1L1",
+        "1L37",
+        "2L1"
+      ],
+      "eevee": [
+        "1L1",
+        "1L31",
+        "2L1",
+        "2S0"
+      ]
+    },
+    "takedown": {
+      "jolteon": [
+        "1M"
+      ],
+      "eevee": [
+        "1L42",
+        "1L45",
+        "1M",
+        "2L42"
+      ]
+    },
+    "thunder": {
+      "jolteon": [
+        "1L52",
+        "1L54",
+        "1M",
+        "2L52",
+        "2M"
+      ]
+    },
+    "thunderbolt": {
+      "jolteon": [
+        "1M",
+        "2T"
+      ]
+    },
+    "thundershock": {
+      "jolteon": [
+        "1L1",
+        "1L16",
+        "1L31",
+        "2L16"
+      ]
+    },
+    "thunderwave": {
+      "jolteon": [
+        "1L40",
+        "1L42",
+        "1M",
+        "2L42"
+      ]
+    },
+    "toxic": {
+      "jolteon": [
+        "1M",
+        "2M"
+      ],
+      "eevee": [
+        "1M",
+        "2M"
+      ]
+    },
+    "zapcannon": {
+      "jolteon": [
+        "2M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "agility",
+    "batonpass",
+    "bodyslam",
+    "charm",
+    "curse",
+    "doubleedge",
+    "growl",
+    "growth",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "protect",
+    "reflect",
+    "rest",
+    "return",
+    "roar",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "swagger",
+    "thunder",
+    "thunderbolt",
+    "thunderwave",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.04778,
+    "rawCount": 1014,
+    "weightedCount": 15.44,
+    "moves": {
+      "growth": 0.8563,
+      "hiddenpowerwater": 0.8084,
+      "substitute": 0.6611,
+      "thunder": 0.5286,
+      "thunderbolt": 0.4714,
+      "rest": 0.174,
+      "batonpass": 0.1656,
+      "agility": 0.1286,
+      "hiddenpowerice": 0.1285,
+      "sleeptalk": 0.0221,
+      "thunderwave": 0.0219,
+      "roar": 0.0158,
+      "hiddenpowergrass": 0.0131,
+      "reflect": 0.004
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.9546,
+      "magnet": 0.0401,
+      "miracleberry": 0.0053
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.525
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.468
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 148
+        },
+        "share": 0.007
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 248,
+          "spa": 248,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.939,
+      "zapdos": 0.7587,
+      "cloyster": 0.7366,
+      "gengar": 0.5642,
+      "jynx": 0.5592,
+      "machamp": 0.2244,
+      "forretress": 0.1412,
+      "exeggutor": 0.1404,
+      "marowak": 0.1249,
+      "smeargle": 0.1152,
+      "nidoking": 0.1113,
+      "tyranitar": 0.0874,
+      "scizor": 0.0702,
+      "umbreon": 0.0681,
+      "starmie": 0.0548
+    }
+  }
+}

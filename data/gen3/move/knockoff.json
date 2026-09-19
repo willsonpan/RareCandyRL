@@ -1,0 +1,42 @@
+{
+  "id": "knockoff",
+  "name": "Knock Off",
+  "num": 282,
+  "gen": 3,
+  "type": "Dark",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Dark"
+  },
+  "category": "Special",
+  "categoryModern": "Physical",
+  "basePower": 20,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "handlers": [
+    "onAfterHit"
+  ],
+  "desc": "The target's held item is lost for the rest of the battle, unless it has the Sticky Hold Ability. During the effect, the target cannot gain a new item by any means.",
+  "shortDesc": "1.5× damage if foe holds an item. Removes item.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00111,
+    "speciesUsing": [
+      "alakazam",
+      "armaldo",
+      "banette",
+      "hariyama",
+      "sableye",
+      "smeargle"
+    ]
+  }
+}

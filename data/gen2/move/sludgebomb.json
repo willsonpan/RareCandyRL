@@ -1,0 +1,41 @@
+{
+  "id": "sludgebomb",
+  "name": "Sludge Bomb",
+  "num": 188,
+  "gen": 2,
+  "type": "Poison",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Poison"
+  },
+  "category": "Physical",
+  "categoryModern": "Special",
+  "basePower": 90,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "bullet": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "secondary": {
+    "chance": 30,
+    "status": "psn"
+  },
+  "handlers": [],
+  "desc": "Has a 30% chance to poison the target.",
+  "shortDesc": "30% chance to poison the target.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00098,
+    "speciesUsing": [
+      "arbok",
+      "quagsire",
+      "tentacruel"
+    ]
+  }
+}

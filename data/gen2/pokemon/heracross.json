@@ -1,0 +1,327 @@
+{
+  "id": "heracross",
+  "name": "Heracross",
+  "num": 214,
+  "gen": 2,
+  "types": [
+    "Bug",
+    "Fighting"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Bug",
+      "Fighting"
+    ]
+  },
+  "baseStats": {
+    "hp": 80,
+    "atk": 125,
+    "def": 75,
+    "spa": 40,
+    "spd": 95,
+    "spe": 85
+  },
+  "abilities": [],
+  "heightm": 1.5,
+  "weightkg": 54,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": null,
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "bide": {
+      "heracross": [
+        "2E"
+      ]
+    },
+    "counter": {
+      "heracross": [
+        "2L27"
+      ]
+    },
+    "curse": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "cut": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "detect": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "doubleteam": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "earthquake": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "endure": {
+      "heracross": [
+        "2L12",
+        "2M"
+      ]
+    },
+    "flail": {
+      "heracross": [
+        "2E"
+      ]
+    },
+    "frustration": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "furyattack": {
+      "heracross": [
+        "2L19"
+      ]
+    },
+    "furycutter": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "harden": {
+      "heracross": [
+        "2E"
+      ]
+    },
+    "headbutt": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "hornattack": {
+      "heracross": [
+        "2L6"
+      ]
+    },
+    "leer": {
+      "heracross": [
+        "2L1",
+        "2S0"
+      ]
+    },
+    "megahorn": {
+      "heracross": [
+        "2L54"
+      ]
+    },
+    "protect": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "rest": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "return": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "reversal": {
+      "heracross": [
+        "2L44"
+      ]
+    },
+    "rocksmash": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "seismictoss": {
+      "heracross": [
+        "2S0"
+      ]
+    },
+    "sleeptalk": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "strength": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "sunnyday": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "tackle": {
+      "heracross": [
+        "2L1",
+        "2S0"
+      ]
+    },
+    "takedown": {
+      "heracross": [
+        "2L35"
+      ]
+    },
+    "thief": {
+      "heracross": [
+        "2M"
+      ]
+    },
+    "toxic": {
+      "heracross": [
+        "2M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "counter",
+    "curse",
+    "earthquake",
+    "harden",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "megahorn",
+    "protect",
+    "rest",
+    "return",
+    "seismictoss",
+    "sleeptalk",
+    "sunnyday",
+    "swagger",
+    "thief",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.08954,
+    "rawCount": 525,
+    "weightedCount": 29.35,
+    "moves": {
+      "rest": 0.9956,
+      "sleeptalk": 0.9922,
+      "megahorn": 0.9904,
+      "seismictoss": 0.5468,
+      "curse": 0.4419,
+      "hiddenpowerfighting": 0.0132,
+      "harden": 0.0096,
+      "earthquake": 0.0042,
+      "thief": 0.0036
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.9956
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.7112
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 236,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.286
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 244,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0028
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9693,
+      "raikou": 0.8034,
+      "cloyster": 0.6917,
+      "tyranitar": 0.5278,
+      "zapdos": 0.2946,
+      "forretress": 0.2571,
+      "golem": 0.202,
+      "exeggutor": 0.1879,
+      "starmie": 0.1458,
+      "steelix": 0.1341,
+      "gengar": 0.1041,
+      "blissey": 0.0945,
+      "skarmory": 0.0943,
+      "dragonite": 0.0688,
+      "omastar": 0.0677
+    }
+  }
+}

@@ -26,13 +26,16 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from engine import Action, Battle, Dex, PokemonSet, Rules, TeamValidationError, random_team, validate_team  # noqa: E402
-from engine.dex import DATA_DIR  # noqa: E402
+from engine.bag import BAG_ITEMS, BAG_KIND_LABELS  # noqa: E402
+from engine.dex import DATA_DIR, DEFAULT_CHART  # noqa: E402
 from engine.rules import schema as rules_schema  # noqa: E402
 from web.bots import BOTS, RandomBot  # noqa: E402
-from web.text import MECHANICS, MOVE_SUMMARY  # noqa: E402
+from web.text import ABILITY_CATEGORIES, ABILITY_CATEGORY, ITEM_CATEGORIES, ITEM_CATEGORY, MECHANICS, MOVE_SUMMARY  # noqa: E402
 
 app = Flask(__name__, static_folder=str(Path(__file__).parent / "static"), static_url_path="/static")
-dex = Dex.load()
+AVAILABLE_GENS = tuple(g for g in (1, 2, 3) if (DATA_DIR / f"gen{g}").exists())
+AVAILABLE_CHARTS = tuple(sorted(p.stem for p in (DATA_DIR / "typecharts").glob("*.json")))
+dex = Dex.load(3)                    # default / gen 3 pool under its native chart
 LOCK = threading.Lock()
 ROOMS: dict[str, "Room"] = {}
 ROOM_TTL = 6 * 3600
@@ -42,26 +45,29 @@ PUBLIC_VOLATILES = {"substitute", "leechseed", "curse", "perishsong", "taunt", "
 
 
 # --------------------------------------------------------------------------- static dex payload
-def _load_json_dir(name: str) -> dict:
+def _load_json_dir(path: Path) -> dict:
     out = {}
-    for f in sorted((DATA_DIR / name).glob("*.json")):
+    if not path.exists():
+        return out
+    for f in sorted(path.glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
         out[d["id"]] = d
     return out
 
 
-def build_dex_payload() -> dict:
-    species_raw = _load_json_dir("pokemon")
-    moves_raw = _load_json_dir("move")
-    items_raw = _load_json_dir("item")
-    abilities_raw = _load_json_dir("ability")
+def build_dex_payload(dex: Dex) -> dict:
+    gen_dir = DATA_DIR / f"gen{dex.gen}"
+    species_raw = _load_json_dir(gen_dir / "pokemon")
+    moves_raw = _load_json_dir(gen_dir / "move")
+    items_raw = _load_json_dir(gen_dir / "item")
+    abilities_raw = _load_json_dir(gen_dir / "ability")
     species = {}
     for sid, sp in dex.species.items():
-        usage = species_raw[sid].get("usageGen3OU", {})
+        usage = species_raw[sid].get("usage", {})
         species[sid] = {
             "name": sp.name, "types": list(sp.types), "baseStats": sp.base_stats, "abilities": list(sp.abilities),
             "learnset": sorted(sp.learnset_pool if not sp.can_sketch else dex.moves.keys()),
-            "tier": sp.tier,
+            "tier": sp.tier, "gen": species_raw[sid].get("gen"),
             "usage": {
                 "usage": usage.get("usage"),
                 "moves": list(usage.get("moves", {}).items())[:14],
@@ -74,20 +80,49 @@ def build_dex_payload() -> dict:
                    "accuracy": m.accuracy, "pp": (m.pp * 8) // 5, "priority": m.priority, "target": m.target,
                    "summary": MOVE_SUMMARY.get(mid, moves_raw[mid].get("shortDesc", "")),
                    "shortDesc": moves_raw[mid].get("shortDesc", ""), "desc": moves_raw[mid].get("desc", ""),
+                   "gen": moves_raw[mid].get("gen"),
                    "flags": sorted(moves_raw[mid].get("flags", {}).keys())} for mid, m in dex.moves.items()}
-    items = {iid: {"name": it.name, "shortDesc": items_raw[iid].get("shortDesc", ""), "desc": items_raw[iid].get("desc", "")}
+    items = {iid: {"name": it.name, "shortDesc": items_raw[iid].get("shortDesc", ""), "desc": items_raw[iid].get("desc", ""),
+                   "gen": items_raw[iid].get("gen"), "categories": ITEM_CATEGORY.get(iid, ["Other"])}
              for iid, it in dex.items.items()}
     abilities = {aid: {"name": ab.name, "shortDesc": abilities_raw[aid].get("shortDesc", ""), "desc": abilities_raw[aid].get("desc", ""),
-                       "banned": abilities_raw[aid].get("bannedInGen3OU", False),
+                       "banned": abilities_raw[aid].get("bannedInOU", False), "gen": 3, "categories": ABILITY_CATEGORY.get(aid, ["Other"]),
                        "species": [s.name for s in dex.species.values() if aid in s.abilities]} for aid, ab in dex.abilities.items()}
     natures = {nid: {"plus": n.plus, "minus": n.minus} for nid, n in dex.natures.items()}
-    return {"species": species, "moves": moves, "items": items, "abilities": abilities, "natures": natures,
-            "mechanics": MECHANICS,
+    mods = dex.modifications
+    modifications = {
+        "removedSpecies": [species_raw[s]["name"] for s in mods["removedSpecies"]],
+        "retypedSpecies": {species_raw[s]["name"]: {"from": species_raw[s]["types"], "to": t} for s, t in mods["retypedSpecies"].items()},
+        "removedMoves": [moves_raw[m]["name"] for m in mods["removedMoves"]],
+        "retypedMoves": {moves_raw[m]["name"]: {"from": moves_raw[m]["type"], "to": t} for m, t in mods["retypedMoves"].items()},
+    }
+    return {"gen": dex.gen, "chart": dex.chart, "species": species, "moves": moves, "items": items, "abilities": abilities, "natures": natures,
+            "typeNames": list(dex.type_names), "modifications": modifications, "mechanics": MECHANICS,
+            "abilityCategories": ABILITY_CATEGORIES, "itemCategories": ITEM_CATEGORIES,
+            "bagItems": [{"id": b.id, "name": b.name, "desc": b.desc, "kind": BAG_KIND_LABELS[b.kind], "gen": 1} for b in BAG_ITEMS.values()],
+            "bagKinds": list(dict.fromkeys(BAG_KIND_LABELS.values())),
             "format": dex.format_rules, "bots": [{"id": "random", "name": RandomBot.name, "description": RandomBot.description, "available": True},
                                                   {"id": "trained", "name": "Trained Bot", "description": "Plays with a trained policy. Not available yet.", "available": False}]}
 
 
-DEX_PAYLOAD = build_dex_payload()
+DEX_PAYLOADS: dict[tuple[int, str], dict] = {}
+DEX_PAYLOAD = build_dex_payload(dex)
+DEX_PAYLOADS[(dex.gen, dex.chart)] = DEX_PAYLOAD
+
+
+def dex_for(rules: Rules) -> Dex:
+    if rules.gen not in AVAILABLE_GENS:
+        raise ValueError(f"no data for the gen {rules.gen} pool")
+    if rules.chart not in AVAILABLE_CHARTS:
+        raise ValueError(f"no data for the {rules.chart} type chart")
+    return Dex.load(rules.gen, rules.chart)
+
+
+def dex_payload(gen: int, chart: str) -> dict:
+    key = (gen, chart)
+    if key not in DEX_PAYLOADS:
+        DEX_PAYLOADS[key] = build_dex_payload(Dex.load(gen, chart))
+    return DEX_PAYLOADS[key]
 
 
 # --------------------------------------------------------------------------- rooms
@@ -125,9 +160,13 @@ class Room:
             if slot is None:
                 continue
             if slot.is_bot:
-                slot.team = slot.bot.team(dex, rules)
+                slot.team = slot.bot.team(self.dex, rules)
             else:
                 slot.team = None
+
+    @property
+    def dex(self) -> Dex:
+        return dex_for(self.rules)
 
     # -- players
     def add_player(self, name: str) -> tuple[str, int]:
@@ -149,13 +188,16 @@ class Room:
 
     def start(self) -> None:
         names = tuple(s.name for s in self.slots)
-        self.battle = Battle(dex, self.slots[0].team, self.slots[1].team, seed=self.seed, names=names, rules=self.rules)
+        self.battle = Battle(self.dex, self.slots[0].team, self.slots[1].team, seed=self.seed, names=names, rules=self.rules)
         self.battle.start()
         self.advance()
 
     def rules_view(self, side: int) -> dict:
+        d = self.rules.to_dict()
         return {"summary": self.rules.summary(), "preset": self.rules.preset, "values": self.rules.values,
-                "derived": self.rules.derived, "mechanics": self.rules.generation_mechanics,
+                "bannedSpecies": d["bannedSpecies"], "bannedMoves": d["bannedMoves"], "bannedItems": d["bannedItems"], "bannedAbilities": d["bannedAbilities"],
+                "bans": self.rules.banlist(),
+                "derived": self.rules.derived, "mechanics": self.rules.generation_mechanics, "gen": self.rules.gen, "chart": self.rules.chart,
                 "canEdit": side == 0 and self.battle is None}
 
     # -- battle flow
@@ -215,6 +257,8 @@ class Room:
             "request": {"kind": req.kind, "actions": [self._action_view(a, me.active) for a in req.actions]},
             "waitingFor": waiting, "chosen": self.slots[side].pending is not None,
             "me": self._own_side(me), "opp": self._foe_side(opp),
+            "bag": [{"id": k, "name": BAG_ITEMS[k].name, "desc": BAG_ITEMS[k].desc, "count": n} for k, n in me.bag.items()] if b.rules["bag_items"] else None,
+            "oppBag": sum(opp.bag.values()) if b.rules["bag_items"] else None,
             "log": b.log_lines[since:], "logLength": len(b.log_lines),
         }
         return out
@@ -226,6 +270,10 @@ class Room:
             d["moveId"] = a.move_id
         elif a.kind == "switch":
             d["species"] = active.side.team[a.index].name
+        elif a.kind == "item":
+            d["itemId"] = a.item_id
+            d["itemName"] = BAG_ITEMS[a.item_id].name
+            d["target"] = active.side.team[a.index].name
         return d
 
     @staticmethod
@@ -236,6 +284,7 @@ class Room:
         }
 
     def _own_side(self, side) -> dict:
+        dex = self.dex
         team = []
         for p in side.team:
             d = self._pokemon_common(p)
@@ -254,6 +303,7 @@ class Room:
                 "wish": "wish" in side.slot_conditions}
 
     def _foe_side(self, side) -> dict:
+        dex = self.dex
         team = []
         for p in side.team:
             if not p.revealed:
@@ -317,13 +367,15 @@ def _parse_team(raw, rules: Rules) -> list[PokemonSet]:
             team.append(PokemonSet.from_dict(d))
         except (KeyError, TypeError) as e:
             raise ValueError(f"slot {i + 1}: malformed set ({e})")
-    validate_team(dex, team, rules)
+    validate_team(dex_for(rules), team, rules)
     return team
 
 
 def _parse_rules(raw) -> Rules:
     try:
-        return Rules.from_dict(raw) if raw else Rules()
+        r = Rules.from_dict(raw) if raw else Rules()
+        dex_for(r)   # the pool's data must exist
+        return r
     except (ValueError, TypeError, KeyError) as e:
         raise ValueError(f"invalid rules: {e}")
 
@@ -340,7 +392,14 @@ def index():
 
 @app.get("/api/dex")
 def api_dex():
-    return jsonify(DEX_PAYLOAD)
+    try:
+        gen = int(request.args.get("gen", 3) or 3)
+    except ValueError:
+        return _err("gen must be an integer", 400)
+    chart = request.args.get("chart") or DEFAULT_CHART.get(gen, "gen2_5")
+    if gen not in AVAILABLE_GENS or chart not in AVAILABLE_CHARTS:
+        return _err(f"no data for generation {gen} / chart {chart}", 404)
+    return jsonify(dex_payload(gen, chart))
 
 
 @app.get("/api/info")
@@ -370,9 +429,9 @@ def api_random_team():
     body = request.get_json(silent=True) or {}
     try:
         rules = _parse_rules(body.get("rules"))
+        team = random_team(dex_for(rules), seed=secrets.randbits(31), rules=rules)
     except ValueError as e:
         return _err(str(e))
-    team = random_team(dex, seed=secrets.randbits(31), rules=rules)
     return jsonify({"team": [p.to_dict() for p in team]})
 
 
@@ -417,7 +476,7 @@ def api_create_room():
         if mode == "bot":
             bot = bot_cls(seed=room.seed)
             slot = Slot(bot.name, None, bot)
-            slot.team = bot.team(dex, rules)
+            slot.team = bot.team(room.dex, rules)
             room.slots[1] = slot
         ROOMS[code] = room
     return jsonify({"code": code, "token": token, "side": side, "mode": mode, "rules": room.rules_view(side)})
@@ -451,7 +510,7 @@ def api_join(code):
             token, side = room.add_player(name)
         except ValueError as e:
             return _err(str(e), 404 if "not found" in str(e) else 400)
-    return jsonify({"code": room.code, "token": token, "side": side, "mode": room.mode})
+    return jsonify({"code": room.code, "token": token, "side": side, "mode": room.mode, "rules": room.rules_view(side)})
 
 
 @app.post("/api/room/<code>/team")
@@ -501,6 +560,8 @@ def api_action(code):
                 action = Action.switch(int(a.get("index", 0)))
             elif kind == "recharge":
                 action = Action.recharge()
+            elif kind == "item":
+                action = Action.item(str(a.get("itemId", "")), int(a.get("index", 0)))
             else:
                 return _err("unknown action kind")
             room.submit(side, action)

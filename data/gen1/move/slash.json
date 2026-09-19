@@ -1,0 +1,38 @@
+{
+  "id": "slash",
+  "name": "Slash",
+  "num": 163,
+  "gen": 1,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": "Normal",
+    "gen2_5": "Normal"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 70,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1,
+    "slicing": 1
+  },
+  "critRatio": 2,
+  "handlers": [],
+  "desc": "Has a higher chance for a critical hit.",
+  "shortDesc": "High critical hit ratio.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00094,
+    "speciesUsing": [
+      "charizard",
+      "persian"
+    ]
+  }
+}

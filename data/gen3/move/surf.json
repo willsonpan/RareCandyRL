@@ -1,0 +1,47 @@
+{
+  "id": "surf",
+  "name": "Surf",
+  "num": 57,
+  "gen": 1,
+  "type": "Water",
+  "typeByChart": {
+    "gen1": "Water",
+    "gen2_5": "Water"
+  },
+  "category": "Special",
+  "categoryModern": "Special",
+  "basePower": 95,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "allAdjacentFoes",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "nonsky": 1,
+    "protect": 1
+  },
+  "handlers": [],
+  "desc": "Damage doubles if the target is using Dive.",
+  "shortDesc": "Hits foes. Power doubles against Dive.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.02599,
+    "speciesUsing": [
+      "cloyster",
+      "kingdra",
+      "lanturn",
+      "lapras",
+      "ludicolo",
+      "milotic",
+      "poliwrath",
+      "quagsire",
+      "starmie",
+      "suicune",
+      "swampert",
+      "vaporeon",
+      "walrein"
+    ]
+  }
+}

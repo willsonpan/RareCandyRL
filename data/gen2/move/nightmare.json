@@ -1,0 +1,43 @@
+{
+  "id": "nightmare",
+  "name": "Nightmare",
+  "num": 171,
+  "gen": 2,
+  "type": "Ghost",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Ghost"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "volatileStatus": "nightmare",
+  "condition": {
+    "inherit": true,
+    "onAfterMoveSelfPriority": 1,
+    "handlers": [
+      "onAfterMoveSelf"
+    ]
+  },
+  "handlers": [],
+  "desc": "Causes the target to lose 1/4 of its maximum HP, rounded down, at the end of each turn as long as it is asleep. This move does not affect the target unless it is asleep. The effect ends when the target wakes up, even if it falls asleep again in the same turn.",
+  "shortDesc": "A sleeping target is hurt by 1/4 max HP per turn.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00106,
+    "speciesUsing": [
+      "jynx",
+      "tyranitar"
+    ]
+  }
+}

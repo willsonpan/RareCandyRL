@@ -1,0 +1,35 @@
+{
+  "id": "wingattack",
+  "name": "Wing Attack",
+  "num": 17,
+  "gen": 1,
+  "type": "Flying",
+  "typeByChart": {
+    "gen1": "Flying",
+    "gen2_5": "Flying"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 60,
+  "accuracy": 100,
+  "pp": 35,
+  "priority": 0,
+  "target": "any",
+  "flags": {
+    "contact": 1,
+    "distance": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "handlers": [],
+  "shortDesc": "No additional effect.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00011,
+    "speciesUsing": [
+      "gligar"
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "imprison",
+  "name": "Imprison",
+  "num": 286,
+  "gen": 3,
+  "type": "Psychic",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Psychic"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 10,
+  "priority": 0,
+  "target": "self",
+  "flags": {
+    "bypasssub": 1,
+    "metronome": 1
+  },
+  "volatileStatus": "imprison",
+  "condition": {
+    "noCopy": true,
+    "onFoeBeforeMovePriority": 4,
+    "handlers": [
+      "onFoeBeforeMove",
+      "onFoeDisableMove",
+      "onStart"
+    ]
+  },
+  "handlers": [
+    "onTryHit"
+  ],
+  "desc": "The user prevents all opposing Pokemon from using any moves that the user also knows as long as the user remains active. Fails if no opposing Pokemon know any of the user's moves.",
+  "shortDesc": "No foe can use any move known by the user.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 7e-05,
+    "speciesUsing": [
+      "dusclops"
+    ]
+  }
+}

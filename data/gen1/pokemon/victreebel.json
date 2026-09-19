@@ -1,0 +1,386 @@
+{
+  "id": "victreebel",
+  "name": "Victreebel",
+  "num": 71,
+  "gen": 1,
+  "types": [
+    "Grass",
+    "Poison"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Grass",
+      "Poison"
+    ],
+    "gen2_5": [
+      "Grass",
+      "Poison"
+    ]
+  },
+  "baseStats": {
+    "hp": 80,
+    "atk": 105,
+    "def": 65,
+    "spa": 100,
+    "spd": 100,
+    "spe": 70
+  },
+  "abilities": [],
+  "heightm": 1.7,
+  "weightkg": 15.5,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "weepinbell",
+  "evos": [],
+  "tier": "NU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "acid": {
+      "victreebel": [
+        "1L1"
+      ],
+      "weepinbell": [
+        "1L29"
+      ],
+      "bellsprout": [
+        "1L26"
+      ]
+    },
+    "bide": {
+      "victreebel": [
+        "1M"
+      ],
+      "weepinbell": [
+        "1M"
+      ],
+      "bellsprout": [
+        "1M"
+      ]
+    },
+    "bodyslam": {
+      "victreebel": [
+        "1M"
+      ]
+    },
+    "cut": {
+      "victreebel": [
+        "1M"
+      ],
+      "weepinbell": [
+        "1M"
+      ],
+      "bellsprout": [
+        "1M"
+      ]
+    },
+    "doubleedge": {
+      "victreebel": [
+        "1M"
+      ],
+      "weepinbell": [
+        "1M"
+      ],
+      "bellsprout": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "victreebel": [
+        "1M"
+      ],
+      "weepinbell": [
+        "1M"
+      ],
+      "bellsprout": [
+        "1M"
+      ]
+    },
+    "growth": {
+      "weepinbell": [
+        "1L1"
+      ],
+      "bellsprout": [
+        "1L1"
+      ]
+    },
+    "hyperbeam": {
+      "victreebel": [
+        "1M"
+      ]
+    },
+    "megadrain": {
+      "victreebel": [
+        "1M"
+      ],
+      "weepinbell": [
+        "1M"
+      ],
+      "bellsprout": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "victreebel": [
+        "1M"
+      ],
+      "weepinbell": [
+        "1M"
+      ],
+      "bellsprout": [
+        "1M"
+      ]
+    },
+    "poisonpowder": {
+      "victreebel": [
+        "1L15"
+      ],
+      "weepinbell": [
+        "1L15"
+      ],
+      "bellsprout": [
+        "1L15"
+      ]
+    },
+    "rage": {
+      "victreebel": [
+        "1M"
+      ],
+      "weepinbell": [
+        "1M"
+      ],
+      "bellsprout": [
+        "1M"
+      ]
+    },
+    "razorleaf": {
+      "victreebel": [
+        "1L1"
+      ],
+      "weepinbell": [
+        "1L38"
+      ],
+      "bellsprout": [
+        "1L33"
+      ]
+    },
+    "reflect": {
+      "victreebel": [
+        "1M"
+      ],
+      "weepinbell": [
+        "1M"
+      ],
+      "bellsprout": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "victreebel": [
+        "1M"
+      ],
+      "weepinbell": [
+        "1M"
+      ],
+      "bellsprout": [
+        "1M"
+      ]
+    },
+    "slam": {
+      "weepinbell": [
+        "1L49"
+      ],
+      "bellsprout": [
+        "1L42"
+      ]
+    },
+    "sleeppowder": {
+      "victreebel": [
+        "1L1",
+        "1L18"
+      ],
+      "weepinbell": [
+        "1L18"
+      ],
+      "bellsprout": [
+        "1L18"
+      ]
+    },
+    "solarbeam": {
+      "victreebel": [
+        "1M"
+      ],
+      "weepinbell": [
+        "1M"
+      ],
+      "bellsprout": [
+        "1M"
+      ]
+    },
+    "stunspore": {
+      "victreebel": [
+        "1L1"
+      ],
+      "weepinbell": [
+        "1L23"
+      ],
+      "bellsprout": [
+        "1L21"
+      ]
+    },
+    "substitute": {
+      "victreebel": [
+        "1M"
+      ],
+      "weepinbell": [
+        "1M"
+      ],
+      "bellsprout": [
+        "1M"
+      ]
+    },
+    "swordsdance": {
+      "victreebel": [
+        "1M"
+      ],
+      "weepinbell": [
+        "1M"
+      ],
+      "bellsprout": [
+        "1M"
+      ]
+    },
+    "takedown": {
+      "victreebel": [
+        "1M"
+      ],
+      "weepinbell": [
+        "1M"
+      ],
+      "bellsprout": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "victreebel": [
+        "1M"
+      ],
+      "weepinbell": [
+        "1M"
+      ],
+      "bellsprout": [
+        "1M"
+      ]
+    },
+    "vinewhip": {
+      "weepinbell": [
+        "1L1"
+      ],
+      "bellsprout": [
+        "1L1"
+      ]
+    },
+    "wrap": {
+      "victreebel": [
+        "1L13"
+      ],
+      "weepinbell": [
+        "1L1",
+        "1L13"
+      ],
+      "bellsprout": [
+        "1L13"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "doubleedge",
+    "hyperbeam",
+    "megadrain",
+    "razorleaf",
+    "reflect",
+    "rest",
+    "sleeppowder",
+    "stunspore",
+    "substitute",
+    "swordsdance",
+    "toxic",
+    "wrap"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.02565,
+    "rawCount": 817,
+    "weightedCount": 54.74,
+    "moves": {
+      "razorleaf": 0.9999,
+      "wrap": 0.9838,
+      "stunspore": 0.9086,
+      "sleeppowder": 0.8945,
+      "hyperbeam": 0.0861,
+      "swordsdance": 0.0844,
+      "bodyslam": 0.0425
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "tauros": 0.9467,
+      "alakazam": 0.8882,
+      "snorlax": 0.6196,
+      "chansey": 0.4814,
+      "cloyster": 0.4513,
+      "zapdos": 0.3485,
+      "slowbro": 0.2656,
+      "rhydon": 0.2118,
+      "dragonite": 0.1665,
+      "arbok": 0.1077,
+      "starmie": 0.0918,
+      "exeggutor": 0.0861,
+      "sandslash": 0.0656,
+      "jynx": 0.049,
+      "dragonair": 0.0247
+    }
+  }
+}

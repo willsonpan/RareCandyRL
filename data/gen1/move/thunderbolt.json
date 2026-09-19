@@ -1,0 +1,49 @@
+{
+  "id": "thunderbolt",
+  "name": "Thunderbolt",
+  "num": 85,
+  "gen": 1,
+  "type": "Electric",
+  "typeByChart": {
+    "gen1": "Electric",
+    "gen2_5": "Electric"
+  },
+  "category": "Special",
+  "categoryModern": "Special",
+  "basePower": 95,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "secondary": {
+    "chance": 10,
+    "status": "par"
+  },
+  "handlers": [],
+  "desc": "Has a 10% chance to paralyze the target.",
+  "shortDesc": "10% chance to paralyze the target.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.06692,
+    "speciesUsing": [
+      "chansey",
+      "clefable",
+      "dragonite",
+      "gengar",
+      "jolteon",
+      "lapras",
+      "persian",
+      "porygon",
+      "snorlax",
+      "starmie",
+      "tauros",
+      "zapdos"
+    ]
+  }
+}

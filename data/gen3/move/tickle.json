@@ -1,0 +1,40 @@
+{
+  "id": "tickle",
+  "name": "Tickle",
+  "num": 321,
+  "gen": 3,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Normal"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "bypasssub": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1,
+    "reflectable": 1
+  },
+  "boosts": {
+    "atk": -1,
+    "def": -1
+  },
+  "handlers": [],
+  "desc": "Lowers the target's Attack and Defense by 1 stage.",
+  "shortDesc": "Lowers the target's Attack and Defense by 1.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00034,
+    "speciesUsing": [
+      "umbreon"
+    ]
+  }
+}

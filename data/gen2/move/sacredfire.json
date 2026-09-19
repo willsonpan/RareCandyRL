@@ -1,0 +1,39 @@
+{
+  "id": "sacredfire",
+  "name": "Sacred Fire",
+  "num": 221,
+  "gen": 2,
+  "type": "Fire",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Fire"
+  },
+  "category": "Special",
+  "categoryModern": "Physical",
+  "basePower": 100,
+  "accuracy": 95,
+  "pp": 5,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "defrost": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "secondary": {
+    "chance": 50,
+    "status": "brn"
+  },
+  "handlers": [],
+  "desc": "Has a 50% chance to burn the target.",
+  "shortDesc": "50% chance to burn the target. Thaws user.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00022,
+    "speciesUsing": [
+      "smeargle"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "battlearmor",
+  "name": "Battle Armor",
+  "num": 4,
+  "rating": 1,
+  "flags": {
+    "breakable": 1
+  },
+  "onCriticalHit": false,
+  "handlers": [],
+  "shortDesc": "This Pokemon cannot be struck by a critical hit.",
+  "bannedInOU": false,
+  "inPool": true,
+  "species": [
+    "anorith",
+    "armaldo",
+    "kabuto",
+    "kabutops"
+  ]
+}

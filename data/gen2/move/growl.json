@@ -1,0 +1,42 @@
+{
+  "id": "growl",
+  "name": "Growl",
+  "num": 45,
+  "gen": 1,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": "Normal",
+    "gen2_5": "Normal"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": 100,
+  "pp": 40,
+  "priority": 0,
+  "target": "allAdjacentFoes",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1,
+    "reflectable": 1,
+    "sound": 1
+  },
+  "boosts": {
+    "atk": -1
+  },
+  "handlers": [],
+  "desc": "Lowers the target's Attack by 1 stage.",
+  "shortDesc": "Lowers the target's Attack by 1.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00675,
+    "speciesUsing": [
+      "donphan",
+      "miltank",
+      "misdreavus",
+      "slowbro"
+    ]
+  }
+}

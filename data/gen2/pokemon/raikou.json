@@ -1,0 +1,419 @@
+{
+  "id": "raikou",
+  "name": "Raikou",
+  "num": 243,
+  "gen": 2,
+  "types": [
+    "Electric"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Electric"
+    ]
+  },
+  "baseStats": {
+    "hp": 90,
+    "atk": 85,
+    "def": 75,
+    "spa": 115,
+    "spd": 100,
+    "spe": 115
+  },
+  "abilities": [],
+  "heightm": 1.9,
+  "weightkg": 178,
+  "gender": "N",
+  "prevo": null,
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "bite": {
+      "raikou": [
+        "2L1"
+      ]
+    },
+    "crunch": {
+      "raikou": [
+        "2L61"
+      ]
+    },
+    "curse": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "cut": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "detect": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "dig": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "doubleteam": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "endure": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "flash": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "frustration": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "headbutt": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "irontail": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "leer": {
+      "raikou": [
+        "2L1",
+        "2S0"
+      ]
+    },
+    "mudslap": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "protect": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "psychup": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "quickattack": {
+      "raikou": [
+        "2L31",
+        "2S0"
+      ]
+    },
+    "raindance": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "reflect": {
+      "raikou": [
+        "2L51"
+      ]
+    },
+    "rest": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "return": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "roar": {
+      "raikou": [
+        "2L21",
+        "2M",
+        "2S0"
+      ]
+    },
+    "rocksmash": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "sandstorm": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "sleeptalk": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "spark": {
+      "raikou": [
+        "2L41"
+      ]
+    },
+    "strength": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "sunnyday": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "swift": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "thunder": {
+      "raikou": [
+        "2L71",
+        "2M"
+      ]
+    },
+    "thunderbolt": {
+      "raikou": [
+        "2T"
+      ]
+    },
+    "thundershock": {
+      "raikou": [
+        "2L11",
+        "2S0"
+      ]
+    },
+    "toxic": {
+      "raikou": [
+        "2M"
+      ]
+    },
+    "zapcannon": {
+      "raikou": [
+        "2M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "crunch",
+    "curse",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "protect",
+    "reflect",
+    "rest",
+    "return",
+    "roar",
+    "sandstorm",
+    "sleeptalk",
+    "sunnyday",
+    "swagger",
+    "thunder",
+    "thunderbolt",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.45327,
+    "rawCount": 2465,
+    "weightedCount": 152.29,
+    "moves": {
+      "rest": 0.9998,
+      "sleeptalk": 0.7626,
+      "thunder": 0.6539,
+      "hiddenpowerice": 0.4088,
+      "thunderbolt": 0.3461,
+      "hiddenpowerwater": 0.2733,
+      "roar": 0.2361,
+      "crunch": 0.1474,
+      "toxic": 0.1078,
+      "hiddenpowergrass": 0.0462,
+      "reflect": 0.018
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 1.0
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.6726
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.2445
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 216
+        },
+        "share": 0.0718
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 220,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0064
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 216
+        },
+        "share": 0.0048
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 244
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 220
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 84,
+          "atk": 68,
+          "def": 52,
+          "spa": 60,
+          "spd": 60,
+          "spe": 88
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 248,
+          "def": 248,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 220
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9469,
+      "cloyster": 0.5845,
+      "skarmory": 0.4577,
+      "zapdos": 0.3341,
+      "forretress": 0.3331,
+      "tyranitar": 0.2813,
+      "starmie": 0.2666,
+      "gengar": 0.2275,
+      "nidoking": 0.161,
+      "heracross": 0.1548,
+      "miltank": 0.149,
+      "machamp": 0.1304,
+      "golem": 0.113,
+      "exeggutor": 0.0927,
+      "steelix": 0.0558
+    }
+  }
+}

@@ -1,0 +1,451 @@
+{
+  "id": "golem",
+  "name": "Golem",
+  "num": 76,
+  "gen": 1,
+  "types": [
+    "Rock",
+    "Ground"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Rock",
+      "Ground"
+    ],
+    "gen2_5": [
+      "Rock",
+      "Ground"
+    ]
+  },
+  "baseStats": {
+    "hp": 80,
+    "atk": 110,
+    "def": 130,
+    "spa": 55,
+    "spd": 55,
+    "spe": 45
+  },
+  "abilities": [],
+  "heightm": 1.4,
+  "weightkg": 300,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "graveler",
+  "evos": [],
+  "tier": "NU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "bide": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "bodyslam": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "counter": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "defensecurl": {
+      "golem": [
+        "1L1",
+        "1L11"
+      ],
+      "graveler": [
+        "1L1",
+        "1L11"
+      ],
+      "geodude": [
+        "1L11"
+      ]
+    },
+    "dig": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "doubleedge": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "earthquake": {
+      "golem": [
+        "1L36",
+        "1M"
+      ],
+      "graveler": [
+        "1L36",
+        "1M"
+      ],
+      "geodude": [
+        "1L31",
+        "1M"
+      ]
+    },
+    "explosion": {
+      "golem": [
+        "1L43",
+        "1M"
+      ],
+      "graveler": [
+        "1L43",
+        "1M"
+      ],
+      "geodude": [
+        "1L36",
+        "1M"
+      ]
+    },
+    "fireblast": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "fissure": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "harden": {
+      "golem": [
+        "1L29"
+      ],
+      "graveler": [
+        "1L29"
+      ],
+      "geodude": [
+        "1L26"
+      ]
+    },
+    "hyperbeam": {
+      "golem": [
+        "1M"
+      ]
+    },
+    "megakick": {
+      "golem": [
+        "1M"
+      ]
+    },
+    "megapunch": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "metronome": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "rockslide": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "rockthrow": {
+      "golem": [
+        "1L16"
+      ],
+      "graveler": [
+        "1L16"
+      ],
+      "geodude": [
+        "1L16"
+      ]
+    },
+    "seismictoss": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "selfdestruct": {
+      "golem": [
+        "1L21",
+        "1M"
+      ],
+      "graveler": [
+        "1L21",
+        "1M"
+      ],
+      "geodude": [
+        "1L21",
+        "1M"
+      ]
+    },
+    "strength": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "submission": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "tackle": {
+      "golem": [
+        "1L1"
+      ],
+      "graveler": [
+        "1L1"
+      ],
+      "geodude": [
+        "1L1"
+      ]
+    },
+    "takedown": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "counter",
+    "doubleedge",
+    "earthquake",
+    "explosion",
+    "fireblast",
+    "hyperbeam",
+    "megakick",
+    "rest",
+    "rockslide",
+    "seismictoss",
+    "selfdestruct",
+    "substitute",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.02107,
+    "rawCount": 1663,
+    "weightedCount": 45.24,
+    "moves": {
+      "earthquake": 1.0,
+      "explosion": 0.9999,
+      "bodyslam": 0.8867,
+      "rockslide": 0.7093,
+      "substitute": 0.2862,
+      "fireblast": 0.1031,
+      "rest": 0.0101,
+      "hyperbeam": 0.0025,
+      "toxic": 0.0019
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 252,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 0,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "tauros": 0.9419,
+      "starmie": 0.8056,
+      "snorlax": 0.7216,
+      "chansey": 0.7171,
+      "exeggutor": 0.4606,
+      "alakazam": 0.2779,
+      "jynx": 0.2596,
+      "cloyster": 0.1824,
+      "moltres": 0.1422,
+      "gengar": 0.1076,
+      "hypno": 0.0745,
+      "zapdos": 0.0544,
+      "rhydon": 0.0188,
+      "pinsir": 0.0178,
+      "articuno": 0.0164
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "struggle",
+  "name": "Struggle",
+  "num": 165,
+  "gen": 1,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": "Normal",
+    "gen2_5": "Normal"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 50,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "randomNormal",
+  "flags": {
+    "contact": 1,
+    "failencore": 1,
+    "failmimic": 1,
+    "noassist": 1,
+    "nosketch": 1,
+    "protect": 1
+  },
+  "noPPBoosts": true,
+  "recoil": [
+    1,
+    2
+  ],
+  "struggleRecoil": false,
+  "handlers": [],
+  "desc": "Deals Normal-type damage. If this move was successful, the user takes damage equal to 1/2 the HP lost by the target, rounded down, but not less than 1 HP. This move is automatically used if none of the user's known moves can be selected.",
+  "shortDesc": "User loses 1/2 the HP lost by the target.",
+  "bannedInOU": false,
+  "inPool": true
+}

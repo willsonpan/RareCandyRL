@@ -1,0 +1,837 @@
+{
+  "id": "ludicolo",
+  "name": "Ludicolo",
+  "num": 272,
+  "gen": 3,
+  "types": [
+    "Water",
+    "Grass"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Water",
+      "Grass"
+    ]
+  },
+  "baseStats": {
+    "hp": 80,
+    "atk": 70,
+    "def": 70,
+    "spa": 90,
+    "spd": 100,
+    "spe": 70
+  },
+  "abilities": [
+    "swiftswim",
+    "raindish"
+  ],
+  "heightm": 1.5,
+  "weightkg": 55,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "lombre",
+  "evos": [],
+  "tier": "UUBL",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "absorb": {
+      "ludicolo": [
+        "3L1"
+      ],
+      "lombre": [
+        "3L7"
+      ],
+      "lotad": [
+        "3L7",
+        "3S0"
+      ]
+    },
+    "astonish": {
+      "ludicolo": [
+        "3L1"
+      ],
+      "lombre": [
+        "3L1"
+      ],
+      "lotad": [
+        "3L1",
+        "3S0"
+      ]
+    },
+    "attract": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "blizzard": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "bodyslam": {
+      "ludicolo": [
+        "3T"
+      ],
+      "lombre": [
+        "3T"
+      ],
+      "lotad": [
+        "3T"
+      ]
+    },
+    "brickbreak": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ]
+    },
+    "bulletseed": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "counter": {
+      "ludicolo": [
+        "3T"
+      ]
+    },
+    "dive": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "ludicolo": [
+        "3T"
+      ],
+      "lombre": [
+        "3T"
+      ],
+      "lotad": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "dynamicpunch": {
+      "ludicolo": [
+        "3T"
+      ],
+      "lombre": [
+        "3T"
+      ]
+    },
+    "endure": {
+      "ludicolo": [
+        "3T"
+      ],
+      "lombre": [
+        "3T"
+      ],
+      "lotad": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "fakeout": {
+      "lombre": [
+        "3L19"
+      ]
+    },
+    "firepunch": {
+      "ludicolo": [
+        "3T"
+      ],
+      "lombre": [
+        "3T"
+      ]
+    },
+    "flail": {
+      "lotad": [
+        "3E"
+      ]
+    },
+    "flash": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "focuspunch": {
+      "ludicolo": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "furyswipes": {
+      "lombre": [
+        "3L25"
+      ]
+    },
+    "gigadrain": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "growl": {
+      "ludicolo": [
+        "3L1"
+      ],
+      "lombre": [
+        "3L3"
+      ],
+      "lotad": [
+        "3L3",
+        "3S0"
+      ]
+    },
+    "hail": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "hiddenpower": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "hydropump": {
+      "lombre": [
+        "3L49"
+      ]
+    },
+    "hyperbeam": {
+      "ludicolo": [
+        "3M"
+      ]
+    },
+    "icebeam": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "icepunch": {
+      "ludicolo": [
+        "3T"
+      ],
+      "lombre": [
+        "3T"
+      ]
+    },
+    "icywind": {
+      "ludicolo": [
+        "3T"
+      ],
+      "lombre": [
+        "3T"
+      ],
+      "lotad": [
+        "3T"
+      ]
+    },
+    "leechseed": {
+      "lotad": [
+        "3E"
+      ]
+    },
+    "megadrain": {
+      "lotad": [
+        "3L43"
+      ]
+    },
+    "megakick": {
+      "ludicolo": [
+        "3T"
+      ]
+    },
+    "megapunch": {
+      "ludicolo": [
+        "3T"
+      ]
+    },
+    "metronome": {
+      "ludicolo": [
+        "3T"
+      ]
+    },
+    "mimic": {
+      "ludicolo": [
+        "3T"
+      ],
+      "lombre": [
+        "3T"
+      ],
+      "lotad": [
+        "3T"
+      ]
+    },
+    "mist": {
+      "lotad": [
+        "3L21"
+      ]
+    },
+    "mudslap": {
+      "ludicolo": [
+        "3T"
+      ],
+      "lombre": [
+        "3T"
+      ]
+    },
+    "naturepower": {
+      "ludicolo": [
+        "3L1"
+      ],
+      "lombre": [
+        "3L13"
+      ],
+      "lotad": [
+        "3L13"
+      ]
+    },
+    "protect": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "raindance": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3L31",
+        "3M"
+      ]
+    },
+    "razorleaf": {
+      "lotad": [
+        "3E"
+      ]
+    },
+    "rest": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "return": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "rocksmash": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ]
+    },
+    "secretpower": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "seismictoss": {
+      "ludicolo": [
+        "3T"
+      ]
+    },
+    "sleeptalk": {
+      "ludicolo": [
+        "3T"
+      ],
+      "lombre": [
+        "3T"
+      ],
+      "lotad": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "ludicolo": [
+        "3T"
+      ],
+      "lombre": [
+        "3T"
+      ],
+      "lotad": [
+        "3T"
+      ]
+    },
+    "solarbeam": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "strength": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "ludicolo": [
+        "3T"
+      ],
+      "lombre": [
+        "3T"
+      ],
+      "lotad": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "surf": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "ludicolo": [
+        "3T"
+      ],
+      "lombre": [
+        "3T"
+      ],
+      "lotad": [
+        "3T"
+      ]
+    },
+    "sweetscent": {
+      "lotad": [
+        "3E"
+      ]
+    },
+    "swordsdance": {
+      "ludicolo": [
+        "3T"
+      ],
+      "lombre": [
+        "3T"
+      ],
+      "lotad": [
+        "3T"
+      ]
+    },
+    "synthesis": {
+      "lotad": [
+        "3E"
+      ]
+    },
+    "thief": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3L37",
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "thunderpunch": {
+      "ludicolo": [
+        "3T"
+      ],
+      "lombre": [
+        "3T"
+      ]
+    },
+    "toxic": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "uproar": {
+      "lombre": [
+        "3L43"
+      ]
+    },
+    "waterfall": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ]
+    },
+    "watergun": {
+      "lotad": [
+        "3E"
+      ]
+    },
+    "waterpulse": {
+      "ludicolo": [
+        "3M"
+      ],
+      "lombre": [
+        "3M"
+      ],
+      "lotad": [
+        "3M"
+      ]
+    },
+    "watersport": {
+      "lombre": [
+        "3L31"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "brickbreak",
+    "counter",
+    "doubleedge",
+    "endure",
+    "fakeout",
+    "firepunch",
+    "focuspunch",
+    "gigadrain",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hydropump",
+    "hyperbeam",
+    "icebeam",
+    "icepunch",
+    "icywind",
+    "leechseed",
+    "protect",
+    "raindance",
+    "rest",
+    "return",
+    "seismictoss",
+    "sleeptalk",
+    "solarbeam",
+    "substitute",
+    "sunnyday",
+    "surf",
+    "swordsdance",
+    "thief",
+    "thunderpunch",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.00644,
+    "rawCount": 10525,
+    "weightedCount": 33.68,
+    "moves": {
+      "surf": 0.974,
+      "leechseed": 0.8808,
+      "raindance": 0.8415,
+      "substitute": 0.5672,
+      "icebeam": 0.4244,
+      "gigadrain": 0.239,
+      "hydropump": 0.0238,
+      "focuspunch": 0.0151,
+      "hiddenpowergrass": 0.0143,
+      "hiddenpowerelectric": 0.0042,
+      "toxic": 0.0042,
+      "blizzard": 0.0033,
+      "thunderpunch": 0.0029,
+      "protect": 0.002,
+      "seismictoss": 0.0013
+    },
+    "abilities": {
+      "swiftswim": 0.9945,
+      "raindish": 0.0055
+    },
+    "items": {
+      "leftovers": 0.8954,
+      "lumberry": 0.0958,
+      "kingsrock": 0.005
+    },
+    "spreads": [
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 208,
+          "atk": 0,
+          "def": 32,
+          "spa": 96,
+          "spd": 60,
+          "spe": 112
+        },
+        "share": 0.5434
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 40,
+          "spa": 216,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.1249
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 192,
+          "spa": 216,
+          "spd": 0,
+          "spe": 100
+        },
+        "share": 0.1151
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 152,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 104
+        },
+        "share": 0.1056
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 4,
+          "spe": 252
+        },
+        "share": 0.0187
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 4,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0171
+      },
+      {
+        "nature": "Rash",
+        "evs": {
+          "hp": 84,
+          "atk": 104,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 68
+        },
+        "share": 0.0144
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 168,
+          "spd": 0,
+          "spe": 88
+        },
+        "share": 0.0111
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 136,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 120
+        },
+        "share": 0.0089
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 168,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 88
+        },
+        "share": 0.0072
+      }
+    ],
+    "teammates": {
+      "salamence": 0.6018,
+      "forretress": 0.5545,
+      "houndoom": 0.5461,
+      "steelix": 0.4945,
+      "miltank": 0.4944,
+      "snorlax": 0.2751,
+      "dugtrio": 0.2084,
+      "zapdos": 0.2041,
+      "tyranitar": 0.1605,
+      "swampert": 0.1521,
+      "gengar": 0.146,
+      "regirock": 0.1365,
+      "metagross": 0.1268,
+      "alakazam": 0.126,
+      "dragonite": 0.124
+    }
+  }
+}

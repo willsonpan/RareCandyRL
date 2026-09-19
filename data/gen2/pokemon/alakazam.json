@@ -1,0 +1,796 @@
+{
+  "id": "alakazam",
+  "name": "Alakazam",
+  "num": 65,
+  "gen": 1,
+  "types": [
+    "Psychic"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Psychic"
+    ],
+    "gen2_5": [
+      "Psychic"
+    ]
+  },
+  "baseStats": {
+    "hp": 55,
+    "atk": 50,
+    "def": 45,
+    "spa": 135,
+    "spd": 85,
+    "spe": 120
+  },
+  "abilities": [],
+  "heightm": 1.5,
+  "weightkg": 48,
+  "genderRatio": {
+    "F": 0.25,
+    "M": 0.75
+  },
+  "prevo": "kadabra",
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "barrier": {
+      "abra": [
+        "2E"
+      ]
+    },
+    "bide": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "bodyslam": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "confusion": {
+      "alakazam": [
+        "1L1",
+        "1L16",
+        "2L1",
+        "2L16"
+      ],
+      "kadabra": [
+        "1L1",
+        "1L16",
+        "2L1",
+        "2L16"
+      ]
+    },
+    "counter": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "curse": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "dig": {
+      "alakazam": [
+        "1M",
+        "2M"
+      ],
+      "kadabra": [
+        "1M",
+        "2M"
+      ]
+    },
+    "disable": {
+      "alakazam": [
+        "1L1",
+        "1L20",
+        "2L18"
+      ],
+      "kadabra": [
+        "1L1",
+        "1L20",
+        "2L18"
+      ]
+    },
+    "doubleedge": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "alakazam": [
+        "1M",
+        "2M"
+      ],
+      "kadabra": [
+        "1M",
+        "2M"
+      ],
+      "abra": [
+        "1M",
+        "2M"
+      ]
+    },
+    "dreameater": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "dynamicpunch": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "encore": {
+      "abra": [
+        "2E"
+      ]
+    },
+    "endure": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "firepunch": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "flash": {
+      "alakazam": [
+        "1M",
+        "2M"
+      ],
+      "kadabra": [
+        "1M",
+        "2M"
+      ],
+      "abra": [
+        "1M",
+        "2M"
+      ]
+    },
+    "foresight": {
+      "abra": [
+        "2S0"
+      ]
+    },
+    "frustration": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "futuresight": {
+      "alakazam": [
+        "2L31"
+      ],
+      "kadabra": [
+        "2L31"
+      ]
+    },
+    "headbutt": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "alakazam": [
+        "1M",
+        "2M"
+      ]
+    },
+    "icepunch": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "kinesis": {
+      "alakazam": [
+        "1L1",
+        "2L1"
+      ],
+      "kadabra": [
+        "1L1",
+        "2L1"
+      ]
+    },
+    "lightscreen": {
+      "abra": [
+        "2E"
+      ]
+    },
+    "megakick": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "megapunch": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "metronome": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "nightmare": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "protect": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "psybeam": {
+      "alakazam": [
+        "1L27",
+        "2L21"
+      ],
+      "kadabra": [
+        "1L27",
+        "2L21"
+      ]
+    },
+    "psychic": {
+      "alakazam": [
+        "1L38",
+        "1M",
+        "2L38",
+        "2M"
+      ],
+      "kadabra": [
+        "1L38",
+        "1M",
+        "2L38",
+        "2M"
+      ],
+      "abra": [
+        "1M",
+        "2M"
+      ]
+    },
+    "psychup": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "psywave": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "raindance": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "recover": {
+      "alakazam": [
+        "1L31",
+        "2L26"
+      ],
+      "kadabra": [
+        "1L31",
+        "2L26"
+      ]
+    },
+    "reflect": {
+      "alakazam": [
+        "1L42",
+        "1M",
+        "2L45"
+      ],
+      "kadabra": [
+        "1L42",
+        "1M",
+        "2L45"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "alakazam": [
+        "1M",
+        "2M"
+      ],
+      "kadabra": [
+        "1M",
+        "2M"
+      ],
+      "abra": [
+        "1M",
+        "2M"
+      ]
+    },
+    "return": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "seismictoss": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "shadowball": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "skullbash": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "sleeptalk": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "submission": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "sunnyday": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "takedown": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "teleport": {
+      "alakazam": [
+        "1L1",
+        "1M",
+        "2L1"
+      ],
+      "kadabra": [
+        "1L1",
+        "1M",
+        "2L1"
+      ],
+      "abra": [
+        "1L1",
+        "1M",
+        "2L1",
+        "2S0"
+      ]
+    },
+    "thief": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "thunderpunch": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    },
+    "thunderwave": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "alakazam": [
+        "1M",
+        "2M"
+      ],
+      "kadabra": [
+        "1M",
+        "2M"
+      ],
+      "abra": [
+        "1M",
+        "2M"
+      ]
+    },
+    "triattack": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "zapcannon": {
+      "alakazam": [
+        "2M"
+      ],
+      "kadabra": [
+        "2M"
+      ],
+      "abra": [
+        "2M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "counter",
+    "curse",
+    "doubleedge",
+    "dynamicpunch",
+    "encore",
+    "firepunch",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "icepunch",
+    "lightscreen",
+    "nightmare",
+    "protect",
+    "psychic",
+    "recover",
+    "reflect",
+    "rest",
+    "return",
+    "seismictoss",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "swagger",
+    "thief",
+    "thunderwave",
+    "toxic",
+    "triattack"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.01373,
+    "rawCount": 650,
+    "weightedCount": 4.54,
+    "moves": {
+      "psychic": 1.0,
+      "recover": 0.9779,
+      "encore": 0.9437,
+      "toxic": 0.6656,
+      "firepunch": 0.32,
+      "attract": 0.0161,
+      "dynamicpunch": 0.0148,
+      "reflect": 0.0126,
+      "thief": 0.0101,
+      "icepunch": 0.0084,
+      "barrier": 0.0053,
+      "rest": 0.0053,
+      "sleeptalk": 0.0053,
+      "counter": 0.0041,
+      "thunderpunch": 0.004,
+      "lightscreen": 0.0033,
+      "disable": 0.001
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.991
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.5632
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.4368
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9477,
+      "cloyster": 0.9471,
+      "zapdos": 0.9262,
+      "steelix": 0.6574,
+      "machamp": 0.5497,
+      "gengar": 0.3753,
+      "exeggutor": 0.2612,
+      "blissey": 0.0202,
+      "golem": 0.0196,
+      "tyranitar": 0.0162,
+      "marowak": 0.0145,
+      "raikou": 0.0128,
+      "jolteon": 0.0105,
+      "scizor": 0.0105,
+      "skarmory": 0.007
+    }
+  }
+}

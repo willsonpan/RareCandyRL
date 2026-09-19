@@ -66,6 +66,18 @@ def _chesto_update(b: "Battle", p: "Pokemon", st) -> None:
         b.cure_status(p)
 
 
+def _goldberry_update(b: "Battle", p: "Pokemon", st) -> None:
+    if p.hp * 2 <= p.maxhp:
+        b.eat_item(p)
+        b.heal(p, 30, effect="goldberry")
+
+
+def _berry_update(b: "Battle", p: "Pokemon", st) -> None:
+    if p.hp * 2 <= p.maxhp:
+        b.eat_item(p)
+        b.heal(p, 10, effect="berry")
+
+
 ITEMS: dict[str, dict[str, Any]] = {
     "blackbelt": _type_boost("Fighting", "on_modify_atk"),
     "blackglasses": _type_boost("Dark", "on_modify_spa"),
@@ -83,4 +95,11 @@ ITEMS: dict[str, dict[str, Any]] = {
     "salacberry": _pinch_berry("spe"),
     "lumberry": {"on_update": _lum_update},
     "chestoberry": {"on_update": _chesto_update},
+    # gen 2 pool
+    "charcoal": _type_boost("Fire", "on_modify_spa"),
+    "miracleseed": _type_boost("Grass", "on_modify_spa"),
+    "miracleberry": {"on_update": _lum_update},          # gen 2 name of Lum Berry
+    "goldberry": {"on_update": _goldberry_update},
+    "berry": {"on_update": _berry_update},
+    "mintberry": {"on_update": _chesto_update},          # gen 2 name of Chesto Berry
 }

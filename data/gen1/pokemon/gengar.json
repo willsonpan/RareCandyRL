@@ -1,0 +1,457 @@
+{
+  "id": "gengar",
+  "name": "Gengar",
+  "num": 94,
+  "gen": 1,
+  "types": [
+    "Ghost",
+    "Poison"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Ghost",
+      "Poison"
+    ],
+    "gen2_5": [
+      "Ghost",
+      "Poison"
+    ]
+  },
+  "baseStats": {
+    "hp": 60,
+    "atk": 65,
+    "def": 60,
+    "spa": 130,
+    "spd": 130,
+    "spe": 110
+  },
+  "abilities": [],
+  "heightm": 1.5,
+  "weightkg": 40.5,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "haunter",
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "bide": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "bodyslam": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "confuseray": {
+      "gengar": [
+        "1L1"
+      ],
+      "haunter": [
+        "1L1"
+      ],
+      "gastly": [
+        "1L1"
+      ]
+    },
+    "counter": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "doubleedge": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "dreameater": {
+      "gengar": [
+        "1L38",
+        "1M"
+      ],
+      "haunter": [
+        "1L38",
+        "1M"
+      ],
+      "gastly": [
+        "1L35",
+        "1M"
+      ]
+    },
+    "explosion": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "hyperbeam": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "hypnosis": {
+      "gengar": [
+        "1L29"
+      ],
+      "haunter": [
+        "1L29"
+      ],
+      "gastly": [
+        "1L27"
+      ]
+    },
+    "lick": {
+      "gengar": [
+        "1L1"
+      ],
+      "haunter": [
+        "1L1"
+      ],
+      "gastly": [
+        "1L1"
+      ]
+    },
+    "megadrain": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "megakick": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "megapunch": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "metronome": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "nightshade": {
+      "gengar": [
+        "1L1"
+      ],
+      "haunter": [
+        "1L1"
+      ],
+      "gastly": [
+        "1L1"
+      ]
+    },
+    "psychic": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "psywave": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "seismictoss": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "selfdestruct": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "skullbash": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "strength": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "submission": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "takedown": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "thunder": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "thunderbolt": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "confuseray",
+    "counter",
+    "doubleedge",
+    "explosion",
+    "hyperbeam",
+    "hypnosis",
+    "megadrain",
+    "megakick",
+    "nightshade",
+    "psychic",
+    "rest",
+    "seismictoss",
+    "selfdestruct",
+    "substitute",
+    "thunderbolt",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.29589,
+    "rawCount": 8794,
+    "weightedCount": 630.62,
+    "moves": {
+      "explosion": 0.9814,
+      "hypnosis": 0.964,
+      "thunderbolt": 0.8532,
+      "psychic": 0.7606,
+      "nightshade": 0.3642,
+      "confuseray": 0.0514,
+      "seismictoss": 0.0167,
+      "megadrain": 0.0042,
+      "bodyslam": 0.0013,
+      "substitute": 0.0011
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.9998
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0001
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 200,
+          "spd": 200,
+          "spe": 252
+        },
+        "share": 0.0001
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 248,
+          "def": 248,
+          "spa": 252,
+          "spd": 252,
+          "spe": 248
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 248,
+          "def": 248,
+          "spa": 252,
+          "spd": 248,
+          "spe": 248
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "tauros": 0.9623,
+      "snorlax": 0.8867,
+      "chansey": 0.7191,
+      "exeggutor": 0.7048,
+      "starmie": 0.6324,
+      "alakazam": 0.346,
+      "jynx": 0.1627,
+      "zapdos": 0.1188,
+      "cloyster": 0.1136,
+      "slowbro": 0.0364,
+      "persian": 0.0359,
+      "rhydon": 0.0338,
+      "articuno": 0.0219,
+      "jolteon": 0.0189,
+      "kangaskhan": 0.0177
+    }
+  }
+}

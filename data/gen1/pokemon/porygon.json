@@ -1,0 +1,258 @@
+{
+  "id": "porygon",
+  "name": "Porygon",
+  "num": 137,
+  "gen": 1,
+  "types": [
+    "Normal"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Normal"
+    ],
+    "gen2_5": [
+      "Normal"
+    ]
+  },
+  "baseStats": {
+    "hp": 65,
+    "atk": 60,
+    "def": 70,
+    "spa": 75,
+    "spd": 75,
+    "spe": 40
+  },
+  "abilities": [],
+  "heightm": 0.8,
+  "weightkg": 36.5,
+  "gender": "N",
+  "prevo": null,
+  "evos": [],
+  "tier": "PU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "agility": {
+      "porygon": [
+        "1L35"
+      ]
+    },
+    "bide": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "blizzard": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "conversion": {
+      "porygon": [
+        "1L1"
+      ]
+    },
+    "doubleedge": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "flash": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "hyperbeam": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "icebeam": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "psybeam": {
+      "porygon": [
+        "1L23"
+      ]
+    },
+    "psychic": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "psywave": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "recover": {
+      "porygon": [
+        "1L28"
+      ]
+    },
+    "reflect": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "sharpen": {
+      "porygon": [
+        "1L1"
+      ]
+    },
+    "skullbash": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "swift": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "tackle": {
+      "porygon": [
+        "1L1"
+      ]
+    },
+    "takedown": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "teleport": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "thunder": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "thunderbolt": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "thunderwave": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "porygon": [
+        "1M"
+      ]
+    },
+    "triattack": {
+      "porygon": [
+        "1L42",
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "agility",
+    "blizzard",
+    "doubleedge",
+    "hyperbeam",
+    "icebeam",
+    "psychic",
+    "recover",
+    "reflect",
+    "rest",
+    "substitute",
+    "thunderbolt",
+    "thunderwave",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.00973,
+    "rawCount": 177,
+    "weightedCount": 20.25,
+    "moves": {
+      "recover": 1.0,
+      "thunderwave": 0.9996,
+      "icebeam": 0.951,
+      "thunderbolt": 0.8526,
+      "doubleedge": 0.1408,
+      "blizzard": 0.048,
+      "psychic": 0.0058
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.9523
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0477
+      }
+    ],
+    "teammates": {
+      "tauros": 0.9997,
+      "chansey": 0.9942,
+      "exeggutor": 0.9504,
+      "snorlax": 0.9039,
+      "starmie": 0.6538,
+      "jynx": 0.1999,
+      "alakazam": 0.1009,
+      "rhydon": 0.0956,
+      "gengar": 0.0505,
+      "zapdos": 0.0382,
+      "clefable": 0.0048,
+      "kangaskhan": 0.0048,
+      "hypno": 0.0006,
+      "jolteon": 0.0005,
+      "kadabra": 0.0005
+    }
+  }
+}

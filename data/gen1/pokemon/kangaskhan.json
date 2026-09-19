@@ -1,0 +1,291 @@
+{
+  "id": "kangaskhan",
+  "name": "Kangaskhan",
+  "num": 115,
+  "gen": 1,
+  "types": [
+    "Normal"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Normal"
+    ],
+    "gen2_5": [
+      "Normal"
+    ]
+  },
+  "baseStats": {
+    "hp": 105,
+    "atk": 95,
+    "def": 80,
+    "spa": 40,
+    "spd": 40,
+    "spe": 90
+  },
+  "abilities": [],
+  "heightm": 2.2,
+  "weightkg": 80,
+  "gender": "F",
+  "prevo": null,
+  "evos": [],
+  "tier": "UU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "bide": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "bite": {
+      "kangaskhan": [
+        "1L26"
+      ]
+    },
+    "blizzard": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "bodyslam": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "bubblebeam": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "cometpunch": {
+      "kangaskhan": [
+        "1L1"
+      ]
+    },
+    "counter": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "dizzypunch": {
+      "kangaskhan": [
+        "1L46"
+      ]
+    },
+    "doubleedge": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "earthquake": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "fireblast": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "fissure": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "hyperbeam": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "icebeam": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "leer": {
+      "kangaskhan": [
+        "1L41"
+      ]
+    },
+    "megakick": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "megapunch": {
+      "kangaskhan": [
+        "1L36",
+        "1M"
+      ]
+    },
+    "mimic": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "kangaskhan": [
+        "1L1",
+        "1M"
+      ]
+    },
+    "rest": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "rockslide": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "seismictoss": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "skullbash": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "strength": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "submission": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "surf": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "tailwhip": {
+      "kangaskhan": [
+        "1L31"
+      ]
+    },
+    "takedown": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "thunder": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "thunderbolt": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "kangaskhan": [
+        "1M"
+      ]
+    },
+    "watergun": {
+      "kangaskhan": [
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "blizzard",
+    "bodyslam",
+    "bubblebeam",
+    "counter",
+    "doubleedge",
+    "earthquake",
+    "fireblast",
+    "hyperbeam",
+    "icebeam",
+    "megakick",
+    "rest",
+    "rockslide",
+    "seismictoss",
+    "substitute",
+    "surf",
+    "tailwhip",
+    "thunderbolt",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.01383,
+    "rawCount": 371,
+    "weightedCount": 30.04,
+    "moves": {
+      "earthquake": 0.9999,
+      "hyperbeam": 0.9627,
+      "bodyslam": 0.6012,
+      "counter": 0.5623,
+      "megakick": 0.4395,
+      "tailwhip": 0.3052,
+      "substitute": 0.0869,
+      "surf": 0.0381,
+      "rockslide": 0.0027
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 248,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "tauros": 0.8755,
+      "snorlax": 0.5131,
+      "alakazam": 0.4939,
+      "chansey": 0.4923,
+      "exeggutor": 0.4842,
+      "jynx": 0.4365,
+      "starmie": 0.4174,
+      "gengar": 0.3712,
+      "zapdos": 0.3642,
+      "persian": 0.0876,
+      "rhydon": 0.0804,
+      "clefable": 0.0796,
+      "cloyster": 0.0415,
+      "lapras": 0.0389,
+      "raichu": 0.007
+    }
+  }
+}

@@ -58,10 +58,14 @@ def _pursuit_base_power(b: "Battle", user: "Pokemon", target: "Pokemon", move: "
 
 
 # ------------------------------------------------------------------ fixed / variable damage
-def _counter_damage(b: "Battle", user: "Pokemon", target: "Pokemon", move: "ActiveMove"):
-    hits = [d for d in user.damage_taken_this_turn
-            if d["source"] is not None and d["source"].side is not user.side
-            and (d["category"] == "Physical" or d["base_id"] == "hiddenpower")]
+def _counter_like(b: "Battle", user: "Pokemon", target: "Pokemon", special: bool):
+    def qualifies(d):
+        if b.dex.gen == 1:                      # gen 1 Counter: Normal- and Fighting-type moves only
+            return d.get("type") in ("Normal", "Fighting")
+        if special:
+            return d["category"] == "Special" and d["base_id"] != "hiddenpower"
+        return d["category"] == "Physical" or d["base_id"] == "hiddenpower"
+    hits = [d for d in user.damage_taken_this_turn if d["source"] is not None and d["source"].side is not user.side and qualifies(d)]
     if not hits:
         return False
     last = hits[-1]
@@ -69,6 +73,88 @@ def _counter_damage(b: "Battle", user: "Pokemon", target: "Pokemon", move: "Acti
     if src is not target or src.fainted or not src.is_active:
         return False
     return 2 * last["damage"]
+
+
+def _counter_damage(b: "Battle", user: "Pokemon", target: "Pokemon", move: "ActiveMove"):
+    return _counter_like(b, user, target, special=False)
+
+
+def _mirrorcoat_damage(b: "Battle", user: "Pokemon", target: "Pokemon", move: "ActiveMove"):
+    return _counter_like(b, user, target, special=True)
+
+
+def _superfang_damage(b: "Battle", user: "Pokemon", target: "Pokemon", move):
+    return max(1, target.hp // 2)
+
+
+# ------------------------------------------------------------------ gen 1-2 additions
+def _partialtrap_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move: "ActiveMove"):
+    """Wrap / Clamp / Fire Spin / Bind: lock the user (gen 1 rule) or start the chip timer (gen 2+)."""
+    if b.rules["partial_trap"] == "gen1_skip":
+        lock = user.volatiles.get("partialtrappinglock")
+        if lock is None or lock.get("move") != move.id:
+            turns = b.rng.sample([2, 2, 2, 3, 3, 3, 4, 5])
+            user.volatiles["partialtrappinglock"] = {"move": move.id, "turns": turns - 1}
+            target.volatiles["partiallytrapped"] = {"source": user, "move": move.name}
+            b.log(f"{target.name} was trapped by {move.name}!")
+        else:
+            lock["turns"] -= 1
+            if lock["turns"] <= 0:
+                user.volatiles.pop("partialtrappinglock", None)
+                trapped = target.volatiles.get("partiallytrapped")
+                if trapped is not None:
+                    trapped["duration"] = 1      # the target still loses this turn; freed at end of turn
+                b.log(f"{target.name} will be freed from {move.name} at the end of the turn.")
+    else:
+        st = target.volatiles.get("partiallytrapped")
+        if st is not None:
+            st["move"] = move.name
+    return None
+
+
+def _bellydrum_hit(b: "Battle", user: "Pokemon", target, move):
+    if user.hp * 2 <= user.maxhp or user.boosts["atk"] >= 6:
+        return _fail(b, "But it failed!")
+    b.direct_damage(user, user.maxhp // 2)
+    user.boosts["atk"] = 6
+    b.log(f"{user.name} cut its own HP and maximized its Attack!")
+    return None
+
+
+def _weather_heal_hit(b: "Battle", user: "Pokemon", target, move):
+    w = b.field.weather
+    frac = (2, 3) if w == "sunnyday" else (1, 4) if w in ("raindance", "sandstorm", "hail") else (1, 2)
+    if not b.heal(user, (user.maxhp * frac[0]) // frac[1], effect=move):
+        return _fail(b, f"{user.name}'s HP is full!")
+    return None
+
+
+def _nightmare_try_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move):
+    if target.status != "slp" or "nightmare" in target.volatiles:
+        return _fail(b, "But it failed!")
+    return None
+
+
+def _present_try(b: "Battle", user: "Pokemon", target: "Pokemon", move: "ActiveMove"):
+    roll = b.rng.range(0, 10)
+    if roll < 4:
+        move.base_power = 40
+    elif roll < 7:
+        move.base_power = 80
+    elif roll < 8:
+        move.base_power = 120
+    else:
+        if target is not None and not target.fainted:
+            if not b.heal(target, target.maxhp // 4, effect=move):
+                b.log(f"{target.name}'s HP is full!")
+        return "done"
+    return None
+
+
+def _triattack_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move):
+    if not target.fainted and b.rng.chance(20, 100):
+        b.set_status(target, b.rng.sample(["par", "brn", "frz"]), source=user, effect=move)
+    return None
 
 
 def _endeavor_try(b: "Battle", user: "Pokemon", target: "Pokemon", move):
@@ -417,4 +503,15 @@ MOVES: dict[str, dict[str, Any]] = {
     "rapidspin": {"on_after_hit": _rapidspin_after_hit},
     "haze": {"on_hit_field": _haze_field},
     "perishsong": {"on_hit_field": _perishsong_field},
+    # gen 1-2 pool additions
+    "mirrorcoat": {"damage": _mirrorcoat_damage},
+    "superfang": {"damage": _superfang_damage},
+    "bellydrum": {"on_hit": _bellydrum_hit},
+    "moonlight": {"on_hit": _weather_heal_hit},
+    "morningsun": {"on_hit": _weather_heal_hit},
+    "synthesis": {"on_hit": _weather_heal_hit},
+    "nightmare": {"on_try_hit": _nightmare_try_hit},
+    "present": {"on_try": _present_try},
+    "triattack": {"on_hit": _triattack_hit},
+    **{m: {"on_hit": _partialtrap_hit} for m in ("wrap", "clamp", "firespin", "bind", "whirlpool", "sandtomb")},
 }

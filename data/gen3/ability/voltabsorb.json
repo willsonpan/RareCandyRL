@@ -1,0 +1,21 @@
+{
+  "id": "voltabsorb",
+  "name": "Volt Absorb",
+  "num": 10,
+  "rating": 3.5,
+  "flags": {
+    "breakable": 1
+  },
+  "handlers": [
+    "onTryHit"
+  ],
+  "desc": "This Pokemon is immune to damaging Electric-type moves and restores 1/4 of its maximum HP, rounded down, when hit by one.",
+  "shortDesc": "This Pokemon heals 1/4 its max HP when hit by a damaging Electric move; immunity.",
+  "bannedInOU": false,
+  "inPool": true,
+  "species": [
+    "chinchou",
+    "jolteon",
+    "lanturn"
+  ]
+}

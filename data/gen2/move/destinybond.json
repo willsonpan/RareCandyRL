@@ -1,0 +1,49 @@
+{
+  "id": "destinybond",
+  "name": "Destiny Bond",
+  "num": 194,
+  "gen": 2,
+  "type": "Ghost",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Ghost"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 5,
+  "priority": 0,
+  "target": "self",
+  "flags": {
+    "bypasssub": 1,
+    "failcopycat": 1,
+    "noassist": 1
+  },
+  "volatileStatus": "destinybond",
+  "condition": {
+    "noCopy": true,
+    "onBeforeMovePriority": -1,
+    "handlers": [
+      "onBeforeMove",
+      "onFaint",
+      "onMoveAborted",
+      "onStart"
+    ]
+  },
+  "handlers": [
+    "onPrepareHit"
+  ],
+  "desc": "Until the user's next turn, if an opposing Pokemon's attack knocks the user out, that Pokemon faints as well.",
+  "shortDesc": "If an opponent knocks out the user, it also faints.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00292,
+    "speciesUsing": [
+      "gengar",
+      "misdreavus",
+      "smeargle"
+    ]
+  }
+}

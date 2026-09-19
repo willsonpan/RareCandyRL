@@ -1,0 +1,502 @@
+{
+  "id": "charizard",
+  "name": "Charizard",
+  "num": 6,
+  "gen": 1,
+  "types": [
+    "Fire",
+    "Flying"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Fire",
+      "Flying"
+    ],
+    "gen2_5": [
+      "Fire",
+      "Flying"
+    ]
+  },
+  "baseStats": {
+    "hp": 78,
+    "atk": 84,
+    "def": 78,
+    "spa": 85,
+    "spd": 85,
+    "spe": 100
+  },
+  "abilities": [],
+  "heightm": 1.7,
+  "weightkg": 90.5,
+  "genderRatio": {
+    "F": 0.125,
+    "M": 0.875
+  },
+  "prevo": "charmeleon",
+  "evos": [],
+  "evoLevel": 36,
+  "tier": "NU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "bide": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "bodyslam": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "counter": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "cut": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "dig": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "doubleedge": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "dragonrage": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "earthquake": {
+      "charizard": [
+        "1M"
+      ]
+    },
+    "ember": {
+      "charizard": [
+        "1L1",
+        "1L9"
+      ],
+      "charmeleon": [
+        "1L1",
+        "1L9"
+      ],
+      "charmander": [
+        "1L9"
+      ]
+    },
+    "fireblast": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "firespin": {
+      "charizard": [
+        "1L55"
+      ],
+      "charmeleon": [
+        "1L56"
+      ],
+      "charmander": [
+        "1L46"
+      ]
+    },
+    "fissure": {
+      "charizard": [
+        "1M"
+      ]
+    },
+    "flamethrower": {
+      "charizard": [
+        "1L46"
+      ],
+      "charmeleon": [
+        "1L42"
+      ],
+      "charmander": [
+        "1L38"
+      ]
+    },
+    "fly": {
+      "charizard": [
+        "1M"
+      ]
+    },
+    "growl": {
+      "charizard": [
+        "1L1"
+      ],
+      "charmeleon": [
+        "1L1"
+      ],
+      "charmander": [
+        "1L1"
+      ]
+    },
+    "hyperbeam": {
+      "charizard": [
+        "1M"
+      ]
+    },
+    "leer": {
+      "charizard": [
+        "1L1",
+        "1L15"
+      ],
+      "charmeleon": [
+        "1L15"
+      ],
+      "charmander": [
+        "1L15"
+      ]
+    },
+    "megakick": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "megapunch": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "charizard": [
+        "1L24",
+        "1M"
+      ],
+      "charmeleon": [
+        "1L24",
+        "1M"
+      ],
+      "charmander": [
+        "1L22",
+        "1M"
+      ]
+    },
+    "reflect": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "scratch": {
+      "charizard": [
+        "1L1"
+      ],
+      "charmeleon": [
+        "1L1"
+      ],
+      "charmander": [
+        "1L1"
+      ]
+    },
+    "seismictoss": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "skullbash": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "slash": {
+      "charizard": [
+        "1L36"
+      ],
+      "charmeleon": [
+        "1L33"
+      ],
+      "charmander": [
+        "1L30"
+      ]
+    },
+    "strength": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "submission": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "swift": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "swordsdance": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "takedown": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "charizard": [
+        "1M"
+      ],
+      "charmeleon": [
+        "1M"
+      ],
+      "charmander": [
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "counter",
+    "doubleedge",
+    "earthquake",
+    "fireblast",
+    "firespin",
+    "growl",
+    "hyperbeam",
+    "megakick",
+    "reflect",
+    "rest",
+    "seismictoss",
+    "slash",
+    "substitute",
+    "swordsdance",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.01025,
+    "rawCount": 880,
+    "weightedCount": 22.88,
+    "moves": {
+      "fireblast": 0.9901,
+      "slash": 0.7047,
+      "counter": 0.704,
+      "firespin": 0.6944,
+      "hyperbeam": 0.3045,
+      "swordsdance": 0.3033,
+      "earthquake": 0.296,
+      "megakick": 0.0012
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 248,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 248,
+          "def": 248,
+          "spa": 252,
+          "spd": 248,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "tauros": 0.9314,
+      "snorlax": 0.9194,
+      "starmie": 0.6587,
+      "chansey": 0.58,
+      "jynx": 0.5702,
+      "alakazam": 0.3618,
+      "exeggutor": 0.3486,
+      "gengar": 0.2792,
+      "zapdos": 0.0033,
+      "raichu": 0.0033,
+      "lapras": 0.0028,
+      "blastoise": 0.0006,
+      "venusaur": 0.0006,
+      "dragonite": 0.0003,
+      "golem": 0.0001
+    }
+  }
+}

@@ -1,0 +1,680 @@
+{
+  "id": "blissey",
+  "name": "Blissey",
+  "num": 242,
+  "gen": 2,
+  "types": [
+    "Normal"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Normal"
+    ]
+  },
+  "baseStats": {
+    "hp": 255,
+    "atk": 10,
+    "def": 10,
+    "spa": 75,
+    "spd": 135,
+    "spe": 55
+  },
+  "abilities": [],
+  "heightm": 1.5,
+  "weightkg": 46.8,
+  "gender": "F",
+  "prevo": "chansey",
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "bide": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "blizzard": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "1M",
+        "2M"
+      ]
+    },
+    "bodyslam": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "bubblebeam": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "counter": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "curse": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "defensecurl": {
+      "blissey": [
+        "2L33",
+        "2M"
+      ],
+      "chansey": [
+        "1L44",
+        "2L41",
+        "2M"
+      ]
+    },
+    "doubleedge": {
+      "blissey": [
+        "2L47"
+      ],
+      "chansey": [
+        "1L54",
+        "1M",
+        "2L57"
+      ]
+    },
+    "doubleslap": {
+      "blissey": [
+        "2L13"
+      ],
+      "chansey": [
+        "1L1",
+        "1L12",
+        "2L17"
+      ]
+    },
+    "doubleteam": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "1M",
+        "2M"
+      ]
+    },
+    "dreameater": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "dynamicpunch": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "eggbomb": {
+      "blissey": [
+        "2L28"
+      ],
+      "chansey": [
+        "1M",
+        "2L35"
+      ]
+    },
+    "endure": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "fireblast": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "1M",
+        "2M"
+      ]
+    },
+    "flamethrower": {
+      "blissey": [
+        "2T"
+      ],
+      "chansey": [
+        "2T"
+      ]
+    },
+    "flash": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "1M",
+        "2M"
+      ]
+    },
+    "frustration": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "growl": {
+      "blissey": [
+        "2L4"
+      ],
+      "chansey": [
+        "1L30",
+        "2L5"
+      ]
+    },
+    "headbutt": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "healbell": {
+      "chansey": [
+        "2E"
+      ]
+    },
+    "hiddenpower": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "1M",
+        "2M"
+      ]
+    },
+    "icebeam": {
+      "blissey": [
+        "2T"
+      ],
+      "chansey": [
+        "1M",
+        "2T"
+      ]
+    },
+    "icywind": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "irontail": {
+      "chansey": [
+        "2M"
+      ]
+    },
+    "lightscreen": {
+      "blissey": [
+        "2L40"
+      ],
+      "chansey": [
+        "1L48",
+        "2L49"
+      ]
+    },
+    "megakick": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "megapunch": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "metronome": {
+      "chansey": [
+        "1M",
+        "2E"
+      ]
+    },
+    "mimic": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "minimize": {
+      "blissey": [
+        "2L18"
+      ],
+      "chansey": [
+        "1L38",
+        "2L23"
+      ]
+    },
+    "mudslap": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "pound": {
+      "blissey": [
+        "2L1"
+      ],
+      "chansey": [
+        "1L1",
+        "2L1",
+        "2S0"
+      ]
+    },
+    "present": {
+      "chansey": [
+        "2E"
+      ]
+    },
+    "protect": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "psychic": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "1M",
+        "2M"
+      ]
+    },
+    "psychup": {
+      "chansey": [
+        "2M"
+      ]
+    },
+    "psywave": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "raindance": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "reflect": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "1M",
+        "2M"
+      ]
+    },
+    "return": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "rocksmash": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "rollout": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "sandstorm": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "seismictoss": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "shadowball": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "sing": {
+      "blissey": [
+        "2L23"
+      ],
+      "chansey": [
+        "1L24",
+        "2L29"
+      ]
+    },
+    "skullbash": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "sleeptalk": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "softboiled": {
+      "blissey": [
+        "2L10"
+      ],
+      "chansey": [
+        "1M",
+        "2L13"
+      ]
+    },
+    "solarbeam": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "1M",
+        "2M"
+      ]
+    },
+    "strength": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "1M",
+        "2M"
+      ]
+    },
+    "submission": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "sunnyday": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    },
+    "sweetscent": {
+      "chansey": [
+        "2S0"
+      ]
+    },
+    "tailwhip": {
+      "blissey": [
+        "2L7"
+      ],
+      "chansey": [
+        "1L1",
+        "2L9"
+      ]
+    },
+    "takedown": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "teleport": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "thunder": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "1M",
+        "2M"
+      ]
+    },
+    "thunderbolt": {
+      "blissey": [
+        "2T"
+      ],
+      "chansey": [
+        "1M",
+        "2T"
+      ]
+    },
+    "thunderwave": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "1M",
+        "2M"
+      ]
+    },
+    "triattack": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "watergun": {
+      "chansey": [
+        "1M"
+      ]
+    },
+    "zapcannon": {
+      "blissey": [
+        "2M"
+      ],
+      "chansey": [
+        "2M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "counter",
+    "curse",
+    "defensecurl",
+    "doubleedge",
+    "dynamicpunch",
+    "fireblast",
+    "flamethrower",
+    "growl",
+    "healbell",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "icebeam",
+    "lightscreen",
+    "present",
+    "protect",
+    "psychic",
+    "reflect",
+    "rest",
+    "return",
+    "sandstorm",
+    "seismictoss",
+    "sing",
+    "sleeptalk",
+    "softboiled",
+    "solarbeam",
+    "substitute",
+    "sunnyday",
+    "swagger",
+    "thunder",
+    "thunderbolt",
+    "thunderwave",
+    "toxic",
+    "triattack"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.06454,
+    "rawCount": 1582,
+    "weightedCount": 21.08,
+    "moves": {
+      "softboiled": 0.976,
+      "healbell": 0.8829,
+      "flamethrower": 0.8245,
+      "present": 0.581,
+      "lightscreen": 0.3276,
+      "icebeam": 0.1447,
+      "sing": 0.1082,
+      "toxic": 0.0504,
+      "thunderbolt": 0.0298,
+      "sleeptalk": 0.0232,
+      "rest": 0.0231,
+      "thunder": 0.0111,
+      "fireblast": 0.0071,
+      "counter": 0.0069,
+      "seismictoss": 0.0018
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.9986
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.993
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.007
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9411,
+      "starmie": 0.596,
+      "skarmory": 0.5591,
+      "zapdos": 0.2787,
+      "suicune": 0.2527,
+      "forretress": 0.2456,
+      "vaporeon": 0.1703,
+      "magcargo": 0.1703,
+      "misdreavus": 0.1687,
+      "quagsire": 0.1557,
+      "donphan": 0.1473,
+      "tyranitar": 0.1402,
+      "cloyster": 0.1333,
+      "heracross": 0.1316,
+      "miltank": 0.1087
+    }
+  }
+}

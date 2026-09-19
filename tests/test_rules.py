@@ -45,8 +45,12 @@ def test_enum_prevents_contradictions_and_rejects_unknown_values():
     assert r["sandstorm_damage"] == "sixteenth"
     # not-yet-available options are rejected unless left at their default
     with pytest.raises(ValueError):
-        rules(species_pool="gen1")
-    assert rules(type_chart="gen1")["type_chart"] == "gen2_3"    # depends on the gen 1 pool -> normalised
+        rules(team_preview=True)
+    with pytest.raises(ValueError):
+        rules(type_chart="gen6_plus")                        # option reserved, data not built
+    assert rules(species_pool="gen1").gen == 1 and Rules(preset="gen2_uu").gen == 2
+    assert Rules(preset="gen1_ou").chart == "gen1" and rules().chart == "gen2_5"
+    assert rules(species_pool="gen3", type_chart="gen1").chart == "gen1"   # pool and chart are independent
 
 
 def test_round_trip_and_summary():

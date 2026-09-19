@@ -45,16 +45,19 @@ pokemon_battle/
     rng.py, stats.py       seeded RNG, stat formulas
   tests/                   pytest suite (formula checks, mechanic scenarios, random-battle fuzz)
   data/
-    pokemon/<id>.json      73 species in the gen3ou pool (one file each)
-    move/<id>.json         113 moves in the pool (one file each)
-    ability/<id>.json      44 abilities carried by pool species
-    item/<id>.json         16 items in the pool
-    typechart.json         gen 3 type chart, status/weather immunities, Hidden Power IVs
-    natures.json           nature stat multipliers
-    format_gen3ou.json     Smogon [Gen 3] OU ruleset and banlist
-    pools.json             pool membership, selection parameters, coverage numbers
+    gen3/                  gen3ou pool: 73 species / 113 moves / 44 abilities / 16 items
+    gen2/                  gen2ou pool: 56 species / 102 moves / 6 items (no abilities)
+    gen1/                  gen1ou pool: 27 species / 47 moves (no items or abilities), 15-type chart
+      pokemon/<id>.json    one file per species: base stats, types (+ typesByChart), learnset, usage
+      move/<id>.json       one file per move (generation-specific data, e.g. gen 1 Explosion 170; + typeByChart)
+      ability/, item/      one file each (empty for generations without them)
+      format.json          Smogon [Gen N] OU ruleset and banlist
+      pools.json           pool membership, selection parameters, coverage numbers
+    typecharts/gen1.json   selectable type charts (15 types) ...
+    typecharts/gen2_5.json ... and 17 types; each with status/weather immunities
+    natures.json           nature stat multipliers (shared)
     raw/                   upstream downloads (git-ignored except MANIFEST.json and
-                           Showdown's gen 3 mechanics mod, kept as engine reference)
+                           Showdown's gen 1-3 mechanics mods, kept as engine reference)
   scripts/
     fetch_raw.py           download upstream sources into data/raw/
     build_data.py          build everything under data/ from data/raw/
@@ -68,10 +71,27 @@ python scripts/fetch_raw.py --month 2026-08
 python scripts/build_data.py --clean
 ```
 
-`build_data.py --with-reference` additionally writes `data/reference/` (complete gen 3
-tables: 392 species, 370 moves, 76 abilities, 106 items, all learnsets). Not
-committed; only needed if the agent must recognise out-of-pool Pokémon (e.g. playing
-on Showdown) or the team builder is opened to the full dex.
+`build_data.py --gen 1 2 3` selects generations; `--with-reference` additionally writes
+`data/genN/reference/` (complete tables for that generation, e.g. 392 species / 370 moves /
+76 abilities / 106 items for gen 3, all learnsets). Not committed; only needed if the agent
+must recognise out-of-pool Pokémon (e.g. playing on Showdown) or the team builder is opened
+to the full dex. Gen 1-2 learnsets come from Showdown's `mods/gen2/learnsets.ts` (gen 2 may
+use gen 1 sources via Time Capsule; gen 1 OU has no tradebacks). Moves the engine does not
+implement (`UNSUPPORTED_MOVES` in `build_data.py`, e.g. Rollout, Bide, Transform, Metronome)
+are excluded from the pools and listed in `pools.json`.
+
+`Dex.load(gen, chart)` loads one generation's pool under one type chart; a battle's
+`Rules["species_pool"]` and `Rules["type_chart"]` decide which, and the interface fetches
+`/api/dex?gen=N&chart=C` accordingly (saved teams are kept per generation).
+
+**Type chart as an independent rule.** `type_chart` is `gen1` (15 types), `gen2_5` (17) or
+`gen6_plus` (18, reserved until gen 6+ data exists). When the chart lacks a type the pool uses,
+`Dex.load` derives a *modified pool*: species and moves are retyped to their historical typing
+for that chart's era where one exists (`typesByChart` / `typeByChart`, from Showdown's
+per-generation dexes: Magneton is pure Electric under the gen 1 chart), otherwise they lose the
+missing type (Tyranitar becomes pure Rock), and anything left without a type is removed
+(Umbreon, Registeel, Crunch, Hidden Power Steel...). Move categories are recomputed from the
+new type. `Dex.modifications` records the changes; the team builder and Dictionary show them.
 
 ## Rules (`engine/rules.py`)
 
@@ -88,15 +108,17 @@ weather and hazards, move behaviour, format, clauses):
 * **Dependencies** (`requires`) are declared per field. An option whose prerequisite is off is
   *derived*: it is reset automatically (e.g. turning held items off switches off Item Clause),
   reported in `Rules.derived`, and greyed out in the interface. Options that need data the
-  project does not have yet (gen 1/2 species pools, gen 1 type chart, Team Preview) are marked
+  project does not have yet (per-move physical/special split, Team Preview) are marked
   `engine=False` and cannot be activated.
 * **Presets** `gen{1,2,3}_{ou,uu,nu,ubers}` are complete assignments. Gen 1 and gen 2 presets
-  apply those generations' *mechanics* (DVs and maxed stat experience, no natures, single Special
-  stat and no items in gen 1, Speed-based or 17/256 crits, 1/256 miss, longer sleep with the
-  waking turn lost, permanent or 10% freeze, Toxic becoming poison on switch, Leech Seed sharing
-  the Toxic counter, the stat-recalculation glitch, no or move-only weather, 1/8 sandstorm,
-  one Spikes layer, Normal-type Struggle, no Hyper Beam recharge after a KO) to the current gen 3
-  pool until the gen 1/2 pools are built.
+  select that generation's pool and type chart and apply its *mechanics* (DVs and maxed stat
+  experience, no natures, single Special stat and no items in gen 1, Speed-based or 17/256 crits,
+  1/256 miss, longer sleep with the waking turn lost, permanent or 10% freeze, Toxic becoming
+  poison on switch, Leech Seed sharing the Toxic counter, the stat-recalculation glitch, no or
+  move-only weather, 1/8 sandstorm, one Spikes layer, Normal-type Struggle, no Hyper Beam recharge
+  after a KO, gen 1 partial trapping that skips the target's turns, no secondary status from a
+  move of the target's own type). Pool and mechanics are independent fields, so e.g. gen 3
+  mechanics on the gen 1 pool is a legal custom configuration.
 * `Rules.vector()` is the fixed-length rule vector for the models; `Rules.banlist()` and
   `validate_team(dex, team, rules)` enforce tiers (OU/UU/NU/Ubers ladders from Smogon tiers),
   the banned abilities/items/moves/combinations, Species/Item/Sleep-Moves clauses and the Baton
@@ -178,20 +200,22 @@ See `THIRD_PARTY_NOTICES.md` for the full notices.
 
 ## Pool selection
 
-All pools come from gen3ou usage at the 1760 rating cutoff (`pools.json` records the
-exact parameters):
+Each generation's pool comes from that generation's OU usage (gen1ou / gen2ou / gen3ou)
+at the 1760 rating cutoff, with the same scheme (`pools.json` records the exact parameters):
 
-* **Species (73):** most-used species until cumulative usage ≥ 99.5% of team slots.
-* **Moves (113):** usage-weighted over pool species until ≥ 99.5% of move slots
-  (100 moves), plus any move with ≥ 10% share on some pool species, plus `struggle`
-  and the base `hiddenpower`. Covers 99.7% of high-ladder move slots. Each Hidden
-  Power type is a separate move id (Showdown convention); 10 types are in the pool.
-* **Items (16):** ≥ 99.9% of item slots plus any item ≥ 2% on some pool species.
-* **Abilities (44):** every ability a pool species can have. `sandveil` is included
-  for completeness but flagged `bannedInGen3OU`.
+* **Species:** most-used species until cumulative usage ≥ 99.5% of team slots
+  (gen 1: 27, gen 2: 56, gen 3: 73).
+* **Moves:** usage-weighted over pool species until ≥ 99.5% of move slots, plus any move
+  with ≥ 10% share on some pool species, plus `struggle` and the base `hiddenpower`
+  (gen 1: 47, gen 2: 102, gen 3: 113; each ≥ 99.7% of high-ladder move slots). Each Hidden
+  Power type is a separate move id (Showdown convention).
+* **Items:** ≥ 99.9% of item slots plus any item ≥ 2% on some pool species
+  (gen 2: 6, gen 3: 16; none in gen 1).
+* **Abilities:** every ability a pool species can have (gen 3: 44; none before gen 3).
+  `sandveil` is included for completeness but flagged `bannedInOU`.
 
-Pool species files carry their complete gen 3 learnsets, so legality checks for
-the pool need nothing else. Full-dex tables can be regenerated with
+Pool species files carry their complete learnsets for that generation, so legality checks
+for the pool need nothing else. Full-dex tables can be regenerated with
 `--with-reference` if the vocabulary is widened later.
 
 ## Schema
@@ -209,11 +233,11 @@ cross-referenced with Showdown's implementation. Fields added by this project:
 | `heightm`, `weightkg` | weight matters for Low Kick in gen 3 |
 | `gender` / `genderRatio` | for Attract / Cute Charm |
 | `prevo`, `evos`, `evoLevel` | evolution chain (gen 3 species only) |
-| `tierGen3`, `bannedInGen3OU` | Smogon gen 3 tier; `true` if Uber |
+| `tier`, `bannedInOU` | Smogon tier in that generation; `true` if Uber |
 | `canSketch` | Smeargle: any move is legal |
-| `learnsetGen3` | `{move: {species_in_evo_chain: [source codes]}}` — gen 3 sources only (`3L` level, `3M` TM/HM, `3T` tutor, `3E` egg, `3S` event); moves inherited from pre-evolutions are included |
-| `learnsetPool` | intersection of the gen 3 learnset with the move pool (Hidden Power expanded to pool types) |
-| `usageGen3OU` | usage share, weighted count, per-set shares of moves / abilities / items, top 10 spreads (nature + EVs), top 15 teammates |
+| `learnset` | `{move: {species_in_evo_chain: [source codes]}}` — that generation's sources only (`3L` level, `3M` TM/HM, `3T` tutor, `3E` egg, `3S` event; `1`/`2` prefixes for gens 1-2); moves inherited from pre-evolutions are included |
+| `learnsetPool` | intersection of the learnset with the move pool (Hidden Power expanded to pool types) |
+| `usage` | usage share, weighted count, per-set shares of moves / abilities / items, top 10 spreads (nature + EVs), top 15 teammates |
 
 ### `move/<id>.json`
 
@@ -225,21 +249,21 @@ cross-referenced with Showdown's implementation. Fields added by this project:
 | `condition` | data for the volatile / side condition the move creates, with its own `handlers` |
 | `handlers` | Showdown event handlers implemented in code for this move (e.g. Counter: `damageCallback`, `onTry`). 42 of the 113 pool moves have any; the rest are fully declarative |
 | `desc`, `shortDesc` | gen 3 wording where Showdown provides a gen-specific override (e.g. Crunch lowers Sp. Def in gen 3) |
-| `bannedInGen3OU`, `inPool`, `usageGen3OU` | flags and usage share |
+| `bannedInOU`, `inPool`, `usage` | flags and usage share |
 
 ### `ability/<id>.json`, `item/<id>.json`
 
 `name`, `num`, `gen`, `rating`/`flags`, Showdown declarative fields (`isBerry`,
-`isChoice`, `boosts`, ...), `handlers` (after applying Showdown's gen 8→3 mod
+`isChoice`, `boosts`, ...), `handlers` (after applying Showdown's gen 8→N mod
 chain, so e.g. Choice Band shows the gen 3 `onModifyAtk` handler),
-`desc`/`shortDesc`, `bannedInGen3OU`, `inPool`, `species` (abilities) or
-`usageGen3OU`.
+`desc`/`shortDesc`, `bannedInOU`, `inPool`, `species` (abilities) or `usage`.
 
-### `typechart.json`
+### `typecharts/<chart>.json`
 
 `damageTaken` codes: `0` neutral, `1` weak (×2), `2` resist (×½), `3` immune.
-Includes gen 3 specifics (Steel resists Ghost and Dark; no Fairy type) and
-status/weather immunities (`psn`, `tox`, `sandstorm`, ...).
+`gen2_5` includes gen 2-5 specifics (Steel resists Ghost and Dark; no Fairy type); `gen1`
+has 15 types with Psychic immune to Ghost, Bug/Poison mutually super effective and Ice
+neutral against Fire. Both carry status/weather immunities (`psn`, `tox`, `sandstorm`, ...).
 
 ## Gen 3 mechanics the engine must implement (data provided here)
 

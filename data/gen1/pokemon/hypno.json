@@ -1,0 +1,393 @@
+{
+  "id": "hypno",
+  "name": "Hypno",
+  "num": 97,
+  "gen": 1,
+  "types": [
+    "Psychic"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Psychic"
+    ],
+    "gen2_5": [
+      "Psychic"
+    ]
+  },
+  "baseStats": {
+    "hp": 85,
+    "atk": 73,
+    "def": 70,
+    "spa": 115,
+    "spd": 115,
+    "spe": 67
+  },
+  "abilities": [],
+  "heightm": 1.6,
+  "weightkg": 75.6,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "drowzee",
+  "evos": [],
+  "evoLevel": 26,
+  "tier": "UU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "bide": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "bodyslam": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "confusion": {
+      "hypno": [
+        "1L1",
+        "1L17"
+      ],
+      "drowzee": [
+        "1L17"
+      ]
+    },
+    "counter": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "disable": {
+      "hypno": [
+        "1L1",
+        "1L12"
+      ],
+      "drowzee": [
+        "1L12"
+      ]
+    },
+    "doubleedge": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "dreameater": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "flash": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "headbutt": {
+      "hypno": [
+        "1L24"
+      ],
+      "drowzee": [
+        "1L24"
+      ]
+    },
+    "hyperbeam": {
+      "hypno": [
+        "1M"
+      ]
+    },
+    "hypnosis": {
+      "hypno": [
+        "1L1"
+      ],
+      "drowzee": [
+        "1L1"
+      ]
+    },
+    "meditate": {
+      "hypno": [
+        "1L43"
+      ],
+      "drowzee": [
+        "1L37"
+      ]
+    },
+    "megakick": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "megapunch": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "metronome": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "poisongas": {
+      "hypno": [
+        "1L33"
+      ],
+      "drowzee": [
+        "1L29"
+      ]
+    },
+    "pound": {
+      "hypno": [
+        "1L1"
+      ],
+      "drowzee": [
+        "1L1"
+      ]
+    },
+    "psychic": {
+      "hypno": [
+        "1L37",
+        "1M"
+      ],
+      "drowzee": [
+        "1L32",
+        "1M"
+      ]
+    },
+    "psywave": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "reflect": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "seismictoss": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "skullbash": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "submission": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "takedown": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "teleport": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "thunderwave": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    },
+    "triattack": {
+      "hypno": [
+        "1M"
+      ],
+      "drowzee": [
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "counter",
+    "doubleedge",
+    "hyperbeam",
+    "hypnosis",
+    "megakick",
+    "psychic",
+    "reflect",
+    "rest",
+    "seismictoss",
+    "substitute",
+    "thunderwave",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.0119,
+    "rawCount": 762,
+    "weightedCount": 25.68,
+    "moves": {
+      "thunderwave": 0.9996,
+      "psychic": 0.9987,
+      "hypnosis": 0.9705,
+      "rest": 0.9168,
+      "seismictoss": 0.0894,
+      "counter": 0.02,
+      "reflect": 0.0021
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.9985
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0015
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 108,
+          "atk": 116,
+          "def": 100,
+          "spa": 104,
+          "spd": 104,
+          "spe": 148
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "tauros": 0.9352,
+      "alakazam": 0.7761,
+      "snorlax": 0.6286,
+      "cloyster": 0.4466,
+      "chansey": 0.3519,
+      "gengar": 0.3306,
+      "rhydon": 0.3108,
+      "jolteon": 0.2745,
+      "starmie": 0.1926,
+      "zapdos": 0.1816,
+      "jynx": 0.1488,
+      "golem": 0.1312,
+      "exeggutor": 0.0302,
+      "slowbro": 0.0207,
+      "persian": 0.0204
+    }
+  }
+}

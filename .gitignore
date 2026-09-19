@@ -7,7 +7,8 @@ venv/
 .ruff_cache/
 
 # Raw upstream downloads (re-created by scripts/fetch_raw.py).
-# The manifest and the small gen 3 mechanics-mod sources are kept for reference.
+# The manifest and the small gen 1-3 mechanics-mod sources are kept for reference
+# (the large gen 2 learnsets file is not).
 data/raw/*
 !data/raw/MANIFEST.json
 !data/raw/showdown/
@@ -16,7 +17,10 @@ data/raw/showdown/*
 data/raw/showdown/data/*
 !data/raw/showdown/data/mods/
 data/raw/showdown/data/mods/*
+!data/raw/showdown/data/mods/gen1/
+!data/raw/showdown/data/mods/gen2/
 !data/raw/showdown/data/mods/gen3/
+data/raw/showdown/data/mods/gen2/learnsets.ts
 
 # Editors / OS
 .vscode/

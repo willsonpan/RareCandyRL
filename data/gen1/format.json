@@ -1,0 +1,24 @@
+{
+  "name": "[Gen 1] OU",
+  "mod": "gen1",
+  "ruleset": [
+    "Standard"
+  ],
+  "standardRulesetExpanded": [
+    "Standard AG",
+    "Sleep Clause Mod",
+    "Freeze Clause Mod",
+    "Species Clause",
+    "Nickname Clause",
+    "OHKO Clause",
+    "Evasion Moves Clause"
+  ],
+  "banlist": [
+    "Uber"
+  ],
+  "standardBanlist": [
+    "Dig",
+    "Fly"
+  ],
+  "source": "pokemon-showdown config/formats.ts + data/mods/gen1/rulesets.ts"
+}

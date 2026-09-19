@@ -1,0 +1,26 @@
+{
+  "id": "goldberry",
+  "name": "Gold Berry",
+  "num": 158,
+  "gen": 2,
+  "isBerry": true,
+  "isChoice": false,
+  "onResidualOrder": 10,
+  "tags": [
+    "True Past"
+  ],
+  "handlers": [
+    "onEat",
+    "onResidual",
+    "onTryEatItem"
+  ],
+  "shortDesc": "(Gen 2) Restores 30 HP when at 1/2 max HP or less. Single use.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfItemSlots": 0.00023,
+    "speciesUsing": [
+      "smeargle"
+    ]
+  }
+}

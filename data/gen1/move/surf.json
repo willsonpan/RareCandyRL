@@ -1,0 +1,38 @@
+{
+  "id": "surf",
+  "name": "Surf",
+  "num": 57,
+  "gen": 1,
+  "type": "Water",
+  "typeByChart": {
+    "gen1": "Water",
+    "gen2_5": "Water"
+  },
+  "category": "Special",
+  "categoryModern": "Special",
+  "basePower": 95,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "allAdjacentFoes",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "nonsky": 1,
+    "protect": 1
+  },
+  "handlers": [],
+  "desc": "No additional effect.",
+  "shortDesc": "No additional effect.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.01074,
+    "speciesUsing": [
+      "dragonite",
+      "kangaskhan",
+      "slowbro",
+      "starmie"
+    ]
+  }
+}

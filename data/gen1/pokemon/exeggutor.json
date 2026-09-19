@@ -1,0 +1,349 @@
+{
+  "id": "exeggutor",
+  "name": "Exeggutor",
+  "num": 103,
+  "gen": 1,
+  "types": [
+    "Grass",
+    "Psychic"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Grass",
+      "Psychic"
+    ],
+    "gen2_5": [
+      "Grass",
+      "Psychic"
+    ]
+  },
+  "baseStats": {
+    "hp": 95,
+    "atk": 95,
+    "def": 85,
+    "spa": 125,
+    "spd": 125,
+    "spe": 55
+  },
+  "abilities": [],
+  "heightm": 2,
+  "weightkg": 120,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "exeggcute",
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "barrage": {
+      "exeggutor": [
+        "1L1"
+      ],
+      "exeggcute": [
+        "1L1"
+      ]
+    },
+    "bide": {
+      "exeggutor": [
+        "1M"
+      ],
+      "exeggcute": [
+        "1M"
+      ]
+    },
+    "doubleedge": {
+      "exeggutor": [
+        "1M"
+      ],
+      "exeggcute": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "exeggutor": [
+        "1M"
+      ],
+      "exeggcute": [
+        "1M"
+      ]
+    },
+    "eggbomb": {
+      "exeggutor": [
+        "1M"
+      ],
+      "exeggcute": [
+        "1M"
+      ]
+    },
+    "explosion": {
+      "exeggutor": [
+        "1M"
+      ],
+      "exeggcute": [
+        "1M"
+      ]
+    },
+    "hyperbeam": {
+      "exeggutor": [
+        "1M"
+      ]
+    },
+    "hypnosis": {
+      "exeggutor": [
+        "1L1"
+      ],
+      "exeggcute": [
+        "1L1"
+      ]
+    },
+    "leechseed": {
+      "exeggcute": [
+        "1L28"
+      ]
+    },
+    "megadrain": {
+      "exeggutor": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "exeggutor": [
+        "1M"
+      ],
+      "exeggcute": [
+        "1M"
+      ]
+    },
+    "poisonpowder": {
+      "exeggcute": [
+        "1L37"
+      ]
+    },
+    "psychic": {
+      "exeggutor": [
+        "1M"
+      ],
+      "exeggcute": [
+        "1M"
+      ]
+    },
+    "psywave": {
+      "exeggutor": [
+        "1M"
+      ],
+      "exeggcute": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "exeggutor": [
+        "1M"
+      ],
+      "exeggcute": [
+        "1M"
+      ]
+    },
+    "reflect": {
+      "exeggutor": [
+        "1M"
+      ],
+      "exeggcute": [
+        "1L25",
+        "1M"
+      ]
+    },
+    "rest": {
+      "exeggutor": [
+        "1M"
+      ],
+      "exeggcute": [
+        "1M"
+      ]
+    },
+    "selfdestruct": {
+      "exeggutor": [
+        "1M"
+      ],
+      "exeggcute": [
+        "1M"
+      ]
+    },
+    "sleeppowder": {
+      "exeggcute": [
+        "1L48"
+      ]
+    },
+    "solarbeam": {
+      "exeggutor": [
+        "1M"
+      ],
+      "exeggcute": [
+        "1L42"
+      ]
+    },
+    "stomp": {
+      "exeggutor": [
+        "1L28"
+      ]
+    },
+    "strength": {
+      "exeggutor": [
+        "1M"
+      ]
+    },
+    "stunspore": {
+      "exeggcute": [
+        "1L32"
+      ]
+    },
+    "substitute": {
+      "exeggutor": [
+        "1M"
+      ],
+      "exeggcute": [
+        "1M"
+      ]
+    },
+    "takedown": {
+      "exeggutor": [
+        "1M"
+      ],
+      "exeggcute": [
+        "1M"
+      ]
+    },
+    "teleport": {
+      "exeggutor": [
+        "1M"
+      ],
+      "exeggcute": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "exeggutor": [
+        "1M"
+      ],
+      "exeggcute": [
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "doubleedge",
+    "explosion",
+    "hyperbeam",
+    "hypnosis",
+    "megadrain",
+    "psychic",
+    "reflect",
+    "rest",
+    "selfdestruct",
+    "sleeppowder",
+    "stunspore",
+    "substitute",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.65441,
+    "rawCount": 18725,
+    "weightedCount": 1391.96,
+    "moves": {
+      "psychic": 0.9999,
+      "sleeppowder": 0.8955,
+      "explosion": 0.8516,
+      "stunspore": 0.4771,
+      "rest": 0.2244,
+      "megadrain": 0.2231,
+      "hyperbeam": 0.1874,
+      "doubleedge": 0.1391,
+      "leechseed": 0.0015
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.9803
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0197
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 184,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 92,
+          "atk": 92,
+          "def": 84,
+          "spa": 124,
+          "spd": 124,
+          "spe": 52
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 248,
+          "spa": 252,
+          "spd": 252,
+          "spe": 248
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "tauros": 0.9396,
+      "snorlax": 0.8868,
+      "starmie": 0.689,
+      "chansey": 0.6556,
+      "alakazam": 0.3851,
+      "gengar": 0.3193,
+      "zapdos": 0.2617,
+      "jynx": 0.1952,
+      "rhydon": 0.1499,
+      "cloyster": 0.0904,
+      "jolteon": 0.0845,
+      "slowbro": 0.0678,
+      "lapras": 0.0274,
+      "articuno": 0.0198,
+      "moltres": 0.0184
+    }
+  }
+}

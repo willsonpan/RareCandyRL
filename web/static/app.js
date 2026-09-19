@@ -8,7 +8,8 @@ const S = {
   info: null,
   name: localStorage.getItem("pb.name") || "",
   room: null,                       // {code, token, side, mode, bot}
-  team: loadTeam(),                 // array of 6 (set | null)
+  team: [null, null, null, null, null, null],   // loaded per generation by ensureDex()
+  dexGen: null,
   view: null,                       // last /state payload
   log: [],
   since: 0,
@@ -35,9 +36,26 @@ function loadRules() {
   return null;
 }
 function saveRules() { if (S.rules) localStorage.setItem("pb.rules", JSON.stringify(S.rules)); }
+const BAN_CATS = ["bannedSpecies", "bannedMoves", "bannedItems", "bannedAbilities"];
+/* rules object as sent to the server: preset, values and the custom ban lists */
+function rulesFrom(r) {
+  const out = { preset: r.preset, values: { ...(r.values || {}) } };
+  for (const c of BAN_CATS) out[c] = Array.isArray(r[c]) ? r[c].slice() : [];
+  return out;
+}
+/* Fit saved rules to the current schema: unknown preset -> drop; unknown fields removed, missing ones from the preset. */
+function reconcileRules(r) {
+  if (!r || !S.schema || !S.schema.presets[r.preset]) return null;
+  const known = new Set(S.schema.fields.map((f) => f.key));
+  const values = { ...S.schema.presets[r.preset].values };
+  for (const [k, v] of Object.entries(r.values || {})) if (known.has(k)) values[k] = v;
+  const out = rulesFrom({ ...r, values });
+  localStorage.setItem("pb.rules", JSON.stringify(out));
+  return out;
+}
 /* rules currently governing the room (from the server view) or being edited */
 function currentRules() {
-  if (S.view && S.view.rules) return { preset: S.view.rules.preset, values: S.view.rules.values };
+  if (S.view && S.view.rules) return rulesFrom(S.view.rules);
   return S.rules || { preset: "gen3_ou", values: S.schema ? S.schema.presets.gen3_ou.values : {} };
 }
 function rv(key) { const r = currentRules(); return r.values ? r.values[key] : undefined; }
@@ -49,16 +67,45 @@ const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // ------------------------------------------------------------------ persistence / api
-function loadTeam() {
+/* {gen, chart} of the pool in force: the room's rules if in a room, else the rules being edited */
+function currentPool() {
+  if (S.view && S.view.rules && S.view.rules.gen) return { gen: S.view.rules.gen, chart: S.view.rules.chart || null };
+  const v = (S.rules && S.rules.values) || {};
+  return { gen: Number(String(v.species_pool || "gen3").slice(3)) || 3, chart: v.type_chart || null };
+}
+function currentGen() { return currentPool().gen; }
+const poolKey = (gen, chart) => `${gen}/${chart || "default"}`;
+function loadTeam(gen) {
+  gen = gen || 3;
   try {
-    const t = JSON.parse(localStorage.getItem("pb.team") || "null");
+    const t = JSON.parse(localStorage.getItem(`pb.team.gen${gen}`) || "null");
     if (Array.isArray(t) && t.length === 6) return t;
   } catch (e) { /* ignore */ }
   return [null, null, null, null, null, null];
 }
 function saveTeam() {
-  localStorage.setItem("pb.team", JSON.stringify(S.team));
+  localStorage.setItem(`pb.team.gen${currentGen()}`, JSON.stringify(S.team));
   S.problems = []; S.validMsg = "";     // validation results are stale once the team changes
+}
+const DEXES = {};                        // "gen/chart" -> /api/dex payload
+async function fetchDex(gen, chart) {
+  const key = poolKey(gen, chart);
+  if (!DEXES[key]) DEXES[key] = await api(`/api/dex?gen=${gen}${chart ? `&chart=${encodeURIComponent(chart)}` : ""}`);
+  return DEXES[key];
+}
+async function ensureDex(gen, chart) {
+  gen = gen || 3;
+  const key = poolKey(gen, chart);
+  const d = await fetchDex(gen, chart);
+  if (S.dexKey !== key) {
+    const genChanged = S.dexGen !== gen;
+    S.dex = d;
+    S.dexKey = key;
+    S.dexGen = gen;
+    if (genChanged) S.team = loadTeam(gen);
+    S.problems = []; S.validMsg = "";
+  }
+  return S.dex;
 }
 
 async function api(path, method = "GET", body = null) {
@@ -72,12 +119,12 @@ async function api(path, method = "GET", body = null) {
 }
 
 let toastTimer = null;
-function toast(msg, ok = false) {
+function toast(msg, ok = false, ms = 3500) {
   const el = $("#toast");
   el.textContent = msg;
   el.className = "toast" + (ok ? " ok" : "");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add("hidden"), 3500);
+  toastTimer = setTimeout(() => el.classList.add("hidden"), ms);
 }
 
 // ------------------------------------------------------------------ set helpers
@@ -107,8 +154,8 @@ function commonSet(speciesId) {
   const u = sp.usage;
   const set = emptySet(speciesId);
   const abilities = u.abilities.filter(([a]) => sp.abilities.includes(a) && !S.dex.abilities[a].banned);
-  set.ability = abilities.length ? abilities[0][0] : sp.abilities.find((a) => !S.dex.abilities[a].banned) || sp.abilities[0];
-  set.item = u.items.length ? u.items[0][0] : "leftovers";
+  set.ability = !sp.abilities.length ? "" : abilities.length ? abilities[0][0] : sp.abilities.find((a) => !S.dex.abilities[a].banned) || sp.abilities[0];
+  set.item = !Object.keys(S.dex.items).length ? null : u.items.length ? u.items[0][0] : (S.dex.items.leftovers ? "leftovers" : null);
   set.moves = pickMoves(u.moves, sp.learnset, () => 0);
   if (u.spreads.length) { set.nature = u.spreads[0].nature.toLowerCase(); set.evs = { ...u.spreads[0].evs }; }
   return set;
@@ -118,8 +165,9 @@ function randomSet(speciesId) {
   const u = sp.usage;
   const set = emptySet(speciesId);
   const abilities = u.abilities.filter(([a]) => sp.abilities.includes(a) && !S.dex.abilities[a].banned);
-  set.ability = abilities.length ? abilities[weightedIndex(abilities)][0] : sp.abilities[0];
-  set.item = u.items.length ? u.items[weightedIndex(u.items)][0] : "leftovers";
+  set.ability = !sp.abilities.length ? "" : abilities.length ? abilities[weightedIndex(abilities)][0] : sp.abilities[0];
+  const usableItems = u.items.filter(([i]) => S.dex.items[i]);
+  set.item = !Object.keys(S.dex.items).length ? null : usableItems.length ? usableItems[weightedIndex(usableItems)][0] : (S.dex.items.leftovers ? "leftovers" : null);
   set.moves = pickMoves(u.moves, sp.learnset, weightedIndex);
   if (u.spreads.length) {
     const sp2 = u.spreads[weightedIndex(u.spreads.map((s) => [s, s.share]))];
@@ -156,8 +204,8 @@ function teamForServer() {
 function typeBadge(t) { return `<span class="type t-${t}">${t}</span>`; }
 const NO_ACC_TARGETS = new Set(["self", "allySide", "allyTeam", "all", "foeSide"]);
 /* "Thunderbolt - Electric, Special, 95 Power, 100 Acc, 10% paralyze" */
-function moveLabel(id) {
-  const m = S.dex.moves[id];
+function moveLabel(id, dex) {
+  const m = (dex || S.dex).moves[id];
   const parts = [m.type, m.category];
   if (m.category !== "Status") parts.push(m.basePower ? `${m.basePower} Power` : "variable Power");
   if (m.accuracy === true) { if (!NO_ACC_TARGETS.has(m.target)) parts.push("never misses"); }
@@ -176,6 +224,8 @@ function render() {
   else if (S.screen === "rules") app.innerHTML = renderRules();
   else if (S.screen === "builder") app.innerHTML = renderBuilder();
   else if (S.screen === "battle") app.innerHTML = renderBattle();
+  const brandRules = S.view && S.view.rules ? S.view.rules.summary : (S.rules && S.schema && S.schema.presets[S.rules.preset] ? S.schema.presets[S.rules.preset].label : "");
+  $("#brand").textContent = brandRules ? `${brandRules} Battle` : "Pokemon Battle";
   const rulesSummary = S.view && S.view.rules ? ` &middot; ${esc(S.view.rules.summary)}` : "";
   $("#topbar-info").innerHTML = S.room
     ? `Room <b>${esc(S.room.code)}</b> &middot; ${S.room.mode === "pvp" ? "Multiplayer" : "vs Bot"}${rulesSummary} &middot; you are ${esc(S.name || "Player")}`
@@ -228,16 +278,64 @@ function requirementText(field) {
   }).join("; ");
 }
 
+/* "Modified pool" note: what the type chart removed or retyped relative to the pool's native data */
+function modificationsNote(dex) {
+  const m = dex && dex.modifications;
+  if (!m) return "";
+  const parts = [];
+  const retS = Object.entries(m.retypedSpecies || {}), retM = Object.entries(m.retypedMoves || {});
+  if (m.removedSpecies.length) parts.push(`<b>removed Pokemon:</b> ${esc(m.removedSpecies.join(", "))}`);
+  if (retS.length) parts.push(`<b>retyped Pokemon:</b> ${retS.map(([n, t]) => esc(`${n} (${t.from.join("/")} -> ${t.to.join("/")})`)).join(", ")}`);
+  if (m.removedMoves.length) parts.push(`<b>removed moves:</b> ${esc(m.removedMoves.join(", "))}`);
+  if (retM.length) parts.push(`<b>retyped moves:</b> ${retM.map(([n, t]) => esc(`${n} (${t.from} -> ${t.to})`)).join(", ")}`);
+  if (!parts.length) return "";
+  return `<div class="card sub muted" style="font-size:12px">Modified pool &mdash; the ${dex.typeNames.length}-type chart lacks types the gen ${dex.gen} pool uses: ${parts.join("; ")}.</div>`;
+}
+
+/* Custom tier: pick individual Pokemon / moves / held items / abilities to ban from the selected pool. */
+const BAN_DEFS = [
+  ["bannedSpecies", "Pokemon", "species"], ["bannedMoves", "Moves", "moves"],
+  ["bannedItems", "Held items", "items"], ["bannedAbilities", "Abilities", "abilities"],
+];
+function renderCustomBans(r, ro) {
+  const gen = Number(String(r.values.species_pool || "gen3").slice(3)) || 3, chart = r.values.type_chart || null;
+  const key = poolKey(gen, chart), d = DEXES[key];
+  if (!d) {
+    fetchDex(gen, chart).then(() => { if (S.screen === "rules") render(); }).catch((e) => toast(e.message));
+    return `<div class="rule-row wide"><div class="rule-label"><b>Custom bans</b><div class="muted">Loading the pool&hellip;</div></div></div>`;
+  }
+  const rows = BAN_DEFS.map(([cat, label, coll]) => {
+    const pool = d[coll] || {};
+    const ids = Object.keys(pool);
+    if (!ids.length) return "";
+    const banned = r[cat] || [];
+    const chips = banned.map((id) => `<span class="chip">${esc(pool[id] ? pool[id].name : id)}${ro ? "" : ` <button class="x" data-act="unban" data-cat="${cat}" data-id="${esc(id)}" title="Remove">&times;</button>`}</span>`).join("");
+    const listId = `ban-list-${coll}`;
+    const options = ids.filter((id) => !banned.includes(id)).sort((a, b) => pool[a].name.localeCompare(pool[b].name)).map((id) => `<option value="${esc(pool[id].name)}"></option>`).join("");
+    return `<div class="ban-row"><b>${label}</b>
+      <div class="ban-body"><div class="chips">${chips || '<span class="muted">none banned</span>'}</div>
+      ${ro ? "" : `<input list="${listId}" data-ban="${cat}" data-coll="${coll}" placeholder="Type a name to ban&hellip;" style="width:220px"><datalist id="${listId}">${options}</datalist>`}</div></div>`;
+  }).join("");
+  return `<div class="rule-row wide"><div class="rule-label"><b>Custom bans</b>
+      <div class="muted" style="font-size:12px">Ban individual Pokemon, moves, held items or abilities from the gen ${gen} pool. These apply on top of the generation's standard combination bans; species tiers are ignored in the custom tier.</div></div>
+      <div class="rule-control bans">${rows}</div></div>`;
+}
+
+const RULE_COLUMNS = [
+  ["Core mechanics", "Status conditions", "Weather and hazards", "Format and team building", "Bag items (consumables)"],
+  ["Damage and accuracy", "Move behaviour", "Clauses"],
+];
+
 function renderRules() {
   const sc = S.schema;
   if (!sc) return `<div class="card">Loading rules&hellip;</div>`;
-  if (!S.rules) S.rules = { preset: "gen3_ou", values: { ...sc.presets.gen3_ou.values } };
+  if (!S.rules) S.rules = rulesFrom({ preset: "gen3_ou", values: sc.presets.gen3_ou.values });
   const r = S.rules, ro = S.rulesReadOnly;
   const info = S.rulesInfo || {};
   const presetOpts = Object.entries(sc.presets).map(([k, p]) => `<option value="${k}" ${r.preset === k ? "selected" : ""}>${esc(p.label)}</option>`).join("");
   const note = sc.presets[r.preset] && sc.presets[r.preset].note;
   const derived = new Set(info.derived || []);
-  const groups = sc.groups.map((g) => {
+  const renderGroup = (g) => {
     const fields = sc.fields.filter((f) => f.group === g);
     const rows = fields.map((f) => {
       const v = r.values[f.key];
@@ -247,7 +345,7 @@ function renderRules() {
       let control = "";
       if (f.type === "enum") {
         control = f.options.map((o) => {
-          const unavailable = !f.engine && o.value !== f.default;
+          const unavailable = (!f.engine && o.value !== f.default) || o.available === false;
           const optDis = ro || unavailable || (!met && o.value !== f.default);
           return `<label class="opt ${optDis ? "off" : ""}" title="${esc(o.desc)}">
             <input type="radio" name="rule-${f.key}" value="${esc(String(o.value))}" data-rule="${f.key}" data-vtype="${typeof o.value}" ${String(v) === String(o.value) ? "checked" : ""} ${optDis ? "disabled" : ""}>
@@ -255,26 +353,44 @@ function renderRules() {
         }).join("");
       } else if (f.type === "bool") {
         control = `<label class="opt ${dis ? "off" : ""}"><input type="checkbox" data-rule="${f.key}" data-vtype="boolean" ${v ? "checked" : ""} ${dis ? "disabled" : ""}> ${v ? "On" : "Off"}</label>`;
+      } else if (f.type === "counts") {
+        const counts = v || {};
+        const total = Object.values(counts).reduce((a, n) => a + n, 0);
+        const groups = [...new Set(f.options.map((o) => o.group || ""))];
+        control = `<div class="counts ${dis ? "off" : ""}">${groups.map((g) => `<div class="count-group"><h4>${esc(g || "Items")}</h4>${
+          f.options.filter((o) => (o.group || "") === g).map((o) => `<label class="count">
+            <input type="number" data-rule="${f.key}" data-vtype="count" data-item="${esc(String(o.value))}" value="${counts[o.value] || 0}" min="0" max="${f.max}" ${dis ? "disabled" : ""}>
+            <span><b>${esc(o.label)}</b><small>${esc(o.desc)}</small></span></label>`).join("")}</div>`).join("")}</div>
+          <div class="muted" style="font-size:12px;margin-top:6px">${met ? `${total} item${total === 1 ? "" : "s"} per player (0 = not allowed, at most ${f.max} of each).` : "Turn on consumable items above to choose the bag."}</div>`;
       } else {
         control = `<input type="number" data-rule="${f.key}" data-vtype="number" value="${v}" min="${f.min}" max="${f.max}" ${dis ? "disabled" : ""} style="width:110px">`;
       }
       const req = f.requires && Object.keys(f.requires).length ? `<div class="muted" style="font-size:11px">Requires ${esc(requirementText(f))}${met ? "" : " &mdash; currently unavailable"}</div>` : "";
       const der = isDerived ? `<div class="derived">Set automatically because a prerequisite is off.</div>` : "";
-      return `<div class="rule-row ${met ? "" : "unmet"}"><div class="rule-label"><b>${esc(f.label)}</b><div class="muted" style="font-size:12px">${esc(f.desc)}</div>${req}${der}</div><div class="rule-control">${control}</div></div>`;
+      const wide = f.type === "counts";   // long option lists take the full card width, control below the label
+      return `<div class="rule-row ${met ? "" : "unmet"} ${wide ? "wide" : ""}"><div class="rule-label"><b>${esc(f.label)}</b><div class="muted" style="font-size:12px">${esc(f.desc)}</div>${req}${der}</div><div class="rule-control">${control}</div></div>`;
     }).join("");
-    return `<div class="card"><h3>${esc(g)}</h3>${rows}</div>`;
-  }).join("");
+    const extra = g === "Format and team building" && r.values.tier === "custom" ? renderCustomBans(r, ro) : "";
+    return `<div class="card"><h3>${esc(g)}</h3>${rows}${extra}</div>`;
+  };
+  // two explicit columns, ordered so their heights roughly match (clauses is by far the longest group)
+  const layout = RULE_COLUMNS.map((col) => col.filter((g) => sc.groups.includes(g)));
+  const leftover = sc.groups.filter((g) => !RULE_COLUMNS.flat().includes(g));
+  layout[0].push(...leftover);
+  const groups = layout.map((col) => `<div class="col">${col.map(renderGroup).join("")}</div>`).join("");
+  const chartOpt = (sc.fields.find((f) => f.key === "type_chart") || { options: [] }).options.find((o) => o.value === r.values.type_chart);
+  const chartBadge = chartOpt ? `<span class="badge">${esc(chartOpt.label.split(",")[0])} chart</span>` : "";
   const backLabel = S.rulesReturn === "builder" ? "&larr; Team builder" : "&larr; Lobby";
   const cont = ro ? "" : `<button class="primary" data-act="rules-continue">${S.rulesReturn === "builder" ? "Apply rules" : "Continue to team builder"}</button>`;
   return `
     <div class="col">
       <div class="row" style="justify-content:space-between">
         <h2 style="margin:0">Battle rules${ro ? ' <span class="muted">(read-only, set by the room creator)</span>' : ""}</h2>
-        <div class="row"><button data-act="rules-back">${backLabel}</button><button data-act="rules-reset" ${ro ? "disabled" : ""}>Reset to preset</button><button data-modal="rules">Rule book</button>${cont}</div>
+        <div class="row"><button data-act="rules-back">${backLabel}</button><button data-act="rules-reset" ${ro ? "disabled" : ""}>Reset to preset</button>${cont}</div>
       </div>
       <div class="card sub">
-        <div class="row"><div class="field"><label>Preset</label><select id="rule-preset" ${ro ? "disabled" : ""}>${presetOpts}</select></div>
-          <div>Effective: <b>${esc(info.summary || sc.presets[r.preset].label)}</b>${info.mechanics ? ` <span class="badge">${esc(info.mechanics)} mechanics</span>` : ""}</div></div>
+        <div class="rules-head"><span class="muted">Preset</span><select id="rule-preset" ${ro ? "disabled" : ""}>${presetOpts}</select>
+          <span>Effective: <b>${esc(info.summary || sc.presets[r.preset].label)}</b></span>${info.mechanics ? `<span class="badge">${esc(info.mechanics)} mechanics</span>` : ""}<span class="badge">gen ${esc(String(r.values.species_pool || "").slice(3) || "3")} pool</span>${chartBadge}</div>
         ${note ? `<div class="muted" style="margin-top:6px">${esc(note)}</div>` : ""}
         <div class="muted" style="margin-top:6px">Mutually exclusive choices are single selections; options whose prerequisites are off are greyed out and reset automatically, so no contradictory combination can be submitted.</div>
         ${(info.problems || []).length ? `<div class="problems" style="margin-top:6px">${esc(info.problems.join("\n"))}</div>` : ""}
@@ -286,7 +402,7 @@ function renderRules() {
 async function normalizeRules() {
   const r = await api("/api/rules/validate", "POST", { rules: S.rules });
   if (r.ok) {
-    S.rules = { preset: r.rules.preset, values: r.rules.values };
+    S.rules = rulesFrom(r.rules);
     S.rulesInfo = { summary: r.summary, derived: r.derived, mechanics: r.mechanics, problems: [] };
   } else {
     S.rulesInfo = { ...(S.rulesInfo || {}), problems: r.problems };
@@ -296,14 +412,14 @@ async function normalizeRules() {
 function openRulesPage(returnTo, readOnly = false) {
   S.rulesReturn = returnTo;
   S.rulesReadOnly = readOnly;
-  if (readOnly && S.view && S.view.rules) S.rules = { preset: S.view.rules.preset, values: { ...S.view.rules.values } };
-  if (!S.rules) S.rules = { preset: "gen3_ou", values: { ...S.schema.presets.gen3_ou.values } };
+  if (readOnly && S.view && S.view.rules) S.rules = rulesFrom(S.view.rules);
+  if (!S.rules) S.rules = rulesFrom({ preset: "gen3_ou", values: S.schema.presets.gen3_ou.values });
   S.screen = "rules";
   render();
   normalizeRules().then(render).catch((e) => toast(e.message));
 }
 function applyPreset(preset) {
-  S.rules = { preset, values: { ...S.schema.presets[preset].values } };
+  S.rules = rulesFrom({ preset, values: S.schema.presets[preset].values });
   S.rulesInfo = null;
 }
 
@@ -328,10 +444,13 @@ function renderBuilder() {
   const rules = v && v.rules;
   const rulesBar = rules ? `<div class="card sub row" style="justify-content:space-between">
       <div>Rules: <b>${esc(rules.summary)}</b> <span class="badge">${esc(rules.mechanics)} mechanics</span>
+        <span class="badge">gen ${rules.gen} pool</span><span class="badge">${S.dex.typeNames.length}-type chart</span>
+        ${(() => { const n = BAN_CATS.reduce((a, c) => a + ((rules[c] || []).length), 0); return n ? `<span class="badge" title="${esc(BAN_CATS.flatMap((c) => rules[c] || []).join(", "))}">${n} custom ban${n === 1 ? "" : "s"}</span>` : ""; })()}
+        ${rv("bag_items") ? '<span class="badge">bag items</span>' : ""}
         ${rv("abilities") === false ? '<span class="badge">no abilities</span>' : ""}${rv("held_items") === false ? '<span class="badge">no items</span>' : ""}
         ${rv("stat_formula") === "dv_statexp" ? '<span class="badge">DVs, no natures/EVs</span>' : ""}</div>
       <button data-act="change-rules" ${ready ? "disabled" : ""}>${rules.canEdit ? "Change rules" : "View rules"}</button>
-    </div>` : "";
+    </div>${modificationsNote(S.dex)}` : "";
   return `
     <div class="col">
       <div class="row" style="justify-content:space-between">
@@ -373,7 +492,9 @@ function renderSlot(set, i, locked) {
     const sp = S.dex.species[set.species];
     const st = calcStats(set);
     const total = evTotal(set);
-    const abilityOpts = sp.abilities.map((a) => `<option value="${a}" ${set.ability === a ? "selected" : ""}>${esc(S.dex.abilities[a].name)}${S.dex.abilities[a].banned ? " (banned)" : ""}</option>`).join("");
+    const abilityOpts = sp.abilities.length
+      ? sp.abilities.map((a) => `<option value="${a}" ${set.ability === a ? "selected" : ""}>${esc(S.dex.abilities[a].name)}${S.dex.abilities[a].banned ? " (banned)" : ""}</option>`).join("")
+      : `<option value="">- none in this generation -</option>`;
     const itemOpts = `<option value="">- none -</option>` + Object.entries(S.dex.items).sort((a, b) => a[1].name.localeCompare(b[1].name))
       .map(([id, it]) => `<option value="${id}" ${set.item === id ? "selected" : ""}>${esc(it.name)}</option>`).join("");
     const learn = sp.learnset.slice().sort((a, b) => S.dex.moves[a].name.localeCompare(S.dex.moves[b].name));
@@ -490,7 +611,20 @@ function renderBattle() {
       const legal = legalSwitch.has(p.position);
       return `<button data-act="switch" data-index="${p.position}" ${legal ? "" : "disabled"}>${esc(p.name)} <span class="muted">${p.hp}/${p.maxhp}</span></button>`;
     }).join("") + `</div>`;
-    actions = `<h3>${req.kind === "switch" ? "Choose a replacement" : "Choose an action"}</h3>${moves}${switches}`;
+    let bag = "";
+    if (b.bag && req.kind === "move") {
+      const itemActions = req.actions.filter((a) => a.kind === "item");
+      const rows = b.bag.filter((it) => it.count > 0).map((it) => {
+        const targets = itemActions.filter((a) => a.itemId === it.id);
+        const opts = targets.map((a) => `<option value="${a.index}">${esc(a.target)}</option>`).join("");
+        return `<div class="bag-row" title="${esc(it.desc)}"><b>${esc(it.name)}</b> <span class="muted">x${it.count}</span>
+          <select id="bag-target-${it.id}" ${targets.length ? "" : "disabled"}>${opts || "<option>no valid target</option>"}</select>
+          <button class="small" data-act="use-item" data-item="${it.id}" ${targets.length ? "" : "disabled"}>Use</button></div>`;
+      }).join("");
+      bag = `<h3 style="margin-top:12px">Bag <span class="muted" style="font-weight:400;font-size:12px">using an item is your action for the turn${b.oppBag != null ? ` &middot; opponent has ${b.oppBag} item${b.oppBag === 1 ? "" : "s"} left` : ""}</span></h3>
+        <div class="bag">${rows || '<div class="muted">The bag is empty.</div>'}</div>`;
+    }
+    actions = `<h3>${req.kind === "switch" ? "Choose a replacement" : "Choose an action"}</h3>${moves}${switches}${bag}`;
   }
 
   const weather = b.weather ? `<span class="badge">${esc(b.weather)}${b.weatherTurns != null ? ` (${b.weatherTurns})` : ""}</span>` : "";
@@ -571,6 +705,14 @@ function bind() {
       else if (act === "move") await sendAction({ kind: "move", index: +el.dataset.index });
       else if (act === "switch") await sendAction({ kind: "switch", index: +el.dataset.index });
       else if (act === "recharge") await sendAction({ kind: "recharge", index: 0 });
+      else if (act === "unban") {
+        S.rules[el.dataset.cat] = (S.rules[el.dataset.cat] || []).filter((id) => id !== el.dataset.id);
+        render(); normalizeRules().then(render).catch((e) => toast(e.message));
+      }
+      else if (act === "use-item") {
+        const selEl = $(`#bag-target-${el.dataset.item}`);
+        await sendAction({ kind: "item", itemId: el.dataset.item, index: Number(selEl.value) });
+      }
       else if (act === "new-battle") await newBattle();
     } catch (e) { toast(e.message); }
   };
@@ -580,14 +722,34 @@ function bind() {
     if (el.id === "join-code") { S.joinCode = el.value; return; }
     if (el.id === "io") { S.ioText = el.value; return; }
     if (el.id === "rule-preset") { applyPreset(el.value); render(); normalizeRules().then(render).catch((e) => toast(e.message)); return; }
+    if (el.dataset.ban) {   // custom ban added by name from the datalist
+      const p = currentPool(), d = DEXES[poolKey(p.gen, p.chart)] || S.dex;
+      const coll = d[el.dataset.coll] || {};
+      const name = el.value.trim().toLowerCase();
+      const id = Object.keys(coll).find((k) => coll[k].name.toLowerCase() === name);
+      if (!id) { toast(`No ${el.dataset.coll.replace("species", "Pokemon")} named "${el.value.trim()}" in this pool`); return; }
+      const list = S.rules[el.dataset.ban] || (S.rules[el.dataset.ban] = []);
+      if (!list.includes(id)) list.push(id);
+      normalizeRules().then(render).catch((e) => toast(e.message));
+      return;
+    }
     if (el.dataset.rule) {
       const key = el.dataset.rule, t = el.dataset.vtype;
+      if (t === "count") {   // one entry of a per-item counts field (bag contents)
+        const counts = { ...(S.rules.values[key] || {}) };
+        const n = Math.max(0, Math.min(Number(el.max) || 9, Math.floor(Number(el.value) || 0)));
+        if (n > 0) counts[el.dataset.item] = n; else delete counts[el.dataset.item];
+        S.rules.values[key] = counts;
+        normalizeRules().then(render).catch((e) => toast(e.message));   // no immediate re-render: keep focus in the input
+        return;
+      }
       let val;
       if (t === "boolean") val = el.checked;
       else if (t === "number") val = Number(el.value);
       else val = el.value;
       if (t === "number" && el.type === "radio") val = Number(el.value);   // numeric enum option (Spikes layers)
       S.rules.values[key] = val;
+      if (key === "tier" && val !== "custom") for (const c of BAN_CATS) S.rules[c] = [];   // custom bans only exist in the custom tier
       render();
       normalizeRules().then(render).catch((e) => toast(e.message));       // server normalises dependants
       return;
@@ -625,26 +787,28 @@ function importTeam(text) {
 }
 
 // ------------------------------------------------------------------ flows
-function enterRoom(r, bot) {
+async function enterRoom(r, bot) {
   S.room = { code: r.code, token: r.token, side: r.side, mode: r.mode, bot: bot || null };
   sessionStorage.setItem("pb.room", JSON.stringify(S.room));
   S.view = null; S.log = []; S.since = 0; S.problems = []; lastSig = null;
+  if (r.rules && r.rules.gen) await ensureDex(r.rules.gen, r.rules.chart);
   S.screen = "builder";
   render();
+  await refresh(true);
   startPoll();
 }
 async function createRoom(mode, bot) {
   S.name = ($("#name") && $("#name").value.trim()) || S.name || "Player";
   localStorage.setItem("pb.name", S.name);
   const r = await api("/api/room", "POST", { mode, bot, name: S.name, rules: S.rules });
-  enterRoom(r, bot);
+  await enterRoom(r, bot);
 }
 async function joinRoom(code) {
   if (!code || code.length !== 4) throw new Error("Enter the 4-character room code");
   S.name = ($("#name") && $("#name").value.trim()) || S.name || "Player 2";
   localStorage.setItem("pb.name", S.name);
   const r = await api(`/api/room/${code}/join`, "POST", { name: S.name });
-  enterRoom(r, null);
+  await enterRoom(r, null);
 }
 async function validateTeam(quiet = false) {
   const team = teamForServer();
@@ -679,7 +843,7 @@ async function newBattle() {
 
 function viewSignature(v) {
   const b = v.battle;
-  return JSON.stringify([v.phase, v.players, b && [b.logLength, b.chosen, b.request.kind, b.request.actions.length, b.ended, b.waitingFor, b.turn, b.phase]]);
+  return JSON.stringify([v.phase, v.players, v.rules && v.rules.summary, b && [b.logLength, b.chosen, b.request.kind, b.request.actions.length, b.ended, b.waitingFor, b.turn, b.phase]]);
 }
 let lastSig = null;
 async function refresh(force = false) {
@@ -689,6 +853,7 @@ async function refresh(force = false) {
   S.view = v;
   let changed = force || sig !== lastSig;
   lastSig = sig;
+  if (v.rules && poolKey(v.rules.gen, v.rules.chart) !== S.dexKey) { await ensureDex(v.rules.gen, v.rules.chart); changed = true; }
   if (v.battle) {
     if (v.battle.log && v.battle.log.length) { S.log.push(...v.battle.log); S.since = v.battle.logLength; changed = true; }
     if (S.screen !== "battle") { S.screen = "battle"; changed = true; }
@@ -703,91 +868,272 @@ function startPoll() {
 function stopPoll() { if (S.poll) { clearInterval(S.poll); S.poll = null; } }
 
 // ------------------------------------------------------------------ modal: dictionary & rule book
-const M = { open: null, tab: "pokemon", query: "", selected: null, rulesHtml: null };
-const TABS = [["pokemon", "Pokemon"], ["moves", "Moves"], ["abilities", "Abilities"], ["items", "Items"], ["mechanics", "Mechanics"]];
+const M = {
+  open: null, tab: "pokemon", query: "", selected: null, rulesHtml: null,
+  gen: null, chart: null, dex: null, dexKey: null,
+  f: {},                                   // dictionary filters for the current tab
+  sort: { pokemon: { key: "name", dir: "asc" }, moves: { key: "name", dir: "asc" } },
+  rbTab: "general", rbGen: "all", rbGroup: "",   // rule book state
+};
+const POKEMON_SORTS = [["name", "Name"], ["usage", "Usage in this pool"], ["total", "Base stat total"],
+  ...STATS.map((s) => [s, `Base ${STAT_NAMES[s]}`])];
+const MOVE_SORTS = [["name", "Name"], ["basePower", "Power"], ["accuracy", "Accuracy"], ["pp", "PP"], ["priority", "Priority"]];
+function sortValue(tab, id, x) {
+  if (tab === "pokemon") {
+    const k = M.sort.pokemon.key;
+    if (k === "name") return x.name;
+    if (k === "usage") return x.usage && x.usage.usage != null ? x.usage.usage : -1;
+    if (k === "total") return STATS.reduce((a, s) => a + x.baseStats[s], 0);
+    return x.baseStats[k];
+  }
+  const k = M.sort.moves.key;
+  if (k === "name") return x.name;
+  if (k === "accuracy") return x.accuracy === true ? 101 : x.accuracy;   // "never misses" sorts above 100%
+  if (k === "basePower") return x.category === "Status" ? -1 : x.basePower;
+  return x[k];
+}
+function sortEntries(tab, entries) {
+  const { key, dir } = M.sort[tab];
+  const sign = dir === "asc" ? 1 : -1;
+  return entries.sort(([ia, a], [ib, b]) => {
+    const va = sortValue(tab, ia, a), vb = sortValue(tab, ib, b);
+    const c = typeof va === "string" ? va.localeCompare(vb) : va - vb;
+    return c !== 0 ? sign * c : a.name.localeCompare(b.name);   // ties: alphabetical
+  });
+}
+function sortControls(tab, options) {
+  const { key, dir } = M.sort[tab];
+  return `<label class="filt">Sort by <select data-sort="${tab}">${options.map(([v, l]) => `<option value="${v}" ${key === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+    <button class="small" data-mact="sort-dir" data-tab="${tab}" title="Toggle ascending / descending">${dir === "asc" ? "&uarr; ascending" : "&darr; descending"}</button>`;
+}
+function sortedLabel(tab, x) {   // value shown next to a Pokemon's name when sorting by a number
+  const k = M.sort[tab].key;
+  if (k === "name") return "";
+  const v = sortValue(tab, null, x);
+  if (k === "usage") return v >= 0 ? `${(v * 100).toFixed(1)}%` : "-";
+  return String(v);
+}
+const TABS = [["pokemon", "Pokemon"], ["moves", "Moves"], ["abilities", "Abilities"], ["items", "Held items"], ["bag", "Bag items"], ["mechanics", "Mechanics"]];
+const RB_TABS = [["general", "How a battle works"], ["bygen", "Rules by generation"], ["team", "Team rules and bans"]];
+const GEN_NAMES = { 1: "Gen 1 (RBY)", 2: "Gen 2 (GSC)", 3: "Gen 3 (RSE)" };
 
 function openModal(kind) { M.open = kind; renderModal(); }
 function closeModal() { M.open = null; renderModal(); }
 function matches(q, ...fields) { q = q.trim().toLowerCase(); return !q || fields.some((f) => String(f || "").toLowerCase().includes(q)); }
+const genBadge = (g) => g ? `<span class="badge gen">Gen ${g}</span>` : "";
+const gensBadges = (gs) => (gs || []).map(genBadge).join("");
+function sel(key, label, options, value, anyLabel = "any") {
+  return `<label class="filt">${esc(label)} <select data-filter="${key}"><option value="">${esc(anyLabel)}</option>${
+    options.map((o) => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(String(v))}" ${String(value || "") === String(v) ? "selected" : ""}>${esc(l)}</option>`; }).join("")}</select></label>`;
+}
 
 function renderModal() {
   const el = $("#modal");
   if (!M.open) { el.classList.add("hidden"); el.innerHTML = ""; return; }
   el.classList.remove("hidden");
-  if (M.open === "rules") {
-    el.innerHTML = `<div class="modal"><div class="modal-head"><h2>Rule book</h2><button data-mact="close">Close</button></div>
-      <div class="modal-body">${M.rulesHtml || '<div class="muted">Loading&hellip;</div>'}</div></div>`;
-    if (!M.rulesHtml) fetch("/static/rules.html").then((r) => r.text()).then((t) => { M.rulesHtml = t; if (M.open === "rules") renderModal(); });
-    return;
+  if (M.open === "rules") { renderRulebook(el); return; }
+  if (!M.gen) { const p = currentPool(); M.gen = p.gen; M.chart = p.chart || (p.gen === 1 ? "gen1" : "gen2_5"); }
+  const wantKey = poolKey(M.gen, M.chart);
+  if (!M.dex || M.dexKey !== wantKey) {
+    M.dex = DEXES[wantKey] || null; M.dexKey = wantKey;
+    if (!M.dex) fetchDex(M.gen, M.chart).then(() => { if (M.open === "dict") renderModal(); }).catch((e) => toast(e.message));
   }
+  const chartOpts = ((S.schema.fields.find((f) => f.key === "type_chart") || { options: [] }).options).filter((o) => o.available !== false);
   el.innerHTML = `<div class="modal">
     <div class="modal-head"><h2>Dictionary</h2>
+      <select id="dict-gen" title="Which generation's pool to browse">${[1, 2, 3].map((g) => `<option value="${g}" ${M.gen === g ? "selected" : ""}>Gen ${g} pool</option>`).join("")}</select>
+      <select id="dict-chart" title="Type chart">${chartOpts.map((o) => `<option value="${o.value}" ${M.chart === o.value ? "selected" : ""}>${esc(o.label.split(",")[0])} chart</option>`).join("")}</select>
       <div class="tabs">${TABS.map(([id, l]) => `<button class="small ${M.tab === id ? "on" : ""}" data-mact="tab" data-tab="${id}">${l}</button>`).join("")}</div>
-      <input id="dict-search" placeholder="Search&hellip;" value="${esc(M.query)}" style="width:200px">
+      <input id="dict-search" placeholder="Search&hellip;" value="${esc(M.query)}" style="width:180px">
       <button data-mact="close">Close</button></div>
-    <div class="modal-body" id="dict-body">${renderDictBody()}</div></div>`;
+    <div class="modal-body" id="dict-body">${M.dex ? renderDictBody() : '<div class="muted">Loading&hellip;</div>'}</div></div>`;
   const inp = $("#dict-search");
   inp.oninput = () => { M.query = inp.value; $("#dict-body").innerHTML = renderDictBody(); };
+  $("#dict-gen").onchange = (ev) => { M.gen = Number(ev.target.value); M.selected = null; renderModal(); };
+  $("#dict-chart").onchange = (ev) => { M.chart = ev.target.value; M.selected = null; renderModal(); };
+}
+
+/* filter bar for the current dictionary tab */
+function dictFilters(d) {
+  const f = M.f, gens = [1, 2, 3].filter((g) => g <= d.gen).map((g) => [g, `Gen ${g}`]);
+  const genSel = gens.length > 1 ? sel("gen", "Introduced in", gens, f.gen) : "";
+  let bar = "";
+  if (M.tab === "pokemon") {
+    const tiers = [...new Set(Object.values(d.species).map((s) => s.tier).filter(Boolean))].sort();
+    bar = sel("type", "Type", d.typeNames, f.type) + genSel + sel("tier", "Tier", tiers, f.tier) + sortControls("pokemon", POKEMON_SORTS);
+  } else if (M.tab === "moves") {
+    bar = sel("type", "Type", d.typeNames, f.type) + sel("cat", "Category", ["Physical", "Special", "Status"], f.cat) + genSel + sortControls("moves", MOVE_SORTS);
+  } else if (M.tab === "abilities") {
+    bar = sel("cat", "Effect", d.abilityCategories || [], f.cat);
+  } else if (M.tab === "items") {
+    bar = sel("cat", "Effect", d.itemCategories || [], f.cat) + genSel;
+  } else if (M.tab === "bag") {
+    bar = sel("cat", "Effect", d.bagKinds || [], f.cat);
+  } else {
+    const groups = [...new Set((d.mechanics || []).map((m) => m.group))];
+    bar = sel("group", "Rule type", groups, f.group) + sel("gen", "Applies in", [[1, "Gen 1"], [2, "Gen 2"], [3, "Gen 3"]], f.gen);
+  }
+  const active = Object.values(f).some(Boolean);
+  return `<div class="filters">${bar}${active ? '<button class="small" data-mact="clear-filters">Clear filters</button>' : ""}</div>`;
 }
 
 function renderDictBody() {
-  const d = S.dex, q = M.query;
+  const d = M.dex || S.dex, q = M.query;
+  if (!d) return "";
+  const head = dictFilters(d) + ((M.tab === "pokemon" || M.tab === "moves") ? modificationsNote(d) : "");
+  return head + renderDictTab(d, q);
+}
+
+function renderDictTab(d, q) {
+  const f = M.f;
   if (M.tab === "pokemon") {
-    const list = Object.entries(d.species).filter(([id, sp]) => matches(q, sp.name, sp.types.join(" "), sp.abilities.map((a) => d.abilities[a].name).join(" ")))
-      .sort((a, b) => a[1].name.localeCompare(b[1].name));
+    const list = sortEntries("pokemon", Object.entries(d.species)
+      .filter(([id, sp]) => matches(q, sp.name, sp.types.join(" "), sp.abilities.map((a) => d.abilities[a].name).join(" ")))
+      .filter(([id, sp]) => (!f.type || sp.types.includes(f.type)) && (!f.gen || String(sp.gen) === f.gen) && (!f.tier || sp.tier === f.tier)));
     if (!list.length) return `<div class="muted">No Pokemon match.</div>`;
     const selId = list.some(([id]) => id === M.selected) ? M.selected : list[0][0];
     const sp = d.species[selId];
     const u = sp.usage;
     const detail = `
       <div class="dict-detail">
-        <h2>${esc(sp.name)} ${sp.types.map(typeBadge).join(" ")} <span class="badge">${esc(sp.tier || "")}</span>${u.usage != null ? `<span class="badge">${(u.usage * 100).toFixed(1)}% usage</span>` : ""}</h2>
+        <h2>${esc(sp.name)} ${sp.types.map(typeBadge).join(" ")} ${genBadge(sp.gen)}<span class="badge">${esc(sp.tier || "")}</span>${u.usage != null ? `<span class="badge">${(u.usage * 100).toFixed(1)}% usage</span>` : ""}</h2>
         <div class="stats" style="margin:8px 0 12px">${STATS.map((s) => `<div>${STAT_NAMES[s]}<b>${sp.baseStats[s]}</b></div>`).join("")}</div>
         <h3>Abilities</h3>
-        ${sp.abilities.map((a) => `<div class="term"><b>${esc(d.abilities[a].name)}${d.abilities[a].banned ? " (banned in OU)" : ""}</b> <span class="muted">${esc(d.abilities[a].desc || d.abilities[a].shortDesc)}</span></div>`).join("")}
-        <h3 style="margin-top:12px">Common sets (Smogon usage)</h3>
+        ${sp.abilities.length ? sp.abilities.map((a) => `<div class="term"><b>${esc(d.abilities[a].name)}${d.abilities[a].banned ? " (banned in OU)" : ""}</b> <span class="muted">${esc(d.abilities[a].desc || d.abilities[a].shortDesc)}</span></div>`).join("") : '<div class="muted">No abilities in this generation.</div>'}
+        <h3 style="margin-top:12px">Common sets (Smogon gen ${d.gen} OU usage)</h3>
         <div class="kv">
           <b>Moves</b><div>${u.moves.slice(0, 10).map(([m, w]) => `${esc(d.moves[m] ? d.moves[m].name : m)} <span class="muted">${Math.round(w * 100)}%</span>`).join(", ") || "-"}</div>
           <b>Items</b><div>${u.items.map(([i, w]) => `${esc(d.items[i] ? d.items[i].name : i)} <span class="muted">${Math.round(w * 100)}%</span>`).join(", ") || "-"}</div>
           <b>Spreads</b><div>${u.spreads.map((s) => `${s.nature} ${STATS.map((k) => s.evs[k]).join("/")} <span class="muted">${Math.round(s.share * 100)}%</span>`).join("<br>") || "-"}</div>
         </div>
         <h3 style="margin-top:12px">Legal moves in the pool (${sp.learnset.length})</h3>
-        <div class="row" style="gap:4px">${sp.learnset.slice().sort((a, b) => d.moves[a].name.localeCompare(d.moves[b].name)).map((m) => `<span class="badge" title="${esc(moveLabel(m))}">${esc(d.moves[m].name)}</span>`).join("")}</div>
+        <div class="row" style="gap:4px">${sp.learnset.slice().sort((a, b) => d.moves[a].name.localeCompare(d.moves[b].name)).map((m) => `<span class="badge" title="${esc(moveLabel(m, d))}">${esc(d.moves[m].name)}</span>`).join("")}</div>
       </div>`;
     return `<div class="dict-layout">
-      <div class="dict-list">${list.map(([id, s]) => `<button class="${id === selId ? "on" : ""}" data-mact="select" data-id="${id}">${esc(s.name)} <span class="muted">${s.types.join("/")}</span></button>`).join("")}</div>
+      <div class="dict-list">${list.map(([id, s]) => { const sv = sortedLabel("pokemon", s); return `<button class="${id === selId ? "on" : ""}" data-mact="select" data-id="${id}"><span class="nm">${esc(s.name)} <span class="muted">${s.types.join("/")}</span></span>${genBadge(s.gen)}<span class="sortval">${esc(sv)}</span></button>`; }).join("")}</div>
       ${detail}</div>`;
   }
   if (M.tab === "moves") {
-    const rows = Object.entries(d.moves).filter(([id, m]) => matches(q, m.name, m.type, m.category, m.summary, m.desc))
-      .sort((a, b) => a[1].name.localeCompare(b[1].name));
-    return `<table class="dict"><thead><tr><th>Move</th><th>Type</th><th>Category</th><th>Power</th><th>Acc</th><th>PP</th><th>Priority</th><th>Effect</th></tr></thead><tbody>
-      ${rows.map(([id, m]) => `<tr><td><b>${esc(m.name)}</b><div class="muted" style="font-size:12px">${esc(m.desc)}</div></td><td>${typeBadge(m.type)}</td><td>${m.category}</td><td>${m.category === "Status" ? "-" : m.basePower || "-"}</td><td>${m.accuracy === true ? "never misses" : m.accuracy + "%"}</td><td>${m.pp}</td><td>${m.priority > 0 ? "+" + m.priority : m.priority || 0}</td><td>${esc(m.summary)}</td></tr>`).join("")}
+    const rows = sortEntries("moves", Object.entries(d.moves).filter(([id, m]) => matches(q, m.name, m.type, m.category, m.summary, m.desc))
+      .filter(([id, m]) => (!f.type || m.type === f.type) && (!f.cat || m.category === f.cat) && (!f.gen || String(m.gen) === f.gen)));
+    return `<table class="dict"><thead><tr><th>Move</th><th>Gen</th><th>Type</th><th>Category</th><th>Power</th><th>Acc</th><th>PP</th><th>Priority</th><th>Effect</th></tr></thead><tbody>
+      ${rows.map(([id, m]) => `<tr><td><b>${esc(m.name)}</b><div class="muted" style="font-size:12px">${esc(m.desc)}</div></td><td>${genBadge(m.gen)}</td><td>${typeBadge(m.type)}</td><td>${m.category}</td><td>${m.category === "Status" ? "-" : m.basePower || "-"}</td><td>${m.accuracy === true ? "never misses" : m.accuracy + "%"}</td><td>${m.pp}</td><td>${m.priority > 0 ? "+" + m.priority : m.priority || 0}</td><td>${esc(m.summary)}</td></tr>`).join("")}
       </tbody></table>${rows.length ? "" : '<div class="muted">No moves match.</div>'}`;
   }
   if (M.tab === "abilities") {
+    if (!Object.keys(d.abilities).length) return `<div class="muted">Abilities do not exist in generation ${d.gen}. Switch the pool to Gen 3 to browse them.</div>`;
     const rows = Object.entries(d.abilities).filter(([id, a]) => matches(q, a.name, a.desc, (a.species || []).join(" ")))
+      .filter(([id, a]) => !f.cat || (a.categories || []).includes(f.cat))
       .sort((a, b) => a[1].name.localeCompare(b[1].name));
-    return `<table class="dict"><thead><tr><th>Ability</th><th>Effect</th><th>Pokemon</th></tr></thead><tbody>
-      ${rows.map(([id, a]) => `<tr><td><b>${esc(a.name)}</b>${a.banned ? '<div class="muted" style="font-size:12px">banned in OU</div>' : ""}</td><td>${esc(a.desc || a.shortDesc)}</td><td class="muted">${esc((a.species || []).join(", "))}</td></tr>`).join("")}
-      </tbody></table>`;
+    return `<table class="dict"><thead><tr><th>Ability</th><th>Gen</th><th>Effect type</th><th>Effect</th><th>Pokemon</th></tr></thead><tbody>
+      ${rows.map(([id, a]) => `<tr><td><b>${esc(a.name)}</b>${a.banned ? '<div class="muted" style="font-size:12px">banned in OU</div>' : ""}</td><td>${genBadge(a.gen)}</td><td class="muted">${esc((a.categories || []).join(", "))}</td><td>${esc(a.desc || a.shortDesc)}</td><td class="muted">${esc((a.species || []).join(", "))}</td></tr>`).join("")}
+      </tbody></table>${rows.length ? "" : '<div class="muted">No abilities match.</div>'}`;
   }
   if (M.tab === "items") {
-    const rows = Object.entries(d.items).filter(([id, it]) => matches(q, it.name, it.desc)).sort((a, b) => a[1].name.localeCompare(b[1].name));
-    return `<table class="dict"><thead><tr><th>Item</th><th>Effect</th></tr></thead><tbody>
-      ${rows.map(([id, it]) => `<tr><td><b>${esc(it.name)}</b></td><td>${esc(it.desc || it.shortDesc)}</td></tr>`).join("")}
-      </tbody></table>`;
+    if (!Object.keys(d.items).length) return `<div class="muted">Held items do not exist in generation ${d.gen}.</div>`;
+    const rows = Object.entries(d.items).filter(([id, it]) => matches(q, it.name, it.desc))
+      .filter(([id, it]) => (!f.cat || (it.categories || []).includes(f.cat)) && (!f.gen || String(it.gen) === f.gen))
+      .sort((a, b) => a[1].name.localeCompare(b[1].name));
+    return `<table class="dict"><thead><tr><th>Item</th><th>Gen</th><th>Effect type</th><th>Effect</th></tr></thead><tbody>
+      ${rows.map(([id, it]) => `<tr><td><b>${esc(it.name)}</b></td><td>${genBadge(it.gen)}</td><td class="muted">${esc((it.categories || []).join(", "))}</td><td>${esc(it.desc || it.shortDesc)}</td></tr>`).join("")}
+      </tbody></table>${rows.length ? "" : '<div class="muted">No items match.</div>'}`;
   }
-  // mechanics glossary
-  const groups = new Map();
+  if (M.tab === "bag") {
+    const rows = (d.bagItems || []).filter((it) => matches(q, it.name, it.desc, it.kind)).filter((it) => !f.cat || it.kind === f.cat);
+    const rv_ = rv("bag_items");
+    return `<div class="muted" style="margin-bottom:8px">Consumables a trainer may use as their action for the turn. Available only when the <b>Consumable items in battle</b> rule is on
+      (currently ${rv_ ? "on" : "off"} in your rules); each item's limit per player is set on the rules page. All of them exist from gen 1, so every pool can use them.</div>
+      <table class="dict"><thead><tr><th>Item</th><th>Gen</th><th>Effect type</th><th>Effect</th></tr></thead><tbody>
+      ${rows.map((it) => `<tr><td><b>${esc(it.name)}</b></td><td>${genBadge(it.gen)}</td><td class="muted">${esc(it.kind)}</td><td>${esc(it.desc)}</td></tr>`).join("")}
+      </tbody></table>${rows.length ? "" : '<div class="muted">No items match.</div>'}`;
+  }
+  // mechanics glossary, grouped by rule type, each term labelled with the generations it applies to
   if (!d.mechanics) return `<div class="problems">The server is running an older version. Restart it with <code>python -m web.server</code> and reload.</div>`;
+  const groups = new Map();
   for (const m of d.mechanics) {
     if (!matches(q, m.group, m.term, m.text)) continue;
+    if (f.group && m.group !== f.group) continue;
+    if (f.gen && !(m.gens || []).includes(Number(f.gen))) continue;
     if (!groups.has(m.group)) groups.set(m.group, []);
     groups.get(m.group).push(m);
   }
   if (!groups.size) return `<div class="muted">Nothing matches.</div>`;
-  return `<div class="glossary">${[...groups].map(([g, terms]) => `<h3>${esc(g)}</h3>${terms.map((t) => `<div class="term"><b>${esc(t.term)}</b><span>${esc(t.text)}</span></div>`).join("")}`).join("")}</div>`;
+  return `<div class="glossary">${[...groups].map(([g, terms]) => `<h3>${esc(g)}</h3>${terms.map((t) => `<div class="term"><b>${esc(t.term)}<div class="gens">${gensBadges(t.gens)}</div></b><span>${esc(t.text)}</span></div>`).join("")}`).join("")}</div>`;
+}
+
+// ---- rule book
+function renderRulebook(el) {
+  const gens = [["all", "All generations"], [1, "Gen 1"], [2, "Gen 2"], [3, "Gen 3"]];
+  const groups = S.schema ? S.schema.groups : [];
+  el.innerHTML = `<div class="modal">
+    <div class="modal-head"><h2>Rule book</h2>
+      <div class="tabs">${RB_TABS.map(([id, l]) => `<button class="small ${M.rbTab === id ? "on" : ""}" data-mact="rbtab" data-tab="${id}">${l}</button>`).join("")}</div>
+      ${M.rbTab !== "general" ? `<select id="rb-gen">${gens.map(([v, l]) => `<option value="${v}" ${String(M.rbGen) === String(v) ? "selected" : ""}>${l}</option>`).join("")}</select>` : ""}
+      ${M.rbTab === "bygen" ? `<select id="rb-group"><option value="">All rule types</option>${groups.map((g) => `<option value="${esc(g)}" ${M.rbGroup === g ? "selected" : ""}>${esc(g)}</option>`).join("")}</select>` : ""}
+      <button data-mact="close">Close</button></div>
+    <div class="modal-body" id="rb-body">${renderRulebookBody()}</div></div>`;
+  const g = $("#rb-gen"); if (g) g.onchange = (ev) => { M.rbGen = ev.target.value === "all" ? "all" : Number(ev.target.value); $("#rb-body").innerHTML = renderRulebookBody(); };
+  const gr = $("#rb-group"); if (gr) gr.onchange = (ev) => { M.rbGroup = ev.target.value; $("#rb-body").innerHTML = renderRulebookBody(); };
+}
+
+function optionLabel(field, value) {
+  if (field.type === "bool") return value ? "On" : "Off";
+  if (field.type === "int") return String(value);
+  if (field.type === "counts") {
+    const entries = Object.entries(value || {}).filter(([, n]) => n > 0);
+    return entries.length ? entries.map(([k, n]) => `${(field.options.find((o) => o.value === k) || { label: k }).label} x${n}`).join(", ") : "none";
+  }
+  const o = field.options.find((x) => String(x.value) === String(value));
+  return o ? o.label : String(value);
+}
+
+function renderRulebookBody() {
+  const sc = S.schema;
+  if (M.rbTab === "general") {
+    if (!M.rulesHtml) fetch("/static/rules.html").then((r) => r.text()).then((t) => { M.rulesHtml = t; if (M.open === "rules" && M.rbTab === "general") $("#rb-body").innerHTML = renderRulebookBody(); });
+    return M.rulesHtml || '<div class="muted">Loading&hellip;</div>';
+  }
+  if (!sc) return '<div class="muted">Loading&hellip;</div>';
+  const presets = { 1: sc.presets.gen1_ou.values, 2: sc.presets.gen2_ou.values, 3: sc.presets.gen3_ou.values };
+  const showGens = M.rbGen === "all" ? [1, 2, 3] : [Number(M.rbGen)];
+  if (M.rbTab === "bygen") {
+    const groups = sc.groups.filter((g) => !M.rbGroup || g === M.rbGroup);
+    const intro = `<p class="muted">What each generation's standard (OU) preset uses for every selectable rule. Cells highlighted in the "All generations" view differ between generations.
+      On the rules page any of these can be combined freely; options greyed out there depend on another rule or on data not built yet.</p>`;
+    const tables = groups.map((g) => {
+      const fields = sc.fields.filter((f) => f.group === g);
+      return `<h3>${esc(g)}</h3><table class="dict rb"><thead><tr><th style="width:34%">Rule</th>${showGens.map((x) => `<th>${GEN_NAMES[x]}</th>`).join("")}</tr></thead><tbody>
+        ${fields.map((f) => {
+          const vals = [1, 2, 3].map((x) => optionLabel(f, presets[x][f.key]));
+          const differs = new Set(vals).size > 1;
+          return `<tr><td><b>${esc(f.label)}</b><div class="muted" style="font-size:12px">${esc(f.desc)}</div></td>${showGens.map((x) => `<td class="${differs && showGens.length > 1 ? "diff" : ""}">${esc(vals[x - 1])}</td>`).join("")}</tr>`;
+        }).join("")}</tbody></table>`;
+    }).join("");
+    return intro + tables;
+  }
+  // team rules and bans per generation
+  const clauseFields = sc.fields.filter((f) => f.group === "Clauses");
+  const fmtFields = sc.fields.filter((f) => f.group === "Format and team building");
+  const cards = showGens.map((x) => {
+    const p = presets[x], bl = sc.banlists[`gen${x}`] || {};
+    const on = clauseFields.filter((f) => p[f.key] === true).map((f) => `<li><b>${esc(f.label)}</b> <span class="muted">${esc(f.desc)}</span></li>`).join("");
+    const off = clauseFields.filter((f) => p[f.key] !== true).map((f) => esc(f.label)).join(", ");
+    const bans = [];
+    if ((sc.tierBans[p.tier] || []).length) bans.push(`species in the ${sc.tierBans[p.tier].join(" / ")} tier`);
+    if (bl.abilities && bl.abilities.length) bans.push(`abilities: ${bl.abilities.join(", ")}`);
+    if (bl.items && bl.items.length) bans.push(`items: ${bl.items.join(", ")}`);
+    if (bl.moves && bl.moves.length) bans.push(`moves: ${bl.moves.join(", ")}`);
+    if (bl.combos && bl.combos.length) bans.push(`combinations on one Pokemon: ${bl.combos.map((c) => c.join(" + ")).join("; ")}`);
+    return `<div class="card sub"><h3 style="margin-top:0">${GEN_NAMES[x]} &mdash; ${esc(sc.presets[`gen${x}_ou`].label)}</h3>
+      <div class="kv">
+        <b>Format</b><div>${fmtFields.map((f) => `${esc(f.label)}: ${esc(optionLabel(f, p[f.key]))}`).join(" &middot; ")}</div>
+        <b>Pool</b><div>${esc(optionLabel(sc.fields.find((f) => f.key === "species_pool"), p.species_pool))}; ${esc(optionLabel(sc.fields.find((f) => f.key === "type_chart"), p.type_chart))}; level ${p.level}</div>
+        <b>Banned</b><div>${bans.length ? esc(bans.join(". ")) : "nothing beyond the tier"}</div>
+        <b>Clauses on</b><div><ul style="margin:0;padding-left:18px">${on}</ul></div>
+        <b>Clauses off</b><div class="muted">${off || "-"}</div>
+      </div></div>`;
+  }).join("");
+  return `<p class="muted">Team legality under each generation's standard preset (Smogon OU). Tiers: Ubers allows everything; OU bans Ubers; UU also bans OU and UUBL; NU also bans UU, RU and NUBL. Custom rule sets take the pool's generation's banlist.</p><div class="col">${cards}</div>`;
 }
 
 function bindModal() {
@@ -798,26 +1144,70 @@ function bindModal() {
     if (!b) return;
     const act = b.dataset.mact;
     if (act === "close") closeModal();
-    else if (act === "tab") { M.tab = b.dataset.tab; M.selected = null; renderModal(); }
+    else if (act === "open-dict") openModal("dict");
+    else if (act === "tab") { M.tab = b.dataset.tab; M.selected = null; M.f = {}; renderModal(); }
+    else if (act === "rbtab") { M.rbTab = b.dataset.tab; renderModal(); }
     else if (act === "select") { M.selected = b.dataset.id; $("#dict-body").innerHTML = renderDictBody(); }
+    else if (act === "clear-filters") { M.f = {}; $("#dict-body").innerHTML = renderDictBody(); }
+    else if (act === "sort-dir") { const s = M.sort[b.dataset.tab]; s.dir = s.dir === "asc" ? "desc" : "asc"; $("#dict-body").innerHTML = renderDictBody(); }
+  };
+  el.onchange = (ev) => {
+    const so = ev.target.closest("[data-sort]");
+    if (so) {   // numbers default to descending (strongest first), names to ascending; the arrow button flips it
+      M.sort[so.dataset.sort] = { key: so.value, dir: so.value === "name" ? "asc" : "desc" };
+      $("#dict-body").innerHTML = renderDictBody(); return;
+    }
+    const s = ev.target.closest("[data-filter]");
+    if (!s) return;
+    M.f[s.dataset.filter] = s.value;
+    M.selected = null;
+    $("#dict-body").innerHTML = renderDictBody();
   };
   document.querySelectorAll("[data-modal]").forEach((b) => { b.onclick = () => openModal(b.dataset.modal); });
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && M.open) closeModal(); });
 }
+
 
 // ------------------------------------------------------------------ init
 (async function init() {
   render();
   bindModal();
   try {
-    [S.dex, S.info, S.schema] = await Promise.all([api("/api/dex"), api("/api/info").catch(() => null), api("/api/rules/schema")]);
-    if (S.rules && !S.schema.presets[S.rules.preset]) S.rules = null;   // stale saved rules
+    [S.info, S.schema] = await Promise.all([api("/api/info").catch(() => null), api("/api/rules/schema")]);
+    S.rules = reconcileRules(S.rules);   // saved rules may predate schema changes
+    { const p = currentPool(); await ensureDex(p.gen, p.chart); }
   } catch (e) { $("#app").innerHTML = `<div class="card problems">Failed to load data: ${esc(e.message)}</div>`; return; }
-  if (!S.dex.mechanics) toast("The server is running an older version - restart 'python -m web.server' and reload.");
+  if (!S.dex.abilityCategories || !S.schema.fields.some((f) => f.key === "type_chart")) {
+    toast("The server is running an older version than this page - restart 'python -m web.server' and hard-reload (Ctrl+F5).", false, 12000);
+  }
   // resume a room from this tab if the page was reloaded
   try {
     const saved = JSON.parse(sessionStorage.getItem("pb.room") || "null");
     if (saved) { S.room = saved; S.screen = "builder"; await refresh(true); startPoll(); }
   } catch (e) { S.room = null; sessionStorage.removeItem("pb.room"); S.screen = "lobby"; }
+  // quick links: ?screen=rules[&preset=gen1_ou] opens the rule selector; ?screen=builder&preset=gen1_ou starts a bot room
+  const qs = new URLSearchParams(location.search), want = qs.get("screen"), preset = qs.get("preset");
+  if (want && !S.room) {
+    if (preset && S.schema.presets[preset]) applyPreset(preset);
+    for (const kv of (qs.get("set") || "").split(";").filter(Boolean)) {   // &set=type_chart:gen1;level:50;bag_contents:{"potion":2}
+      const i = kv.indexOf(":"), k = kv.slice(0, i), val = kv.slice(i + 1);
+      const f = S.schema.fields.find((x) => x.key === k);
+      if (!f || !S.rules) continue;
+      try { S.rules.values[k] = f.type === "bool" ? val === "true" : f.type === "int" ? Number(val) : f.type === "counts" ? JSON.parse(val) : val; } catch (e) { /* ignore bad value */ }
+    }
+    if (want === "rules") { S.pendingMode = "bot"; S.rulesReturn = "lobby"; S.rulesReadOnly = false; S.screen = "rules"; }
+    if (qs.get("modal")) {            // &modal=dict&tab=mechanics / &modal=rules&rbtab=bygen
+      M.tab = qs.get("tab") || M.tab; M.rbTab = qs.get("rbtab") || M.rbTab;
+      setTimeout(() => openModal(qs.get("modal")), 0);
+    }
+    else if (want === "builder") {
+      try {
+        await createRoom("bot", "random");
+        if (qs.get("random")) { const r = await api("/api/random_team", "POST", { rules: currentRules() }); S.team = r.team.map((s) => ({ ...s })); while (S.team.length < 6) S.team.push(null); saveTeam(); render(); }
+        if (qs.get("ready")) await submitTeam();   // &ready=1: straight into the battle
+        return;
+      } catch (e) { console.error(e); toast(e.message); }
+    }
+  }
   render();
 })();

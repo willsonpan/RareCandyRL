@@ -1,0 +1,45 @@
+{
+  "id": "dynamicpunch",
+  "name": "Dynamic Punch",
+  "num": 223,
+  "gen": 2,
+  "type": "Fighting",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Fighting"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 100,
+  "accuracy": 50,
+  "pp": 5,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1,
+    "punch": 1
+  },
+  "secondary": {
+    "chance": 100,
+    "volatileStatus": "confusion"
+  },
+  "handlers": [],
+  "desc": "Has a 100% chance to confuse the target.",
+  "shortDesc": "100% chance to confuse the target.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00956,
+    "speciesUsing": [
+      "alakazam",
+      "ampharos",
+      "dragonite",
+      "gengar",
+      "raichu",
+      "tyranitar"
+    ]
+  }
+}

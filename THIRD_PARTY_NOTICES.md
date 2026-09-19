@@ -67,9 +67,9 @@ SOFTWARE.
 
 ## Smogon usage statistics
 
-Usage, moveset, item, ability, spread and teammate statistics (`usageGen3OU` fields and
+Usage, moveset, item, ability, spread and teammate statistics (`usage` fields and
 `data/pools.json`) are aggregated from Smogon's monthly usage statistics for the
-`gen3ou` ladder (https://www.smogon.com/stats/2026-08/), compiled by Smogon from Pokémon
+`gen1ou`, `gen2ou` and `gen3ou` ladders (https://www.smogon.com/stats/2026-08/), compiled by Smogon from Pokémon
 Showdown battles. Smogon publishes these statistics openly without a formal license; the
 compiling scripts (https://github.com/smogon/usage-stats) are MIT-licensed. They are used
 here for non-commercial research with attribution. Smogon's written analyses and sample sets

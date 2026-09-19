@@ -1,0 +1,26 @@
+{
+  "id": "shellarmor",
+  "name": "Shell Armor",
+  "num": 75,
+  "rating": 1,
+  "flags": {
+    "breakable": 1
+  },
+  "onCriticalHit": false,
+  "handlers": [],
+  "shortDesc": "This Pokemon cannot be struck by a critical hit.",
+  "bannedInOU": false,
+  "inPool": true,
+  "species": [
+    "clamperl",
+    "cloyster",
+    "corphish",
+    "crawdaunt",
+    "kingler",
+    "krabby",
+    "lapras",
+    "omanyte",
+    "omastar",
+    "shellder"
+  ]
+}

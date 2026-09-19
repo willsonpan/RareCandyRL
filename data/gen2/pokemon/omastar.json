@@ -1,0 +1,553 @@
+{
+  "id": "omastar",
+  "name": "Omastar",
+  "num": 139,
+  "gen": 1,
+  "types": [
+    "Rock",
+    "Water"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Rock",
+      "Water"
+    ],
+    "gen2_5": [
+      "Rock",
+      "Water"
+    ]
+  },
+  "baseStats": {
+    "hp": 70,
+    "atk": 60,
+    "def": 125,
+    "spa": 115,
+    "spd": 70,
+    "spe": 55
+  },
+  "abilities": [],
+  "heightm": 1,
+  "weightkg": 35,
+  "genderRatio": {
+    "F": 0.125,
+    "M": 0.875
+  },
+  "prevo": "omanyte",
+  "evos": [],
+  "evoLevel": 40,
+  "tier": "UU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "ancientpower": {
+      "omastar": [
+        "2L54"
+      ],
+      "omanyte": [
+        "2L49"
+      ]
+    },
+    "attract": {
+      "omastar": [
+        "2M"
+      ],
+      "omanyte": [
+        "2M"
+      ]
+    },
+    "aurorabeam": {
+      "omanyte": [
+        "2E"
+      ]
+    },
+    "bide": {
+      "omastar": [
+        "1M"
+      ],
+      "omanyte": [
+        "1M"
+      ]
+    },
+    "bite": {
+      "omastar": [
+        "2L1",
+        "2L13"
+      ],
+      "omanyte": [
+        "2L13"
+      ]
+    },
+    "blizzard": {
+      "omastar": [
+        "1M",
+        "2M"
+      ],
+      "omanyte": [
+        "1M",
+        "2M"
+      ]
+    },
+    "bodyslam": {
+      "omastar": [
+        "1M"
+      ],
+      "omanyte": [
+        "1M"
+      ]
+    },
+    "bubblebeam": {
+      "omastar": [
+        "1M"
+      ],
+      "omanyte": [
+        "1M",
+        "2E"
+      ]
+    },
+    "constrict": {
+      "omastar": [
+        "2L1"
+      ],
+      "omanyte": [
+        "2L1",
+        "2S0"
+      ]
+    },
+    "curse": {
+      "omastar": [
+        "2M"
+      ],
+      "omanyte": [
+        "2M"
+      ]
+    },
+    "doubleedge": {
+      "omastar": [
+        "1M"
+      ],
+      "omanyte": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "omastar": [
+        "1M",
+        "2M"
+      ],
+      "omanyte": [
+        "1M",
+        "2M"
+      ]
+    },
+    "endure": {
+      "omastar": [
+        "2M"
+      ],
+      "omanyte": [
+        "2M"
+      ]
+    },
+    "frustration": {
+      "omastar": [
+        "2M"
+      ],
+      "omanyte": [
+        "2M"
+      ]
+    },
+    "haze": {
+      "omanyte": [
+        "2E"
+      ]
+    },
+    "headbutt": {
+      "omastar": [
+        "2M"
+      ],
+      "omanyte": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "omastar": [
+        "2M"
+      ],
+      "omanyte": [
+        "2M"
+      ]
+    },
+    "hornattack": {
+      "omastar": [
+        "1L1",
+        "1L34"
+      ],
+      "omanyte": [
+        "1L34"
+      ]
+    },
+    "horndrill": {
+      "omastar": [
+        "1M"
+      ]
+    },
+    "hydropump": {
+      "omastar": [
+        "1L49",
+        "2L65"
+      ],
+      "omanyte": [
+        "1L53",
+        "2L55"
+      ]
+    },
+    "hyperbeam": {
+      "omastar": [
+        "1M",
+        "2M"
+      ]
+    },
+    "icebeam": {
+      "omastar": [
+        "1M",
+        "2T"
+      ],
+      "omanyte": [
+        "1M",
+        "2T"
+      ]
+    },
+    "icywind": {
+      "omastar": [
+        "2M"
+      ],
+      "omanyte": [
+        "2M"
+      ]
+    },
+    "leer": {
+      "omastar": [
+        "1L39",
+        "2L31"
+      ],
+      "omanyte": [
+        "1L39",
+        "2L31"
+      ]
+    },
+    "mimic": {
+      "omastar": [
+        "1M"
+      ],
+      "omanyte": [
+        "1M"
+      ]
+    },
+    "protect": {
+      "omastar": [
+        "2L37",
+        "2M"
+      ],
+      "omanyte": [
+        "2L37",
+        "2M"
+      ]
+    },
+    "rage": {
+      "omastar": [
+        "1M"
+      ],
+      "omanyte": [
+        "1M"
+      ]
+    },
+    "raindance": {
+      "omastar": [
+        "2M"
+      ],
+      "omanyte": [
+        "2M"
+      ]
+    },
+    "reflect": {
+      "omastar": [
+        "1M"
+      ],
+      "omanyte": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "omastar": [
+        "1M",
+        "2M"
+      ],
+      "omanyte": [
+        "1M",
+        "2M"
+      ]
+    },
+    "return": {
+      "omastar": [
+        "2M"
+      ],
+      "omanyte": [
+        "2M"
+      ]
+    },
+    "rocksmash": {
+      "omastar": [
+        "2M"
+      ],
+      "omanyte": [
+        "2M"
+      ]
+    },
+    "rockthrow": {
+      "omanyte": [
+        "2S0"
+      ]
+    },
+    "rollout": {
+      "omastar": [
+        "2M"
+      ],
+      "omanyte": [
+        "2M"
+      ]
+    },
+    "sandstorm": {
+      "omastar": [
+        "2M"
+      ],
+      "omanyte": [
+        "2M"
+      ]
+    },
+    "seismictoss": {
+      "omastar": [
+        "1M"
+      ]
+    },
+    "skullbash": {
+      "omastar": [
+        "1M"
+      ]
+    },
+    "slam": {
+      "omanyte": [
+        "2E"
+      ]
+    },
+    "sleeptalk": {
+      "omastar": [
+        "2M"
+      ],
+      "omanyte": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "omastar": [
+        "2M"
+      ],
+      "omanyte": [
+        "2M"
+      ]
+    },
+    "spikecannon": {
+      "omastar": [
+        "1L44",
+        "2L40"
+      ],
+      "omanyte": [
+        "1L46"
+      ]
+    },
+    "submission": {
+      "omastar": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "omastar": [
+        "1M"
+      ],
+      "omanyte": [
+        "1M"
+      ]
+    },
+    "supersonic": {
+      "omanyte": [
+        "2E"
+      ]
+    },
+    "surf": {
+      "omastar": [
+        "1M",
+        "2M"
+      ],
+      "omanyte": [
+        "1M",
+        "2M"
+      ]
+    },
+    "swagger": {
+      "omastar": [
+        "2M"
+      ],
+      "omanyte": [
+        "2M"
+      ]
+    },
+    "takedown": {
+      "omastar": [
+        "1M"
+      ],
+      "omanyte": [
+        "1M"
+      ]
+    },
+    "thief": {
+      "omastar": [
+        "2M"
+      ],
+      "omanyte": [
+        "2M"
+      ]
+    },
+    "toxic": {
+      "omastar": [
+        "1M",
+        "2M"
+      ],
+      "omanyte": [
+        "1M",
+        "2M"
+      ]
+    },
+    "watergun": {
+      "omastar": [
+        "1L1",
+        "1M",
+        "2L19"
+      ],
+      "omanyte": [
+        "1L1",
+        "1M",
+        "1S1",
+        "2L19"
+      ]
+    },
+    "whirlpool": {
+      "omastar": [
+        "2M"
+      ],
+      "omanyte": [
+        "2M"
+      ]
+    },
+    "withdraw": {
+      "omastar": [
+        "1L1",
+        "2L1"
+      ],
+      "omanyte": [
+        "1L1",
+        "1S1",
+        "2L1",
+        "2S0"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "ancientpower",
+    "bodyslam",
+    "curse",
+    "doubleedge",
+    "haze",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "hydropump",
+    "icebeam",
+    "protect",
+    "reflect",
+    "rest",
+    "return",
+    "sandstorm",
+    "seismictoss",
+    "sleeptalk",
+    "substitute",
+    "surf",
+    "swagger",
+    "thief",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.00622,
+    "rawCount": 40,
+    "weightedCount": 1.99,
+    "moves": {
+      "reflect": 1.0,
+      "surf": 1.0,
+      "rest": 1.0,
+      "haze": 1.0
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 1.0
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "zapdos": 1.0,
+      "forretress": 1.0,
+      "snorlax": 1.0,
+      "blissey": 1.0,
+      "heracross": 1.0,
+      "parasect": 0.0,
+      "jolteon": 0.0,
+      "kingdra": 0.0,
+      "kabutops": 0.0,
+      "golem": 0.0,
+      "shuckle": 0.0,
+      "sudowoodo": 0.0,
+      "aerodactyl": 0.0,
+      "omanyte": 0.0,
+      "kabuto": 0.0
+    }
+  }
+}

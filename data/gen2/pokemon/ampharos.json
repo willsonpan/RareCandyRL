@@ -1,0 +1,530 @@
+{
+  "id": "ampharos",
+  "name": "Ampharos",
+  "num": 181,
+  "gen": 2,
+  "types": [
+    "Electric"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Electric"
+    ]
+  },
+  "baseStats": {
+    "hp": 90,
+    "atk": 75,
+    "def": 75,
+    "spa": 115,
+    "spd": 90,
+    "spe": 55
+  },
+  "abilities": [],
+  "heightm": 1.4,
+  "weightkg": 61.5,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "flaaffy",
+  "evos": [],
+  "evoLevel": 30,
+  "tier": "UU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "bodyslam": {
+      "mareep": [
+        "2E"
+      ]
+    },
+    "cottonspore": {
+      "ampharos": [
+        "2L27"
+      ],
+      "flaaffy": [
+        "2L27"
+      ],
+      "mareep": [
+        "2L23"
+      ]
+    },
+    "curse": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "defensecurl": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "doubleteam": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "dynamicpunch": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ]
+    },
+    "endure": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "firepunch": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ]
+    },
+    "flash": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "frustration": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "growl": {
+      "ampharos": [
+        "2L1"
+      ],
+      "flaaffy": [
+        "2L1"
+      ],
+      "mareep": [
+        "2L1"
+      ]
+    },
+    "headbutt": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "ampharos": [
+        "2M"
+      ]
+    },
+    "irontail": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "lightscreen": {
+      "ampharos": [
+        "2L42"
+      ],
+      "flaaffy": [
+        "2L36"
+      ],
+      "mareep": [
+        "2L30"
+      ]
+    },
+    "protect": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "raindance": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "reflect": {
+      "mareep": [
+        "2E"
+      ]
+    },
+    "rest": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "return": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "rocksmash": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ]
+    },
+    "safeguard": {
+      "mareep": [
+        "2E"
+      ]
+    },
+    "screech": {
+      "mareep": [
+        "2E"
+      ]
+    },
+    "sleeptalk": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "strength": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "swift": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "tackle": {
+      "ampharos": [
+        "2L1"
+      ],
+      "flaaffy": [
+        "2L1"
+      ],
+      "mareep": [
+        "2L1"
+      ]
+    },
+    "takedown": {
+      "mareep": [
+        "2E"
+      ]
+    },
+    "thunder": {
+      "ampharos": [
+        "2L57",
+        "2M"
+      ],
+      "flaaffy": [
+        "2L45",
+        "2M"
+      ],
+      "mareep": [
+        "2L37",
+        "2M"
+      ]
+    },
+    "thunderbolt": {
+      "ampharos": [
+        "2T"
+      ],
+      "flaaffy": [
+        "2T"
+      ],
+      "mareep": [
+        "2E",
+        "2T"
+      ]
+    },
+    "thunderpunch": {
+      "ampharos": [
+        "2L30",
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ]
+    },
+    "thundershock": {
+      "ampharos": [
+        "2L1",
+        "2L9"
+      ],
+      "flaaffy": [
+        "2L1",
+        "2L9"
+      ],
+      "mareep": [
+        "2L9"
+      ]
+    },
+    "thunderwave": {
+      "ampharos": [
+        "2L1",
+        "2L18"
+      ],
+      "flaaffy": [
+        "2L18"
+      ],
+      "mareep": [
+        "2L16"
+      ]
+    },
+    "toxic": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    },
+    "zapcannon": {
+      "ampharos": [
+        "2M"
+      ],
+      "flaaffy": [
+        "2M"
+      ],
+      "mareep": [
+        "2M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "curse",
+    "defensecurl",
+    "dynamicpunch",
+    "firepunch",
+    "growl",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "lightscreen",
+    "protect",
+    "reflect",
+    "rest",
+    "return",
+    "screech",
+    "sleeptalk",
+    "swagger",
+    "thunder",
+    "thunderbolt",
+    "thunderwave",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.02087,
+    "rawCount": 66,
+    "weightedCount": 6.66,
+    "moves": {
+      "thunder": 1.0,
+      "rest": 0.9813,
+      "sleeptalk": 0.9813,
+      "hiddenpowerice": 0.9813,
+      "dynamicpunch": 0.0187,
+      "reflect": 0.0187,
+      "raindance": 0.0187
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.9813,
+      "magnet": 0.0187
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 1.0,
+      "skarmory": 0.9813,
+      "raikou": 0.9813,
+      "cloyster": 0.9813,
+      "miltank": 0.9813,
+      "starmie": 0.0187,
+      "dragonite": 0.0187,
+      "exeggutor": 0.0187,
+      "houndoom": 0.0187,
+      "tyranitar": 0.0,
+      "heracross": 0.0,
+      "gyarados": 0.0,
+      "feraligatr": 0.0,
+      "espeon": 0.0,
+      "porygon2": 0.0
+    }
+  }
+}

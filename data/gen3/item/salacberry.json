@@ -1,0 +1,33 @@
+{
+  "id": "salacberry",
+  "name": "Salac Berry",
+  "num": 203,
+  "gen": 3,
+  "isBerry": true,
+  "isChoice": false,
+  "onResidualOrder": 10,
+  "onResidualSubOrder": 4,
+  "handlers": [
+    "onEat",
+    "onResidual"
+  ],
+  "shortDesc": "Raises holder's Speed by 1 stage when at 1/4 max HP or less. Single use.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfItemSlots": 0.03042,
+    "speciesUsing": [
+      "blaziken",
+      "flygon",
+      "glalie",
+      "heracross",
+      "lapras",
+      "magneton",
+      "medicham",
+      "scizor",
+      "smeargle",
+      "swampert",
+      "walrein"
+    ]
+  }
+}

@@ -1,0 +1,572 @@
+{
+  "id": "meganium",
+  "name": "Meganium",
+  "num": 154,
+  "gen": 2,
+  "types": [
+    "Grass"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Grass"
+    ]
+  },
+  "baseStats": {
+    "hp": 80,
+    "atk": 82,
+    "def": 100,
+    "spa": 83,
+    "spd": 100,
+    "spe": 80
+  },
+  "abilities": [],
+  "heightm": 1.8,
+  "weightkg": 100.5,
+  "genderRatio": {
+    "F": 0.125,
+    "M": 0.875
+  },
+  "prevo": "bayleef",
+  "evos": [],
+  "evoLevel": 32,
+  "tier": "UUBL",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "ancientpower": {
+      "chikorita": [
+        "2E"
+      ]
+    },
+    "attract": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "bodyslam": {
+      "meganium": [
+        "2L31",
+        "2S0"
+      ],
+      "bayleef": [
+        "2L31"
+      ],
+      "chikorita": [
+        "2L29"
+      ]
+    },
+    "counter": {
+      "chikorita": [
+        "2E"
+      ]
+    },
+    "curse": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "cut": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "detect": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "doubleteam": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "earthquake": {
+      "meganium": [
+        "2M"
+      ]
+    },
+    "endure": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "flail": {
+      "chikorita": [
+        "2E"
+      ]
+    },
+    "flash": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "frustration": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "furycutter": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ]
+    },
+    "gigadrain": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "growl": {
+      "meganium": [
+        "2L1"
+      ],
+      "bayleef": [
+        "2L1"
+      ],
+      "chikorita": [
+        "2L1",
+        "2S0"
+      ]
+    },
+    "headbutt": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "meganium": [
+        "2M"
+      ]
+    },
+    "irontail": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "leechseed": {
+      "chikorita": [
+        "2E"
+      ]
+    },
+    "lightscreen": {
+      "meganium": [
+        "2L41"
+      ],
+      "bayleef": [
+        "2L39"
+      ],
+      "chikorita": [
+        "2L36"
+      ]
+    },
+    "mudslap": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "petaldance": {
+      "chikorita": [
+        "2S0"
+      ]
+    },
+    "poisonpowder": {
+      "meganium": [
+        "2L15",
+        "2S0"
+      ],
+      "bayleef": [
+        "2L15"
+      ],
+      "chikorita": [
+        "2L15"
+      ]
+    },
+    "protect": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "razorleaf": {
+      "meganium": [
+        "2L1",
+        "2L8"
+      ],
+      "bayleef": [
+        "2L1",
+        "2L8"
+      ],
+      "chikorita": [
+        "2L8"
+      ]
+    },
+    "reflect": {
+      "meganium": [
+        "2L1",
+        "2L12",
+        "2S0"
+      ],
+      "bayleef": [
+        "2L1",
+        "2L12"
+      ],
+      "chikorita": [
+        "2L12"
+      ]
+    },
+    "rest": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "return": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "rocksmash": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ]
+    },
+    "safeguard": {
+      "meganium": [
+        "2L51"
+      ],
+      "bayleef": [
+        "2L47"
+      ],
+      "chikorita": [
+        "2L43"
+      ]
+    },
+    "sleeptalk": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "solarbeam": {
+      "meganium": [
+        "2L61",
+        "2M"
+      ],
+      "bayleef": [
+        "2L55",
+        "2M"
+      ],
+      "chikorita": [
+        "2L50",
+        "2M"
+      ]
+    },
+    "strength": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ]
+    },
+    "sunnyday": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "sweetscent": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "swordsdance": {
+      "chikorita": [
+        "2E"
+      ]
+    },
+    "synthesis": {
+      "meganium": [
+        "2L23",
+        "2S0"
+      ],
+      "bayleef": [
+        "2L23"
+      ],
+      "chikorita": [
+        "2L22"
+      ]
+    },
+    "tackle": {
+      "meganium": [
+        "2L1"
+      ],
+      "bayleef": [
+        "2L1"
+      ],
+      "chikorita": [
+        "2L1",
+        "2S0"
+      ]
+    },
+    "toxic": {
+      "meganium": [
+        "2M"
+      ],
+      "bayleef": [
+        "2M"
+      ],
+      "chikorita": [
+        "2M"
+      ]
+    },
+    "vinewhip": {
+      "chikorita": [
+        "2E"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "ancientpower",
+    "bodyslam",
+    "counter",
+    "curse",
+    "earthquake",
+    "gigadrain",
+    "growl",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "leechseed",
+    "lightscreen",
+    "poisonpowder",
+    "protect",
+    "razorleaf",
+    "reflect",
+    "rest",
+    "return",
+    "sleeptalk",
+    "solarbeam",
+    "sunnyday",
+    "swagger",
+    "swordsdance",
+    "synthesis",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.01298,
+    "rawCount": 387,
+    "weightedCount": 4.49,
+    "moves": {
+      "synthesis": 0.9946,
+      "earthquake": 0.983,
+      "swordsdance": 0.9822,
+      "hiddenpowerrock": 0.8527,
+      "bodyslam": 0.132,
+      "leechseed": 0.017,
+      "reflect": 0.0147,
+      "razorleaf": 0.0144,
+      "lightscreen": 0.0046,
+      "gigadrain": 0.0032
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.9972
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.9995
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0005
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9151,
+      "zapdos": 0.8746,
+      "misdreavus": 0.7869,
+      "machamp": 0.7854,
+      "tyranitar": 0.7584,
+      "cloyster": 0.1375,
+      "rhydon": 0.1196,
+      "houndoom": 0.1192,
+      "raikou": 0.0321,
+      "exeggutor": 0.0316,
+      "steelix": 0.0146,
+      "blissey": 0.0114,
+      "dragonite": 0.0056,
+      "heracross": 0.0054,
+      "golem": 0.0032
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "rockblast",
+  "name": "Rock Blast",
+  "num": 350,
+  "gen": 3,
+  "type": "Rock",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Rock"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 25,
+  "accuracy": 80,
+  "pp": 10,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "multihit": [
+    2,
+    5
+  ],
+  "handlers": [],
+  "desc": "Hits two to five times. Has a 3/8 chance to hit two or three times, and a 1/8 chance to hit four or five times. If one of the hits breaks the target's substitute, it will take damage for the remaining hits.",
+  "shortDesc": "Hits 2-5 times in one turn.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00013,
+    "speciesUsing": [
+      "armaldo"
+    ]
+  }
+}

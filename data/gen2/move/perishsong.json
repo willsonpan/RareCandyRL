@@ -1,0 +1,41 @@
+{
+  "id": "perishsong",
+  "name": "Perish Song",
+  "num": 195,
+  "gen": 2,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Normal"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 5,
+  "priority": 0,
+  "target": "all",
+  "flags": {
+    "distance": 1,
+    "metronome": 1,
+    "sound": 1
+  },
+  "condition": {
+    "inherit": true,
+    "onResidualOrder": 4
+  },
+  "handlers": [
+    "onHitField"
+  ],
+  "desc": "Each active Pokemon receives a perish count of 4 if it doesn't already have a perish count. At the end of each turn including the turn used, the perish count of all active Pokemon lowers by 1 and Pokemon faint if the number reaches 0. The perish count is removed from Pokemon that switch out. If a Pokemon uses Baton Pass while it has a perish count, the replacement will gain the perish count and continue to count down.",
+  "shortDesc": "All active Pokemon will faint in 3 turns.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.0012,
+    "speciesUsing": [
+      "gengar",
+      "misdreavus"
+    ]
+  }
+}

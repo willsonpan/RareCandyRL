@@ -1,0 +1,49 @@
+{
+  "id": "blizzard",
+  "name": "Blizzard",
+  "num": 59,
+  "gen": 1,
+  "type": "Ice",
+  "typeByChart": {
+    "gen1": "Ice",
+    "gen2_5": "Ice"
+  },
+  "category": "Special",
+  "categoryModern": "Special",
+  "basePower": 120,
+  "accuracy": 90,
+  "pp": 5,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1,
+    "wind": 1
+  },
+  "secondary": {
+    "chance": 10,
+    "status": "frz"
+  },
+  "handlers": [],
+  "desc": "Has a 10% chance to freeze the target. If the weather is Snow, this move does not check accuracy.",
+  "shortDesc": "10% chance to freeze the target.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.07362,
+    "speciesUsing": [
+      "articuno",
+      "chansey",
+      "clefable",
+      "cloyster",
+      "dragonite",
+      "jynx",
+      "lapras",
+      "porygon",
+      "snorlax",
+      "starmie",
+      "tauros"
+    ]
+  }
+}

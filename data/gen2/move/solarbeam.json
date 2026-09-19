@@ -1,0 +1,40 @@
+{
+  "id": "solarbeam",
+  "name": "Solar Beam",
+  "num": 76,
+  "gen": 1,
+  "type": "Grass",
+  "typeByChart": {
+    "gen1": "Grass",
+    "gen2_5": "Grass"
+  },
+  "category": "Special",
+  "categoryModern": "Special",
+  "basePower": 120,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "charge": 1,
+    "failinstruct": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "nosleeptalk": 1,
+    "protect": 1
+  },
+  "handlers": [
+    "onPrepareHit",
+    "onTryMove"
+  ],
+  "desc": "This attack charges on the first turn and executes on the second. Damage is halved if the weather is Rain. If the weather is Sun, the move completes in one turn.",
+  "shortDesc": "Charges turn 1. Hits turn 2. No charge in sunlight.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 7e-05,
+    "speciesUsing": [
+      "houndoom"
+    ]
+  }
+}

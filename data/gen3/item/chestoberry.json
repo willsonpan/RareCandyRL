@@ -1,0 +1,21 @@
+{
+  "id": "chestoberry",
+  "name": "Chesto Berry",
+  "num": 150,
+  "gen": 3,
+  "isBerry": true,
+  "isChoice": false,
+  "handlers": [
+    "onEat",
+    "onUpdate"
+  ],
+  "shortDesc": "Holder wakes up if it is asleep. Single use.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfItemSlots": 0.00081,
+    "speciesUsing": [
+      "poliwrath"
+    ]
+  }
+}

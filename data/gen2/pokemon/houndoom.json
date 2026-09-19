@@ -1,0 +1,481 @@
+{
+  "id": "houndoom",
+  "name": "Houndoom",
+  "num": 229,
+  "gen": 2,
+  "types": [
+    "Dark",
+    "Fire"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Dark",
+      "Fire"
+    ]
+  },
+  "baseStats": {
+    "hp": 75,
+    "atk": 90,
+    "def": 50,
+    "spa": 110,
+    "spd": 80,
+    "spe": 95
+  },
+  "abilities": [],
+  "heightm": 1.4,
+  "weightkg": 35,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "houndour",
+  "evos": [],
+  "evoLevel": 24,
+  "tier": "UUBL",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "beatup": {
+      "houndour": [
+        "2E"
+      ]
+    },
+    "bite": {
+      "houndoom": [
+        "2L20"
+      ],
+      "houndour": [
+        "2L20"
+      ]
+    },
+    "counter": {
+      "houndour": [
+        "2E"
+      ]
+    },
+    "crunch": {
+      "houndoom": [
+        "2L52"
+      ],
+      "houndour": [
+        "2L43"
+      ]
+    },
+    "curse": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "detect": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "doubleteam": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "dreameater": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "ember": {
+      "houndoom": [
+        "2L1"
+      ],
+      "houndour": [
+        "2L1"
+      ]
+    },
+    "endure": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "feintattack": {
+      "houndoom": [
+        "2L30"
+      ],
+      "houndour": [
+        "2L27"
+      ]
+    },
+    "fireblast": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "firespin": {
+      "houndour": [
+        "2E"
+      ]
+    },
+    "flamethrower": {
+      "houndoom": [
+        "2L41",
+        "2T"
+      ],
+      "houndour": [
+        "2L35",
+        "2T"
+      ]
+    },
+    "frustration": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "headbutt": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "houndoom": [
+        "2M"
+      ]
+    },
+    "irontail": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "leer": {
+      "houndoom": [
+        "2L1"
+      ],
+      "houndour": [
+        "2L1"
+      ]
+    },
+    "mudslap": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "nightmare": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "protect": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "pursuit": {
+      "houndour": [
+        "2E"
+      ]
+    },
+    "rage": {
+      "houndour": [
+        "2E"
+      ]
+    },
+    "rest": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "return": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "reversal": {
+      "houndour": [
+        "2E"
+      ]
+    },
+    "roar": {
+      "houndoom": [
+        "2L7",
+        "2M"
+      ],
+      "houndour": [
+        "2L7",
+        "2M"
+      ]
+    },
+    "rocksmash": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "shadowball": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "sleeptalk": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "sludgebomb": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "smog": {
+      "houndoom": [
+        "2L13"
+      ],
+      "houndour": [
+        "2L13"
+      ]
+    },
+    "snore": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "solarbeam": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "spite": {
+      "houndour": [
+        "2E"
+      ]
+    },
+    "strength": {
+      "houndoom": [
+        "2M"
+      ]
+    },
+    "sunnyday": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "swift": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "thief": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    },
+    "toxic": {
+      "houndoom": [
+        "2M"
+      ],
+      "houndour": [
+        "2M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "counter",
+    "crunch",
+    "curse",
+    "fireblast",
+    "flamethrower",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "nightmare",
+    "protect",
+    "pursuit",
+    "rest",
+    "return",
+    "roar",
+    "sleeptalk",
+    "sludgebomb",
+    "solarbeam",
+    "sunnyday",
+    "swagger",
+    "thief",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.01334,
+    "rawCount": 279,
+    "weightedCount": 4.28,
+    "moves": {
+      "pursuit": 0.8617,
+      "fireblast": 0.6877,
+      "crunch": 0.57,
+      "thief": 0.3937,
+      "counter": 0.3412,
+      "flamethrower": 0.3123,
+      "sleeptalk": 0.2782,
+      "roar": 0.2444,
+      "sunnyday": 0.1651,
+      "solarbeam": 0.1247,
+      "hiddenpowerfighting": 0.0113,
+      "rest": 0.0096
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.4649,
+      "miracleberry": 0.2343,
+      "charcoal": 0.0292
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.8776
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.1223
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 168,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0001
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9947,
+      "cloyster": 0.8433,
+      "zapdos": 0.8311,
+      "gengar": 0.5555,
+      "golem": 0.4313,
+      "machamp": 0.3741,
+      "exeggutor": 0.1594,
+      "rhydon": 0.1281,
+      "meganium": 0.1251,
+      "entei": 0.1235,
+      "moltres": 0.1235,
+      "forretress": 0.1113,
+      "starmie": 0.0403,
+      "dragonite": 0.0291,
+      "ampharos": 0.0291
+    }
+  }
+}

@@ -14,7 +14,8 @@ Design:
 
 The engine reads a ``Rules`` instance for every generation-dependent decision.
 Fields marked ``engine=False`` are recorded and validated but do not yet change
-engine behaviour (they need data the project does not have yet, e.g. gen 1 species).
+engine behaviour (they need data the project does not have yet, e.g. a gen 4+ pool).
+``species_pool`` selects which per-generation Dex (data/gen{1,2,3}) a battle uses.
 """
 
 from __future__ import annotations
@@ -22,12 +23,16 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from .bag import BAG_ITEMS, BAG_KIND_LABELS, MAX_PER_ITEM
+
 
 @dataclass(frozen=True)
 class Option:
     value: Any
     label: str
     desc: str = ""
+    available: bool = True                     # False: schema slot reserved, data not yet built
+    group: str = ""                            # optional heading used to lay out long option lists (bag items)
 
 
 @dataclass(frozen=True)
@@ -48,6 +53,8 @@ class RuleField:
         """Whether *value* turns this rule 'on' (requirements only apply to active values)."""
         if self.type == "bool":
             return value is True
+        if self.type == "counts":
+            return bool(value)
         return value != self.default
 
     def allowed(self, value: Any) -> bool:
@@ -58,6 +65,12 @@ class RuleField:
         if self.type == "int":
             return isinstance(value, int) and not isinstance(value, bool) and \
                 (self.minimum is None or value >= self.minimum) and (self.maximum is None or value <= self.maximum)
+        if self.type == "counts":   # {option value: count}, every key an option, every count within [min, max]
+            keys = {o.value for o in self.options}
+            return isinstance(value, dict) and all(
+                k in keys and isinstance(n, int) and not isinstance(n, bool)
+                and (self.minimum or 0) <= n <= (self.maximum if self.maximum is not None else n)
+                for k, n in value.items())
         return False
 
 
@@ -73,6 +86,11 @@ def _int(key, group, label, desc, default, lo, hi, requires=None, engine=True):
     return RuleField(key, group, label, desc, "int", (), default, requires or {}, engine, lo, hi)
 
 
+def _counts(key, group, label, desc, options, hi, requires=None):
+    """Per-option non-negative counts, e.g. how many of each bag item a player may bring (default: none)."""
+    return RuleField(key, group, label, desc, "counts", tuple(Option(*o) for o in options), {}, requires or {}, True, 0, hi)
+
+
 G_CORE = "Core mechanics"
 G_STATUS = "Status conditions"
 G_DMG = "Damage and accuracy"
@@ -80,19 +98,23 @@ G_FIELD = "Weather and hazards"
 G_MOVES = "Move behaviour"
 G_FORMAT = "Format and team building"
 G_CLAUSE = "Clauses"
+G_BAG = "Bag items (consumables)"
 
 FIELDS: tuple[RuleField, ...] = (
     # ---------------------------------------------------------------- core
     _enum("species_pool", G_CORE, "Species / move pool",
-          "Which Pokemon, moves, items and abilities exist. Gen 1 and gen 2 pools require data not yet built.",
-          [("gen3", "Gen 3 pool (73 species / 113 moves)", "Current OU-usage pool."),
-           ("gen2", "Gen 2 pool", "Not available yet."),
-           ("gen1", "Gen 1 pool", "Not available yet.")], "gen3", engine=False),
+          "Which Pokemon, moves, items and abilities exist. Each pool is the top 99.5% of that generation's OU ladder.",
+          [("gen3", "Gen 3 pool (73 species / 113 moves / 44 abilities / 16 items)", ""),
+           ("gen2", "Gen 2 pool (56 species / 102 moves / 6 items, no abilities)", ""),
+           ("gen1", "Gen 1 pool (27 species / 47 moves, no items or abilities)", "")], "gen3"),
     _enum("type_chart", G_CORE, "Type chart",
-          "Gen 1 has 15 types (no Dark/Steel), Psychic immune to Ghost, Bug/Poison mutually super effective, Ice neutral to Fire. Gen 2 and 3 share one chart.",
-          [("gen2_3", "Gen 2-3 chart (17 types)", ""),
-           ("gen1", "Gen 1 chart (15 types)", "Requires the gen 1 pool.")], "gen2_3",
-          requires={"species_pool": ("gen1",)}, engine=False),
+          "Which types exist and how they interact. If the chart lacks a type the pool uses, Pokemon and moves are retyped to their "
+          "historical typing where one exists (Magnemite is pure Electric under the gen 1 chart) and otherwise lose that type; "
+          "anything left with no type is removed from the pool. The team builder lists the changes.",
+          [("gen2_5", "17 types, gen 2-5 (Dark and Steel; Steel resists Ghost and Dark)", ""),
+           ("gen1", "15 types, gen 1 (no Dark/Steel; Psychic immune to Ghost; Bug and Poison mutually super effective; Ice neutral to Fire)", ""),
+           ("gen6_plus", "18 types, gen 6+ (Fairy; Steel no longer resists Ghost and Dark)", "Needs gen 6+ dex data; not available yet.", False)],
+          "gen2_5"),
     _enum("stat_formula", G_CORE, "Stat formula",
           "Gen 1-2 use DVs (0-15) and stat experience, no natures. Gen 3 uses IVs (0-31), EVs and natures.",
           [("iv_ev_nature", "IVs / EVs / natures (gen 3)", ""),
@@ -116,8 +138,8 @@ FIELDS: tuple[RuleField, ...] = (
     _bool("miss_1_256", G_DMG, "1/256 miss", "Every accuracy check fails 1 time in 256, even at 100% accuracy (gen 1).", False),
     _enum("category_rule", G_DMG, "Physical / special split",
           "Gen 1-3 decide the category by the move's type; gen 4+ per move.",
-          [("by_type", "By type (gen 1-3)", ""), ("by_move", "Per move (gen 4+)", "Not available yet.")], "by_type",
-          requires={"species_pool": ()}, engine=False),
+          [("by_type", "By type (gen 1-3)", ""), ("by_move", "Per move (gen 4+)", "Needs a gen 4+ pool; not available yet.")], "by_type",
+          engine=False),
     _bool("explosion_halves_defense", G_DMG, "Explosion halves Defense", "Explosion / Self-Destruct halve the target's Defense (gen 1-4).", True),
 
     # ---------------------------------------------------------------- statuses
@@ -163,6 +185,12 @@ FIELDS: tuple[RuleField, ...] = (
            ("gen1_normal", "Normal-type, 1/2 recoil of damage dealt (gen 1)", "Ghost immune, Rock resists, STAB applies.")], "typeless"),
     _bool("hyper_beam_recharge_on_ko", G_MOVES, "Hyper Beam recharges after a KO",
           "Off (gen 1): no recharge turn if Hyper Beam knocks out the target.", True),
+    _enum("partial_trap", G_MOVES, "Partial trapping (Wrap, Clamp, Fire Spin...)",
+          "How multi-turn trapping moves work.",
+          [("chip", "Target trapped 2-5 turns, loses 1/16 HP per turn, cannot switch (gen 2-3)", ""),
+           ("gen1_skip", "User locked in for 2-5 turns; the target cannot move at all while trapped (gen 1)", "")], "chip"),
+    _bool("same_type_status_immunity", G_MOVES, "No secondary status from own type",
+          "A move's secondary status cannot affect a target sharing the move's type, e.g. Body Slam cannot paralyze Normal types (gen 1).", False),
     _bool("rest_full_heal", G_MOVES, "Rest heals fully", "Rest restores all HP and sleeps for 2 turns (all gens).", True, engine=False),
 
     # ---------------------------------------------------------------- format
@@ -191,10 +219,17 @@ FIELDS: tuple[RuleField, ...] = (
     _bool("self_ko_clause", G_CLAUSE, "Self-KO Clause",
           "If both players' last Pokemon faint in the same turn, the user of the self-KO move (Explosion, Destiny Bond...) loses instead of a tie.", False),
     _int("turn_limit", G_CLAUSE, "Turn limit", "The battle is a tie after this many turns (Endless Battle Clause stand-in).", 1000, 50, 5000),
+    # ---------------------------------------------------------------- bag items (off in every preset)
+    _bool("bag_items", G_BAG, "Consumable items in battle",
+          "Trainers may use items from the bag (Potions, Revives, status cures, Elixirs, X items) as their action for the turn: the active Pokemon "
+          "does not move. Items are used after switches and before moves, in Speed order. Not part of standard competitive play; off in every preset.", False),
+    _counts("bag_contents", G_BAG, "Allowed items and limit per player",
+            "How many of each item a player may bring into a battle (0 = not allowed). Both players get the same bag.",
+            [(b.id, b.name, b.desc, True, BAG_KIND_LABELS[b.kind]) for b in BAG_ITEMS.values()], MAX_PER_ITEM, requires={"bag_items": (True,)}),
 )
 
 FIELD_MAP: dict[str, RuleField] = {f.key: f for f in FIELDS}
-GROUPS: tuple[str, ...] = (G_CORE, G_DMG, G_STATUS, G_FIELD, G_MOVES, G_FORMAT, G_CLAUSE)
+GROUPS: tuple[str, ...] = (G_CORE, G_DMG, G_STATUS, G_FIELD, G_MOVES, G_FORMAT, G_CLAUSE, G_BAG)
 
 # Banned entities per generation (ids); the gen 3 OU list is authoritative for the current pool.
 BANLISTS: dict[str, dict[str, list[str]]] = {
@@ -221,17 +256,19 @@ def _base_gen3() -> dict[str, Any]:
 
 
 def _gen2_mechanics(d: dict[str, Any]) -> dict[str, Any]:
-    d.update(stat_formula="dv_statexp", abilities=False, crit_rule="gen2", sleep_rule="gen2", freeze_rule="thaw_10",
-             toxic_switch="becomes_poison", leech_seed_toxic_counter=True, weather="moves_only", sandstorm_damage="eighth",
-             spikes_layers=1, one_boost_passer_clause=False, speed_pass_clause=False, evasion_items_clause=True)
+    d.update(species_pool="gen2", stat_formula="dv_statexp", abilities=False, crit_rule="gen2", sleep_rule="gen2",
+             freeze_rule="thaw_10", toxic_switch="becomes_poison", leech_seed_toxic_counter=True, weather="moves_only",
+             sandstorm_damage="eighth", spikes_layers=1, one_boost_passer_clause=False, speed_pass_clause=False,
+             evasion_items_clause=True)
     return d
 
 
 def _gen1_mechanics(d: dict[str, Any]) -> dict[str, Any]:
     d = _gen2_mechanics(d)
-    d.update(special_stat="single", held_items=False, crit_rule="gen1", miss_1_256=True, sleep_rule="gen1",
+    d.update(species_pool="gen1", type_chart="gen1", special_stat="single", held_items=False, crit_rule="gen1", miss_1_256=True, sleep_rule="gen1",
              freeze_rule="permanent", status_stat_glitch=True, weather="none", spikes_layers=0, struggle="gen1_normal",
-             hyper_beam_recharge_on_ko=False, evasion_items_clause=False, item_clause=False, baton_pass_trap_clause=False)
+             hyper_beam_recharge_on_ko=False, partial_trap="gen1_skip", same_type_status_immunity=True,
+             evasion_items_clause=False, item_clause=False, baton_pass_trap_clause=False)
     d["sandstorm_damage"] = "sixteenth"   # irrelevant without weather; keep the default value
     return d
 
@@ -254,8 +291,8 @@ PRESET_LABELS: dict[str, str] = {
     **{f"gen{g}_{t}": f"[Gen {g}] {t.upper() if t != 'ubers' else 'Ubers'}" for g in (3, 2, 1) for t in ("ou", "uu", "nu", "ubers")},
 }
 PRESET_NOTES: dict[str, str] = {
-    "gen2": "Gen 2 mechanics applied to the gen 3 pool until the gen 2 pool/data is built.",
-    "gen1": "Gen 1 mechanics applied to the gen 3 pool until the gen 1 pool/data (15-type chart, gen 1 species) is built.",
+    "gen2": "Gen 2 (GSC) mechanics and the gen2ou pool: held items, no abilities, DVs, Dark/Steel types.",
+    "gen1": "Gen 1 (RBY) mechanics and the gen1ou pool: no items or abilities, one Special stat, 15 types, Speed-based crits, 1/256 miss.",
 }
 
 
@@ -295,8 +332,11 @@ class Rules:
                 if not f.requires or not f.active(v):
                     continue
                 if any(self.values.get(dep) not in allowed for dep, allowed in f.requires.items()):
-                    self.values[f.key] = False if f.type == "bool" else f.default
+                    self.values[f.key] = False if f.type == "bool" else {} if f.type == "counts" else f.default
                     changed.append(f.key)
+        for f in FIELDS:   # counts: drop zero entries so equal bags compare equal
+            if f.type == "counts" and isinstance(self.values.get(f.key), dict):
+                self.values[f.key] = {k: int(n) for k, n in self.values[f.key].items() if isinstance(n, (int, float)) and int(n) > 0}
         return sorted(set(changed))
 
     # -- access
@@ -307,10 +347,20 @@ class Rules:
         return self.values.get(key, default)
 
     @property
+    def gen(self) -> int:
+        """Generation of the species/move pool (which Dex to load)."""
+        return int(self.values["species_pool"][3:])
+
+    @property
+    def chart(self) -> str:
+        """Type chart id (``gen1`` / ``gen2_5`` / ``gen6_plus``)."""
+        return self.values["type_chart"]
+
+    @property
     def generation_mechanics(self) -> str:
         """Best-effort label of which generation's mechanics this configuration resembles."""
         for g in ("gen3", "gen2", "gen1"):
-            mech = {k: v for k, v in PRESETS[f"{g}_ou"].items() if FIELD_MAP[k].group not in (G_FORMAT, G_CLAUSE)}
+            mech = {k: v for k, v in PRESETS[f"{g}_ou"].items() if FIELD_MAP[k].group not in (G_FORMAT, G_CLAUSE, G_BAG)}
             if all(self.values[k] == v for k, v in mech.items()):
                 return g
         return "custom"
@@ -328,6 +378,8 @@ class Rules:
                     out.append(f"{f.label} = {v!r} requires {FIELD_MAP[dep].label} in {list(allowed)}")
             if not f.engine and v != f.default:
                 out.append(f"{f.label} = {v!r} is not available yet")
+            if f.type == "enum" and any(o.value == v and not o.available for o in f.options):
+                out.append(f"{f.label} = {v!r} is not available yet")
         return out
 
     def validate(self) -> None:
@@ -337,8 +389,7 @@ class Rules:
 
     # -- derived
     def banlist(self) -> dict[str, list[str]]:
-        gen = self.generation_mechanics if self.generation_mechanics != "custom" else "gen3"
-        base = BANLISTS[gen]
+        base = BANLISTS[f"gen{self.gen}"]    # the pool's generation decides which Smogon banlist applies
         return {
             "abilities": sorted(set(base["abilities"]) | set(self.banned_abilities)),
             "items": sorted(set(base["items"]) | set(self.banned_items)),
@@ -361,9 +412,9 @@ class Rules:
 
     def summary(self) -> str:
         label = PRESET_LABELS.get(self.preset, self.preset)
-        changed = [k for k, v in self.values.items() if PRESETS[self.preset][k] != v]
+        changed = [k for k, v in self.values.items() if PRESETS[self.preset][k] != v and FIELD_MAP[k].group != G_BAG]
         extra = bool(self.banned_species or self.banned_moves or self.banned_items or self.banned_abilities)
-        return label + (" (modified)" if changed or extra else "")
+        return label + (" (modified)" if changed or extra else "") + (" + bag items" if self.values.get("bag_items") else "")
 
     # -- model input
     def vector(self) -> list[float]:
@@ -374,13 +425,15 @@ class Rules:
                 out += [1.0 if o.value == v else 0.0 for o in f.options]
             elif f.type == "bool":
                 out.append(1.0 if v else 0.0)
+            elif f.type == "counts":
+                out += [v.get(o.value, 0) / (f.maximum or 1) for o in f.options]
             else:
                 out.append(v / (f.maximum or 1))
         return out
 
     @staticmethod
     def vector_size() -> int:
-        return sum(len(f.options) if f.type == "enum" else 1 for f in FIELDS)
+        return sum(len(f.options) if f.type in ("enum", "counts") else 1 for f in FIELDS)
 
 
 def schema() -> dict[str, Any]:
@@ -389,7 +442,7 @@ def schema() -> dict[str, Any]:
         "groups": list(GROUPS),
         "fields": [{
             "key": f.key, "group": f.group, "label": f.label, "desc": f.desc, "type": f.type, "default": f.default,
-            "options": [{"value": o.value, "label": o.label, "desc": o.desc} for o in f.options],
+            "options": [{"value": o.value, "label": o.label, "desc": o.desc, "available": o.available, "group": o.group} for o in f.options],
             "requires": {k: list(v) for k, v in f.requires.items()}, "engine": f.engine,
             "min": f.minimum, "max": f.maximum,
         } for f in FIELDS],

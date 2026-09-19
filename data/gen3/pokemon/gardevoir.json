@@ -1,0 +1,877 @@
+{
+  "id": "gardevoir",
+  "name": "Gardevoir",
+  "num": 282,
+  "gen": 3,
+  "types": [
+    "Psychic"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Psychic"
+    ]
+  },
+  "baseStats": {
+    "hp": 68,
+    "atk": 65,
+    "def": 65,
+    "spa": 125,
+    "spd": 115,
+    "spe": 80
+  },
+  "abilities": [
+    "synchronize",
+    "trace"
+  ],
+  "heightm": 1.6,
+  "weightkg": 48.4,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "kirlia",
+  "evos": [],
+  "evoLevel": 30,
+  "tier": "UUBL",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "bodyslam": {
+      "gardevoir": [
+        "3T"
+      ],
+      "kirlia": [
+        "3T"
+      ],
+      "ralts": [
+        "3T"
+      ]
+    },
+    "calmmind": {
+      "gardevoir": [
+        "3L21",
+        "3M"
+      ],
+      "kirlia": [
+        "3L21",
+        "3M"
+      ],
+      "ralts": [
+        "3L21",
+        "3M"
+      ]
+    },
+    "charm": {
+      "ralts": [
+        "3S1"
+      ]
+    },
+    "confusion": {
+      "gardevoir": [
+        "3L1"
+      ],
+      "kirlia": [
+        "3L1"
+      ],
+      "ralts": [
+        "3L6",
+        "3S2"
+      ]
+    },
+    "defensecurl": {
+      "gardevoir": [
+        "3T"
+      ],
+      "kirlia": [
+        "3T"
+      ],
+      "ralts": [
+        "3T"
+      ]
+    },
+    "destinybond": {
+      "ralts": [
+        "3E"
+      ]
+    },
+    "disable": {
+      "ralts": [
+        "3E"
+      ]
+    },
+    "doubleedge": {
+      "gardevoir": [
+        "3T"
+      ],
+      "kirlia": [
+        "3T"
+      ],
+      "ralts": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "gardevoir": [
+        "3L1",
+        "3M"
+      ],
+      "kirlia": [
+        "3L1",
+        "3M"
+      ],
+      "ralts": [
+        "3L11",
+        "3M"
+      ]
+    },
+    "dreameater": {
+      "gardevoir": [
+        "3L60",
+        "3T"
+      ],
+      "kirlia": [
+        "3L54",
+        "3T"
+      ],
+      "ralts": [
+        "3L46",
+        "3T"
+      ]
+    },
+    "endure": {
+      "gardevoir": [
+        "3T"
+      ],
+      "kirlia": [
+        "3T"
+      ],
+      "ralts": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "firepunch": {
+      "gardevoir": [
+        "3T"
+      ],
+      "kirlia": [
+        "3T"
+      ],
+      "ralts": [
+        "3T"
+      ]
+    },
+    "flash": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "futuresight": {
+      "gardevoir": [
+        "3L42"
+      ],
+      "kirlia": [
+        "3L40"
+      ],
+      "ralts": [
+        "3L36"
+      ]
+    },
+    "growl": {
+      "gardevoir": [
+        "3L1"
+      ],
+      "kirlia": [
+        "3L1"
+      ],
+      "ralts": [
+        "3L1",
+        "3S0",
+        "3S1"
+      ]
+    },
+    "hiddenpower": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "gardevoir": [
+        "3M"
+      ]
+    },
+    "hypnosis": {
+      "gardevoir": [
+        "3L51"
+      ],
+      "kirlia": [
+        "3L47"
+      ],
+      "ralts": [
+        "3L41"
+      ]
+    },
+    "icepunch": {
+      "gardevoir": [
+        "3T"
+      ],
+      "kirlia": [
+        "3T"
+      ],
+      "ralts": [
+        "3T"
+      ]
+    },
+    "icywind": {
+      "gardevoir": [
+        "3T"
+      ],
+      "kirlia": [
+        "3T"
+      ],
+      "ralts": [
+        "3T"
+      ]
+    },
+    "imprison": {
+      "gardevoir": [
+        "3L33"
+      ],
+      "kirlia": [
+        "3L33"
+      ],
+      "ralts": [
+        "3L31"
+      ]
+    },
+    "lightscreen": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "magicalleaf": {
+      "kirlia": [
+        "3L1"
+      ]
+    },
+    "meanlook": {
+      "ralts": [
+        "3E"
+      ]
+    },
+    "memento": {
+      "ralts": [
+        "3E"
+      ]
+    },
+    "mimic": {
+      "gardevoir": [
+        "3T"
+      ],
+      "kirlia": [
+        "3T"
+      ],
+      "ralts": [
+        "3T"
+      ]
+    },
+    "mudslap": {
+      "gardevoir": [
+        "3T"
+      ],
+      "kirlia": [
+        "3T"
+      ],
+      "ralts": [
+        "3T"
+      ]
+    },
+    "nightmare": {
+      "gardevoir": [
+        "3T"
+      ],
+      "kirlia": [
+        "3T"
+      ],
+      "ralts": [
+        "3T"
+      ]
+    },
+    "protect": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "psychic": {
+      "gardevoir": [
+        "3L26",
+        "3M"
+      ],
+      "kirlia": [
+        "3L26",
+        "3M"
+      ],
+      "ralts": [
+        "3L26",
+        "3M"
+      ]
+    },
+    "psychup": {
+      "gardevoir": [
+        "3T"
+      ],
+      "kirlia": [
+        "3T"
+      ],
+      "ralts": [
+        "3T"
+      ]
+    },
+    "raindance": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "reflect": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M",
+        "3S2"
+      ]
+    },
+    "rest": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "return": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "safeguard": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "secretpower": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "shadowball": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "shockwave": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M",
+        "3S2"
+      ]
+    },
+    "sing": {
+      "ralts": [
+        "3S2"
+      ]
+    },
+    "skillswap": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "sleeptalk": {
+      "gardevoir": [
+        "3T"
+      ],
+      "kirlia": [
+        "3T"
+      ],
+      "ralts": [
+        "3T"
+      ]
+    },
+    "snatch": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "snore": {
+      "gardevoir": [
+        "3T"
+      ],
+      "kirlia": [
+        "3T"
+      ],
+      "ralts": [
+        "3T"
+      ]
+    },
+    "substitute": {
+      "gardevoir": [
+        "3T"
+      ],
+      "kirlia": [
+        "3T"
+      ],
+      "ralts": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "gardevoir": [
+        "3T"
+      ],
+      "kirlia": [
+        "3T"
+      ],
+      "ralts": [
+        "3T"
+      ]
+    },
+    "taunt": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "teleport": {
+      "gardevoir": [
+        "3L1"
+      ],
+      "kirlia": [
+        "3L1"
+      ],
+      "ralts": [
+        "3L16"
+      ]
+    },
+    "thief": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "thunderbolt": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "thunderpunch": {
+      "gardevoir": [
+        "3T"
+      ],
+      "kirlia": [
+        "3T"
+      ],
+      "ralts": [
+        "3T"
+      ]
+    },
+    "thunderwave": {
+      "gardevoir": [
+        "3T"
+      ],
+      "kirlia": [
+        "3T"
+      ],
+      "ralts": [
+        "3T"
+      ]
+    },
+    "torment": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "toxic": {
+      "gardevoir": [
+        "3M"
+      ],
+      "kirlia": [
+        "3M"
+      ],
+      "ralts": [
+        "3M"
+      ]
+    },
+    "willowisp": {
+      "ralts": [
+        "3E"
+      ]
+    },
+    "wish": {
+      "ralts": [
+        "3S0"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "calmmind",
+    "charm",
+    "destinybond",
+    "doubleedge",
+    "endure",
+    "firepunch",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "hypnosis",
+    "icepunch",
+    "icywind",
+    "imprison",
+    "lightscreen",
+    "meanlook",
+    "memento",
+    "protect",
+    "psychic",
+    "psychup",
+    "raindance",
+    "rest",
+    "return",
+    "shadowball",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "taunt",
+    "thief",
+    "thunderbolt",
+    "thunderpunch",
+    "thunderwave",
+    "torment",
+    "toxic",
+    "willowisp",
+    "wish"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.02711,
+    "rawCount": 6339,
+    "weightedCount": 141.17,
+    "moves": {
+      "willowisp": 0.7949,
+      "thunderbolt": 0.6211,
+      "icepunch": 0.6153,
+      "memento": 0.6088,
+      "firepunch": 0.2019,
+      "protect": 0.1996,
+      "wish": 0.1996,
+      "torment": 0.1996,
+      "taunt": 0.189,
+      "destinybond": 0.1805,
+      "icywind": 0.1751,
+      "psychic": 0.0047,
+      "calmmind": 0.0021,
+      "hypnosis": 0.0016,
+      "hiddenpowergrass": 0.0014,
+      "substitute": 0.0011,
+      "reflect": 0.0011
+    },
+    "abilities": {
+      "trace": 0.9902,
+      "synchronize": 0.0098
+    },
+    "items": {
+      "leftovers": 0.9984
+    },
+    "spreads": [
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 132,
+          "spa": 16,
+          "spd": 0,
+          "spe": 108
+        },
+        "share": 0.3335
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 160,
+          "spa": 0,
+          "spd": 0,
+          "spe": 96
+        },
+        "share": 0.1996
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 48,
+          "atk": 0,
+          "def": 244,
+          "spa": 0,
+          "spd": 0,
+          "spe": 216
+        },
+        "share": 0.1751
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 176,
+          "atk": 0,
+          "def": 156,
+          "spa": 108,
+          "spd": 0,
+          "spe": 68
+        },
+        "share": 0.0869
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 40,
+          "spa": 108,
+          "spd": 0,
+          "spe": 108
+        },
+        "share": 0.0652
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 216,
+          "atk": 0,
+          "def": 44,
+          "spa": 136,
+          "spd": 0,
+          "spe": 112
+        },
+        "share": 0.0575
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 148,
+          "spd": 0,
+          "spe": 108
+        },
+        "share": 0.0404
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 124,
+          "atk": 0,
+          "def": 36,
+          "spa": 244,
+          "spd": 0,
+          "spe": 104
+        },
+        "share": 0.0158
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 148,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 108
+        },
+        "share": 0.0114
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 4,
+          "spa": 252,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0047
+      }
+    ],
+    "teammates": {
+      "salamence": 0.7775,
+      "tyranitar": 0.7723,
+      "metagross": 0.5384,
+      "swampert": 0.4767,
+      "heracross": 0.3378,
+      "jirachi": 0.2823,
+      "raikou": 0.2771,
+      "suicune": 0.2191,
+      "claydol": 0.2053,
+      "skarmory": 0.1963,
+      "blissey": 0.1955,
+      "blaziken": 0.1264,
+      "scizor": 0.0962,
+      "snorlax": 0.0933,
+      "gengar": 0.0777
+    }
+  }
+}

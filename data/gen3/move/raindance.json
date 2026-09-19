@@ -1,0 +1,42 @@
+{
+  "id": "raindance",
+  "name": "Rain Dance",
+  "num": 240,
+  "gen": 2,
+  "type": "Water",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Water"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 5,
+  "priority": 0,
+  "target": "all",
+  "flags": {
+    "metronome": 1
+  },
+  "weather": "RainDance",
+  "handlers": [],
+  "desc": "For 5 turns, the weather becomes Rain. The damage of Water-type attacks is multiplied by 1.5 and the damage of Fire-type attacks is multiplied by 0.5 during the effect. Fails if the current weather is Rain.",
+  "shortDesc": "For 5 turns, heavy rain powers Water moves.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.0045,
+    "speciesUsing": [
+      "articuno",
+      "claydol",
+      "gengar",
+      "kingdra",
+      "ludicolo",
+      "magneton",
+      "porygon2",
+      "suicune",
+      "weezing",
+      "zapdos"
+    ]
+  }
+}

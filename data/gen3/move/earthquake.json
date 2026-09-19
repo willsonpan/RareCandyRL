@@ -1,0 +1,57 @@
+{
+  "id": "earthquake",
+  "name": "Earthquake",
+  "num": 89,
+  "gen": 1,
+  "type": "Ground",
+  "typeByChart": {
+    "gen1": "Ground",
+    "gen2_5": "Ground"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 100,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "allAdjacent",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "nonsky": 1,
+    "protect": 1
+  },
+  "handlers": [],
+  "desc": "Power doubles if the target is using Dig.",
+  "shortDesc": "Hits adjacent Pokemon. Power doubles on Dig.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.07399,
+    "speciesUsing": [
+      "aerodactyl",
+      "armaldo",
+      "camerupt",
+      "claydol",
+      "donphan",
+      "dragonite",
+      "dugtrio",
+      "flygon",
+      "forretress",
+      "gyarados",
+      "marowak",
+      "metagross",
+      "nidoqueen",
+      "quagsire",
+      "regirock",
+      "registeel",
+      "salamence",
+      "slaking",
+      "snorlax",
+      "steelix",
+      "swampert",
+      "tyranitar",
+      "ursaring"
+    ]
+  }
+}

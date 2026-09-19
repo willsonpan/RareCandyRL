@@ -1,0 +1,484 @@
+{
+  "id": "dragonite",
+  "name": "Dragonite",
+  "num": 149,
+  "gen": 1,
+  "types": [
+    "Dragon",
+    "Flying"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Dragon",
+      "Flying"
+    ],
+    "gen2_5": [
+      "Dragon",
+      "Flying"
+    ]
+  },
+  "baseStats": {
+    "hp": 91,
+    "atk": 134,
+    "def": 95,
+    "spa": 100,
+    "spd": 100,
+    "spe": 80
+  },
+  "abilities": [],
+  "heightm": 2.2,
+  "weightkg": 210,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "dragonair",
+  "evos": [],
+  "evoLevel": 55,
+  "tier": "UU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "agility": {
+      "dragonite": [
+        "1L1",
+        "1L20"
+      ],
+      "dragonair": [
+        "1L20"
+      ],
+      "dratini": [
+        "1L20"
+      ]
+    },
+    "bide": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "blizzard": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "bodyslam": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "bubblebeam": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "doubleedge": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "dragonrage": {
+      "dragonite": [
+        "1L45",
+        "1M"
+      ],
+      "dragonair": [
+        "1L45",
+        "1M"
+      ],
+      "dratini": [
+        "1L40",
+        "1M"
+      ]
+    },
+    "fireblast": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "horndrill": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ]
+    },
+    "hyperbeam": {
+      "dragonite": [
+        "1L60",
+        "1M"
+      ],
+      "dragonair": [
+        "1L55"
+      ],
+      "dratini": [
+        "1L50"
+      ]
+    },
+    "icebeam": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "leer": {
+      "dragonite": [
+        "1L1"
+      ],
+      "dragonair": [
+        "1L1"
+      ],
+      "dratini": [
+        "1L1"
+      ]
+    },
+    "mimic": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "razorwind": {
+      "dragonite": [
+        "1M"
+      ]
+    },
+    "reflect": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "skullbash": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "slam": {
+      "dragonite": [
+        "1L35"
+      ],
+      "dragonair": [
+        "1L35"
+      ],
+      "dratini": [
+        "1L30"
+      ]
+    },
+    "strength": {
+      "dragonite": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "surf": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "swift": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "takedown": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "thunder": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "thunderbolt": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "thunderwave": {
+      "dragonite": [
+        "1L1",
+        "1L10",
+        "1M"
+      ],
+      "dragonair": [
+        "1L1",
+        "1L10",
+        "1M"
+      ],
+      "dratini": [
+        "1L10",
+        "1M"
+      ]
+    },
+    "toxic": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "watergun": {
+      "dragonite": [
+        "1M"
+      ],
+      "dragonair": [
+        "1M"
+      ],
+      "dratini": [
+        "1M"
+      ]
+    },
+    "wrap": {
+      "dragonite": [
+        "1L1"
+      ],
+      "dragonair": [
+        "1L1"
+      ],
+      "dratini": [
+        "1L1"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "agility",
+    "blizzard",
+    "bodyslam",
+    "bubblebeam",
+    "doubleedge",
+    "fireblast",
+    "hyperbeam",
+    "icebeam",
+    "reflect",
+    "rest",
+    "substitute",
+    "surf",
+    "thunderbolt",
+    "thunderwave",
+    "toxic",
+    "wrap"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.0145,
+    "rawCount": 1974,
+    "weightedCount": 31.85,
+    "moves": {
+      "wrap": 0.9982,
+      "hyperbeam": 0.8523,
+      "blizzard": 0.8015,
+      "agility": 0.7283,
+      "thunderwave": 0.4446,
+      "surf": 0.0924,
+      "thunderbolt": 0.0693,
+      "bodyslam": 0.009,
+      "toxic": 0.0033
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.9998
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0002
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 248,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "tauros": 0.8623,
+      "alakazam": 0.6414,
+      "snorlax": 0.5099,
+      "cloyster": 0.4056,
+      "chansey": 0.3434,
+      "victreebel": 0.2862,
+      "gengar": 0.2748,
+      "exeggutor": 0.2592,
+      "starmie": 0.2325,
+      "jynx": 0.2138,
+      "arbok": 0.1992,
+      "jolteon": 0.1321,
+      "dragonair": 0.0815,
+      "moltres": 0.0607,
+      "rhydon": 0.0539
+    }
+  }
+}

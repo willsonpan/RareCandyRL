@@ -1,0 +1,37 @@
+{
+  "id": "hypnosis",
+  "name": "Hypnosis",
+  "num": 95,
+  "gen": 1,
+  "type": "Psychic",
+  "typeByChart": {
+    "gen1": "Psychic",
+    "gen2_5": "Psychic"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": 60,
+  "pp": 20,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1,
+    "reflectable": 1
+  },
+  "status": "slp",
+  "handlers": [],
+  "shortDesc": "Causes the target to fall asleep.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00078,
+    "speciesUsing": [
+      "gengar",
+      "milotic",
+      "poliwrath"
+    ]
+  }
+}

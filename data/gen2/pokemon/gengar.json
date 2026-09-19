@@ -1,0 +1,758 @@
+{
+  "id": "gengar",
+  "name": "Gengar",
+  "num": 94,
+  "gen": 1,
+  "types": [
+    "Ghost",
+    "Poison"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Ghost",
+      "Poison"
+    ],
+    "gen2_5": [
+      "Ghost",
+      "Poison"
+    ]
+  },
+  "baseStats": {
+    "hp": 60,
+    "atk": 65,
+    "def": 60,
+    "spa": 130,
+    "spd": 75,
+    "spe": 110
+  },
+  "abilities": [],
+  "heightm": 1.5,
+  "weightkg": 40.5,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "haunter",
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "gengar": [
+        "2M"
+      ],
+      "haunter": [
+        "2M"
+      ],
+      "gastly": [
+        "2M"
+      ]
+    },
+    "bide": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "bodyslam": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "confuseray": {
+      "gengar": [
+        "1L1",
+        "2L31"
+      ],
+      "haunter": [
+        "1L1",
+        "2L31"
+      ],
+      "gastly": [
+        "1L1",
+        "2L28"
+      ]
+    },
+    "counter": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "curse": {
+      "gengar": [
+        "2L16",
+        "2M"
+      ],
+      "haunter": [
+        "2L16",
+        "2M"
+      ],
+      "gastly": [
+        "2L16",
+        "2M"
+      ]
+    },
+    "destinybond": {
+      "gengar": [
+        "2L48"
+      ],
+      "haunter": [
+        "2L48"
+      ],
+      "gastly": [
+        "2L36"
+      ]
+    },
+    "doubleedge": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "gengar": [
+        "1M",
+        "2M"
+      ],
+      "haunter": [
+        "1M",
+        "2M"
+      ],
+      "gastly": [
+        "1M",
+        "2M"
+      ]
+    },
+    "dreameater": {
+      "gengar": [
+        "1L38",
+        "1M",
+        "2L39",
+        "2M"
+      ],
+      "haunter": [
+        "1L38",
+        "1M",
+        "2L39",
+        "2M"
+      ],
+      "gastly": [
+        "1L35",
+        "1M",
+        "2L33",
+        "2M"
+      ]
+    },
+    "dynamicpunch": {
+      "gengar": [
+        "2M"
+      ]
+    },
+    "endure": {
+      "gengar": [
+        "2M"
+      ],
+      "haunter": [
+        "2M"
+      ],
+      "gastly": [
+        "2M"
+      ]
+    },
+    "explosion": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "firepunch": {
+      "gengar": [
+        "2M"
+      ]
+    },
+    "frustration": {
+      "gengar": [
+        "2M"
+      ],
+      "haunter": [
+        "2M"
+      ],
+      "gastly": [
+        "2M"
+      ]
+    },
+    "gigadrain": {
+      "gengar": [
+        "2M"
+      ],
+      "haunter": [
+        "2M"
+      ],
+      "gastly": [
+        "2M"
+      ]
+    },
+    "haze": {
+      "gastly": [
+        "2E"
+      ]
+    },
+    "headbutt": {
+      "gengar": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "gengar": [
+        "2M"
+      ],
+      "haunter": [
+        "2M"
+      ],
+      "gastly": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "gengar": [
+        "1M",
+        "2M"
+      ]
+    },
+    "hypnosis": {
+      "gengar": [
+        "1L29",
+        "2L1"
+      ],
+      "haunter": [
+        "1L29",
+        "2L1"
+      ],
+      "gastly": [
+        "1L27",
+        "2L1"
+      ]
+    },
+    "icepunch": {
+      "gengar": [
+        "2M"
+      ]
+    },
+    "lick": {
+      "gengar": [
+        "1L1",
+        "2L1"
+      ],
+      "haunter": [
+        "1L1",
+        "2L1"
+      ],
+      "gastly": [
+        "1L1",
+        "2L1"
+      ]
+    },
+    "meanlook": {
+      "gengar": [
+        "2L13"
+      ],
+      "haunter": [
+        "2L13"
+      ],
+      "gastly": [
+        "2L13"
+      ]
+    },
+    "megadrain": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "megakick": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "megapunch": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "metronome": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "nightmare": {
+      "gengar": [
+        "2M"
+      ],
+      "haunter": [
+        "2M"
+      ],
+      "gastly": [
+        "2M"
+      ]
+    },
+    "nightshade": {
+      "gengar": [
+        "1L1",
+        "2L21"
+      ],
+      "haunter": [
+        "1L1",
+        "2L21"
+      ],
+      "gastly": [
+        "1L1",
+        "2L21"
+      ]
+    },
+    "perishsong": {
+      "gastly": [
+        "2E"
+      ]
+    },
+    "protect": {
+      "gengar": [
+        "2M"
+      ],
+      "haunter": [
+        "2M"
+      ],
+      "gastly": [
+        "2M"
+      ]
+    },
+    "psychic": {
+      "gengar": [
+        "1M",
+        "2M"
+      ],
+      "haunter": [
+        "1M",
+        "2M"
+      ],
+      "gastly": [
+        "1M",
+        "2M"
+      ]
+    },
+    "psychup": {
+      "gengar": [
+        "2M"
+      ],
+      "haunter": [
+        "2M"
+      ],
+      "gastly": [
+        "2M"
+      ]
+    },
+    "psywave": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M",
+        "2E"
+      ]
+    },
+    "rage": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "raindance": {
+      "gengar": [
+        "2M"
+      ],
+      "haunter": [
+        "2M"
+      ],
+      "gastly": [
+        "2M"
+      ]
+    },
+    "rest": {
+      "gengar": [
+        "1M",
+        "2M"
+      ],
+      "haunter": [
+        "1M",
+        "2M"
+      ],
+      "gastly": [
+        "1M",
+        "2M"
+      ]
+    },
+    "return": {
+      "gengar": [
+        "2M"
+      ],
+      "haunter": [
+        "2M"
+      ],
+      "gastly": [
+        "2M"
+      ]
+    },
+    "rocksmash": {
+      "gengar": [
+        "2M"
+      ]
+    },
+    "seismictoss": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "selfdestruct": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "shadowball": {
+      "gengar": [
+        "2M"
+      ],
+      "haunter": [
+        "2M"
+      ],
+      "gastly": [
+        "2M"
+      ]
+    },
+    "skullbash": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "sleeptalk": {
+      "gengar": [
+        "2M"
+      ],
+      "haunter": [
+        "2M"
+      ],
+      "gastly": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "gengar": [
+        "2M"
+      ],
+      "haunter": [
+        "2M"
+      ],
+      "gastly": [
+        "2M"
+      ]
+    },
+    "spite": {
+      "gengar": [
+        "2L1",
+        "2L8"
+      ],
+      "haunter": [
+        "2L1",
+        "2L8"
+      ],
+      "gastly": [
+        "2L8"
+      ]
+    },
+    "strength": {
+      "gengar": [
+        "1M",
+        "2M"
+      ]
+    },
+    "submission": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "gengar": [
+        "1M"
+      ],
+      "haunter": [
+        "1M"
+      ],
+      "gastly": [
+        "1M"
+      ]
+    },
+    "sunnyday": {
+      "gengar": [
+        "2M"
+      ],
+      "haunter": [
+        "2M"
+      ],
+      "gastly": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "gengar": [
+        "2M"
+      ],
+      "haunter": [
+        "2M"
+      ],
+      "gastly": [
+        "2M"
+      ]
+    },
+    "takedown": {
+      "gengar": [
+        "1M"
+      ]
+    },
+    "thief": {
+      "gengar": [
+        "2M"
+      ],
+      "haunter": [
+        "2M"
+      ],
+      "gastly": [
+        "2M"
+      ]
+    },
+    "thunder": {
+      "gengar": [
+        "1M",
+        "2M"
+      ],
+      "haunter": [
+        "1M",
+        "2M"
+      ],
+      "gastly": [
+        "1M",
+        "2M"
+      ]
+    },
+    "thunderbolt": {
+      "gengar": [
+        "1M",
+        "2T"
+      ],
+      "haunter": [
+        "1M",
+        "2T"
+      ],
+      "gastly": [
+        "1M",
+        "2T"
+      ]
+    },
+    "thunderpunch": {
+      "gengar": [
+        "2M"
+      ]
+    },
+    "toxic": {
+      "gengar": [
+        "1M",
+        "2M"
+      ],
+      "haunter": [
+        "1M",
+        "2M"
+      ],
+      "gastly": [
+        "1M",
+        "2M"
+      ]
+    },
+    "zapcannon": {
+      "gengar": [
+        "2M"
+      ],
+      "haunter": [
+        "2M"
+      ],
+      "gastly": [
+        "2M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "counter",
+    "curse",
+    "destinybond",
+    "doubleedge",
+    "dynamicpunch",
+    "explosion",
+    "firepunch",
+    "gigadrain",
+    "haze",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "hypnosis",
+    "icepunch",
+    "meanlook",
+    "nightmare",
+    "perishsong",
+    "protect",
+    "psychic",
+    "rest",
+    "return",
+    "seismictoss",
+    "selfdestruct",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "swagger",
+    "thief",
+    "thunder",
+    "thunderbolt",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.3384,
+    "rawCount": 2471,
+    "weightedCount": 113.69,
+    "moves": {
+      "icepunch": 0.9536,
+      "explosion": 0.8281,
+      "thunderbolt": 0.8272,
+      "dynamicpunch": 0.5304,
+      "hypnosis": 0.3581,
+      "destinybond": 0.1896,
+      "thief": 0.1147,
+      "hiddenpowergrass": 0.0438,
+      "hiddenpowerwater": 0.0324,
+      "curse": 0.0287,
+      "perishsong": 0.0254,
+      "meanlook": 0.0254,
+      "thunder": 0.0202,
+      "psychic": 0.0086,
+      "firepunch": 0.0058,
+      "submission": 0.0021,
+      "confuseray": 0.0019,
+      "gigadrain": 0.0013,
+      "haze": 0.001
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.8755,
+      "miracleberry": 0.0099
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 244,
+          "spa": 252,
+          "spd": 248,
+          "spe": 244
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9454,
+      "zapdos": 0.8973,
+      "cloyster": 0.854,
+      "raikou": 0.3047,
+      "jynx": 0.2927,
+      "nidoking": 0.2678,
+      "steelix": 0.257,
+      "golem": 0.2208,
+      "exeggutor": 0.1678,
+      "tyranitar": 0.1094,
+      "jolteon": 0.0766,
+      "forretress": 0.0754,
+      "marowak": 0.028,
+      "heracross": 0.0269,
+      "espeon": 0.0254
+    }
+  }
+}

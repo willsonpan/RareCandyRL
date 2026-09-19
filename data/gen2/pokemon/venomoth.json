@@ -1,0 +1,532 @@
+{
+  "id": "venomoth",
+  "name": "Venomoth",
+  "num": 49,
+  "gen": 1,
+  "types": [
+    "Bug",
+    "Poison"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Bug",
+      "Poison"
+    ],
+    "gen2_5": [
+      "Bug",
+      "Poison"
+    ]
+  },
+  "baseStats": {
+    "hp": 70,
+    "atk": 65,
+    "def": 60,
+    "spa": 90,
+    "spd": 75,
+    "spe": 90
+  },
+  "abilities": [],
+  "heightm": 1.5,
+  "weightkg": 12.5,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "venonat",
+  "evos": [],
+  "evoLevel": 31,
+  "tier": "PU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "venomoth": [
+        "2M"
+      ],
+      "venonat": [
+        "2M"
+      ]
+    },
+    "batonpass": {
+      "venonat": [
+        "2E"
+      ]
+    },
+    "bide": {
+      "venomoth": [
+        "1M"
+      ],
+      "venonat": [
+        "1M"
+      ]
+    },
+    "confusion": {
+      "venomoth": [
+        "1L1",
+        "2L17"
+      ],
+      "venonat": [
+        "1L19",
+        "2L17"
+      ]
+    },
+    "curse": {
+      "venomoth": [
+        "2M"
+      ],
+      "venonat": [
+        "2M"
+      ]
+    },
+    "disable": {
+      "venomoth": [
+        "1L1",
+        "2L1"
+      ],
+      "venonat": [
+        "1L1",
+        "2L1"
+      ]
+    },
+    "doubleedge": {
+      "venomoth": [
+        "1M"
+      ],
+      "venonat": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "venomoth": [
+        "1M",
+        "2M"
+      ],
+      "venonat": [
+        "1M",
+        "2M"
+      ]
+    },
+    "endure": {
+      "venomoth": [
+        "2M"
+      ],
+      "venonat": [
+        "2M"
+      ]
+    },
+    "flash": {
+      "venomoth": [
+        "1M",
+        "2M"
+      ],
+      "venonat": [
+        "1M"
+      ]
+    },
+    "foresight": {
+      "venomoth": [
+        "2L1"
+      ],
+      "venonat": [
+        "2L1"
+      ]
+    },
+    "frustration": {
+      "venomoth": [
+        "2M"
+      ],
+      "venonat": [
+        "2M"
+      ]
+    },
+    "gigadrain": {
+      "venomoth": [
+        "2M"
+      ],
+      "venonat": [
+        "2E",
+        "2M"
+      ]
+    },
+    "gust": {
+      "venomoth": [
+        "2L31"
+      ]
+    },
+    "hiddenpower": {
+      "venomoth": [
+        "2M"
+      ],
+      "venonat": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "venomoth": [
+        "1M",
+        "2M"
+      ]
+    },
+    "leechlife": {
+      "venomoth": [
+        "1L1",
+        "1L27",
+        "2L25"
+      ],
+      "venonat": [
+        "1L27",
+        "2L25"
+      ]
+    },
+    "megadrain": {
+      "venomoth": [
+        "1M"
+      ],
+      "venonat": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "venomoth": [
+        "1M"
+      ],
+      "venonat": [
+        "1M"
+      ]
+    },
+    "poisonpowder": {
+      "venomoth": [
+        "1L1",
+        "1L22",
+        "1L24",
+        "2L20"
+      ],
+      "venonat": [
+        "1L22",
+        "1L24",
+        "2L20"
+      ]
+    },
+    "protect": {
+      "venomoth": [
+        "2M"
+      ],
+      "venonat": [
+        "2M"
+      ]
+    },
+    "psybeam": {
+      "venomoth": [
+        "1L38",
+        "2L36"
+      ],
+      "venonat": [
+        "1L35",
+        "2L33"
+      ]
+    },
+    "psychic": {
+      "venomoth": [
+        "1L50",
+        "1M",
+        "2L52",
+        "2M"
+      ],
+      "venonat": [
+        "1L43",
+        "1M",
+        "2L41",
+        "2M"
+      ]
+    },
+    "psywave": {
+      "venomoth": [
+        "1M"
+      ],
+      "venonat": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "venomoth": [
+        "1M"
+      ],
+      "venonat": [
+        "1M"
+      ]
+    },
+    "razorwind": {
+      "venomoth": [
+        "1M"
+      ]
+    },
+    "reflect": {
+      "venomoth": [
+        "1M"
+      ],
+      "venonat": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "venomoth": [
+        "1M",
+        "2M"
+      ],
+      "venonat": [
+        "1M",
+        "2M"
+      ]
+    },
+    "return": {
+      "venomoth": [
+        "2M"
+      ],
+      "venonat": [
+        "2M"
+      ]
+    },
+    "screech": {
+      "venonat": [
+        "2E"
+      ]
+    },
+    "sleeppowder": {
+      "venomoth": [
+        "1L43",
+        "2L42"
+      ],
+      "venonat": [
+        "1L38",
+        "2L36"
+      ]
+    },
+    "sleeptalk": {
+      "venomoth": [
+        "2M"
+      ],
+      "venonat": [
+        "2M"
+      ]
+    },
+    "sludgebomb": {
+      "venomoth": [
+        "2M"
+      ],
+      "venonat": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "venomoth": [
+        "2M"
+      ],
+      "venonat": [
+        "2M"
+      ]
+    },
+    "solarbeam": {
+      "venomoth": [
+        "1M",
+        "2M"
+      ],
+      "venonat": [
+        "1M",
+        "2M"
+      ]
+    },
+    "stunspore": {
+      "venomoth": [
+        "1L30",
+        "2L28"
+      ],
+      "venonat": [
+        "1L30",
+        "2L28"
+      ]
+    },
+    "substitute": {
+      "venomoth": [
+        "1M"
+      ],
+      "venonat": [
+        "1M"
+      ]
+    },
+    "sunnyday": {
+      "venomoth": [
+        "2M"
+      ],
+      "venonat": [
+        "2M"
+      ]
+    },
+    "supersonic": {
+      "venomoth": [
+        "1L1",
+        "2L1",
+        "2L9"
+      ],
+      "venonat": [
+        "1L11",
+        "2L9"
+      ]
+    },
+    "swagger": {
+      "venomoth": [
+        "2M"
+      ],
+      "venonat": [
+        "2M"
+      ]
+    },
+    "sweetscent": {
+      "venomoth": [
+        "2M"
+      ],
+      "venonat": [
+        "2M"
+      ]
+    },
+    "swift": {
+      "venomoth": [
+        "1M",
+        "2M"
+      ],
+      "venonat": [
+        "2M"
+      ]
+    },
+    "tackle": {
+      "venomoth": [
+        "1L1",
+        "2L1"
+      ],
+      "venonat": [
+        "1L1",
+        "2L1"
+      ]
+    },
+    "takedown": {
+      "venomoth": [
+        "1M"
+      ],
+      "venonat": [
+        "1M"
+      ]
+    },
+    "teleport": {
+      "venomoth": [
+        "1M"
+      ]
+    },
+    "thief": {
+      "venomoth": [
+        "2M"
+      ],
+      "venonat": [
+        "2M"
+      ]
+    },
+    "toxic": {
+      "venomoth": [
+        "1M",
+        "2M"
+      ],
+      "venonat": [
+        "1M",
+        "2M"
+      ]
+    },
+    "whirlwind": {
+      "venomoth": [
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "batonpass",
+    "curse",
+    "doubleedge",
+    "gigadrain",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "poisonpowder",
+    "protect",
+    "psychic",
+    "reflect",
+    "rest",
+    "return",
+    "screech",
+    "sleeppowder",
+    "sleeptalk",
+    "sludgebomb",
+    "solarbeam",
+    "stunspore",
+    "substitute",
+    "sunnyday",
+    "swagger",
+    "thief",
+    "toxic",
+    "whirlwind"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.00453,
+    "rawCount": 8,
+    "weightedCount": 1.45,
+    "moves": {
+      "stunspore": 1.0,
+      "sleeppowder": 1.0,
+      "curse": 0.6225,
+      "batonpass": 0.6225,
+      "whirlwind": 0.3775,
+      "psychic": 0.3764,
+      "reflect": 0.0011
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.9989
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9989,
+      "umbreon": 0.6225,
+      "machamp": 0.6225,
+      "tyranitar": 0.6225,
+      "gligar": 0.6225,
+      "forretress": 0.3764,
+      "quagsire": 0.3764,
+      "miltank": 0.3764,
+      "zapdos": 0.3764,
+      "heracross": 0.0011,
+      "pinsir": 0.0011,
+      "scyther": 0.0011,
+      "ledian": 0.0011,
+      "beedrill": 0.0011,
+      "lanturn": 0.0
+    }
+  }
+}

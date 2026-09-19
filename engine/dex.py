@@ -120,14 +120,24 @@ def _tuple2(v) -> tuple[int, int] | None:
     return (int(v[0]), int(v[1])) if v else None
 
 
+DEFAULT_CHART = {1: "gen1", 2: "gen2_5", 3: "gen2_5"}
+
+
 class Dex:
-    """All static data for the format.  Use :meth:`Dex.load`."""
+    """All static data for one generation's pool under one type chart.  Use :meth:`Dex.load(gen, chart)`.
 
-    _instance: "Dex | None" = None
+    When the chart lacks a type the pool uses, species and moves are retyped to their historical
+    typing for that chart's era where one exists, otherwise they lose the missing type; anything
+    left without a type is dropped.  ``modifications`` records what changed.
+    """
 
-    def __init__(self, species: dict[str, Species], moves: dict[str, Move], abilities: dict[str, Ability],
+    _cache: dict[tuple[str, int, str], "Dex"] = {}
+
+    def __init__(self, gen: int, chart: str, species: dict[str, Species], moves: dict[str, Move], abilities: dict[str, Ability],
                  items: dict[str, Item], typechart: dict[str, dict[str, int]], natures: dict[str, Nature],
-                 format_rules: dict, pools: dict):
+                 format_rules: dict, pools: dict, modifications: dict):
+        self.gen = gen
+        self.chart = chart
         self.species = species
         self.moves = moves
         self.abilities = abilities
@@ -136,35 +146,55 @@ class Dex:
         self.natures = natures
         self.format_rules = format_rules
         self.pools = pools
+        self.modifications = modifications  # {"removedSpecies", "retypedSpecies", "removedMoves", "retypedMoves"}
+
+    @property
+    def type_names(self) -> tuple[str, ...]:
+        return tuple(self.typechart)
 
     # ----------------------------------------------------------------- loading
     @classmethod
-    def load(cls, data_dir: Path | str = DATA_DIR) -> "Dex":
+    def load(cls, gen: int = 3, chart: str | None = None, data_dir: Path | str = DATA_DIR) -> "Dex":
         data_dir = Path(data_dir)
-        if cls._instance is not None and cls._instance._dir == data_dir:  # type: ignore[attr-defined]
-            return cls._instance
-
-        species = {}
-        for sid, d in _load_dir(data_dir / "pokemon").items():
-            species[sid] = Species(
-                id=sid, name=d["name"], num=d["num"], types=tuple(d["types"]),
-                base_stats=dict(d["baseStats"]), abilities=tuple(d["abilities"]),
-                weightkg=float(d.get("weightkg") or 0),
-                gender_ratio=({} if d.get("gender") == "N" else
-                              {"M": 1.0, "F": 0.0} if d.get("gender") == "M" else
-                              {"M": 0.0, "F": 1.0} if d.get("gender") == "F" else
-                              dict(d.get("genderRatio", {"M": 0.5, "F": 0.5}))),
-                learnset_pool=frozenset(d.get("learnsetPool", [])),
-                can_sketch=bool(d.get("canSketch")), tier=d.get("tierGen3"),
-                usage=d.get("usageGen3OU"),
-            )
+        gen = int(gen)
+        chart = chart or DEFAULT_CHART.get(gen, "gen2_5")
+        key = (str(data_dir), gen, chart)
+        if key in cls._cache:
+            return cls._cache[key]
+        gen_dir = data_dir / f"gen{gen}"
+        if not gen_dir.exists():
+            raise FileNotFoundError(f"no data for generation {gen} at {gen_dir}; run scripts/build_data.py")
+        chart_path = data_dir / "typecharts" / f"{chart}.json"
+        if not chart_path.exists():
+            raise FileNotFoundError(f"no type chart {chart!r} at {chart_path}")
+        tc_raw = json.loads(chart_path.read_text(encoding="utf-8"))
+        typechart = {t: dict(v["damageTaken"]) for t, v in tc_raw["types"].items()}
+        names = set(tc_raw["typeNames"])
+        mods: dict[str, Any] = {"removedSpecies": [], "retypedSpecies": {}, "removedMoves": [], "retypedMoves": {}}
 
         moves = {}
-        for mid, d in _load_dir(data_dir / "move").items():
+        for mid, d in _load_dir(gen_dir / "move").items():
+            mtype = d["type"]
+            if mtype != "???" and mtype not in names:
+                hist = (d.get("typeByChart") or {}).get(chart)
+                if hist and hist in names:
+                    mtype = hist
+                else:
+                    mods["removedMoves"].append(mid)
+                    continue
+            else:
+                hist = (d.get("typeByChart") or {}).get(chart)
+                if hist and hist in names and hist != mtype:
+                    mtype = hist          # e.g. Bite is Normal under the gen 1 chart, Dark under gen 2+
+            category = d["category"]
+            if mtype != d["type"]:
+                mods["retypedMoves"][mid] = mtype
+                if category != "Status":
+                    category = "Physical" if mtype in PHYSICAL_TYPES else "Special"
             sec = d.get("secondary")
             secs = d.get("secondaries")
             moves[mid] = Move(
-                id=mid, name=d["name"], type=d["type"], category=d["category"],
+                id=mid, name=d["name"], type=mtype, category=category,
                 base_power=int(d.get("basePower") or 0), accuracy=d.get("accuracy", True),
                 pp=int(d["pp"]), priority=int(d.get("priority") or 0), target=d["target"],
                 flags=frozenset(d.get("flags", {}).keys()),
@@ -184,12 +214,36 @@ class Dex:
                 raw=d,
             )
 
-        abilities = {aid: Ability(id=aid, name=d["name"], num=d["num"]) for aid, d in _load_dir(data_dir / "ability").items()}
-        items = {iid: Item(id=iid, name=d["name"], is_berry=bool(d.get("isBerry")), is_choice=bool(d.get("isChoice")))
-                 for iid, d in _load_dir(data_dir / "item").items()}
+        species = {}
+        for sid, d in _load_dir(gen_dir / "pokemon").items():
+            base = list(d["types"])
+            hist = (d.get("typesByChart") or {}).get(chart)
+            if hist and all(t in names for t in hist):
+                types = list(hist)                       # historical typing for this chart's era
+            else:
+                types = [t for t in base if t in names]  # no history: drop the missing type(s)
+            if not types:
+                mods["removedSpecies"].append(sid)
+                continue
+            if types != base:
+                mods["retypedSpecies"][sid] = types
+            species[sid] = Species(
+                id=sid, name=d["name"], num=d["num"], types=tuple(types),
+                base_stats=dict(d["baseStats"]), abilities=tuple(d["abilities"]),
+                weightkg=float(d.get("weightkg") or 0),
+                gender_ratio=({} if d.get("gender") == "N" else
+                              {"M": 1.0, "F": 0.0} if d.get("gender") == "M" else
+                              {"M": 0.0, "F": 1.0} if d.get("gender") == "F" else
+                              dict(d.get("genderRatio", {"M": 0.5, "F": 0.5}))),
+                learnset_pool=frozenset(m for m in d.get("learnsetPool", []) if m in moves),
+                can_sketch=bool(d.get("canSketch")), tier=d.get("tier"),
+                usage=d.get("usage"),
+            )
 
-        tc_raw = json.loads((data_dir / "typechart.json").read_text(encoding="utf-8"))["types"]
-        typechart = {t: dict(v["damageTaken"]) for t, v in tc_raw.items()}
+        ability_dir, item_dir = gen_dir / "ability", gen_dir / "item"
+        abilities = {aid: Ability(id=aid, name=d["name"], num=d["num"]) for aid, d in _load_dir(ability_dir).items()} if ability_dir.exists() else {}
+        items = {iid: Item(id=iid, name=d["name"], is_berry=bool(d.get("isBerry")), is_choice=bool(d.get("isChoice")))
+                 for iid, d in _load_dir(item_dir).items()} if item_dir.exists() else {}
 
         natures = {}
         for nid, d in json.loads((data_dir / "natures.json").read_text(encoding="utf-8")).items():
@@ -197,12 +251,13 @@ class Dex:
             minus = next((s for s in STATS[1:] if d.get(s, 1) < 1), None)
             natures[nid] = Nature(id=nid, plus=plus, minus=minus)
 
-        fmt = json.loads((data_dir / "format_gen3ou.json").read_text(encoding="utf-8"))
-        pools = json.loads((data_dir / "pools.json").read_text(encoding="utf-8"))
+        fmt = json.loads((gen_dir / "format.json").read_text(encoding="utf-8"))
+        pools = json.loads((gen_dir / "pools.json").read_text(encoding="utf-8"))
 
-        inst = cls(species, moves, abilities, items, typechart, natures, fmt, pools)
-        inst._dir = data_dir  # type: ignore[attr-defined]
-        cls._instance = inst
+        for k in ("removedSpecies", "removedMoves"):
+            mods[k].sort()
+        inst = cls(gen, chart, species, moves, abilities, items, typechart, natures, fmt, pools, mods)
+        cls._cache[key] = inst
         return inst
 
     # ----------------------------------------------------------------- lookups

@@ -1,0 +1,382 @@
+{
+  "id": "articuno",
+  "name": "Articuno",
+  "num": 144,
+  "gen": 1,
+  "types": [
+    "Ice",
+    "Flying"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Ice",
+      "Flying"
+    ],
+    "gen2_5": [
+      "Ice",
+      "Flying"
+    ]
+  },
+  "baseStats": {
+    "hp": 90,
+    "atk": 85,
+    "def": 100,
+    "spa": 95,
+    "spd": 125,
+    "spe": 85
+  },
+  "abilities": [],
+  "heightm": 1.7,
+  "weightkg": 55.4,
+  "gender": "N",
+  "prevo": null,
+  "evos": [],
+  "tier": "UUBL",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "agility": {
+      "articuno": [
+        "1L55",
+        "2L25",
+        "2S0"
+      ]
+    },
+    "bide": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "blizzard": {
+      "articuno": [
+        "1L51",
+        "1M",
+        "2L73",
+        "2M"
+      ]
+    },
+    "bubblebeam": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "curse": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "detect": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "doubleedge": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "articuno": [
+        "1M",
+        "2M"
+      ]
+    },
+    "endure": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "fly": {
+      "articuno": [
+        "1M",
+        "2M"
+      ]
+    },
+    "frustration": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "gust": {
+      "articuno": [
+        "2L1"
+      ]
+    },
+    "hiddenpower": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "articuno": [
+        "1M",
+        "2M"
+      ]
+    },
+    "icebeam": {
+      "articuno": [
+        "1L1",
+        "1M",
+        "2L49",
+        "2S0",
+        "2T"
+      ]
+    },
+    "icywind": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "mimic": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "mindreader": {
+      "articuno": [
+        "2L37",
+        "2S0"
+      ]
+    },
+    "mist": {
+      "articuno": [
+        "1L60",
+        "2L13",
+        "2S0"
+      ]
+    },
+    "mudslap": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "peck": {
+      "articuno": [
+        "1L1"
+      ]
+    },
+    "powdersnow": {
+      "articuno": [
+        "2L1"
+      ]
+    },
+    "protect": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "rage": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "raindance": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "razorwind": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "reflect": {
+      "articuno": [
+        "1M",
+        "2L61"
+      ]
+    },
+    "rest": {
+      "articuno": [
+        "1M",
+        "2M"
+      ]
+    },
+    "return": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "roar": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "rocksmash": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "sandstorm": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "skyattack": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "sleeptalk": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "steelwing": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "substitute": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "sunnyday": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "articuno": [
+        "2M"
+      ]
+    },
+    "swift": {
+      "articuno": [
+        "1M",
+        "2M"
+      ]
+    },
+    "takedown": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "articuno": [
+        "1M",
+        "2M"
+      ]
+    },
+    "watergun": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "whirlwind": {
+      "articuno": [
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "agility",
+    "curse",
+    "doubleedge",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "icebeam",
+    "protect",
+    "reflect",
+    "rest",
+    "return",
+    "roar",
+    "sandstorm",
+    "sleeptalk",
+    "steelwing",
+    "substitute",
+    "sunnyday",
+    "swagger",
+    "toxic",
+    "whirlwind"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.00505,
+    "rawCount": 32,
+    "weightedCount": 1.61,
+    "moves": {
+      "icebeam": 0.9994,
+      "rest": 0.9994,
+      "toxic": 0.9869,
+      "sleeptalk": 0.5015,
+      "whirlwind": 0.4854,
+      "reflect": 0.0125,
+      "roar": 0.0125
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 1.0
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.9994
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0006
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 248,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9994,
+      "raikou": 0.6421,
+      "skarmory": 0.5046,
+      "cloyster": 0.4985,
+      "golem": 0.4854,
+      "gengar": 0.4854,
+      "blissey": 0.3573,
+      "moltres": 0.3448,
+      "zapdos": 0.3448,
+      "tyranitar": 0.1585,
+      "forretress": 0.1567,
+      "misdreavus": 0.0107,
+      "starmie": 0.0093,
+      "lapras": 0.0006,
+      "jynx": 0.0006
+    }
+  }
+}

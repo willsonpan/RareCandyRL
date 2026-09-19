@@ -1,0 +1,40 @@
+{
+  "id": "agility",
+  "name": "Agility",
+  "num": 97,
+  "gen": 1,
+  "type": "Psychic",
+  "typeByChart": {
+    "gen1": "Psychic",
+    "gen2_5": "Psychic"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 30,
+  "priority": 0,
+  "target": "self",
+  "flags": {
+    "metronome": 1,
+    "snatch": 1
+  },
+  "boosts": {
+    "spe": 2
+  },
+  "handlers": [],
+  "desc": "Raises the user's Speed by 2 stages.",
+  "shortDesc": "Raises the user's Speed by 2.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00613,
+    "speciesUsing": [
+      "articuno",
+      "metagross",
+      "scizor",
+      "smeargle",
+      "zapdos"
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "focuspunch",
+  "name": "Focus Punch",
+  "num": 264,
+  "gen": 3,
+  "type": "Fighting",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Fighting"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 150,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": -3,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "failcopycat": 1,
+    "failinstruct": 1,
+    "failmefirst": 1,
+    "noassist": 1,
+    "nosleeptalk": 1,
+    "protect": 1,
+    "punch": 1
+  },
+  "condition": {
+    "duration": 1,
+    "handlers": [
+      "onHit",
+      "onStart",
+      "onTryAddVolatile"
+    ]
+  },
+  "handlers": [
+    "beforeTurnCallback",
+    "onTry"
+  ],
+  "desc": "The user loses its focus and does nothing if it is hit by a damaging attack this turn before it can execute the move, but it still loses PP.",
+  "shortDesc": "Fails if the user takes damage before it hits.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.01945,
+    "speciesUsing": [
+      "blaziken",
+      "breloom",
+      "charizard",
+      "dragonite",
+      "dusclops",
+      "gengar",
+      "hariyama",
+      "heracross",
+      "ludicolo",
+      "machamp",
+      "marowak",
+      "medicham",
+      "regirock",
+      "registeel",
+      "slaking",
+      "snorlax",
+      "swampert",
+      "tyranitar",
+      "ursaring"
+    ]
+  }
+}

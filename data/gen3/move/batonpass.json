@@ -1,0 +1,46 @@
+{
+  "id": "batonpass",
+  "name": "Baton Pass",
+  "num": 226,
+  "gen": 2,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Normal"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 40,
+  "priority": 0,
+  "target": "self",
+  "flags": {
+    "metronome": 1
+  },
+  "self": {
+    "handlers": [
+      "onHit"
+    ]
+  },
+  "selfSwitch": "copyvolatile",
+  "handlers": [
+    "onHit"
+  ],
+  "desc": "The user is replaced with another Pokemon in its party. The selected Pokemon has the user's stat stage changes transferred to it, as well as the effects of confusion, Curse, Focus Energy, Ingrain, Leech Seed, Lock-On (Mind Reader), Mud Sport, Perish Song, Water Sport, the trapper or trapped effects of Mean Look (Block, Spider Web), and a substitute with its remaining HP.",
+  "shortDesc": "User switches, passing stat changes and more.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00775,
+    "speciesUsing": [
+      "celebi",
+      "jolteon",
+      "scizor",
+      "smeargle",
+      "umbreon",
+      "vaporeon",
+      "zapdos"
+    ]
+  }
+}

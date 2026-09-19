@@ -1,0 +1,43 @@
+{
+  "id": "bodyslam",
+  "name": "Body Slam",
+  "num": 34,
+  "gen": 1,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": "Normal",
+    "gen2_5": "Normal"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 85,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "nonsky": 1,
+    "protect": 1
+  },
+  "secondary": {
+    "chance": 30,
+    "status": "par"
+  },
+  "handlers": [],
+  "desc": "Has a 30% chance to paralyze the target.",
+  "shortDesc": "30% chance to paralyze the target.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.008,
+    "speciesUsing": [
+      "meganium",
+      "miltank",
+      "snorlax",
+      "steelix"
+    ]
+  }
+}

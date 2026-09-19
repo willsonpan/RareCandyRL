@@ -1,0 +1,43 @@
+{
+  "id": "hiddenpowerice",
+  "name": "Hidden Power Ice",
+  "num": 237,
+  "gen": 2,
+  "type": "Ice",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Ice"
+  },
+  "category": "Special",
+  "categoryModern": "Special",
+  "basePower": 70,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "mirror": 1,
+    "protect": 1
+  },
+  "placeholderFor": "Hidden Power",
+  "handlers": [],
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00485,
+    "speciesUsing": [
+      "blaziken",
+      "camerupt",
+      "celebi",
+      "charizard",
+      "exeggutor",
+      "flygon",
+      "jolteon",
+      "misdreavus",
+      "raikou",
+      "venusaur",
+      "weezing",
+      "zapdos"
+    ]
+  }
+}

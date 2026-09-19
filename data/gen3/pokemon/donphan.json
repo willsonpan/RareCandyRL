@@ -1,0 +1,559 @@
+{
+  "id": "donphan",
+  "name": "Donphan",
+  "num": 232,
+  "gen": 2,
+  "types": [
+    "Ground"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Ground"
+    ]
+  },
+  "baseStats": {
+    "hp": 90,
+    "atk": 120,
+    "def": 120,
+    "spa": 60,
+    "spd": 60,
+    "spe": 50
+  },
+  "abilities": [
+    "sturdy"
+  ],
+  "heightm": 1.1,
+  "weightkg": 120,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "phanpy",
+  "evos": [],
+  "evoLevel": 25,
+  "tier": "UUBL",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "ancientpower": {
+      "phanpy": [
+        "3E"
+      ]
+    },
+    "attract": {
+      "donphan": [
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    },
+    "bodyslam": {
+      "donphan": [
+        "3T"
+      ],
+      "phanpy": [
+        "3E",
+        "3T"
+      ]
+    },
+    "counter": {
+      "donphan": [
+        "3T"
+      ],
+      "phanpy": [
+        "3E",
+        "3T"
+      ]
+    },
+    "defensecurl": {
+      "donphan": [
+        "3L9",
+        "3T"
+      ],
+      "phanpy": [
+        "3L9",
+        "3T"
+      ]
+    },
+    "doubleedge": {
+      "donphan": [
+        "3T"
+      ],
+      "phanpy": [
+        "3L49",
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "donphan": [
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    },
+    "earthquake": {
+      "donphan": [
+        "3L49",
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    },
+    "endure": {
+      "donphan": [
+        "3T"
+      ],
+      "phanpy": [
+        "3L41",
+        "3T"
+      ]
+    },
+    "facade": {
+      "donphan": [
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    },
+    "fissure": {
+      "phanpy": [
+        "3E"
+      ]
+    },
+    "flail": {
+      "donphan": [
+        "3L17"
+      ],
+      "phanpy": [
+        "3L17"
+      ]
+    },
+    "focusenergy": {
+      "phanpy": [
+        "3E"
+      ]
+    },
+    "frustration": {
+      "donphan": [
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    },
+    "furyattack": {
+      "donphan": [
+        "3L25"
+      ]
+    },
+    "growl": {
+      "donphan": [
+        "3L1"
+      ],
+      "phanpy": [
+        "3L1"
+      ]
+    },
+    "hiddenpower": {
+      "donphan": [
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    },
+    "hornattack": {
+      "donphan": [
+        "3L1"
+      ]
+    },
+    "hyperbeam": {
+      "donphan": [
+        "3M"
+      ]
+    },
+    "irontail": {
+      "donphan": [
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    },
+    "mimic": {
+      "donphan": [
+        "3T"
+      ],
+      "phanpy": [
+        "3T"
+      ]
+    },
+    "mudslap": {
+      "donphan": [
+        "3T"
+      ],
+      "phanpy": [
+        "3T"
+      ]
+    },
+    "odorsleuth": {
+      "donphan": [
+        "3L1"
+      ],
+      "phanpy": [
+        "3L1"
+      ]
+    },
+    "protect": {
+      "donphan": [
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    },
+    "rapidspin": {
+      "donphan": [
+        "3L41"
+      ]
+    },
+    "rest": {
+      "donphan": [
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    },
+    "return": {
+      "donphan": [
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    },
+    "roar": {
+      "donphan": [
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    },
+    "rockslide": {
+      "donphan": [
+        "3T"
+      ]
+    },
+    "rocksmash": {
+      "donphan": [
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    },
+    "rocktomb": {
+      "donphan": [
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    },
+    "rollout": {
+      "donphan": [
+        "3L33",
+        "3T"
+      ],
+      "phanpy": [
+        "3L33",
+        "3T"
+      ]
+    },
+    "sandstorm": {
+      "donphan": [
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    },
+    "secretpower": {
+      "donphan": [
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    },
+    "sleeptalk": {
+      "donphan": [
+        "3T"
+      ],
+      "phanpy": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "donphan": [
+        "3T"
+      ],
+      "phanpy": [
+        "3E",
+        "3T"
+      ]
+    },
+    "strength": {
+      "donphan": [
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "donphan": [
+        "3T"
+      ],
+      "phanpy": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "donphan": [
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "donphan": [
+        "3T"
+      ],
+      "phanpy": [
+        "3T"
+      ]
+    },
+    "tackle": {
+      "phanpy": [
+        "3L1"
+      ]
+    },
+    "takedown": {
+      "phanpy": [
+        "3L25"
+      ]
+    },
+    "toxic": {
+      "donphan": [
+        "3M"
+      ],
+      "phanpy": [
+        "3M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "ancientpower",
+    "bodyslam",
+    "counter",
+    "doubleedge",
+    "earthquake",
+    "endure",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "protect",
+    "rapidspin",
+    "rest",
+    "return",
+    "roar",
+    "rockslide",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.01478,
+    "rawCount": 6827,
+    "weightedCount": 77.81,
+    "moves": {
+      "earthquake": 1.0,
+      "rapidspin": 0.9893,
+      "hiddenpowerrock": 0.7607,
+      "rest": 0.6695,
+      "roar": 0.2482,
+      "rockslide": 0.1759,
+      "hiddenpowerghost": 0.0866,
+      "protect": 0.0378,
+      "hiddenpowerflying": 0.022,
+      "toxic": 0.0085,
+      "hiddenpowerbug": 0.0012
+    },
+    "abilities": {
+      "sturdy": 1.0
+    },
+    "items": {
+      "leftovers": 0.9985
+    },
+    "spreads": [
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 4,
+          "def": 252,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.1964
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 40,
+          "def": 216,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.144
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 20,
+          "spa": 0,
+          "spd": 180,
+          "spe": 60
+        },
+        "share": 0.1365
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 252,
+          "atk": 136,
+          "def": 116,
+          "spa": 0,
+          "spd": 0,
+          "spe": 4
+        },
+        "share": 0.0891
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 48,
+          "def": 208,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0696
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 20,
+          "spa": 0,
+          "spd": 200,
+          "spe": 36
+        },
+        "share": 0.0674
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 116,
+          "def": 140,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.049
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 216,
+          "spa": 0,
+          "spd": 40,
+          "spe": 0
+        },
+        "share": 0.0483
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 0,
+          "spd": 0,
+          "spe": 4
+        },
+        "share": 0.0465
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 216,
+          "atk": 136,
+          "def": 0,
+          "spa": 0,
+          "spd": 56,
+          "spe": 100
+        },
+        "share": 0.0264
+      }
+    ],
+    "teammates": {
+      "blissey": 0.9287,
+      "forretress": 0.4259,
+      "milotic": 0.3887,
+      "zapdos": 0.3178,
+      "skarmory": 0.2551,
+      "suicune": 0.2276,
+      "dugtrio": 0.2269,
+      "tyranitar": 0.2261,
+      "claydol": 0.2185,
+      "starmie": 0.2158,
+      "celebi": 0.1749,
+      "aerodactyl": 0.1644,
+      "raikou": 0.1465,
+      "vaporeon": 0.1345,
+      "gyarados": 0.1214
+    }
+  }
+}

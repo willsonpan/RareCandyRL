@@ -1,0 +1,37 @@
+{
+  "id": "glare",
+  "name": "Glare",
+  "num": 137,
+  "gen": 1,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": "Normal",
+    "gen2_5": "Normal"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": 75,
+  "pp": 30,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1,
+    "reflectable": 1
+  },
+  "ignoreImmunity": true,
+  "status": "par",
+  "handlers": [],
+  "desc": "Paralyzes the target.",
+  "shortDesc": "Paralyzes the target.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00013,
+    "speciesUsing": [
+      "arbok"
+    ]
+  }
+}

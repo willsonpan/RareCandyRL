@@ -1,0 +1,20 @@
+{
+  "id": "arenatrap",
+  "name": "Arena Trap",
+  "num": 71,
+  "rating": 5,
+  "flags": {},
+  "handlers": [
+    "onFoeMaybeTrapPokemon",
+    "onFoeTrapPokemon"
+  ],
+  "desc": "Prevents opposing Pokemon from choosing to switch out unless they are airborne.",
+  "shortDesc": "Prevents opposing Pokemon from choosing to switch out unless they are airborne.",
+  "bannedInOU": false,
+  "inPool": true,
+  "species": [
+    "diglett",
+    "dugtrio",
+    "trapinch"
+  ]
+}

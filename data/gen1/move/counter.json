@@ -1,0 +1,44 @@
+{
+  "id": "counter",
+  "name": "Counter",
+  "num": 68,
+  "gen": 1,
+  "type": "Fighting",
+  "typeByChart": {
+    "gen1": "Fighting",
+    "gen2_5": "Fighting"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 1,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": -1,
+  "target": "scripted",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "protect": 1
+  },
+  "ignoreImmunity": true,
+  "willCrit": false,
+  "condition": {},
+  "handlers": [
+    "damageCallback"
+  ],
+  "desc": "Deals damage to the opposing Pokemon equal to twice the damage dealt by the last move used in the battle. This move ignores type immunity. Fails if the user moves first, or if the opposing side's last move was Counter, had 0 power, or was not Normal or Fighting type. Fails if the last move used by either side did 0 damage and was not Confuse Ray, Conversion, Focus Energy, Glare, Haze, Leech Seed, Light Screen, Mimic, Mist, Poison Gas, Poison Powder, Recover, Reflect, Rest, Soft-Boiled, Splash, Stun Spore, Substitute, Supersonic, Teleport, Thunder Wave, Toxic, or Transform.",
+  "shortDesc": "If hit by Normal/Fighting move, deals 2× damage.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00911,
+    "speciesUsing": [
+      "chansey",
+      "charizard",
+      "hypno",
+      "jynx",
+      "kangaskhan",
+      "snorlax"
+    ]
+  }
+}

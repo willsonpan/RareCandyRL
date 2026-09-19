@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from .actions import Action, Request
+from .bag import BAG_ITEMS, bag_targets, use_bag_item
 from .dex import Dex, Move
 from .effects import ABILITIES, CONDITIONS, ITEMS, MOVES, SIDE_CONDITIONS, WEATHERS
 from .effects.conditions import SLOT_CONDITIONS, STATUSES
@@ -76,7 +77,8 @@ class QueueItem:
     order: int = field(default=0)
 
     def sort_key(self):
-        return (0 if self.kind == "switch" else 1, -self.priority, -self.speed, self.tiebreak)
+        bracket = {"switch": 0, "item": 1}.get(self.kind, 2)   # switches, then bag items, then moves
+        return (bracket, -self.priority, -self.speed, self.tiebreak)
 
 
 class Battle:
@@ -92,6 +94,8 @@ class Battle:
             if not 1 <= len(team) <= self.rules["team_size"]:
                 raise ValueError(f"teams must have 1-{self.rules['team_size']} Pokemon")
             side.team = [Pokemon(pset, dex, side, i, self.rules) for i, pset in enumerate(team)]
+            if self.rules["bag_items"]:
+                side.bag = {k: int(v) for k, v in self.rules["bag_contents"].items() if k in BAG_ITEMS and int(v) > 0}
         self.turn = 0
         self.phase = "start"
         self.ended = False
@@ -248,7 +252,7 @@ class Battle:
             return []
         if "mustrecharge" in p.volatiles:
             return [Action.recharge()]
-        locked = p.volatiles.get("twoturnmove")
+        locked = p.volatiles.get("twoturnmove") or p.volatiles.get("partialtrappinglock")
         if locked:
             for i, ms in enumerate(p.moves):
                 if ms.id == locked["move"]:
@@ -287,9 +291,26 @@ class Battle:
             moves = [Action.struggle()]
         if not self.is_trapped(p):
             moves += [Action.switch(m.position) for m in side.switch_candidates()]
+        moves += self._bag_actions(side)
         return moves
 
+    def _bag_actions(self, side: Side) -> list[Action]:
+        """Bag items usable this turn (bag_items rule): one action per (item, target) that would have an effect."""
+        if not self.rules["bag_items"] or not side.bag:
+            return []
+        out = []
+        for item_id, count in side.bag.items():
+            if count <= 0:
+                continue
+            for pos in bag_targets(self, side, item_id):
+                out.append(Action.item(item_id, pos))
+        return out
+
     def is_trapped(self, p: Pokemon) -> bool:
+        if "partialtrappinglock" in p.volatiles or "twoturnmove" in p.volatiles or "mustrecharge" in p.volatiles:
+            return True
+        if "partiallytrapped" in p.volatiles and self.rules["partial_trap"] == "chip":
+            return True   # gen 2+: a trapped Pokemon cannot switch (in gen 1 it can, it just cannot move)
         t = p.volatiles.get("trapped")
         if t:
             src = t.get("source")
@@ -322,7 +343,7 @@ class Battle:
     def _move_for_action(self, p: Pokemon, action: Action) -> Move | None:
         if action.kind != "move":
             return None
-        locked = p.volatiles.get("twoturnmove")
+        locked = p.volatiles.get("twoturnmove") or p.volatiles.get("partialtrappinglock")
         if locked:
             return self.dex.move(locked["move"])
         if action.index == -1:
@@ -370,6 +391,8 @@ class Battle:
                 while self.queue and self.queue[0].kind == "switch":
                     placed.append(self._do_switch_action(self.queue.pop(0)))
                 self._run_switch_in_effects([p for p in placed if p is not None])
+            elif item.kind == "item":
+                use_bag_item(self, item.side, item.action.item_id, item.action.index)
             else:
                 self._run_move(item)
             self._check_end()
@@ -460,6 +483,13 @@ class Battle:
             if not old.fainted:
                 self.run_each(old, "on_switch_out")
                 self.log(f"{old.name} was withdrawn")
+            # a trapping user leaving frees its target; a trapped target leaving frees the user
+            foe = side.foe.active
+            if foe is not None:
+                if "partialtrappinglock" in old.volatiles:
+                    foe.volatiles.pop("partiallytrapped", None)
+                if "partiallytrapped" in old.volatiles:
+                    foe.volatiles.pop("partialtrappinglock", None)
             if copy_from is not None:
                 passed_boosts = dict(old.boosts)
                 passed_volatiles = {k: v for k, v in old.volatiles.items() if not CONDITIONS.get(k, {}).get("no_copy")}
@@ -522,7 +552,7 @@ class Battle:
             p.volatiles.pop("mustrecharge", None)
             self.log(f"{p.name} must recharge!")
             return
-        locked = p.volatiles.get("twoturnmove")
+        locked = p.volatiles.get("twoturnmove") or p.volatiles.get("partialtrappinglock")
         slot = None
         if locked:
             move = self.dex.move(locked["move"])
@@ -578,7 +608,7 @@ class Battle:
                     return False
         if p.status == "frz":
             rule = self.rules["freeze_rule"]
-            thawed = (rule == "thaw_20" and self.rng.chance(1, 5)) or (rule == "thaw_10" and self.rng.chance(25, 256))
+            thawed = move.has_flag("defrost") or (rule == "thaw_20" and self.rng.chance(1, 5)) or (rule == "thaw_10" and self.rng.chance(25, 256))
             if thawed:
                 self.cure_status(p)
             else:
@@ -591,6 +621,28 @@ class Battle:
             p.volatiles.pop("flinch")
             self.log(f"{p.name} flinched and couldn't move!")
             return False
+        trap = p.volatiles.get("partiallytrapped")
+        if trap is not None and self.rules["partial_trap"] == "gen1_skip":
+            src = trap.get("source")
+            still_held = src is not None and src.is_active and not src.fainted and "partialtrappinglock" in src.volatiles
+            if still_held or trap.get("duration"):   # duration set == final trapping turn, still lost
+                self.log(f"{p.name} can't move!")
+                return False
+            p.volatiles.pop("partiallytrapped", None)
+        if "confusion" in p.volatiles:
+            st = p.volatiles["confusion"]
+            st["time"] = st.get("time", 1) - 1
+            if st["time"] <= 0:
+                p.volatiles.pop("confusion")
+                self.log(f"{p.name} snapped out of its confusion!")
+            else:
+                self.log(f"{p.name} is confused!")
+                if self.rng.chance(1, 2):
+                    atk, df = max(1, p.stage_stat("atk")), max(1, p.stage_stat("def"))
+                    base = (((2 * p.level) // 5 + 2) * 40 * atk // df) // 50 + 2
+                    self.log(f"{p.name} hurt itself in its confusion!")
+                    self.damage(p, max(1, self.rng.damage_roll(base)), effect="confusion")
+                    return False
         if p.status == "par" and self.rng.chance(1, 4):
             self.log(f"{p.name} is paralyzed! It can't move!")
             return False
@@ -727,6 +779,9 @@ class Battle:
             e = target.boosts["evasion"]
             acc = acc / ACC_TABLE[e] if e > 0 else acc * ACC_TABLE[-e]
             acc = self.run_modify(target, "on_modify_accuracy", acc, user, move)
+        lock = user.volatiles.get("partialtrappinglock")
+        if lock and lock.get("move") == move.id and lock.get("turns", 0) > 0:
+            acc = True   # continuing a gen 1 trapping move never misses
         hit = acc is True or self.rng.chance(acc, 100)
         if hit and acc is not True and self.rules["miss_1_256"] and self.rng.chance(1, 256):
             hit = False   # gen 1: every accuracy check has a 1/256 chance to fail
@@ -896,6 +951,8 @@ class Battle:
             if target.fainted:
                 continue
             if sec.get("status"):
+                if self.rules["same_type_status_immunity"] and target.has_type(move.type):
+                    continue   # gen 1: e.g. Body Slam cannot paralyze Normal types
                 self.set_status(target, sec["status"], source=user, effect=move)
             if sec.get("volatileStatus"):
                 self.add_volatile(target, sec["volatileStatus"], source=user, effect=move)
@@ -914,6 +971,8 @@ class Battle:
             if se["volatileStatus"] == "mustrecharge" and target is not None and target.fainted \
                     and not self.rules["hyper_beam_recharge_on_ko"]:
                 return   # gen 1: no recharge after a KO
+            if se["volatileStatus"] == "partialtrappinglock":
+                return   # created with its turn counter by the trapping move's on_hit hook (gen 1 rule only)
             self.add_volatile(user, se["volatileStatus"], source=user, effect=move)
 
     def _recoil(self, user: Pokemon, dealt: int, move: ActiveMove) -> None:
@@ -1037,11 +1096,14 @@ class Battle:
             self.log(f"{target.name} lost {amount} HP ({target.hp}/{target.maxhp})")
             if source is not None and source is not target:
                 target.hurt_this_turn = True
-                target.damage_taken_this_turn.append({"source": source, "damage": amount, "category": effect.category, "base_id": effect.base_id})
+                target.damage_taken_this_turn.append({"source": source, "damage": amount, "category": effect.category,
+                                                      "base_id": effect.base_id, "type": effect.type})
         else:
             self.log(f"{target.name} lost {amount} HP from {effect} ({target.hp}/{target.maxhp})")
         if target.hp <= 0:
             self.faint(target, source=source, effect=effect)
+        else:
+            self.update(target)   # HP-threshold items (Gold Berry, Berry) react immediately
         return amount
 
     def direct_damage(self, target: Pokemon, amount: int) -> None:
@@ -1079,6 +1141,12 @@ class Battle:
             self.log(f"{p.name} took {source.name} down with it!")
             self.last_self_ko_side = p.side.index
             self.faint(source, effect="destinybond")
+        foe = p.side.foe.active
+        if foe is not None:
+            if "partialtrappinglock" in p.volatiles:
+                foe.volatiles.pop("partiallytrapped", None)
+            if "partiallytrapped" in p.volatiles:
+                foe.volatiles.pop("partialtrappinglock", None)
         p.volatiles = {}
         p.boosts = {k: 0 for k in p.boosts}
 
@@ -1173,6 +1241,8 @@ class Battle:
             dur = dur(self, target, source)
         if dur:
             st["duration"] = dur
+        if vid == "confusion":
+            st["time"] = self.rng.range(2, 6)   # 1-4 turns of confusion (decremented before each move)
         target.volatiles[vid] = st
         if vid not in SILENT_VOLATILES:
             self.log(f"{target.name} is now affected by {vid}")

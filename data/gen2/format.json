@@ -1,0 +1,35 @@
+{
+  "name": "[Gen 2] OU",
+  "mod": "gen2",
+  "ruleset": [
+    "Standard"
+  ],
+  "standardRulesetExpanded": [
+    "Standard AG",
+    "Sleep Clause Mod",
+    "Freeze Clause Mod",
+    "Species Clause",
+    "Nickname Clause",
+    "OHKO Clause",
+    "Evasion Items Clause",
+    "Evasion Moves Clause"
+  ],
+  "banlist": [
+    "Uber",
+    "Mean Look + Baton Pass",
+    "Spider Web + Baton Pass"
+  ],
+  "standardBanlist": [
+    "Hypnosis + Mean Look",
+    "Hypnosis + Spider Web",
+    "Lovely Kiss + Mean Look",
+    "Lovely Kiss + Spider Web",
+    "Sing + Mean Look",
+    "Sing + Spider Web",
+    "Sleep Powder + Mean Look",
+    "Sleep Powder + Spider Web",
+    "Spore + Mean Look",
+    "Spore + Spider Web"
+  ],
+  "source": "pokemon-showdown config/formats.ts + data/mods/gen2/rulesets.ts"
+}

@@ -26,7 +26,7 @@ class PokemonSet:
 
     species: str
     moves: list[str]
-    ability: str
+    ability: str = ""                  # "" for generations without abilities
     item: str | None = None
     nature: str = "hardy"
     evs: dict[str, int] = field(default_factory=lambda: dict(DEFAULT_EVS))
@@ -46,7 +46,7 @@ class PokemonSet:
     @classmethod
     def from_dict(cls, d: dict) -> "PokemonSet":
         return cls(
-            species=d["species"], moves=list(d["moves"]), ability=d["ability"], item=d.get("item"),
+            species=d["species"], moves=list(d["moves"]), ability=d.get("ability") or "", item=d.get("item"),
             nature=d.get("nature", "hardy"), evs={**DEFAULT_EVS, **d.get("evs", {})},
             ivs={**DEFAULT_IVS, **d.get("ivs", {})}, level=d.get("level", 100), gender=d.get("gender"),
             nickname=d.get("nickname"), happiness=d.get("happiness", 255),
@@ -90,7 +90,7 @@ class Pokemon:
         self.gender = pset.gender
         self.happiness = pset.happiness
 
-        self.base_ability = pset.ability if self.rules["abilities"] else ""
+        self.base_ability = (pset.ability or "") if self.rules["abilities"] and self.species.abilities else ""
         self.ability = self.base_ability
         self.item: str | None = pset.item if self.rules["held_items"] else None
         self.status_penalty = True                # gen 1 stat-recalculation glitch bookkeeping
@@ -200,6 +200,7 @@ class Side:
         self.conditions: dict[str, dict[str, Any]] = {}       # spikes, lightscreen, reflect
         self.slot_conditions: dict[str, dict[str, Any]] = {}  # wish
         self.pending_action = None                             # action chosen for the current turn
+        self.bag: dict[str, int] = {}                          # remaining consumable items (bag_items rule)
 
     @property
     def foe(self) -> "Side":

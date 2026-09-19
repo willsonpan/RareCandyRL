@@ -1,0 +1,43 @@
+{
+  "id": "steelwing",
+  "name": "Steel Wing",
+  "num": 211,
+  "gen": 2,
+  "type": "Steel",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Steel"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 70,
+  "accuracy": 90,
+  "pp": 25,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "secondary": {
+    "chance": 10,
+    "self": {
+      "boosts": {
+        "def": 1
+      }
+    }
+  },
+  "handlers": [],
+  "desc": "Has a 10% chance to raise the user's Defense by 1 stage.",
+  "shortDesc": "10% chance to raise the user's Defense by 1.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 4e-05,
+    "speciesUsing": [
+      "scizor"
+    ]
+  }
+}

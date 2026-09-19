@@ -1,0 +1,19 @@
+{
+  "id": "marvelscale",
+  "name": "Marvel Scale",
+  "num": 63,
+  "rating": 2.5,
+  "flags": {
+    "breakable": 1
+  },
+  "onModifyDefPriority": 6,
+  "handlers": [
+    "onModifyDef"
+  ],
+  "shortDesc": "If this Pokemon has a non-volatile status condition, its Defense is multiplied by 1.5.",
+  "bannedInOU": false,
+  "inPool": true,
+  "species": [
+    "milotic"
+  ]
+}

@@ -59,8 +59,11 @@ def validate_set(dex: Dex, pset: PokemonSet, rules=None) -> list[str]:
         problems.append(f"{name}: {sp.tier} is banned in this tier")
     if pset.species in bl["species"]:
         problems.append(f"{name}: species is banned")
-    if pset.ability not in sp.abilities:
-        problems.append(f"{name}: illegal ability {pset.ability} (allowed: {', '.join(sp.abilities)})")
+    if sp.abilities:
+        if pset.ability not in sp.abilities:
+            problems.append(f"{name}: illegal ability {pset.ability or '(none)'} (allowed: {', '.join(sp.abilities)})")
+    elif pset.ability:
+        problems.append(f"{name}: abilities do not exist in this generation")
     if rules["abilities"] and pset.ability in bl["abilities"]:
         problems.append(f"{name}: ability {pset.ability} is banned")
     if pset.item is not None and rules["held_items"]:
@@ -177,10 +180,17 @@ def random_set(dex: Dex, species_id: str, rng: random.Random | None = None, rule
     combos = [tuple(c) for c in bl["combos"]]
 
     abilities = {a: w for a, w in usage.get("abilities", {}).items() if a in sp.abilities and a not in banned}
-    ability = _weighted_sample(rng, abilities, 1)[0] if abilities else next(a for a in sp.abilities if a not in banned)
+    if not sp.abilities:
+        ability = ""
+    else:
+        ability = _weighted_sample(rng, abilities, 1)[0] if abilities else next((a for a in sp.abilities if a not in banned), sp.abilities[0])
 
     items = {i: w for i, w in usage.get("items", {}).items() if i in dex.items and i not in banned}
-    item = _weighted_sample(rng, items, 1)[0] if items else ("leftovers" if "leftovers" in dex.items else None)
+    if not dex.items or not rules["held_items"]:
+        item = None
+    else:
+        fallback = next((i for i in ("leftovers", *sorted(dex.items)) if i in dex.items and i not in banned), None)
+        item = _weighted_sample(rng, items, 1)[0] if items else fallback
 
     legal_moves = set(dex.moves) if sp.can_sketch else sp.learnset_pool
     move_weights = {m: w for m, w in usage.get("moves", {}).items() if m in legal_moves and m not in banned}

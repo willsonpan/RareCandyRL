@@ -1,0 +1,23 @@
+{
+  "id": "charcoal",
+  "name": "Charcoal",
+  "num": 249,
+  "gen": 2,
+  "isBerry": false,
+  "isChoice": false,
+  "onBasePowerPriority": 15,
+  "onModifySpAPriority": 1,
+  "handlers": [
+    "onModifyDamage"
+  ],
+  "shortDesc": "Holder's Fire-type attacks have 1.1× power.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfItemSlots": 0.00084,
+    "speciesUsing": [
+      "houndoom",
+      "moltres"
+    ]
+  }
+}

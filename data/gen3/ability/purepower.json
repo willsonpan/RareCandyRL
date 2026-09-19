@@ -1,0 +1,18 @@
+{
+  "id": "purepower",
+  "name": "Pure Power",
+  "num": 74,
+  "rating": 5,
+  "flags": {},
+  "onModifyAtkPriority": 5,
+  "handlers": [
+    "onModifyAtk"
+  ],
+  "shortDesc": "This Pokemon's Attack is doubled.",
+  "bannedInOU": false,
+  "inPool": true,
+  "species": [
+    "medicham",
+    "meditite"
+  ]
+}

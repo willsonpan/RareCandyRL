@@ -1,0 +1,628 @@
+{
+  "id": "steelix",
+  "name": "Steelix",
+  "num": 208,
+  "gen": 2,
+  "types": [
+    "Steel",
+    "Ground"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Steel",
+      "Ground"
+    ]
+  },
+  "baseStats": {
+    "hp": 75,
+    "atk": 85,
+    "def": 200,
+    "spa": 55,
+    "spd": 65,
+    "spe": 30
+  },
+  "abilities": [
+    "rockhead",
+    "sturdy"
+  ],
+  "heightm": 9.2,
+  "weightkg": 400,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "onix",
+  "evos": [],
+  "tier": "UUBL",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "bind": {
+      "steelix": [
+        "3L8"
+      ],
+      "onix": [
+        "3L8"
+      ]
+    },
+    "block": {
+      "onix": [
+        "3E"
+      ]
+    },
+    "bodyslam": {
+      "steelix": [
+        "3T"
+      ],
+      "onix": [
+        "3T"
+      ]
+    },
+    "crunch": {
+      "steelix": [
+        "3L49"
+      ]
+    },
+    "cut": {
+      "steelix": [
+        "3M"
+      ]
+    },
+    "defensecurl": {
+      "steelix": [
+        "3T"
+      ]
+    },
+    "dig": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "steelix": [
+        "3L56",
+        "3T"
+      ],
+      "onix": [
+        "3L56",
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "dragonbreath": {
+      "steelix": [
+        "3L30"
+      ],
+      "onix": [
+        "3L30"
+      ]
+    },
+    "earthquake": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "endure": {
+      "steelix": [
+        "3T"
+      ],
+      "onix": [
+        "3T"
+      ]
+    },
+    "explosion": {
+      "steelix": [
+        "3T"
+      ],
+      "onix": [
+        "3E",
+        "3T"
+      ]
+    },
+    "facade": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "flail": {
+      "onix": [
+        "3E"
+      ]
+    },
+    "frustration": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "harden": {
+      "steelix": [
+        "3L19"
+      ],
+      "onix": [
+        "3L19"
+      ]
+    },
+    "hiddenpower": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "steelix": [
+        "3M"
+      ]
+    },
+    "irontail": {
+      "steelix": [
+        "3L45",
+        "3M"
+      ],
+      "onix": [
+        "3L45",
+        "3M"
+      ]
+    },
+    "mimic": {
+      "steelix": [
+        "3T"
+      ],
+      "onix": [
+        "3T"
+      ]
+    },
+    "mudslap": {
+      "steelix": [
+        "3T"
+      ],
+      "onix": [
+        "3T"
+      ]
+    },
+    "protect": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "psychup": {
+      "onix": [
+        "3T"
+      ]
+    },
+    "rage": {
+      "steelix": [
+        "3L23"
+      ],
+      "onix": [
+        "3L23"
+      ]
+    },
+    "rest": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "return": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "roar": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "rockslide": {
+      "steelix": [
+        "3T"
+      ],
+      "onix": [
+        "3E",
+        "3T"
+      ]
+    },
+    "rocksmash": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "rockthrow": {
+      "steelix": [
+        "3L12"
+      ],
+      "onix": [
+        "3L12"
+      ]
+    },
+    "rocktomb": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "rollout": {
+      "steelix": [
+        "3T"
+      ]
+    },
+    "sandstorm": {
+      "steelix": [
+        "3L33",
+        "3M"
+      ],
+      "onix": [
+        "3L33",
+        "3M"
+      ]
+    },
+    "sandtomb": {
+      "onix": [
+        "3L49"
+      ]
+    },
+    "screech": {
+      "steelix": [
+        "3L1"
+      ],
+      "onix": [
+        "3L1"
+      ]
+    },
+    "secretpower": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "selfdestruct": {
+      "steelix": [
+        "3T"
+      ],
+      "onix": [
+        "3T"
+      ]
+    },
+    "slam": {
+      "steelix": [
+        "3L37"
+      ],
+      "onix": [
+        "3L37"
+      ]
+    },
+    "sleeptalk": {
+      "steelix": [
+        "3T"
+      ],
+      "onix": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "steelix": [
+        "3T"
+      ],
+      "onix": [
+        "3T"
+      ]
+    },
+    "strength": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "steelix": [
+        "3T"
+      ],
+      "onix": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "steelix": [
+        "3T"
+      ],
+      "onix": [
+        "3T"
+      ]
+    },
+    "tackle": {
+      "steelix": [
+        "3L1"
+      ],
+      "onix": [
+        "3L1"
+      ]
+    },
+    "taunt": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "torment": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    },
+    "toxic": {
+      "steelix": [
+        "3M"
+      ],
+      "onix": [
+        "3M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "crunch",
+    "doubleedge",
+    "earthquake",
+    "endure",
+    "explosion",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "protect",
+    "psychup",
+    "rest",
+    "return",
+    "roar",
+    "rockslide",
+    "screech",
+    "selfdestruct",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "taunt",
+    "torment",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.0199,
+    "rawCount": 6184,
+    "weightedCount": 103.79,
+    "moves": {
+      "earthquake": 0.9248,
+      "roar": 0.8376,
+      "protect": 0.7025,
+      "toxic": 0.5699,
+      "hiddenpowerrock": 0.3043,
+      "explosion": 0.2822,
+      "irontail": 0.0897,
+      "taunt": 0.089,
+      "block": 0.0887,
+      "dragonbreath": 0.0781,
+      "hiddenpowersteel": 0.0177,
+      "rest": 0.0063,
+      "rockslide": 0.0036,
+      "doubleedge": 0.0023,
+      "hiddenpowerghost": 0.0013,
+      "psychup": 0.0011
+    },
+    "abilities": {
+      "rockhead": 0.6115,
+      "sturdy": 0.3885
+    },
+    "items": {
+      "leftovers": 0.9963
+    },
+    "spreads": [
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 140,
+          "def": 0,
+          "spa": 0,
+          "spd": 116,
+          "spe": 0
+        },
+        "share": 0.1871
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 36,
+          "def": 0,
+          "spa": 0,
+          "spd": 204,
+          "spe": 16
+        },
+        "share": 0.1604
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 36,
+          "def": 0,
+          "spa": 0,
+          "spd": 220,
+          "spe": 0
+        },
+        "share": 0.1584
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 64,
+          "def": 16,
+          "spa": 0,
+          "spd": 176,
+          "spe": 0
+        },
+        "share": 0.0781
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 252,
+          "atk": 108,
+          "def": 0,
+          "spa": 0,
+          "spd": 148,
+          "spe": 0
+        },
+        "share": 0.0629
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 124,
+          "def": 100,
+          "spa": 0,
+          "spd": 12,
+          "spe": 20
+        },
+        "share": 0.0572
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 48,
+          "def": 0,
+          "spa": 0,
+          "spd": 208,
+          "spe": 0
+        },
+        "share": 0.0571
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 248,
+          "atk": 116,
+          "def": 0,
+          "spa": 0,
+          "spd": 144,
+          "spe": 0
+        },
+        "share": 0.0569
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 232,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 24
+        },
+        "share": 0.0402
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 252,
+          "atk": 72,
+          "def": 0,
+          "spa": 0,
+          "spd": 184,
+          "spe": 0
+        },
+        "share": 0.0337
+      }
+    ],
+    "teammates": {
+      "salamence": 0.4791,
+      "skarmory": 0.4621,
+      "starmie": 0.3929,
+      "forretress": 0.3862,
+      "miltank": 0.3797,
+      "houndoom": 0.3505,
+      "blissey": 0.28,
+      "umbreon": 0.2189,
+      "raikou": 0.1871,
+      "magneton": 0.1778,
+      "dragonite": 0.1629,
+      "ludicolo": 0.1605,
+      "claydol": 0.1518,
+      "tyranitar": 0.136,
+      "aerodactyl": 0.1248
+    }
+  }
+}

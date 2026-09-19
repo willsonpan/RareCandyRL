@@ -1,0 +1,866 @@
+{
+  "id": "gengar",
+  "name": "Gengar",
+  "num": 94,
+  "gen": 1,
+  "types": [
+    "Ghost",
+    "Poison"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Ghost",
+      "Poison"
+    ],
+    "gen2_5": [
+      "Ghost",
+      "Poison"
+    ]
+  },
+  "baseStats": {
+    "hp": 60,
+    "atk": 65,
+    "def": 60,
+    "spa": 130,
+    "spd": 75,
+    "spe": 110
+  },
+  "abilities": [
+    "levitate"
+  ],
+  "heightm": 1.5,
+  "weightkg": 40.5,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "haunter",
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "astonish": {
+      "gastly": [
+        "3E"
+      ]
+    },
+    "attract": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "bodyslam": {
+      "gengar": [
+        "3T"
+      ]
+    },
+    "brickbreak": {
+      "gengar": [
+        "3M"
+      ]
+    },
+    "confuseray": {
+      "gengar": [
+        "3L21",
+        "3S0"
+      ],
+      "haunter": [
+        "3L21"
+      ],
+      "gastly": [
+        "3L21"
+      ]
+    },
+    "counter": {
+      "gengar": [
+        "3T"
+      ]
+    },
+    "curse": {
+      "gengar": [
+        "3L13",
+        "3S0"
+      ],
+      "haunter": [
+        "3L13"
+      ],
+      "gastly": [
+        "3L13"
+      ]
+    },
+    "destinybond": {
+      "gengar": [
+        "3L39"
+      ],
+      "haunter": [
+        "3L39"
+      ],
+      "gastly": [
+        "3L33"
+      ]
+    },
+    "doubleedge": {
+      "gengar": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "dreameater": {
+      "gengar": [
+        "3L31",
+        "3T"
+      ],
+      "haunter": [
+        "3L31",
+        "3T"
+      ],
+      "gastly": [
+        "3L28",
+        "3T"
+      ]
+    },
+    "dynamicpunch": {
+      "gengar": [
+        "3T"
+      ]
+    },
+    "endure": {
+      "gengar": [
+        "3T"
+      ],
+      "haunter": [
+        "3T"
+      ],
+      "gastly": [
+        "3T"
+      ]
+    },
+    "explosion": {
+      "gengar": [
+        "3T"
+      ],
+      "haunter": [
+        "3T"
+      ],
+      "gastly": [
+        "3E",
+        "3T"
+      ]
+    },
+    "facade": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "firepunch": {
+      "gengar": [
+        "3T"
+      ]
+    },
+    "focuspunch": {
+      "gengar": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "gigadrain": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "grudge": {
+      "gastly": [
+        "3E"
+      ]
+    },
+    "haze": {
+      "gastly": [
+        "3E"
+      ]
+    },
+    "hiddenpower": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "gengar": [
+        "3M"
+      ]
+    },
+    "hypnosis": {
+      "gengar": [
+        "3L1"
+      ],
+      "haunter": [
+        "3L1"
+      ],
+      "gastly": [
+        "3L1"
+      ]
+    },
+    "icepunch": {
+      "gengar": [
+        "3T"
+      ]
+    },
+    "lick": {
+      "gengar": [
+        "3L1"
+      ],
+      "haunter": [
+        "3L1"
+      ],
+      "gastly": [
+        "3L1"
+      ]
+    },
+    "meanlook": {
+      "gengar": [
+        "3L13"
+      ],
+      "haunter": [
+        "3L13"
+      ],
+      "gastly": [
+        "3L13"
+      ]
+    },
+    "megakick": {
+      "gengar": [
+        "3T"
+      ]
+    },
+    "megapunch": {
+      "gengar": [
+        "3T"
+      ]
+    },
+    "metronome": {
+      "gengar": [
+        "3T"
+      ]
+    },
+    "mimic": {
+      "gengar": [
+        "3T"
+      ],
+      "haunter": [
+        "3T"
+      ],
+      "gastly": [
+        "3T"
+      ]
+    },
+    "nightmare": {
+      "gengar": [
+        "3L53",
+        "3T"
+      ],
+      "haunter": [
+        "3L53",
+        "3T"
+      ],
+      "gastly": [
+        "3L41",
+        "3T"
+      ]
+    },
+    "nightshade": {
+      "gengar": [
+        "3L16",
+        "3S0"
+      ],
+      "haunter": [
+        "3L16"
+      ],
+      "gastly": [
+        "3L16"
+      ]
+    },
+    "perishsong": {
+      "gastly": [
+        "3E"
+      ]
+    },
+    "protect": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "psychic": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "psychup": {
+      "gengar": [
+        "3T"
+      ],
+      "haunter": [
+        "3T"
+      ],
+      "gastly": [
+        "3T"
+      ]
+    },
+    "psywave": {
+      "gastly": [
+        "3E"
+      ]
+    },
+    "raindance": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "rest": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "return": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "rocksmash": {
+      "gengar": [
+        "3M"
+      ]
+    },
+    "secretpower": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "seismictoss": {
+      "gengar": [
+        "3T"
+      ]
+    },
+    "selfdestruct": {
+      "gengar": [
+        "3T"
+      ],
+      "haunter": [
+        "3T"
+      ],
+      "gastly": [
+        "3T"
+      ]
+    },
+    "shadowball": {
+      "gengar": [
+        "3L45",
+        "3M"
+      ],
+      "haunter": [
+        "3L45",
+        "3M"
+      ],
+      "gastly": [
+        "3L36",
+        "3M"
+      ]
+    },
+    "shadowpunch": {
+      "gengar": [
+        "3L25"
+      ],
+      "haunter": [
+        "3L25"
+      ]
+    },
+    "skillswap": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "sleeptalk": {
+      "gengar": [
+        "3T"
+      ],
+      "haunter": [
+        "3T"
+      ],
+      "gastly": [
+        "3T"
+      ]
+    },
+    "sludgebomb": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "snatch": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "snore": {
+      "gengar": [
+        "3T"
+      ],
+      "haunter": [
+        "3T"
+      ],
+      "gastly": [
+        "3T"
+      ]
+    },
+    "spite": {
+      "gengar": [
+        "3L1",
+        "3S0"
+      ],
+      "haunter": [
+        "3L1"
+      ],
+      "gastly": [
+        "3L8"
+      ]
+    },
+    "strength": {
+      "gengar": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "gengar": [
+        "3T"
+      ],
+      "haunter": [
+        "3T"
+      ],
+      "gastly": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "gengar": [
+        "3T"
+      ],
+      "haunter": [
+        "3T"
+      ],
+      "gastly": [
+        "3T"
+      ]
+    },
+    "taunt": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "thief": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "thunder": {
+      "gengar": [
+        "3M"
+      ]
+    },
+    "thunderbolt": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "thunderpunch": {
+      "gengar": [
+        "3T"
+      ]
+    },
+    "torment": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "toxic": {
+      "gengar": [
+        "3M"
+      ],
+      "haunter": [
+        "3M"
+      ],
+      "gastly": [
+        "3M"
+      ]
+    },
+    "willowisp": {
+      "gastly": [
+        "3E"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "brickbreak",
+    "counter",
+    "curse",
+    "destinybond",
+    "doubleedge",
+    "endure",
+    "explosion",
+    "firepunch",
+    "focuspunch",
+    "gigadrain",
+    "haze",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "hypnosis",
+    "icepunch",
+    "meanlook",
+    "nightshade",
+    "perishsong",
+    "protect",
+    "psychic",
+    "psychup",
+    "psywave",
+    "raindance",
+    "rest",
+    "return",
+    "seismictoss",
+    "selfdestruct",
+    "shadowball",
+    "sleeptalk",
+    "sludgebomb",
+    "substitute",
+    "sunnyday",
+    "taunt",
+    "thief",
+    "thunder",
+    "thunderbolt",
+    "thunderpunch",
+    "torment",
+    "toxic",
+    "willowisp"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.22487,
+    "rawCount": 126965,
+    "weightedCount": 1176.25,
+    "moves": {
+      "icepunch": 0.6616,
+      "thunderbolt": 0.6482,
+      "explosion": 0.5731,
+      "willowisp": 0.4576,
+      "gigadrain": 0.3381,
+      "firepunch": 0.3303,
+      "hiddenpowergrass": 0.2541,
+      "taunt": 0.2388,
+      "focuspunch": 0.1346,
+      "hypnosis": 0.0736,
+      "destinybond": 0.0664,
+      "substitute": 0.062,
+      "raindance": 0.0462,
+      "nightshade": 0.0288,
+      "brickbreak": 0.0285,
+      "meanlook": 0.0131,
+      "perishsong": 0.0111,
+      "protect": 0.0108,
+      "rest": 0.0079,
+      "curse": 0.0067,
+      "shadowball": 0.0016,
+      "psychic": 0.0015,
+      "seismictoss": 0.0012,
+      "toxic": 0.0011,
+      "thief": 0.001
+    },
+    "abilities": {
+      "levitate": 1.0
+    },
+    "items": {
+      "leftovers": 0.9653,
+      "choiceband": 0.0272,
+      "lumberry": 0.0059
+    },
+    "spreads": [
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 8,
+          "spe": 0
+        },
+        "share": 0.0721
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 80,
+          "spe": 176
+        },
+        "share": 0.071
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 168,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 164,
+          "spe": 176
+        },
+        "share": 0.0632
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 44,
+          "spa": 8,
+          "spd": 112,
+          "spe": 96
+        },
+        "share": 0.0413
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 8,
+          "atk": 248,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0386
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 4,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0379
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 80,
+          "atk": 0,
+          "def": 0,
+          "spa": 60,
+          "spd": 248,
+          "spe": 120
+        },
+        "share": 0.0348
+      },
+      {
+        "nature": "Hasty",
+        "evs": {
+          "hp": 168,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 164,
+          "spe": 176
+        },
+        "share": 0.0291
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 160,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 164,
+          "spe": 184
+        },
+        "share": 0.0272
+      },
+      {
+        "nature": "Naughty",
+        "evs": {
+          "hp": 32,
+          "atk": 252,
+          "def": 0,
+          "spa": 8,
+          "spd": 0,
+          "spe": 216
+        },
+        "share": 0.0265
+      }
+    ],
+    "teammates": {
+      "tyranitar": 0.7571,
+      "skarmory": 0.5328,
+      "swampert": 0.4992,
+      "metagross": 0.3146,
+      "zapdos": 0.3103,
+      "dugtrio": 0.24,
+      "blissey": 0.2199,
+      "jolteon": 0.2103,
+      "aerodactyl": 0.2054,
+      "forretress": 0.2032,
+      "starmie": 0.137,
+      "suicune": 0.1356,
+      "jirachi": 0.1195,
+      "registeel": 0.1148,
+      "salamence": 0.1106
+    }
+  }
+}

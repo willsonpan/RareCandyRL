@@ -42,12 +42,14 @@ SMOGON = "https://www.smogon.com/stats"
 
 # local relative path -> (url, required)
 SOURCES: dict[str, tuple[str, bool]] = {
-    # poke-env gen 3 exports
-    "poke_env/gen3moves.json": (f"{POKE_ENV}/moves/gen3moves.json", True),
-    "poke_env/gen3pokedex.json": (f"{POKE_ENV}/pokedex/gen3pokedex.json", True),
-    "poke_env/gen3typechart.json": (f"{POKE_ENV}/typechart/gen3typechart.json", True),
+    # poke-env per-generation exports of Showdown's Dex
+    **{f"poke_env/gen{g}{kind}.json": (f"{POKE_ENV}/{folder}/gen{g}{kind}.json", True)
+       for g in (1, 2, 3) for kind, folder in (("moves", "moves"), ("pokedex", "pokedex"), ("typechart", "typechart"))},
     "poke_env/learnset.json": (f"{POKE_ENV}/learnset.json", True),
     "poke_env/natures.json": (f"{POKE_ENV}/natures.json", True),
+    # Showdown gen 1 / gen 2 mods (mechanics reference, tiers, items)
+    **{f"showdown/data/mods/gen{g}/{f}.ts": (f"{SHOWDOWN}/data/mods/gen{g}/{f}.ts", False)
+       for g in (1, 2) for f in ("formats-data", "moves", "items", "conditions", "scripts", "rulesets", "pokedex", "typechart", "learnsets")},
     # Showdown base data
     "showdown/data/items.ts": (f"{SHOWDOWN}/data/items.ts", True),
     "showdown/data/abilities.ts": (f"{SHOWDOWN}/data/abilities.ts", True),
@@ -74,10 +76,11 @@ for g in range(4, 9):
 
 
 def usage_sources(month: str) -> dict[str, tuple[str, bool]]:
-    return {
-        f"usage/gen3ou-1760-{month}.json": (f"{SMOGON}/{month}/chaos/gen3ou-1760.json", True),
-        f"usage/gen3ou-1500-{month}.json": (f"{SMOGON}/{month}/chaos/gen3ou-1500.json", True),
-    }
+    out = {}
+    for fmt in ("gen1ou", "gen2ou", "gen3ou"):
+        for cutoff in (1500, 1630, 1760):
+            out[f"usage/{fmt}-{cutoff}-{month}.json"] = (f"{SMOGON}/{month}/chaos/{fmt}-{cutoff}.json", fmt == "gen3ou" and cutoff != 1630)
+    return out
 
 
 def fetch(url: str) -> bytes:

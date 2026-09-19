@@ -43,8 +43,8 @@ def mk(dex, species, moves, ability=None, item=None, evs=None, nature="hardy", l
     e = {s: 0 for s in ("hp", "atk", "def", "spa", "spd", "spe")}
     if evs:
         e.update(evs)
-    return PokemonSet(species=species, moves=list(moves), ability=ability or sp.abilities[0], item=item,
-                      nature=nature, evs=e, level=level)
+    return PokemonSet(species=species, moves=list(moves), ability=ability or (sp.abilities[0] if sp.abilities else ""),
+                      item=item, nature=nature, evs=e, level=level)
 
 
 def make_battle(dex, team0, team1, luck=False, seed=1, **kw):

@@ -1,0 +1,623 @@
+{
+  "id": "starmie",
+  "name": "Starmie",
+  "num": 121,
+  "gen": 1,
+  "types": [
+    "Water",
+    "Psychic"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Water",
+      "Psychic"
+    ],
+    "gen2_5": [
+      "Water",
+      "Psychic"
+    ]
+  },
+  "baseStats": {
+    "hp": 60,
+    "atk": 75,
+    "def": 85,
+    "spa": 100,
+    "spd": 85,
+    "spe": 115
+  },
+  "abilities": [
+    "illuminate",
+    "naturalcure"
+  ],
+  "heightm": 1.1,
+  "weightkg": 80,
+  "gender": "N",
+  "prevo": "staryu",
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "blizzard": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "bubblebeam": {
+      "staryu": [
+        "3L28"
+      ]
+    },
+    "camouflage": {
+      "staryu": [
+        "3L19"
+      ]
+    },
+    "confuseray": {
+      "starmie": [
+        "3L33"
+      ]
+    },
+    "cosmicpower": {
+      "staryu": [
+        "3L42",
+        "3S0"
+      ]
+    },
+    "dive": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "starmie": [
+        "3T"
+      ],
+      "staryu": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "dreameater": {
+      "starmie": [
+        "3T"
+      ]
+    },
+    "endure": {
+      "starmie": [
+        "3T"
+      ],
+      "staryu": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "flash": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "hail": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "harden": {
+      "staryu": [
+        "3L1",
+        "3S1"
+      ]
+    },
+    "hiddenpower": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "hydropump": {
+      "staryu": [
+        "3L46",
+        "3S0"
+      ]
+    },
+    "hyperbeam": {
+      "starmie": [
+        "3M"
+      ]
+    },
+    "icebeam": {
+      "starmie": [
+        "3M",
+        "3S0"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "icywind": {
+      "starmie": [
+        "3T"
+      ],
+      "staryu": [
+        "3T"
+      ]
+    },
+    "lightscreen": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3L37",
+        "3M",
+        "3S0"
+      ]
+    },
+    "mimic": {
+      "starmie": [
+        "3T"
+      ],
+      "staryu": [
+        "3T"
+      ]
+    },
+    "minimize": {
+      "staryu": [
+        "3L33",
+        "3S0"
+      ]
+    },
+    "nightmare": {
+      "starmie": [
+        "3T"
+      ]
+    },
+    "protect": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "psychic": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "psychup": {
+      "starmie": [
+        "3T"
+      ],
+      "staryu": [
+        "3T"
+      ]
+    },
+    "raindance": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "rapidspin": {
+      "starmie": [
+        "3L1"
+      ],
+      "staryu": [
+        "3L10",
+        "3S1"
+      ]
+    },
+    "recover": {
+      "starmie": [
+        "3L1",
+        "3S0"
+      ],
+      "staryu": [
+        "3L15",
+        "3S1"
+      ]
+    },
+    "reflect": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "refresh": {
+      "starmie": [
+        "3S0"
+      ]
+    },
+    "rest": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "return": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "secretpower": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "skillswap": {
+      "starmie": [
+        "3M"
+      ]
+    },
+    "sleeptalk": {
+      "starmie": [
+        "3T"
+      ],
+      "staryu": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "starmie": [
+        "3T"
+      ],
+      "staryu": [
+        "3T"
+      ]
+    },
+    "substitute": {
+      "starmie": [
+        "3T"
+      ],
+      "staryu": [
+        "3T"
+      ]
+    },
+    "surf": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "starmie": [
+        "3T"
+      ],
+      "staryu": [
+        "3T"
+      ]
+    },
+    "swift": {
+      "starmie": [
+        "3L1",
+        "3T"
+      ],
+      "staryu": [
+        "3L24",
+        "3T"
+      ]
+    },
+    "tackle": {
+      "staryu": [
+        "3L1"
+      ]
+    },
+    "thunder": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "thunderbolt": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "thunderwave": {
+      "starmie": [
+        "3T"
+      ],
+      "staryu": [
+        "3T"
+      ]
+    },
+    "toxic": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "waterfall": {
+      "starmie": [
+        "3M",
+        "3S0"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    },
+    "watergun": {
+      "starmie": [
+        "3L1"
+      ],
+      "staryu": [
+        "3L6",
+        "3S1"
+      ]
+    },
+    "waterpulse": {
+      "starmie": [
+        "3M"
+      ],
+      "staryu": [
+        "3M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "doubleedge",
+    "endure",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hydropump",
+    "hyperbeam",
+    "icebeam",
+    "icywind",
+    "lightscreen",
+    "protect",
+    "psychic",
+    "psychup",
+    "raindance",
+    "rapidspin",
+    "recover",
+    "refresh",
+    "rest",
+    "return",
+    "sleeptalk",
+    "substitute",
+    "surf",
+    "thunder",
+    "thunderbolt",
+    "thunderwave",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.19429,
+    "rawCount": 84637,
+    "weightedCount": 1016.25,
+    "moves": {
+      "recover": 0.7353,
+      "rapidspin": 0.7166,
+      "surf": 0.6933,
+      "icebeam": 0.5361,
+      "thunderbolt": 0.4648,
+      "thunderwave": 0.4089,
+      "hydropump": 0.3385,
+      "psychic": 0.0699,
+      "toxic": 0.0213,
+      "hiddenpowergrass": 0.0055,
+      "thunder": 0.0038,
+      "raindance": 0.0031,
+      "lightscreen": 0.0015,
+      "substitute": 0.001
+    },
+    "abilities": {
+      "naturalcure": 0.9972,
+      "illuminate": 0.0028
+    },
+    "items": {
+      "leftovers": 0.9338,
+      "mysticwater": 0.0632
+    },
+    "spreads": [
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 4,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.1489
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 8,
+          "spa": 248,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.1126
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 4,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0991
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 8,
+          "atk": 0,
+          "def": 0,
+          "spa": 248,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0516
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 40,
+          "spd": 0,
+          "spe": 216
+        },
+        "share": 0.0496
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 84,
+          "spa": 0,
+          "spd": 32,
+          "spe": 144
+        },
+        "share": 0.0413
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 40,
+          "spa": 0,
+          "spd": 0,
+          "spe": 216
+        },
+        "share": 0.0332
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 40,
+          "spa": 4,
+          "spd": 188,
+          "spe": 28
+        },
+        "share": 0.029
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 40,
+          "spa": 28,
+          "spd": 32,
+          "spe": 156
+        },
+        "share": 0.0282
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 136,
+          "spa": 4,
+          "spd": 44,
+          "spe": 76
+        },
+        "share": 0.025
+      }
+    ],
+    "teammates": {
+      "tyranitar": 0.6697,
+      "skarmory": 0.5907,
+      "swampert": 0.4829,
+      "blissey": 0.3842,
+      "metagross": 0.376,
+      "celebi": 0.291,
+      "salamence": 0.2462,
+      "aerodactyl": 0.1822,
+      "forretress": 0.1724,
+      "registeel": 0.1685,
+      "gengar": 0.1585,
+      "zapdos": 0.1517,
+      "jolteon": 0.1038,
+      "magneton": 0.0897,
+      "dugtrio": 0.0693
+    }
+  }
+}

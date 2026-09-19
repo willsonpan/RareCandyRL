@@ -1,0 +1,312 @@
+{
+  "id": "gligar",
+  "name": "Gligar",
+  "num": 207,
+  "gen": 2,
+  "types": [
+    "Ground",
+    "Flying"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Ground",
+      "Flying"
+    ]
+  },
+  "baseStats": {
+    "hp": 65,
+    "atk": 75,
+    "def": 105,
+    "spa": 35,
+    "spd": 65,
+    "spe": 85
+  },
+  "abilities": [],
+  "heightm": 1.1,
+  "weightkg": 64.8,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": null,
+  "evos": [],
+  "tier": "UU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "counter": {
+      "gligar": [
+        "2E",
+        "2S0"
+      ]
+    },
+    "curse": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "cut": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "detect": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "doubleteam": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "earthquake": {
+      "gligar": [
+        "2S0"
+      ]
+    },
+    "endure": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "feintattack": {
+      "gligar": [
+        "2L28"
+      ]
+    },
+    "frustration": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "furycutter": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "guillotine": {
+      "gligar": [
+        "2L52"
+      ]
+    },
+    "harden": {
+      "gligar": [
+        "2L13"
+      ]
+    },
+    "headbutt": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "irontail": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "metalclaw": {
+      "gligar": [
+        "2E"
+      ]
+    },
+    "poisonsting": {
+      "gligar": [
+        "2L1",
+        "2S0"
+      ]
+    },
+    "protect": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "quickattack": {
+      "gligar": [
+        "2L20"
+      ]
+    },
+    "razorwind": {
+      "gligar": [
+        "2E"
+      ]
+    },
+    "rest": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "return": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "rocksmash": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "sandattack": {
+      "gligar": [
+        "2L6"
+      ]
+    },
+    "sandstorm": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "screech": {
+      "gligar": [
+        "2L44"
+      ]
+    },
+    "slash": {
+      "gligar": [
+        "2L36"
+      ]
+    },
+    "sleeptalk": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "sludgebomb": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "strength": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "sunnyday": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "swift": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "thief": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "toxic": {
+      "gligar": [
+        "2M"
+      ]
+    },
+    "wingattack": {
+      "gligar": [
+        "2E",
+        "2S0"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "counter",
+    "curse",
+    "earthquake",
+    "harden",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "protect",
+    "rest",
+    "return",
+    "sandstorm",
+    "screech",
+    "sleeptalk",
+    "sludgebomb",
+    "sunnyday",
+    "swagger",
+    "thief",
+    "toxic",
+    "wingattack"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.00892,
+    "rawCount": 32,
+    "weightedCount": 2.85,
+    "moves": {
+      "rest": 0.7139,
+      "toxic": 0.6833,
+      "earthquake": 0.6026,
+      "counter": 0.6024,
+      "harden": 0.3974,
+      "sleeptalk": 0.3974,
+      "wingattack": 0.3165,
+      "protect": 0.2859
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.9998
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9985,
+      "forretress": 0.682,
+      "umbreon": 0.6024,
+      "quagsire": 0.3974,
+      "miltank": 0.396,
+      "blastoise": 0.396,
+      "tyranitar": 0.3165,
+      "venomoth": 0.3165,
+      "machamp": 0.3165,
+      "jolteon": 0.2859,
+      "starmie": 0.2859,
+      "blissey": 0.0014,
+      "cloyster": 0.0014,
+      "shuckle": 0.0014,
+      "donphan": 0.0014
+    }
+  }
+}

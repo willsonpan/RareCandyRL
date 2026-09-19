@@ -1,0 +1,37 @@
+{
+  "id": "skyuppercut",
+  "name": "Sky Uppercut",
+  "num": 327,
+  "gen": 3,
+  "type": "Fighting",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Fighting"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 85,
+  "accuracy": 90,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1,
+    "punch": 1
+  },
+  "handlers": [],
+  "desc": "This move can hit a target using Bounce or Fly.",
+  "shortDesc": "Can hit Pokemon using Bounce or Fly.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00044,
+    "speciesUsing": [
+      "blaziken",
+      "breloom"
+    ]
+  }
+}

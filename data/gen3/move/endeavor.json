@@ -1,0 +1,40 @@
+{
+  "id": "endeavor",
+  "name": "Endeavor",
+  "num": 283,
+  "gen": 3,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Normal"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 0,
+  "accuracy": 100,
+  "pp": 5,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "noparentalbond": 1,
+    "protect": 1
+  },
+  "handlers": [
+    "damageCallback",
+    "onTry",
+    "onTryImmunity"
+  ],
+  "desc": "Deals damage to the target equal to (target's current HP - user's current HP). The target is unaffected if its current HP is less than or equal to the user's current HP.",
+  "shortDesc": "Lowers the target's HP to the user's HP.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00453,
+    "speciesUsing": [
+      "swampert"
+    ]
+  }
+}

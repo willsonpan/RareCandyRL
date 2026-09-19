@@ -1,0 +1,41 @@
+{
+  "id": "dragondance",
+  "name": "Dragon Dance",
+  "num": 349,
+  "gen": 3,
+  "type": "Dragon",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Dragon"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 20,
+  "priority": 0,
+  "target": "self",
+  "flags": {
+    "dance": 1,
+    "metronome": 1,
+    "snatch": 1
+  },
+  "boosts": {
+    "atk": 1,
+    "spe": 1
+  },
+  "handlers": [],
+  "desc": "Raises the user's Attack and Speed by 1 stage.",
+  "shortDesc": "Raises the user's Attack and Speed by 1.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.0188,
+    "speciesUsing": [
+      "dragonite",
+      "gyarados",
+      "salamence",
+      "tyranitar"
+    ]
+  }
+}

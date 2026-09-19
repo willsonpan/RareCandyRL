@@ -1,0 +1,618 @@
+{
+  "id": "kingdra",
+  "name": "Kingdra",
+  "num": 230,
+  "gen": 2,
+  "types": [
+    "Water",
+    "Dragon"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Water",
+      "Dragon"
+    ]
+  },
+  "baseStats": {
+    "hp": 75,
+    "atk": 95,
+    "def": 95,
+    "spa": 95,
+    "spd": 95,
+    "spe": 85
+  },
+  "abilities": [],
+  "heightm": 1.8,
+  "weightkg": 152,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "seadra",
+  "evos": [],
+  "tier": "UUBL",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "agility": {
+      "kingdra": [
+        "2L40"
+      ],
+      "seadra": [
+        "1L41",
+        "2L40"
+      ],
+      "horsea": [
+        "1L37",
+        "2L36"
+      ]
+    },
+    "attract": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "2M"
+      ],
+      "horsea": [
+        "2M"
+      ]
+    },
+    "aurorabeam": {
+      "horsea": [
+        "2E"
+      ]
+    },
+    "bide": {
+      "seadra": [
+        "1M"
+      ],
+      "horsea": [
+        "1M"
+      ]
+    },
+    "blizzard": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "1M",
+        "2M"
+      ],
+      "horsea": [
+        "1M",
+        "2M"
+      ]
+    },
+    "bubble": {
+      "kingdra": [
+        "2L1"
+      ],
+      "seadra": [
+        "1L1",
+        "2L1"
+      ],
+      "horsea": [
+        "1L1",
+        "2L1",
+        "2S0"
+      ]
+    },
+    "bubblebeam": {
+      "seadra": [
+        "1M"
+      ],
+      "horsea": [
+        "1M"
+      ]
+    },
+    "curse": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "2M"
+      ],
+      "horsea": [
+        "2M"
+      ]
+    },
+    "disable": {
+      "horsea": [
+        "2E"
+      ]
+    },
+    "doubleedge": {
+      "seadra": [
+        "1M"
+      ],
+      "horsea": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "1M",
+        "2M"
+      ],
+      "horsea": [
+        "1M",
+        "2M"
+      ]
+    },
+    "dragonbreath": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "2M"
+      ],
+      "horsea": [
+        "2M"
+      ]
+    },
+    "dragonrage": {
+      "horsea": [
+        "2E"
+      ]
+    },
+    "endure": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "2M"
+      ],
+      "horsea": [
+        "2M"
+      ]
+    },
+    "flail": {
+      "horsea": [
+        "2E"
+      ]
+    },
+    "frustration": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "2M"
+      ],
+      "horsea": [
+        "2M"
+      ]
+    },
+    "haze": {
+      "horsea": [
+        "2S0"
+      ]
+    },
+    "headbutt": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "2M"
+      ],
+      "horsea": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "2M"
+      ],
+      "horsea": [
+        "2M"
+      ]
+    },
+    "hydropump": {
+      "kingdra": [
+        "2L51"
+      ],
+      "seadra": [
+        "1L52",
+        "2L51"
+      ],
+      "horsea": [
+        "1L45",
+        "2L43"
+      ]
+    },
+    "hyperbeam": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "1M",
+        "2M"
+      ]
+    },
+    "icebeam": {
+      "kingdra": [
+        "2T"
+      ],
+      "seadra": [
+        "1M",
+        "2T"
+      ],
+      "horsea": [
+        "1M",
+        "2T"
+      ]
+    },
+    "icywind": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "2M"
+      ],
+      "horsea": [
+        "2M"
+      ]
+    },
+    "leer": {
+      "kingdra": [
+        "2L1",
+        "2L15"
+      ],
+      "seadra": [
+        "1L24",
+        "2L1",
+        "2L15"
+      ],
+      "horsea": [
+        "1L24",
+        "2L15"
+      ]
+    },
+    "mimic": {
+      "seadra": [
+        "1M"
+      ],
+      "horsea": [
+        "1M"
+      ]
+    },
+    "octazooka": {
+      "horsea": [
+        "2E"
+      ]
+    },
+    "protect": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "2M"
+      ],
+      "horsea": [
+        "2M"
+      ]
+    },
+    "rage": {
+      "seadra": [
+        "1M"
+      ],
+      "horsea": [
+        "1M"
+      ]
+    },
+    "raindance": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "2M"
+      ],
+      "horsea": [
+        "2M"
+      ]
+    },
+    "rest": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "1M",
+        "2M"
+      ],
+      "horsea": [
+        "1M",
+        "2M"
+      ]
+    },
+    "return": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "2M"
+      ],
+      "horsea": [
+        "2M"
+      ]
+    },
+    "skullbash": {
+      "seadra": [
+        "1M"
+      ],
+      "horsea": [
+        "1M"
+      ]
+    },
+    "sleeptalk": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "2M"
+      ],
+      "horsea": [
+        "2M"
+      ]
+    },
+    "smokescreen": {
+      "kingdra": [
+        "2L1",
+        "2L8"
+      ],
+      "seadra": [
+        "1L1",
+        "1L19",
+        "2L1",
+        "2L8"
+      ],
+      "horsea": [
+        "1L19",
+        "2L8"
+      ]
+    },
+    "snore": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "2M"
+      ],
+      "horsea": [
+        "2M"
+      ]
+    },
+    "splash": {
+      "horsea": [
+        "2E"
+      ]
+    },
+    "substitute": {
+      "seadra": [
+        "1M"
+      ],
+      "horsea": [
+        "1M"
+      ]
+    },
+    "surf": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "1M",
+        "2M"
+      ],
+      "horsea": [
+        "1M",
+        "2M"
+      ]
+    },
+    "swagger": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "2M"
+      ],
+      "horsea": [
+        "2M"
+      ]
+    },
+    "swift": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "1M",
+        "2M"
+      ],
+      "horsea": [
+        "1M",
+        "2M"
+      ]
+    },
+    "takedown": {
+      "seadra": [
+        "1M"
+      ],
+      "horsea": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "1M",
+        "2M"
+      ],
+      "horsea": [
+        "1M",
+        "2M"
+      ]
+    },
+    "twister": {
+      "kingdra": [
+        "2L29"
+      ],
+      "seadra": [
+        "2L29"
+      ],
+      "horsea": [
+        "2L29"
+      ]
+    },
+    "waterfall": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "2M"
+      ],
+      "horsea": [
+        "2M"
+      ]
+    },
+    "watergun": {
+      "kingdra": [
+        "2L1",
+        "2L22"
+      ],
+      "seadra": [
+        "1L30",
+        "1M",
+        "2L1",
+        "2L22"
+      ],
+      "horsea": [
+        "1L30",
+        "1M",
+        "2L22"
+      ]
+    },
+    "whirlpool": {
+      "kingdra": [
+        "2M"
+      ],
+      "seadra": [
+        "2M"
+      ],
+      "horsea": [
+        "2M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "agility",
+    "curse",
+    "doubleedge",
+    "dragonbreath",
+    "haze",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "hydropump",
+    "icebeam",
+    "protect",
+    "rest",
+    "return",
+    "sleeptalk",
+    "substitute",
+    "surf",
+    "swagger",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.00362,
+    "rawCount": 266,
+    "weightedCount": 1.16,
+    "moves": {
+      "surf": 0.9937,
+      "rest": 0.9872,
+      "sleeptalk": 0.9872,
+      "haze": 0.5073,
+      "dragonbreath": 0.4817,
+      "icebeam": 0.0171,
+      "raindance": 0.0074,
+      "waterfall": 0.0062,
+      "agility": 0.0061,
+      "return": 0.0061
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.9999
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.9993
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0007
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 4
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "raikou": 0.9819,
+      "forretress": 0.9567,
+      "snorlax": 0.5348,
+      "skarmory": 0.5346,
+      "misdreavus": 0.5082,
+      "jolteon": 0.4554,
+      "gengar": 0.4546,
+      "machamp": 0.4495,
+      "golem": 0.0333,
+      "cloyster": 0.0254,
+      "zapdos": 0.0068,
+      "typhlosion": 0.0066,
+      "tyranitar": 0.0066,
+      "jumpluff": 0.0066,
+      "scizor": 0.0066
+    }
+  }
+}

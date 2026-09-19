@@ -1,0 +1,472 @@
+{
+  "id": "articuno",
+  "name": "Articuno",
+  "num": 144,
+  "gen": 1,
+  "types": [
+    "Ice",
+    "Flying"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Ice",
+      "Flying"
+    ],
+    "gen2_5": [
+      "Ice",
+      "Flying"
+    ]
+  },
+  "baseStats": {
+    "hp": 90,
+    "atk": 85,
+    "def": 100,
+    "spa": 95,
+    "spd": 125,
+    "spe": 85
+  },
+  "abilities": [
+    "pressure"
+  ],
+  "heightm": 1.7,
+  "weightkg": 55.4,
+  "gender": "N",
+  "prevo": null,
+  "evos": [],
+  "tier": "UUBL",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "aerialace": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "agility": {
+      "articuno": [
+        "3L25",
+        "3S0",
+        "3S1"
+      ]
+    },
+    "blizzard": {
+      "articuno": [
+        "3L73",
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "articuno": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "endure": {
+      "articuno": [
+        "3T"
+      ]
+    },
+    "extrasensory": {
+      "articuno": [
+        "3S2"
+      ]
+    },
+    "facade": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "fly": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "gust": {
+      "articuno": [
+        "3L1"
+      ]
+    },
+    "hail": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "haze": {
+      "articuno": [
+        "3S2"
+      ]
+    },
+    "healbell": {
+      "articuno": [
+        "3S2"
+      ]
+    },
+    "hiddenpower": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "icebeam": {
+      "articuno": [
+        "3L49",
+        "3M",
+        "3S0",
+        "3S1",
+        "3S2"
+      ]
+    },
+    "icywind": {
+      "articuno": [
+        "3T"
+      ]
+    },
+    "mimic": {
+      "articuno": [
+        "3T"
+      ]
+    },
+    "mindreader": {
+      "articuno": [
+        "3L37",
+        "3S0",
+        "3S1"
+      ]
+    },
+    "mist": {
+      "articuno": [
+        "3L13",
+        "3S0"
+      ]
+    },
+    "mudslap": {
+      "articuno": [
+        "3T"
+      ]
+    },
+    "powdersnow": {
+      "articuno": [
+        "3L1"
+      ]
+    },
+    "protect": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "raindance": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "reflect": {
+      "articuno": [
+        "3L61",
+        "3M",
+        "3S1"
+      ]
+    },
+    "rest": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "return": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "roar": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "rocksmash": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "sandstorm": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "secretpower": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "sheercold": {
+      "articuno": [
+        "3L85"
+      ]
+    },
+    "skyattack": {
+      "articuno": [
+        "3T"
+      ]
+    },
+    "sleeptalk": {
+      "articuno": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "articuno": [
+        "3T"
+      ]
+    },
+    "steelwing": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "articuno": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "articuno": [
+        "3T"
+      ]
+    },
+    "swift": {
+      "articuno": [
+        "3T"
+      ]
+    },
+    "toxic": {
+      "articuno": [
+        "3M"
+      ]
+    },
+    "waterpulse": {
+      "articuno": [
+        "3M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "aerialace",
+    "agility",
+    "doubleedge",
+    "endure",
+    "haze",
+    "healbell",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "icebeam",
+    "icywind",
+    "protect",
+    "raindance",
+    "rest",
+    "return",
+    "roar",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.00701,
+    "rawCount": 5363,
+    "weightedCount": 36.57,
+    "moves": {
+      "icebeam": 0.9989,
+      "healbell": 0.6535,
+      "rest": 0.6086,
+      "haze": 0.5686,
+      "hiddenpowerfire": 0.3496,
+      "toxic": 0.2618,
+      "roar": 0.2547,
+      "sleeptalk": 0.153,
+      "reflect": 0.0673,
+      "hiddenpowerelectric": 0.0323,
+      "agility": 0.0193,
+      "raindance": 0.0109,
+      "hiddenpowerflying": 0.0072,
+      "hiddenpowergrass": 0.0046,
+      "protect": 0.003,
+      "hail": 0.0022,
+      "icywind": 0.0022,
+      "substitute": 0.0017
+    },
+    "abilities": {
+      "pressure": 1.0
+    },
+    "items": {
+      "leftovers": 0.9549,
+      "nevermeltice": 0.0451
+    },
+    "spreads": [
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 4,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.2606
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 20,
+          "spe": 236
+        },
+        "share": 0.1298
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 200,
+          "spd": 16,
+          "spe": 40
+        },
+        "share": 0.1056
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 40,
+          "atk": 0,
+          "def": 0,
+          "spa": 248,
+          "spd": 0,
+          "spe": 220
+        },
+        "share": 0.0959
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 216,
+          "spe": 40
+        },
+        "share": 0.0924
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 4,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.0887
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 76,
+          "spa": 0,
+          "spd": 152,
+          "spe": 28
+        },
+        "share": 0.0615
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 112,
+          "spd": 136,
+          "spe": 8
+        },
+        "share": 0.0591
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 92,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 164
+        },
+        "share": 0.0204
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 220,
+          "spe": 36
+        },
+        "share": 0.0167
+      }
+    ],
+    "teammates": {
+      "skarmory": 0.7035,
+      "jirachi": 0.5225,
+      "flygon": 0.5045,
+      "tyranitar": 0.3705,
+      "zapdos": 0.3401,
+      "moltres": 0.2609,
+      "dugtrio": 0.2492,
+      "claydol": 0.237,
+      "suicune": 0.2358,
+      "gyarados": 0.234,
+      "blissey": 0.2275,
+      "charizard": 0.2195,
+      "snorlax": 0.1564,
+      "swampert": 0.1431,
+      "jolteon": 0.1244
+    }
+  }
+}

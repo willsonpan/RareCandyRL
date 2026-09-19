@@ -1,0 +1,468 @@
+{
+  "id": "rhydon",
+  "name": "Rhydon",
+  "num": 112,
+  "gen": 1,
+  "types": [
+    "Ground",
+    "Rock"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Ground",
+      "Rock"
+    ],
+    "gen2_5": [
+      "Ground",
+      "Rock"
+    ]
+  },
+  "baseStats": {
+    "hp": 105,
+    "atk": 130,
+    "def": 120,
+    "spa": 45,
+    "spd": 45,
+    "spe": 40
+  },
+  "abilities": [],
+  "heightm": 1.9,
+  "weightkg": 120,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "rhyhorn",
+  "evos": [],
+  "evoLevel": 42,
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "bide": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "blizzard": {
+      "rhydon": [
+        "1M"
+      ]
+    },
+    "bodyslam": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "bubblebeam": {
+      "rhydon": [
+        "1M"
+      ]
+    },
+    "counter": {
+      "rhydon": [
+        "1M"
+      ]
+    },
+    "dig": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "doubleedge": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "earthquake": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "fireblast": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "fissure": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "furyattack": {
+      "rhydon": [
+        "1L1",
+        "1L40"
+      ],
+      "rhyhorn": [
+        "1L1",
+        "1L40"
+      ]
+    },
+    "hornattack": {
+      "rhydon": [
+        "1L1"
+      ],
+      "rhyhorn": [
+        "1L1"
+      ]
+    },
+    "horndrill": {
+      "rhydon": [
+        "1L48",
+        "1M"
+      ],
+      "rhyhorn": [
+        "1L45",
+        "1M"
+      ]
+    },
+    "hyperbeam": {
+      "rhydon": [
+        "1M"
+      ]
+    },
+    "icebeam": {
+      "rhydon": [
+        "1M"
+      ]
+    },
+    "leer": {
+      "rhydon": [
+        "1L55"
+      ],
+      "rhyhorn": [
+        "1L50"
+      ]
+    },
+    "megakick": {
+      "rhydon": [
+        "1M"
+      ]
+    },
+    "megapunch": {
+      "rhydon": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "payday": {
+      "rhydon": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "rockslide": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "seismictoss": {
+      "rhydon": [
+        "1M"
+      ]
+    },
+    "skullbash": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "stomp": {
+      "rhydon": [
+        "1L1",
+        "1L30"
+      ],
+      "rhyhorn": [
+        "1L1",
+        "1L30"
+      ]
+    },
+    "strength": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "submission": {
+      "rhydon": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "surf": {
+      "rhydon": [
+        "1M"
+      ]
+    },
+    "tailwhip": {
+      "rhydon": [
+        "1L1",
+        "1L35"
+      ],
+      "rhyhorn": [
+        "1L1",
+        "1L35"
+      ]
+    },
+    "takedown": {
+      "rhydon": [
+        "1L64",
+        "1M"
+      ],
+      "rhyhorn": [
+        "1L55",
+        "1M"
+      ]
+    },
+    "thunder": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "thunderbolt": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "rhydon": [
+        "1M"
+      ],
+      "rhyhorn": [
+        "1M"
+      ]
+    },
+    "watergun": {
+      "rhydon": [
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "blizzard",
+    "bodyslam",
+    "bubblebeam",
+    "counter",
+    "doubleedge",
+    "earthquake",
+    "fireblast",
+    "hyperbeam",
+    "icebeam",
+    "megakick",
+    "rest",
+    "rockslide",
+    "seismictoss",
+    "substitute",
+    "surf",
+    "tailwhip",
+    "thunderbolt",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.21448,
+    "rawCount": 7759,
+    "weightedCount": 452.43,
+    "moves": {
+      "earthquake": 1.0,
+      "substitute": 0.9905,
+      "bodyslam": 0.9469,
+      "rockslide": 0.61,
+      "rest": 0.401,
+      "leer": 0.0247,
+      "tailwhip": 0.02,
+      "hyperbeam": 0.0024,
+      "icebeam": 0.0012
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 248,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 28,
+          "spd": 28,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 248,
+          "spd": 248,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 120,
+          "spd": 120,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 252,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 172,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 248,
+          "spa": 248,
+          "spd": 248,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "tauros": 0.8698,
+      "chansey": 0.8369,
+      "starmie": 0.7789,
+      "snorlax": 0.5609,
+      "exeggutor": 0.4611,
+      "jynx": 0.4496,
+      "alakazam": 0.319,
+      "cloyster": 0.2767,
+      "slowbro": 0.0638,
+      "zapdos": 0.0594,
+      "lapras": 0.0593,
+      "gengar": 0.0471,
+      "venusaur": 0.0367,
+      "victreebel": 0.0256,
+      "clefable": 0.0188
+    }
+  }
+}

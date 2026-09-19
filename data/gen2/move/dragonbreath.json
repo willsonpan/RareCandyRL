@@ -1,0 +1,38 @@
+{
+  "id": "dragonbreath",
+  "name": "Dragon Breath",
+  "num": 225,
+  "gen": 2,
+  "type": "Dragon",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Dragon"
+  },
+  "category": "Special",
+  "categoryModern": "Special",
+  "basePower": 60,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "secondary": {
+    "chance": 30,
+    "status": "par"
+  },
+  "handlers": [],
+  "desc": "Has a 30% chance to paralyze the target.",
+  "shortDesc": "30% chance to paralyze the target.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 7e-05,
+    "speciesUsing": [
+      "kingdra"
+    ]
+  }
+}
