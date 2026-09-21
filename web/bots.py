@@ -1,20 +1,26 @@
 """Opponent bots for the web interface.
 
-A bot is anything with ``choose(battle, side) -> Action`` and a ``team(dex, rng)``
-method.  ``TrainedBot`` is a placeholder until a trained policy exists.
+Bot protocol: ``team(dex, rules)`` then ``choose(observation, request) -> Action``.
+``observation`` is ``engine.observe.observe(battle, side)`` — the bot must not
+read the raw ``Battle``. Own team is complete; the opponent is start-of-game
+``open_info`` plus anything already sent out, used or activated.
+
+Heuristic baselines live in ``heuristics/`` and are registered here.
 """
 
 from __future__ import annotations
 
 import random
 
-from engine import Action, Battle, Dex, PokemonSet, random_team
+from engine import Action, Dex, PokemonSet, Request, random_team
+from heuristics import GreedyBot, MaxDamageBot
 
 
 class RandomBot:
     id = "random"
     name = "Random Bot"
     description = "Random team, random legal move or switch every turn."
+    available = True
 
     def __init__(self, seed: int | None = None):
         self.rng = random.Random(seed)
@@ -22,9 +28,8 @@ class RandomBot:
     def team(self, dex: Dex, rules=None) -> list[PokemonSet]:
         return random_team(dex, rng=self.rng, rules=rules)
 
-    def choose(self, battle: Battle, side: int) -> Action:
-        req = battle.request(side)
-        return self.rng.choice(req.actions)
+    def choose(self, observation: dict, request: Request) -> Action:
+        return self.rng.choice(request.actions)
 
 
 class TrainedBot:
@@ -37,4 +42,11 @@ class TrainedBot:
         raise NotImplementedError("No trained policy has been integrated yet.")
 
 
-BOTS = {RandomBot.id: RandomBot, TrainedBot.id: TrainedBot}
+# Lobby order.
+BOTS = {b.id: b for b in (RandomBot, MaxDamageBot, GreedyBot, TrainedBot)}
+
+
+def bot_catalog() -> list[dict]:
+    """What the lobby shows: one card per registered bot."""
+    return [{"id": b.id, "name": b.name, "description": b.description, "available": getattr(b, "available", True)}
+            for b in BOTS.values()]

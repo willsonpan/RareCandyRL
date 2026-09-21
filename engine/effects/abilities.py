@@ -70,6 +70,7 @@ def _trace_start(b: "Battle", p: "Pokemon", st) -> None:
         return
     ability = b.dex.abilities.get(foe.ability)
     b.log(f"{p.name} traced {foe.name}'s {ability.name if ability else foe.ability}!")
+    foe.revealed_ability = True
     b.set_ability(p, foe.ability)
 
 
@@ -297,7 +298,7 @@ ABILITIES: dict[str, dict[str, Any]] = {
     "naturalcure": {"on_switch_out": _naturalcure_switch_out},
     "pressure": {"on_deduct_pp": _pressure_deduct},
     "purepower": {"on_modify_atk": _purepower},
-    "raindish": {"on_residual": _raindish_residual, "residual_order": 10.3},
+    "raindish": {"on_residual": _raindish_residual},
     "rockhead": {"on_damage": _rockhead_damage},
     "sandstream": {"on_start": _sandstream_start},
     "sandveil": {"on_immunity": _sandveil_immunity, "on_modify_accuracy": _sandveil_accuracy},
@@ -306,8 +307,7 @@ ABILITIES: dict[str, dict[str, Any]] = {
     "synchronize": {"on_after_set_status": _synchronize_after_status},
     "thickfat": {"on_foe_base_power": _thickfat},
     "trace": {"on_start": _trace_start},
-    "truant": {"on_switch_in": _truant_switch_in, "on_before_move": _truant_before_move,
-               "on_residual": _truant_residual, "residual_order": 27},
+    "truant": {"on_switch_in": _truant_switch_in, "on_before_move": _truant_before_move, "on_residual": _truant_residual},
     "voltabsorb": {"on_try_hit": _voltabsorb_try_hit},
     "waterabsorb": {"on_try_hit": _waterabsorb_try_hit},
 }

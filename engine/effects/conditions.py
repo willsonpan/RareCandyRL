@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 
 def _psn_residual(b: "Battle", p: "Pokemon", st: dict) -> None:
-    b.damage(p, p.maxhp // 8, effect="psn")
+    b.damage(p, max(1, p.maxhp // (16 if b.rules["poison_damage"] == "sixteenth" else 8)), effect="psn")
 
 
 def _tox_residual(b: "Battle", p: "Pokemon", st: dict) -> None:
@@ -25,16 +25,23 @@ def _tox_residual(b: "Battle", p: "Pokemon", st: dict) -> None:
 
 
 def _brn_residual(b: "Battle", p: "Pokemon", st: dict) -> None:
-    b.damage(p, p.maxhp // (16 if b.rules["burn_damage"] == "sixteenth" else 8), effect="brn")
+    b.damage(p, max(1, p.maxhp // (16 if b.rules["burn_damage"] == "sixteenth" else 8)), effect="brn")
 
 
+def _frz_residual(b: "Battle", p: "Pokemon", st: dict) -> None:
+    # gen 2: a frozen Pokemon thaws at the end of the turn with 25/256 (Showdown gen 2 mod)
+    if b.rules["freeze_rule"] == "thaw_10" and b.rng.chance(25, 256):
+        b.cure_status(p)
+
+
+# End-of-turn ordering lives in engine/residual.py (Showdown order / sub-order tables).
 STATUSES: dict[str, dict[str, Any]] = {
-    "brn": {"on_residual": _brn_residual, "residual_order": 10},
-    "psn": {"on_residual": _psn_residual, "residual_order": 9},
-    "tox": {"on_residual": _tox_residual, "residual_order": 9},
+    "brn": {"on_residual": _brn_residual},
+    "psn": {"on_residual": _psn_residual},
+    "tox": {"on_residual": _tox_residual},
     "par": {},
     "slp": {},
-    "frz": {},
+    "frz": {"on_residual": _frz_residual},
 }
 
 
@@ -43,9 +50,9 @@ def _leechseed_residual(b: "Battle", p: "Pokemon", st: dict) -> None:
     drainer = st["source_side"].active
     if drainer is None or drainer.fainted:
         return
-    amount = p.maxhp // 8
+    amount = max(1, p.maxhp // (16 if b.rules["poison_damage"] == "sixteenth" else 8))
     if b.rules["leech_seed_toxic_counter"] and p.status == "tox":
-        # gen 1-2: Leech Seed shares (and advances) the Toxic counter
+        # gen 1: Leech Seed shares (and advances) the Toxic counter
         p.status_state["stage"] = min(15, p.status_state.get("stage", 0) + 1)
         amount = max(1, p.maxhp // 16) * p.status_state["stage"]
     dmg = b.damage(p, amount, effect="leechseed")
@@ -57,6 +64,10 @@ def _curse_residual(b: "Battle", p: "Pokemon", st: dict) -> None:
     b.damage(p, p.maxhp // 4, effect="curse")
 
 
+def _perish_residual(b: "Battle", p: "Pokemon", st: dict) -> None:
+    b.log(f"{p.name}'s perish count fell to {st['duration']}")
+
+
 def _perish_end(b: "Battle", p: "Pokemon", st: dict) -> None:
     b.log(f"{p.name}'s perish count reached 0")
     b.faint(p, effect="perishsong")
@@ -64,6 +75,12 @@ def _perish_end(b: "Battle", p: "Pokemon", st: dict) -> None:
 
 def _taunt_end(b: "Battle", p: "Pokemon", st: dict) -> None:
     b.log(f"{p.name} shook off the taunt")
+
+
+def _encore_residual(b: "Battle", p: "Pokemon", st: dict) -> None:
+    slot = p.get_move_slot(st["move"])
+    if slot is None or slot.pp <= 0:     # the encored move ran out of PP: Encore ends early
+        p.volatiles.pop("encore", None)
 
 
 def _encore_end(b: "Battle", p: "Pokemon", st: dict) -> None:
@@ -81,9 +98,11 @@ def _flashfire_modify(b: "Battle", p: "Pokemon", st: dict, value: int, move, oth
 
 
 def _partialtrap_duration(b: "Battle", p: "Pokemon", source) -> int | None:
-    # gen 2-3 "chip" mode: 2-5 turns of residual damage; gen 1 mode is driven by the user's lock instead
+    # gen 2-3 "chip" mode. The timer counts down before the damage each end of turn, so a duration of
+    # n gives n-1 turns of damage: Showdown gen 3 rolls 3-6 (2-5 turns), gen 2 rolls 3-5 (2-4 turns).
+    # Gen 1 mode is driven by the user's lock instead.
     if b.rules["partial_trap"] == "chip":
-        return b.rng.sample([2, 2, 2, 3, 3, 3, 4, 5])
+        return b.rng.range(3, 6) if b.rules["end_of_turn_order"] == "gen2" else b.rng.range(3, 7)
     return None
 
 
@@ -133,18 +152,18 @@ CONDITIONS: dict[str, dict[str, Any]] = {
     "flashfire": {"no_copy": True, "on_modify_atk": _flashfire_modify, "on_modify_spa": _flashfire_modify},
     "truant": {"no_copy": True},
     "taunt": {"duration": 2, "no_copy": True, "on_end": _taunt_end},
-    "encore": {"duration": _encore_duration, "no_copy": True, "on_end": _encore_end},
+    "encore": {"duration": _encore_duration, "no_copy": True, "on_residual": _encore_residual, "on_end": _encore_end},
     "torment": {"no_copy": True},
     "imprison": {"no_copy": True},
     "substitute": {},
-    "leechseed": {"on_residual": _leechseed_residual, "residual_order": 8},
-    "curse": {"on_residual": _curse_residual, "residual_order": 10.8},
-    "perishsong": {"duration": 4, "on_end": _perish_end},
+    "leechseed": {"on_residual": _leechseed_residual},
+    "curse": {"on_residual": _curse_residual},
+    "perishsong": {"duration": 4, "on_residual": _perish_residual, "on_end": _perish_end},
     "trapped": {},
     "confusion": {},                                   # "time" counter handled in Battle._before_move
-    "partiallytrapped": {"duration": _partialtrap_duration, "on_residual": _partialtrap_residual, "residual_order": 11},
+    "partiallytrapped": {"duration": _partialtrap_duration, "on_residual": _partialtrap_residual},
     "partialtrappinglock": {"no_copy": True},
-    "nightmare": {"on_residual": _nightmare_residual, "residual_order": 9.5},
+    "nightmare": {"on_residual": _nightmare_residual},
     "reflect": {"on_modify_def": _gen1_reflect},       # gen 1 volatile form (gen 2+ Reflect is a side condition)
     "lightscreen": {"on_modify_spd": _gen1_lightscreen},
     "defensecurl": {"no_copy": True},

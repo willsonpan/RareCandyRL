@@ -58,6 +58,7 @@ class Request:
     kind:
       "move"    normal turn: choose a move or a switch
       "switch"  a replacement is required (after a faint, or Baton Pass)
+      "preview" Team Preview: choose which Pokemon to send out first
       "wait"    nothing to decide right now
       "end"     the battle is over
     """

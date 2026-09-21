@@ -26,6 +26,9 @@ const S = {
   pendingMode: null,                // {mode, bot} chosen in the lobby, awaiting the rules page
   rulesReturn: "lobby",             // where "Back" on the rules page goes
   rulesReadOnly: false,
+  selector: localStorage.getItem("pb.selector") || "random",   // team builder in use
+  analyzer: localStorage.getItem("pb.analyzer") || "",         // "" = opponent analysis off
+  checkedRules: "",                 // ruleset the last team validation ran against
 };
 
 function loadRules() {
@@ -39,7 +42,12 @@ function saveRules() { if (S.rules) localStorage.setItem("pb.rules", JSON.string
 const BAN_CATS = ["bannedSpecies", "bannedMoves", "bannedItems", "bannedAbilities"];
 /* rules object as sent to the server: preset, values and the custom ban lists */
 function rulesFrom(r) {
-  const out = { preset: r.preset, values: { ...(r.values || {}) } };
+  const values = { ...(r.values || {}) };
+  for (const [k, v] of Object.entries(values)) {
+    if (Array.isArray(v)) values[k] = v.slice();
+    else if (v && typeof v === "object") values[k] = { ...v };
+  }
+  const out = { preset: r.preset, values };
   for (const c of BAN_CATS) out[c] = Array.isArray(r[c]) ? r[c].slice() : [];
   return out;
 }
@@ -85,7 +93,7 @@ function loadTeam(gen) {
 }
 function saveTeam() {
   localStorage.setItem(`pb.team.gen${currentGen()}`, JSON.stringify(S.team));
-  S.problems = []; S.validMsg = "";     // validation results are stale once the team changes
+  S.problems = []; S.validMsg = ""; S.checkedRules = "";   // validation results are stale once the team changes
 }
 const DEXES = {};                        // "gen/chart" -> /api/dex payload
 async function fetchDex(gen, chart) {
@@ -242,9 +250,12 @@ function renderLobby() {
     <div class="col">
       <div class="card">
         <h2>Welcome</h2>
-        <div class="row">
-          <div class="field"><label>Your name</label><input id="name" value="${esc(S.name)}" placeholder="Player" maxlength="24"></div>
-          <div class="muted">Your team is saved in this browser. Build it after picking a mode.</div>
+        <div class="field welcome-name">
+          <label>Your name</label>
+          <div class="row welcome-name-row">
+            <input id="name" value="${esc(S.name)}" placeholder="Player" maxlength="24">
+            <div class="muted">Your team is saved in this browser. Build it after picking a mode.</div>
+          </div>
         </div>
       </div>
       <div class="modes">
@@ -270,8 +281,18 @@ function renderLobby() {
 function requirementsMet(field, values) {
   return Object.entries(field.requires || {}).every(([dep, allowed]) => allowed.includes(values[dep]));
 }
+function optionRequirementsMet(opt, values) {
+  return Object.entries(opt.requires || {}).every(([dep, allowed]) => allowed.includes(values[dep]));
+}
 function requirementText(field) {
   return Object.entries(field.requires || {}).map(([dep, allowed]) => {
+    const f = S.schema.fields.find((x) => x.key === dep);
+    const labels = allowed.map((v) => { const o = (f.options || []).find((x) => x.value === v); return o ? o.label : String(v); });
+    return `${f.label}: ${labels.join(" or ")}`;
+  }).join("; ");
+}
+function optionRequirementText(opt) {
+  return Object.entries(opt.requires || {}).map(([dep, allowed]) => {
     const f = S.schema.fields.find((x) => x.key === dep);
     const labels = allowed.map((v) => { const o = (f.options || []).find((x) => x.value === v); return o ? o.label : String(v); });
     return `${f.label}: ${labels.join(" or ")}`;
@@ -353,6 +374,16 @@ function renderRules() {
         }).join("");
       } else if (f.type === "bool") {
         control = `<label class="opt ${dis ? "off" : ""}"><input type="checkbox" data-rule="${f.key}" data-vtype="boolean" ${v ? "checked" : ""} ${dis ? "disabled" : ""}> ${v ? "On" : "Off"}</label>`;
+      } else if (f.type === "flags") {
+        const selected = new Set(v || []);
+        control = f.options.map((o) => {
+          const unavailable = o.available === false || !optionRequirementsMet(o, r.values);
+          const optDis = ro || unavailable || !met;
+          const need = o.requires && Object.keys(o.requires).length && unavailable ? ` <span class="muted">(requires ${esc(optionRequirementText(o))})</span>` : "";
+          return `<label class="opt ${optDis ? "off" : ""}" title="${esc(o.desc)}">
+            <input type="checkbox" data-rule="${f.key}" data-vtype="flags" value="${esc(String(o.value))}" ${selected.has(o.value) ? "checked" : ""} ${optDis ? "disabled" : ""}>
+            ${esc(o.label)}${need}${o.desc ? `<div class="opt-desc">${esc(o.desc)}</div>` : ""}</label>`;
+        }).join("");
       } else if (f.type === "counts") {
         const counts = v || {};
         const total = Object.values(counts).reduce((a, n) => a + n, 0);
@@ -367,7 +398,7 @@ function renderRules() {
       }
       const req = f.requires && Object.keys(f.requires).length ? `<div class="muted" style="font-size:11px">Requires ${esc(requirementText(f))}${met ? "" : " &mdash; currently unavailable"}</div>` : "";
       const der = isDerived ? `<div class="derived">Set automatically because a prerequisite is off.</div>` : "";
-      const wide = f.type === "counts";   // long option lists take the full card width, control below the label
+      const wide = f.type === "counts" || f.type === "flags";
       return `<div class="rule-row ${met ? "" : "unmet"} ${wide ? "wide" : ""}"><div class="rule-label"><b>${esc(f.label)}</b><div class="muted" style="font-size:12px">${esc(f.desc)}</div>${req}${der}</div><div class="rule-control">${control}</div></div>`;
     }).join("");
     const extra = g === "Format and team building" && r.values.tier === "custom" ? renderCustomBans(r, ro) : "";
@@ -386,7 +417,9 @@ function renderRules() {
     <div class="col">
       <div class="row" style="justify-content:space-between">
         <h2 style="margin:0">Battle rules${ro ? ' <span class="muted">(read-only, set by the room creator)</span>' : ""}</h2>
-        <div class="row"><button data-act="rules-back">${backLabel}</button><button data-act="rules-reset" ${ro ? "disabled" : ""}>Reset to preset</button>${cont}</div>
+        <div class="row"><button data-act="rules-back">${backLabel}</button>
+          <button data-act="rules-random" ${ro ? "disabled" : ""} title="Draw a uniformly random legal value for every implemented rule">Random rules</button>
+          <button data-act="rules-reset" ${ro ? "disabled" : ""}>Reset to preset</button>${cont}</div>
       </div>
       <div class="card sub">
         <div class="rules-head"><span class="muted">Preset</span><select id="rule-preset" ${ro ? "disabled" : ""}>${presetOpts}</select>
@@ -421,6 +454,19 @@ function openRulesPage(returnTo, readOnly = false) {
 function applyPreset(preset) {
   S.rules = rulesFrom({ preset, values: S.schema.presets[preset].values });
   S.rulesInfo = null;
+}
+
+/* Random ruleset: each implemented field is drawn independently, then
+   normalised so contradictory combinations cannot be submitted. */
+async function randomRules() {
+  const r = await api("/api/rules/random", "POST", {});
+  S.rules = rulesFrom(r.rules);
+  S.rulesInfo = { summary: r.summary, derived: r.derived, mechanics: r.mechanics, problems: [] };
+  saveRules();
+  const p = currentPool();
+  await ensureDex(p.gen, p.chart);        // the pool may have changed with the preset
+  render();
+  toast(`Random rules: ${r.summary}`, true);
 }
 
 function renderBuilder() {
@@ -459,7 +505,7 @@ function renderBuilder() {
           <button data-act="back">&larr; Lobby</button>
           <button data-modal="dict">Dictionary</button>
           <button data-modal="rules">Rule book</button>
-          <button data-act="random-team" ${ready ? "disabled" : ""}>Random team</button>
+          ${renderSelectorBox(ready)}
           <button data-act="clear-team" ${ready ? "disabled" : ""}>Clear</button>
           <button data-act="toggle-io">${S.showIO ? "Hide" : "Import / Export"}</button>
           <button data-act="validate" ${ready || S.submittingTeam ? "disabled" : ""}>Validate</button>
@@ -470,10 +516,24 @@ function renderBuilder() {
       ${roomInfo}
       ${S.showIO ? `<div class="card"><label>Team JSON (edit and click Import, or copy to save)</label><textarea class="io" id="io">${esc(S.ioText || JSON.stringify(teamForServer(), null, 1))}</textarea>
         <div class="row" style="margin-top:8px"><button data-act="import">Import</button><button data-act="export">Refresh export</button></div></div>` : ""}
-      ${S.problems.length ? `<div class="card problems"><b>Team is not valid:</b>\n${esc(S.problems.join("\n"))}</div>` : ""}
+      ${S.problems.length ? `<div class="card problems"><b>Team is not valid${S.checkedRules ? ` for ${esc(S.checkedRules)}` : ""}:</b>\n${esc(S.problems.join("\n"))}</div>` : ""}
       ${S.validMsg ? `<div class="card valid">${esc(S.validMsg)}</div>` : ""}
       <div class="slots">${slots}</div>
     </div>`;
+}
+
+/* Team selector: a box of options that each act as a button - clicking one
+   selects that builder and fills the team with it right away. */
+function renderSelectorBox(locked) {
+  const list = S.dex.selectors || [{ id: "random", name: "Random", description: "", available: true }];
+  const opts = list.map((s) => {
+    const on = S.selector === s.id && s.available;
+    const label = s.available ? esc(s.name) : `${esc(s.name)} (soon)`;
+    return `<button class="seg ${on ? "on" : ""}" data-act="fill-team" data-selector="${esc(s.id)}"
+      title="${esc(s.description)}" ${locked || !s.available ? "disabled" : ""}>${label}</button>`;
+  }).join("");
+  return `<span class="segmented" title="Pick a team builder; it fills the team immediately">
+    <span class="seg-label">Fill team</span>${opts}</span>`;
 }
 
 function bannedTiers() {
@@ -554,7 +614,9 @@ function renderBattle() {
   const b = v && v.battle;
   if (!b) return `<div class="card">Waiting for the battle to start&hellip;</div>`;
   const me = b.me, opp = b.opp;
-  const myActive = me.team.find((p) => p.isActive) || me.team.find((p) => !p.fainted) || me.team[0];
+  const req = b.request;
+  const preview = req && req.kind === "preview";
+  const myActive = me.team.find((p) => p.isActive) || (!preview && (me.team.find((p) => !p.fainted) || me.team[0]));
   const oppActive = opp.team.find((p) => p.revealed && p.isActive);
   const oppName = v.players[1 - v.you].name;
 
@@ -565,28 +627,34 @@ function renderBattle() {
       <button data-act="new-battle" class="primary" style="margin-left:12px">New battle</button><button data-act="back" style="margin-left:6px">Lobby</button></div>`;
   }
 
+  const oppKnown = [];
+  if (oppActive && oppActive.abilityName) oppKnown.push(esc(oppActive.abilityName));
+  if (oppActive && oppActive.itemName) oppKnown.push(esc(oppActive.itemName));
+  else if (oppActive && oppActive.lostItem) oppKnown.push("lost " + esc(oppActive.lostItem));
+  const oppMoves = oppActive && oppActive.moves && oppActive.moves.length
+    ? oppActive.moves.map((m) => m.name).join(", ")
+    : (oppActive && oppActive.revealedMoves && oppActive.revealedMoves.length ? oppActive.revealedMoves.join(", ") : "none yet");
   const oppCard = oppActive ? `
     <div class="active-card">
       <div class="headline"><span class="name">${esc(oppActive.name)}</span><span>${oppActive.types.map(typeBadge).join(" ")} ${statusBadge(oppActive.status)}</span></div>
       <div class="hpbar ${hpClass(oppActive.hpPct)}"><div style="width:${oppActive.hpPct}%"></div></div>
       <div class="row muted" style="font-size:12px">${oppActive.hpPct}% HP ${boostBadges(oppActive.boosts)} ${volatileBadges(oppActive.volatiles)}</div>
-      <div class="muted" style="font-size:12px">Revealed moves: ${oppActive.revealedMoves.length ? esc(oppActive.revealedMoves.join(", ")) : "none yet"}${oppActive.lostItem ? ` &middot; lost item: ${esc(oppActive.lostItem)}` : ""}</div>
-    </div>` : `<div class="muted">No active Pok&eacute;mon</div>`;
+      <div class="muted" style="font-size:12px">${oppKnown.length ? oppKnown.join(" &middot; ") + " &middot; " : ""}Moves: ${esc(oppMoves)}</div>
+    </div>` : `<div class="muted">${preview ? "Waiting for leads&hellip;" : "No active Pok&eacute;mon"}</div>`;
   const oppTeam = opp.team.map((p) => p.revealed
     ? `<div class="mon-chip ${p.isActive ? "active" : ""} ${p.fainted ? "fainted" : ""}">${esc(p.name)} ${statusBadge(p.status)}<div class="hp-mini"><div style="width:${p.hpPct}%"></div></div><div class="muted">${p.hpPct}%</div></div>`
     : `<div class="mon-chip muted">???</div>`).join("");
 
-  const myCard = `
+  const myCard = myActive ? `
     <div class="active-card">
       <div class="headline"><span class="name">${esc(myActive.name)}</span><span>${myActive.types.map(typeBadge).join(" ")} ${statusBadge(myActive.status)}</span></div>
       <div class="hpbar ${hpClass(100 * myActive.hp / myActive.maxhp)}"><div style="width:${100 * myActive.hp / myActive.maxhp}%"></div></div>
       <div class="row muted" style="font-size:12px">${myActive.hp} / ${myActive.maxhp} HP ${boostBadges(myActive.boosts)} ${volatileBadges(myActive.volatiles)}</div>
       <div class="muted" style="font-size:12px">${esc(myActive.abilityName)} &middot; ${esc(myActive.itemName || "no item")} &middot; ${STATS.slice(1).map((s) => `${STAT_NAMES[s]} ${myActive.stats[s]}`).join(" / ")}</div>
-    </div>`;
+    </div>` : `<div class="muted">${preview ? "Choose who to send out first." : "No active Pok&eacute;mon"}</div>`;
   const myTeam = me.team.map((p) => `<div class="mon-chip ${p.isActive ? "active" : ""} ${p.fainted ? "fainted" : ""}">${esc(p.name)} ${statusBadge(p.status)}<div class="hp-mini"><div style="width:${100 * p.hp / p.maxhp}%"></div></div><div class="muted">${p.hp}/${p.maxhp}</div></div>`).join("");
 
   // actions
-  const req = b.request;
   let actions = "";
   if (b.ended) actions = "";
   else if (b.chosen || req.kind === "wait") actions = `<div class="muted">Waiting for ${b.waitingFor.length ? esc(b.waitingFor.join(", ")) : "the opponent"}&hellip;</div>`;
@@ -594,37 +662,41 @@ function renderBattle() {
     const legalMoves = new Map(req.actions.filter((a) => a.kind === "move").map((a) => [a.index, a]));
     const legalSwitch = new Set(req.actions.filter((a) => a.kind === "switch").map((a) => a.index));
     const recharge = req.actions.find((a) => a.kind === "recharge");
-    let moves = "";
-    if (req.kind === "move") {
-      moves = `<div class="moves">` + myActive.moves.map((m, idx) => {
-        const legal = legalMoves.has(idx);
-        const info = S.dex.moves[m.id] || {};
-        return `<button class="move-btn" data-act="move" data-index="${idx}" ${legal ? "" : "disabled"} title="${esc(info.desc || "")}">
-          <span class="mname">${esc(m.name)}</span>
-          <span class="mmeta">${typeBadge(m.type)} <span>${m.category}</span> <span>${m.category === "Status" ? "" : (m.basePower || "variable") + " Power"}</span> <span>${m.accuracy === true ? (NO_ACC_TARGETS.has(info.target) ? "" : "never misses") : m.accuracy + " Acc"}</span>${info.priority ? `<span>${info.priority > 0 ? "+" : ""}${info.priority} Priority</span>` : ""} <span>PP ${m.pp}/${m.maxpp}</span></span>
-          ${info.summary ? `<span class="msum">${esc(info.summary)}</span>` : ""}</button>`;
-      }).join("") + `</div>`;
-      if (legalMoves.has(-1)) moves += `<div style="margin-top:8px"><button data-act="move" data-index="-1" class="danger">Struggle</button></div>`;
-      if (recharge) moves += `<div style="margin-top:8px"><button data-act="recharge" class="primary">Recharge</button></div>`;
-    }
     const switches = `<div class="switches">` + me.team.map((p) => {
       const legal = legalSwitch.has(p.position);
       return `<button data-act="switch" data-index="${p.position}" ${legal ? "" : "disabled"}>${esc(p.name)} <span class="muted">${p.hp}/${p.maxhp}</span></button>`;
     }).join("") + `</div>`;
-    let bag = "";
-    if (b.bag && req.kind === "move") {
-      const itemActions = req.actions.filter((a) => a.kind === "item");
-      const rows = b.bag.filter((it) => it.count > 0).map((it) => {
-        const targets = itemActions.filter((a) => a.itemId === it.id);
-        const opts = targets.map((a) => `<option value="${a.index}">${esc(a.target)}</option>`).join("");
-        return `<div class="bag-row" title="${esc(it.desc)}"><b>${esc(it.name)}</b> <span class="muted">x${it.count}</span>
-          <select id="bag-target-${it.id}" ${targets.length ? "" : "disabled"}>${opts || "<option>no valid target</option>"}</select>
-          <button class="small" data-act="use-item" data-item="${it.id}" ${targets.length ? "" : "disabled"}>Use</button></div>`;
-      }).join("");
-      bag = `<h3 style="margin-top:12px">Bag <span class="muted" style="font-weight:400;font-size:12px">using an item is your action for the turn${b.oppBag != null ? ` &middot; opponent has ${b.oppBag} item${b.oppBag === 1 ? "" : "s"} left` : ""}</span></h3>
-        <div class="bag">${rows || '<div class="muted">The bag is empty.</div>'}</div>`;
+    if (req.kind === "preview") {
+      actions = `<h3>Choose your lead</h3>${switches}`;
+    } else {
+      let moves = "";
+      if (req.kind === "move" && myActive) {
+        moves = `<div class="moves">` + myActive.moves.map((m, idx) => {
+          const legal = legalMoves.has(idx);
+          const info = S.dex.moves[m.id] || {};
+          return `<button class="move-btn" data-act="move" data-index="${idx}" ${legal ? "" : "disabled"} title="${esc(info.desc || "")}">
+            <span class="mname">${esc(m.name)}</span>
+            <span class="mmeta">${typeBadge(m.type)} <span>${m.category}</span> <span>${m.category === "Status" ? "" : (m.basePower || "variable") + " Power"}</span> <span>${m.accuracy === true ? (NO_ACC_TARGETS.has(info.target) ? "" : "never misses") : m.accuracy + " Acc"}</span>${info.priority ? `<span>${info.priority > 0 ? "+" : ""}${info.priority} Priority</span>` : ""} <span>PP ${m.pp}/${m.maxpp}</span></span>
+            ${info.summary ? `<span class="msum">${esc(info.summary)}</span>` : ""}</button>`;
+        }).join("") + `</div>`;
+        if (legalMoves.has(-1)) moves += `<div style="margin-top:8px"><button data-act="move" data-index="-1" class="danger">Struggle</button></div>`;
+        if (recharge) moves += `<div style="margin-top:8px"><button data-act="recharge" class="primary">Recharge</button></div>`;
+      }
+      let bag = "";
+      if (b.bag && req.kind === "move") {
+        const itemActions = req.actions.filter((a) => a.kind === "item");
+        const rows = b.bag.filter((it) => it.count > 0).map((it) => {
+          const targets = itemActions.filter((a) => a.itemId === it.id);
+          const opts = targets.map((a) => `<option value="${a.index}">${esc(a.target)}</option>`).join("");
+          return `<div class="bag-row" title="${esc(it.desc)}"><b>${esc(it.name)}</b> <span class="muted">x${it.count}</span>
+            <select id="bag-target-${it.id}" ${targets.length ? "" : "disabled"}>${opts || "<option>no valid target</option>"}</select>
+            <button class="small" data-act="use-item" data-item="${it.id}" ${targets.length ? "" : "disabled"}>Use</button></div>`;
+        }).join("");
+        bag = `<h3 style="margin-top:12px">Bag <span class="muted" style="font-weight:400;font-size:12px">using an item is your action for the turn${b.oppBag != null ? ` &middot; opponent has ${b.oppBag} item${b.oppBag === 1 ? "" : "s"} left` : ""}</span></h3>
+          <div class="bag">${rows || '<div class="muted">The bag is empty.</div>'}</div>`;
+      }
+      actions = `<h3>${req.kind === "switch" ? "Choose a replacement" : "Choose an action"}</h3>${moves}${switches}${bag}`;
     }
-    actions = `<h3>${req.kind === "switch" ? "Choose a replacement" : "Choose an action"}</h3>${moves}${switches}${bag}`;
   }
 
   const weather = b.weather ? `<span class="badge">${esc(b.weather)}${b.weatherTurns != null ? ` (${b.weatherTurns})` : ""}</span>` : "";
@@ -632,7 +704,8 @@ function renderBattle() {
     ${banner}
     <div class="battle">
       <div>
-        <div class="row" style="justify-content:space-between;margin-bottom:8px"><div><b>Turn ${b.turn}</b> ${weather}</div><div class="row"><span class="muted">vs ${esc(oppName)}</span><button class="small" data-act="back">Leave</button></div></div>
+        <div class="row" style="justify-content:space-between;margin-bottom:8px"><div><b>Turn ${b.turn}</b> ${weather}</div>
+          <div class="row">${renderAnalysisControls()}<span class="muted">vs ${esc(oppName)}</span><button class="small" data-act="back">Leave</button></div></div>
         <div class="card side">
           <h3>${esc(oppName)} ${conditionBadges(opp.conditions)}</h3>
           ${oppCard}
@@ -645,8 +718,95 @@ function renderBattle() {
           <div class="actions">${actions}</div>
         </div>
       </div>
-      <div class="card"><h3>Battle log</h3><div class="log" id="log">${S.log.map((l) => l.startsWith("--- Turn") ? `<div class="turn">${esc(l)}</div>` : `<div>${esc(l)}</div>`).join("")}</div></div>
+      <div class="col">
+        ${renderAnalysisPanel(b)}
+        <div class="card"><h3>Battle log</h3><div class="log" id="log">${S.log.map((l) => l.startsWith("--- Turn") ? `<div class="turn">${esc(l)}</div>` : `<div>${esc(l)}</div>`).join("")}</div></div>
+      </div>
     </div>`;
+}
+
+// ------------------------------------------------------------------ opponent analysis
+/* Two separate dropdowns on purpose: the analyzer infers what the opponent is
+   holding, the predictor would guess what a human will do next. Different
+   models, different training data, so they are never one setting. */
+function renderAnalysisControls() {
+  const analyzers = S.dex.analyzers || [];
+  const preds = S.dex.predictors || [];
+  const aOpts = [`<option value="" ${S.analyzer ? "" : "selected"}>Off</option>`, ...analyzers.map((a) =>
+    `<option value="${esc(a.id)}" ${S.analyzer === a.id ? "selected" : ""} ${a.available ? "" : "disabled"}>${esc(a.name)}${a.available ? "" : " (soon)"}</option>`)].join("");
+  const pOpts = [`<option value="">Off</option>`, ...preds.map((p) =>
+    `<option value="${esc(p.id)}" ${p.available ? "" : "disabled"}>${esc(p.name)}${p.available ? "" : " (soon)"}</option>`)].join("");
+  return `<label class="filt" title="Infers the opponent's moves, ability, item and spread from public information">Opponent analysis
+      <select id="analyzer-select">${aOpts}</select></label>
+    <label class="filt" title="Separate model: predicts which action a human would pick, not what they are carrying">Human predictor
+      <select id="predictor-select" ${preds.some((p) => p.available) ? "" : "disabled"}>${pOpts}</select></label>`;
+}
+
+function probBar(pct) {
+  return `<span class="pbar"><span style="width:${Math.max(2, Math.min(100, pct))}%"></span></span>`;
+}
+function movesList(moves, limit) {
+  return (moves || []).slice(0, limit).map((m) => `<div class="pred-row ${m.known ? "known" : ""}">
+    <span class="pn">${esc(m.name)}</span>${probBar(m.prob)}
+    <span class="pp">${m.known ? "seen" : `${Math.round(m.prob)}%`}</span></div>`).join("");
+}
+function candLine(label, belief) {
+  if (!belief) return "";
+  const cands = belief.candidates || [];
+  if (!cands.length) return `<div class="muted" style="font-size:12px">${label}: ${esc(belief.note || "unknown")}</div>`;
+  const txt = cands.map((c) => `${esc(c.name)}${c.known ? "" : ` ${Math.round(c.prob)}%`}`).join(", ");
+  return `<div style="font-size:12px"><span class="muted">${label}:</span> ${txt}${belief.note ? ` <span class="muted">${esc(belief.note)}</span>` : ""}</div>`;
+}
+
+function renderAnalysisPanel(b) {
+  if (!S.analyzer) return "";
+  const a = b.analysis;
+  if (!a) return `<div class="card"><h3>Opponent analysis</h3><div class="muted">Analyzing&hellip;</div></div>`;
+  if (a.error) return `<div class="card"><h3>Opponent analysis</h3><div class="problems">${esc(a.error)}</div></div>`;
+  const vis = a.visibility || {};
+  const visBadges = [["pokemon", "team public"], ["moves", "moves public"], ["abilities", "abilities public"], ["items", "items public"]]
+    .filter(([k]) => vis[k]).map(([, l]) => `<span class="badge">${l}</span>`).join("")
+    + (vis.abilitiesExist ? "" : `<span class="badge">no abilities</span>`)
+    + (vis.itemsExist ? "" : `<span class="badge">no items</span>`);
+  const act = (a.team || []).find((e) => e.revealed && e.isActive);
+  let activeBlock = `<div class="muted">No opponent Pokemon on the field.</div>`;
+  if (act) {
+    const sc = act.speedCheck || {};
+    const sp = act.spread || {};
+    activeBlock = `
+      <div class="pred-head"><b>${esc(act.name)}</b> <span class="muted">${(act.types || []).join(" / ")}</span>
+        <span class="muted">${act.hpPct != null ? `${act.hpPct}%` : ""}${act.estimatedHp ? ` of ~${act.estimatedHp} HP` : ""}</span></div>
+      ${movesList(act.moves, 6)}
+      ${candLine("Ability", act.ability)}
+      ${candLine("Item", act.item)}
+      ${sp.speed ? `<div style="font-size:12px"><span class="muted">Speed:</span> ${sp.speed.min}-${sp.speed.max}
+        (likely ${sp.speed.likely})${sp.speed.paralysed ? " paralysed" : ""}${sc.verdict ? ` &middot; ${esc(sc.verdict)}` : ""}</div>` : ""}
+      ${sp.nature ? `<div class="muted" style="font-size:11px">Likely spread: ${esc(sp.nature)} ${STATS.map((s) => (sp.evs || {})[s] || 0).join("/")}</div>` : ""}
+      ${sp.note ? `<div class="muted" style="font-size:11px">${esc(sp.note)}</div>` : ""}`;
+  }
+  const others = (a.team || []).filter((e) => e.revealed && !e.isActive && !e.fainted);
+  const othersBlock = others.length ? `<h4>Rest of their revealed team</h4>` + others.map((e) => {
+    const top = (e.moves || []).slice(0, 3).map((m) => `${esc(m.name)}${m.known ? "" : ` ${Math.round(m.prob)}%`}`).join(", ");
+    return `<div style="font-size:12px"><b>${esc(e.name)}</b> <span class="muted">${e.hpPct != null ? e.hpPct + "% &middot; " : ""}${esc(top || "no data")}</span></div>`;
+  }).join("") : "";
+  const bench = (a.benchCandidates || []).length
+    ? `<h4>Unseen slots (${a.unknownSlots})</h4><div class="row" style="gap:4px">${a.benchCandidates
+      .map((c) => `<span class="badge" title="${esc((c.types || []).join(" / "))}">${esc(c.name)} ${Math.round(c.prob)}%</span>`).join("")}</div>`
+    : (a.unknownSlots ? `<h4>Unseen slots (${a.unknownSlots})</h4><div class="muted" style="font-size:12px">No teammate data for this pool.</div>` : "");
+  const answers = (a.answers || []).slice(0, 4);
+  const answersBlock = answers.length ? `<h4>Your matchups vs their active</h4>` + answers.map((r) =>
+    `<div class="pred-row"><span class="pn">${esc(r.name)}${r.isActive ? " (in)" : ""}</span>
+      <span class="pp" title="damage you deal / damage you take">${Math.round(r.dealPct)}% / ${Math.round(r.takePct)}%</span></div>`).join("") : "";
+  return `<div class="card analysis">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Opponent analysis</h3>
+      <span class="muted" style="font-size:11px">${esc(a.analyzerName || a.analyzer)}</span></div>
+    <div class="row" style="gap:4px;margin:4px 0">${visBadges || '<span class="badge">hidden information</span>'}</div>
+    ${(a.advice || []).length ? `<ul class="advice">${a.advice.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}
+    ${activeBlock}
+    ${answersBlock}
+    ${othersBlock}
+    ${bench}
+  </div>`;
 }
 
 // ------------------------------------------------------------------ event binding
@@ -671,12 +831,13 @@ function bind() {
         else { S.pendingMode = null; S.screen = "lobby"; render(); }
       }
       else if (act === "rules-reset") { applyPreset(S.rules.preset); await normalizeRules(); render(); }
+      else if (act === "rules-random") await randomRules();
       else if (act === "rules-continue") {
         await normalizeRules();
         if (S.rulesInfo && S.rulesInfo.problems && S.rulesInfo.problems.length) { toast("Fix the rule problems first"); render(); return; }
         if (S.rulesReturn === "builder" && S.room) {
           await api(`/api/room/${S.room.code}/rules`, "POST", { token: S.room.token, rules: S.rules });
-          S.problems = []; S.validMsg = "";
+          S.problems = []; S.validMsg = ""; S.checkedRules = "";
           S.screen = "builder";
           await refresh(true);
           toast("Rules updated; teams must be validated again", true);
@@ -687,7 +848,7 @@ function bind() {
       }
       else if (act === "change-rules") openRulesPage("builder", !(S.view && S.view.rules && S.view.rules.canEdit));
       else if (act === "back") { stopPoll(); S.room = null; S.view = null; S.problems = []; S.screen = "lobby"; sessionStorage.removeItem("pb.room"); render(); }
-      else if (act === "random-team") { const r = await api("/api/random_team", "POST", { rules: currentRules() }); S.team = r.team.map((s) => ({ ...s })); while (S.team.length < 6) S.team.push(null); saveTeam(); S.problems = []; render(); }
+      else if (act === "fill-team") await fillTeam(el.dataset.selector);
       else if (act === "clear-team") { S.team = [null, null, null, null, null, null]; saveTeam(); render(); }
       else if (act === "toggle-io") { S.showIO = !S.showIO; S.ioText = ""; render(); }
       else if (act === "export") { S.ioText = ""; render(); }
@@ -718,6 +879,13 @@ function bind() {
   };
   app.onchange = (ev) => {
     const el = ev.target;
+    if (el.id === "analyzer-select") {
+      S.analyzer = el.value;
+      localStorage.setItem("pb.analyzer", S.analyzer);
+      render();
+      if (S.room) refresh(true).catch((e) => toast(e.message));
+      return;
+    }
     if (el.id === "name") { S.name = el.value.trim(); localStorage.setItem("pb.name", S.name); return; }
     if (el.id === "join-code") { S.joinCode = el.value; return; }
     if (el.id === "io") { S.ioText = el.value; return; }
@@ -741,6 +909,14 @@ function bind() {
         if (n > 0) counts[el.dataset.item] = n; else delete counts[el.dataset.item];
         S.rules.values[key] = counts;
         normalizeRules().then(render).catch((e) => toast(e.message));   // no immediate re-render: keep focus in the input
+        return;
+      }
+      if (t === "flags") {
+        const cur = new Set(S.rules.values[key] || []);
+        if (el.checked) cur.add(el.value); else cur.delete(el.value);
+        S.rules.values[key] = [...cur];
+        render();
+        normalizeRules().then(render).catch((e) => toast(e.message));
         return;
       }
       let val;
@@ -810,12 +986,35 @@ async function joinRoom(code) {
   const r = await api(`/api/room/${code}/join`, "POST", { name: S.name });
   await enterRoom(r, null);
 }
+/* Fill the six slots with the chosen builder. Selecting is the action, so the
+   box doubles as a button; the pick is remembered for next time. */
+async function fillTeam(selector) {
+  const list = S.dex.selectors || [];
+  const entry = list.find((s) => s.id === selector);
+  if (entry && !entry.available) { toast(`${entry.name} is not available yet`); return; }
+  const r = await api("/api/team/build", "POST", { rules: currentRules(), selector });
+  S.selector = selector;
+  localStorage.setItem("pb.selector", selector);
+  S.team = r.team.map((s) => ({ ...s }));
+  while (S.team.length < 6) S.team.push(null);
+  saveTeam();
+  S.problems = [];
+  render();
+  toast(`${entry ? entry.name : selector} team built (${r.team.length} Pokemon)`, true);
+}
+
+/* Inside a room the server checks against the room's own ruleset, so Validate
+   and Ready can never disagree; the result names the rules it checked. */
 async function validateTeam(quiet = false) {
   const team = teamForServer();
   if (!team.length) { S.problems = ["Add at least one Pokemon"]; S.validMsg = ""; render(); return false; }
-  const r = await api("/api/validate", "POST", { team, rules: currentRules() });
+  const r = S.room
+    ? await api(`/api/room/${S.room.code}/validate`, "POST", { token: S.room.token, team })
+    : await api("/api/validate", "POST", { team, rules: currentRules() });
+  const rulesName = r.summary || (S.view && S.view.rules ? S.view.rules.summary : "");
+  S.checkedRules = rulesName;
   S.problems = r.ok ? [] : r.problems;
-  S.validMsg = r.ok && !quiet ? `Team is valid (${team.length} Pokemon).` : "";
+  S.validMsg = r.ok && !quiet ? `Team is valid for ${rulesName || "the selected rules"} (${team.length} Pokemon).` : "";
   render();
   return r.ok;
 }
@@ -843,12 +1042,14 @@ async function newBattle() {
 
 function viewSignature(v) {
   const b = v.battle;
-  return JSON.stringify([v.phase, v.players, v.rules && v.rules.summary, b && [b.logLength, b.chosen, b.request.kind, b.request.actions.length, b.ended, b.waitingFor, b.turn, b.phase]]);
+  return JSON.stringify([v.phase, v.players, v.rules && v.rules.summary, S.analyzer,
+    b && [b.logLength, b.chosen, b.request.kind, b.request.actions.length, b.ended, b.waitingFor, b.turn, b.phase]]);
 }
 let lastSig = null;
 async function refresh(force = false) {
   if (!S.room) return;
-  const v = await api(`/api/room/${S.room.code}/state?token=${encodeURIComponent(S.room.token)}&since=${S.since}`);
+  const analysis = S.analyzer ? `&analysis=${encodeURIComponent(S.analyzer)}` : "";
+  const v = await api(`/api/room/${S.room.code}/state?token=${encodeURIComponent(S.room.token)}&since=${S.since}${analysis}`);
   const sig = viewSignature(v);
   S.view = v;
   let changed = force || sig !== lastSig;
@@ -1082,6 +1283,11 @@ function optionLabel(field, value) {
   if (field.type === "counts") {
     const entries = Object.entries(value || {}).filter(([, n]) => n > 0);
     return entries.length ? entries.map(([k, n]) => `${(field.options.find((o) => o.value === k) || { label: k }).label} x${n}`).join(", ") : "none";
+  }
+  if (field.type === "flags") {
+    const set = new Set(value || []);
+    const labels = (field.options || []).filter((o) => set.has(o.value)).map((o) => o.label);
+    return labels.length ? labels.join(", ") : "none";
   }
   const o = field.options.find((x) => String(x.value) === String(value));
   return o ? o.label : String(value);

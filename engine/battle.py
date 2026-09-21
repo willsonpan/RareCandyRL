@@ -20,6 +20,7 @@ from .bag import BAG_ITEMS, bag_targets, use_bag_item
 from .dex import Dex, Move
 from .effects import ABILITIES, CONDITIONS, ITEMS, MOVES, SIDE_CONDITIONS, WEATHERS
 from .effects.conditions import SLOT_CONDITIONS, STATUSES
+from .residual import AFTER_MOVE_STATUSES, AFTER_MOVE_VOLATILES, run_residual
 from .rng import BattleRNG
 from .rules import Rules
 from .state import Field, Pokemon, PokemonSet, Side
@@ -108,6 +109,7 @@ class Battle:
         self.log_lines: list[str] = []
         self.queue: list[QueueItem] = []
         self.awaiting: list[int] = []            # sides that must send a replacement
+        self.midturn_replacement = False         # the pending replacement request interrupted the turn (gen 1-3): resume it afterwards
         self.pending_switch: dict | None = None  # Baton Pass: {"side": idx, "copy": bool, "pokemon": Pokemon}
         self.pursuit_target: Pokemon | None = None
         self.active_move: ActiveMove | None = None
@@ -180,6 +182,10 @@ class Battle:
         if self.phase != "start":
             raise RuntimeError("battle already started")
         self.log("Battle started")
+        if self.rules["team_preview"]:
+            self.phase = "preview"
+            self.log("Team Preview: choose your lead.")
+            return
         leads = [self._place(side, side.team[0]) for side in self.sides]
         self._run_switch_in_effects(leads)
         self._check_end()
@@ -189,6 +195,8 @@ class Battle:
     def request(self, side_idx: int) -> Request:
         if self.ended:
             return Request("end")
+        if self.phase == "preview":
+            return Request("preview", tuple(self.legal_actions(side_idx)))
         if self.phase == "switch":
             if side_idx in self.awaiting:
                 return Request("switch", tuple(self.legal_actions(side_idx)))
@@ -210,12 +218,30 @@ class Battle:
             legal = self.legal_actions(idx)
             if act not in legal:
                 raise ValueError(f"illegal action {act} for side {idx}; legal: {[str(a) for a in legal]}")
+        if self.phase == "preview":
+            for idx in (0, 1):
+                if idx not in choices:
+                    raise ValueError(f"side {idx} must choose a lead")
+            leads = [self._place(self.sides[idx], self.sides[idx].team[choices[idx].index]) for idx in (0, 1)]
+            self._run_switch_in_effects(leads)
+            self._check_end()
+            if not self.ended:
+                self.phase = "move"
+            return
         if self.phase == "switch":
             missing = [i for i in self.awaiting if i not in choices]
             if missing:
                 raise ValueError(f"sides {missing} must choose a replacement")
             placed = [self._place(self.sides[idx], self.sides[idx].team[choices[idx].index]) for idx in list(self.awaiting)]
+            self.awaiting = []
             self._run_switch_in_effects(placed)
+            if self.midturn_replacement:
+                # gen 1-3: the replacement entered in the middle of the turn; a Spikes KO may need another one,
+                # otherwise the turn resumes (cancelled queue, then the end-of-turn effects with the newcomer on the field)
+                self.midturn_replacement = False
+                if not self._handle_faints():
+                    self._continue_turn()
+                return
             self._after_replacements()
             return
         if self.phase == "midturn_switch":
@@ -225,6 +251,7 @@ class Battle:
             side = self.sides[idx]
             self._switch_in(side, side.team[choices[idx].index], copy_from=self.pending_switch["pokemon"])
             self.pending_switch = None
+            self._after_switch_in_status_damage(side.active)
             self._continue_turn()
             return
         # normal turn
@@ -237,8 +264,12 @@ class Battle:
     # ------------------------------------------------------------------ legality
     def legal_actions(self, side_idx: int) -> list[Action]:
         side = self.sides[side_idx]
+        if self.ended:
+            return []
+        if self.phase == "preview":
+            return [Action.switch(m.position) for m in side.alive()]
         p = side.active
-        if self.ended or p is None:
+        if p is None:
             return []
         if self.phase == "switch":
             if side_idx not in self.awaiting:
@@ -386,18 +417,24 @@ class Battle:
         while self.queue and not self.ended:
             item = self.queue.pop(0)
             if item.kind == "switch":
-                # all start-of-turn switches are placed first, then entry effects run in speed order
-                placed = [self._do_switch_action(item)]
-                while self.queue and self.queue[0].kind == "switch":
-                    placed.append(self._do_switch_action(self.queue.pop(0)))
-                self._run_switch_in_effects([p for p in placed if p is not None])
+                # each switch resolves completely (entry hazards, switch-in ability) before the next action, as in
+                # Showdown: a Pokemon that switches in first Intimidates the foe that is about to leave
+                placed = self._do_switch_action(item)
+                if placed is not None:
+                    self._run_switch_in_effects([placed])
+                    if not item.pokemon.fainted:          # voluntary switch (not a Pursuit KO): gen 1-2 status tick
+                        self._after_switch_in_status_damage(placed)
             elif item.kind == "item":
                 use_bag_item(self, item.side, item.action.item_id, item.action.index)
             else:
                 self._run_move(item)
             self._check_end()
-            if self.pending_switch is not None and not self.ended:
+            if self.ended:
+                return
+            if self.pending_switch is not None:
                 self.phase = "midturn_switch"
+                return
+            if self._handle_faints():
                 return
         if self.ended:
             return
@@ -406,6 +443,35 @@ class Battle:
         if self.ended:
             return
         self._after_replacements()
+
+    def _handle_faints(self) -> bool:
+        """Showdown gen 1-3 faint handling, run after every action.
+
+        A faint cancels the rest of the turn (gen 3: every remaining action of both sides; gen 1-2: the
+        remaining moves, pending switches still resolve) and the fainted Pokemon is replaced at once, so
+        the newcomer is on the field for the end-of-turn effects.  Returns True when the turn is paused
+        for a replacement request.  Under the gen 4+ rule nothing happens here: the remaining moves run
+        and replacements are requested after the end-of-turn effects (:meth:`_after_replacements`).
+        """
+        fainted = [s.index for s in self.sides if s.active is not None and s.active.fainted]
+        if not fainted:
+            return False
+        self._check_end()
+        if self.ended:
+            return True
+        rule = self.rules["faint_handling"]
+        if rule == "gen4_plus":
+            return False
+        if rule == "gen3":
+            self.queue = []
+        else:
+            self.queue = [q for q in self.queue if q.kind == "switch"]
+        if self.queue and self.queue[0].kind == "switch":
+            return False                     # gen 1-2: the other player's switch still happens first
+        self.awaiting = fainted
+        self.midturn_replacement = True
+        self.phase = "switch"
+        return True
 
     def _after_replacements(self) -> None:
         """Decide whether more replacements are needed, else open the next turn."""
@@ -523,10 +589,12 @@ class Battle:
     def _ability_start(self, p: Pokemon) -> None:
         fn = ABILITIES.get(p.ability, {}).get("on_start")
         if fn:
+            p.revealed_ability = True
             fn(self, p, None)
 
     def set_ability(self, p: Pokemon, ability: str) -> None:
         p.ability = ability
+        p.revealed_ability = True
         self._ability_start(p)
 
     def request_self_switch(self, user: Pokemon, copy_volatiles: bool) -> None:
@@ -569,6 +637,7 @@ class Battle:
                 slot, move = enc_slot, self.dex.move(enc_slot.id)
         if not self._before_move(p, move):
             p.volatiles.pop("twoturnmove", None)
+            self._after_move_status_damage(p)     # gen 1-2: sleep / paralysis still trigger the after-move tick
             return
         if slot is not None and not locked:
             self._deduct_pp(p, slot, move)
@@ -581,6 +650,31 @@ class Battle:
         if not p.fainted:
             self.run_each(p, "on_after_move", ActiveMove(move))
             self.update(p)
+            if not move.self_switch:
+                self._after_move_status_damage(p)
+
+    def _after_move_status_damage(self, p: Pokemon) -> None:
+        """Gen 1-2 (status_damage_timing = after_move): poison / burn, then Leech Seed, Nightmare and Curse
+        damage right after the Pokemon's own move (Showdown's AfterMoveSelf), unless the foe fainted."""
+        if self.rules["status_damage_timing"] != "after_move" or p.fainted or not p.is_active:
+            return
+        foe = p.foe
+        if foe is None or foe.fainted:
+            return
+        if p.status in AFTER_MOVE_STATUSES:
+            STATUSES[p.status]["on_residual"](self, p, p.status_state)
+        for vid in AFTER_MOVE_VOLATILES:
+            st = p.volatiles.get(vid)
+            if st is not None and not p.fainted:
+                CONDITIONS[vid]["on_residual"](self, p, st)
+
+    def _after_switch_in_status_damage(self, p: Pokemon | None) -> None:
+        """Gen 1-2: a poisoned or burned Pokemon takes its status damage right after switching in
+        (a switch is its action for the turn). Not for replacements of fainted Pokemon or Roar targets."""
+        if p is None or p.fainted or self.rules["status_damage_timing"] != "after_move":
+            return
+        if p.status in ("brn", "psn"):
+            STATUSES[p.status]["on_residual"](self, p, p.status_state)
 
     def _deduct_pp(self, p: Pokemon, slot, move: Move) -> None:
         slot.pp -= 1
@@ -608,7 +702,8 @@ class Battle:
                     return False
         if p.status == "frz":
             rule = self.rules["freeze_rule"]
-            thawed = move.has_flag("defrost") or (rule == "thaw_20" and self.rng.chance(1, 5)) or (rule == "thaw_10" and self.rng.chance(25, 256))
+            # gen 3: 20% to thaw when trying to move; gen 2: 25/256 at the end of the turn instead (see conditions._frz_residual)
+            thawed = move.has_flag("defrost") or (rule == "thaw_20" and self.rng.chance(1, 5))
             if thawed:
                 self.cure_status(p)
             else:
@@ -1154,6 +1249,7 @@ class Battle:
         if p.item:
             self.log(f"{p.name} ate its {self.dex.items[p.item].name if p.item in self.dex.items else p.item}!")
             p.item_consumed = p.item
+            p.revealed_item = True
             p.item = None
 
     # ------------------------------------------------------------------ boosts / status / volatiles
@@ -1273,93 +1369,13 @@ class Battle:
 
     # ------------------------------------------------------------------ end of turn
     def _residual(self) -> None:
-        # 1. weather
-        if self.field.weather:
-            if self.field.weather_turns is not None:
-                self.field.weather_turns -= 1
-                if self.field.weather_turns <= 0:
-                    self.clear_weather()
-            if self.field.weather:
-                fn = WEATHERS[self.field.weather].get("on_residual")
-                if fn:
-                    for p in self._by_speed():
-                        fn(self, p)
-        # 2. side conditions with a duration
-        for side in self.sides:
-            for sid, st in list(side.conditions.items()):
-                if "duration" in st:
-                    st["duration"] -= 1
-                    if st["duration"] <= 0:
-                        fn = SIDE_CONDITIONS[sid].get("on_end")
-                        if fn:
-                            fn(self, side, st)
-                        side.conditions.pop(sid)
-        # 3. per-Pokemon effects in Showdown residual order
-        steps = self._collect_residual_steps()
-        for order, p, fn, st in steps:
-            if p.fainted or not p.is_active:
-                continue
-            fn(self, p, st)
-            if self.ended:
-                return
-        # 4. Wish
-        for side in self.sides:
-            w = side.slot_conditions.get("wish")
-            if w is not None:
-                w["duration"] -= 1
-                if w["duration"] <= 0:
-                    side.slot_conditions.pop("wish")
-                    p = side.active
-                    if p and not p.fainted and self.heal(p, w["hp"], effect="wish"):
-                        self.log(f"{w['source'].name}'s wish came true!")
-        # 5. volatile durations (Taunt, Encore, Protect, Perish Song...)
-        for p in self._by_speed():
-            for vid, st in list(p.volatiles.items()):
-                if p.fainted or vid not in p.volatiles:   # an earlier on_end (Perish Song) may have fainted it
-                    break
-                if "duration" not in st:
-                    continue
-                st["duration"] -= 1
-                if st["duration"] <= 0:
-                    p.volatiles.pop(vid, None)
-                    fn = CONDITIONS.get(vid, {}).get("on_end")
-                    if fn:
-                        fn(self, p, st)
-                    if self.ended:
-                        return
-                elif vid == "perishsong":
-                    self.log(f"{p.name}'s perish count fell to {st['duration'] - 1}")
-            enc = p.volatiles.get("encore")
-            if enc:
-                slot = p.get_move_slot(enc["move"])
-                if slot is None or slot.pp <= 0:
-                    p.volatiles.pop("encore")
+        """End-of-turn effects in Showdown order (see engine/residual.py)."""
+        run_residual(self)
 
     def _by_speed(self) -> list[Pokemon]:
         ps = [s.active for s in self.sides if s.active is not None and not s.active.fainted]
         ps.sort(key=lambda p: -self.action_speed(p))
         return ps
-
-    def _collect_residual_steps(self):
-        steps = []
-        for p in self._by_speed():
-            if p.status:
-                spec = STATUSES.get(p.status, {})
-                if spec.get("on_residual"):
-                    steps.append((spec["residual_order"], p, spec["on_residual"], p.status_state))
-            for vid, st in p.volatiles.items():
-                spec = CONDITIONS.get(vid, {})
-                if spec.get("on_residual"):
-                    steps.append((spec.get("residual_order", 99), p, spec["on_residual"], st))
-            spec = ABILITIES.get(p.ability, {})
-            if spec.get("on_residual"):
-                steps.append((spec.get("residual_order", 99), p, spec["on_residual"], None))
-            if p.item:
-                spec = ITEMS.get(p.item, {})
-                if spec.get("on_residual"):
-                    steps.append((spec.get("residual_order", 99), p, spec["on_residual"], None))
-        steps.sort(key=lambda t: t[0])
-        return steps
 
     # ------------------------------------------------------------------ introspection
     def summary(self) -> str:

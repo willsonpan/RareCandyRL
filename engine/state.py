@@ -120,8 +120,10 @@ class Pokemon:
         self.stall_counter = 0                    # consecutive Protect/Endure uses
         self.stalled_last_turn = False
         # public information (what the opponent has seen) -- used by interfaces / observation encoders
-        self.revealed = False
+        self.revealed = False                   # sent out at least once
         self.revealed_moves: set[str] = set()
+        self.revealed_ability = False           # switch-in ability (or Trace) announced itself
+        self.revealed_item = False              # item named in the log (Leftovers, berry, Knock Off, ...)
 
     # ------------------------------------------------------------------ helpers
     @property

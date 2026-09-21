@@ -150,6 +150,22 @@ def validate_team(dex: Dex, team: list[PokemonSet], rules=None) -> None:
         raise TeamValidationError(problems)
 
 
+def legal_spread(sp, rules, nature: str, evs: dict[str, int]) -> tuple[str, dict[str, int]]:
+    """Fit a usage spread to the stat formula in force.
+
+    Gen 1-2 usage data reports "stat experience maxed" as 252 in every stat
+    (1512 total). That is meaningful under the DV formula, which ignores EVs, but
+    it breaks the gen 3 cap of 510 -- which happens as soon as a gen 1-2 pool is
+    combined with the IV/EV/nature formula. Fall back to a standard spread there.
+    """
+    if rules["stat_formula"] != "iv_ev_nature" or sum(evs.values()) <= 510:
+        return nature, evs
+    atk_stat = "atk" if sp.base_stats["atk"] >= sp.base_stats["spa"] else "spa"
+    out = {s: 0 for s in STATS}
+    out.update({"hp": 252, atk_stat: 252, "spe": 4})
+    return nature, out
+
+
 # --------------------------------------------------------------------------- random teams
 def _weighted_sample(rng: random.Random, weights: dict[str, float], k: int, exclude=()) -> list[str]:
     pool = {key: w for key, w in weights.items() if key not in exclude and w > 0}
@@ -216,11 +232,26 @@ def random_set(dex: Dex, species_id: str, rng: random.Random | None = None, rule
     if not moves:  # no usage data: fall back to the first legal moves
         moves = sorted(legal_moves)[:4]
 
+    # Real sets carry at least one attack. Independent usage sampling can
+    # produce e.g. Toxic / Substitute / Roar / Protect; swap the least-used
+    # move for the species' most-used damaging move when that happens.
+    def _damaging(mid: str) -> bool:
+        mv = dex.moves[mid]
+        return mv.category != "Status" and (mv.base_power > 0 or bool(mv.damage))
+
+    if moves and not any(_damaging(m) for m in moves):
+        cands = [m for m in sorted(move_weights, key=move_weights.get, reverse=True) if _damaging(m) and m not in moves]
+        if not cands:
+            cands = sorted(m for m in legal_moves if m not in banned and _damaging(m))
+        if cands:
+            drop = min(moves, key=lambda m: move_weights.get(m, 0.0))
+            moves[moves.index(drop)] = cands[0]
+
     spreads = usage.get("spreads") or []
     if spreads:
         weights = {str(i): s["share"] for i, s in enumerate(spreads)}
         spread = spreads[int(_weighted_sample(rng, weights, 1)[0])]
-        nature, evs = spread["nature"].lower(), dict(spread["evs"])
+        nature, evs = legal_spread(sp, rules, spread["nature"].lower(), dict(spread["evs"]))
     else:
         nature = "hardy"
         atk_stat = "atk" if sp.base_stats["atk"] >= sp.base_stats["spa"] else "spa"

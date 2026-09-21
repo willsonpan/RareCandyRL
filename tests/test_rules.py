@@ -45,12 +45,41 @@ def test_enum_prevents_contradictions_and_rejects_unknown_values():
     assert r["sandstorm_damage"] == "sixteenth"
     # not-yet-available options are rejected unless left at their default
     with pytest.raises(ValueError):
-        rules(team_preview=True)
-    with pytest.raises(ValueError):
         rules(type_chart="gen6_plus")                        # option reserved, data not built
+    assert rules(team_preview=True)["team_preview"] is True
+    r = rules(open_info=["pokemon", "moves", "abilities", "items"])
+    assert r["open_info"] == ["pokemon", "moves", "abilities", "items"] and r.reveals("moves")
+    r = rules(abilities=False, held_items=False, open_info=["pokemon", "abilities", "items"])
+    assert r["open_info"] == ["pokemon"] and "open_info" in r.derived
+    with pytest.raises(ValueError):
+        rules(open_info=["banana"])
     assert rules(species_pool="gen1").gen == 1 and Rules(preset="gen2_uu").gen == 2
     assert Rules(preset="gen1_ou").chart == "gen1" and rules().chart == "gen2_5"
     assert rules(species_pool="gen3", type_chart="gen1").chart == "gen1"   # pool and chart are independent
+
+
+def test_sample_always_valid_and_engine_available():
+    import random
+    rng = random.Random(0)
+    gens = set()
+    bag = set()
+    sizes = set()
+    far = 0
+    for _ in range(80):
+        r = Rules.sample(rng)
+        r.validate()
+        gens.add(r.gen)
+        bag.add(r["bag_items"])
+        sizes.add(r["team_size"])
+        diffs = sum(1 for k, v in r.values.items() if PRESETS[r.preset].get(k) != v)
+        if diffs >= 8:
+            far += 1
+        assert r.chart != "gen6_plus"
+        assert r["category_rule"] == "by_type"
+    assert gens <= {1, 2, 3} and len(gens) >= 2
+    assert True in bag and False in bag
+    assert len(sizes) >= 3
+    assert far >= 20          # independent draws, not a handful of flips off a preset
 
 
 def test_round_trip_and_summary():
@@ -166,17 +195,29 @@ def test_freeze_rules(dex):
 
 
 def test_toxic_switch_and_leech_seed_counter(dex):
+    # gen 2 (Showdown gen 2 mod): status and Leech Seed damage land right after Snorlax's own move; Leech Seed
+    # is a flat 1/8 and does not touch the Toxic counter
     r = Rules(preset="gen2_ou")
     b = battle(dex, [mk(dex, "celebi", ["toxic", "leechseed", NOOP])], [mk(dex, "snorlax", [NOOP], ability="thickfat"), mk(dex, "swampert", [NOOP])], r)
     lax = b.sides[1].active
     turn(b, "toxic", NOOP)
     assert lax.status == "tox"
     d1 = lax.maxhp - lax.hp
-    turn(b, "leechseed", NOOP)                 # shared counter: toxic 2/16 then leech seed 3/16
+    assert d1 == lax.maxhp // 16
+    turn(b, "leechseed", NOOP)                 # toxic 2/16 then leech seed 1/8
     d2 = lax.maxhp - lax.hp - d1
-    assert d2 == 2 * (lax.maxhp // 16) + 3 * (lax.maxhp // 16)
+    assert d2 == 2 * (lax.maxhp // 16) + lax.maxhp // 8
     turn(b, NOOP, Action.switch(1))
     assert lax.status == "psn"                 # became regular poison on switching out
+    # gen 1: 1/16 poison, and Leech Seed shares (and advances) the Toxic counter
+    r1 = Rules(preset="gen1_ou")
+    b1 = battle(dex, [mk(dex, "celebi", ["toxic", "leechseed", NOOP])], [mk(dex, "snorlax", [NOOP], ability="thickfat")], r1)
+    lax1 = b1.sides[1].active
+    turn(b1, "toxic", NOOP)
+    assert lax1.maxhp - lax1.hp == lax1.maxhp // 16
+    hp = lax1.hp
+    turn(b1, "leechseed", NOOP)                # toxic 2/16 then leech seed 3/16
+    assert hp - lax1.hp == 2 * (lax1.maxhp // 16) + 3 * (lax1.maxhp // 16)
 
 
 def test_struggle_gen1_is_normal_type_with_half_recoil(dex):

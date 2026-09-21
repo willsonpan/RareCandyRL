@@ -426,6 +426,7 @@ def _knockoff_after_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move, h
         return
     item = target.item
     target.item_consumed = item
+    target.revealed_item = True
     target.item = None
     b.log(f"{user.name} knocked off {target.name}'s {b.dex.items[item].name if item in b.dex.items else item}!")
 
@@ -434,6 +435,8 @@ def _thief_after_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move, hit_
     if hit_sub or user.item or not target.item:
         return
     user.item = target.item
+    target.revealed_item = True
+    user.revealed_item = True
     target.item = None
     b.log(f"{user.name} stole {target.name}'s {b.dex.items[user.item].name if user.item in b.dex.items else user.item}!")
 

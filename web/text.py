@@ -200,13 +200,13 @@ MECHANICS: list[dict] = [
     {"group": "Status conditions", "gens": [1, 2, 3], "term": "Paralysis (PAR)",
      "text": "Speed is quartered; 25% chance each turn to be unable to move. Gen 1: the Speed drop is undone by any later stat change (glitch), and Body Slam / Thunderbolt cannot paralyze a target that shares the move's type. Ground types are immune to Thunder Wave from gen 2; Electric types are not immune in gen 1-3."},
     {"group": "Status conditions", "gens": [1, 2, 3], "term": "Poison (PSN)",
-     "text": "Loses 1/8 max HP each turn (gen 1: 1/16). Poison types are immune; Steel types too from gen 2."},
+     "text": "Loses 1/8 max HP each turn (gen 1: 1/16). Gen 3: at the end of the turn; gen 1-2: right after the Pokemon's own move or switch-in (see 'End-of-turn order'). Poison types are immune; Steel types too from gen 2."},
     {"group": "Status conditions", "gens": [1, 2, 3], "term": "Bad poison (TOX)",
-     "text": "Loses 1/16 max HP the first turn, 2/16 the next, 3/16... Gen 1-2: switching out turns it into regular poison, and Leech Seed drain shares (and advances) the counter. Gen 3: switching resets the counter but the Pokemon stays badly poisoned."},
+     "text": "Loses 1/16 max HP the first turn, 2/16 the next, 3/16... Gen 1-2: switching out turns it into regular poison; gen 1 only: Leech Seed drain shares (and advances) the counter. Gen 3: switching resets the counter but the Pokemon stays badly poisoned."},
     {"group": "Status conditions", "gens": [1, 2, 3], "term": "Sleep (SLP)",
      "text": "Gen 1: 1-7 turns and the Pokemon loses the turn it wakes up. Gen 2: 1-6 turns, waking turn lost. Gen 3: 1-4 turns and it acts on waking. Rest: exactly 2 turns. Sleep Talk (gen 2+) can be used while asleep; Early Bird (gen 3) halves the duration. Sleep Clause: only one opposing Pokemon may be asleep from your moves at a time."},
     {"group": "Status conditions", "gens": [1, 2, 3], "term": "Freeze (FRZ)",
-     "text": "Cannot act. Gen 1: never thaws on its own, only a Fire move (or Haze) frees it. Gen 2: ~10% chance per turn. Gen 3: 20% per turn, and nothing can be frozen in sun. Fire moves thaw the target; Ice types are immune. Freeze Clause Mod: only one opposing Pokemon frozen at a time."},
+     "text": "Cannot act. Gen 1: never thaws on its own, only a Fire move (or Haze) frees it. Gen 2: 25/256 (~10%) chance at the end of each turn. Gen 3: 20% chance when it tries to move, and nothing can be frozen in sun. Fire moves thaw the target; Ice types are immune. Freeze Clause Mod: only one opposing Pokemon frozen at a time."},
     {"group": "Status conditions", "gens": [1, 2, 3], "term": "Only one status",
      "text": "A Pokemon can have only one major status at a time; a second one fails. Volatile effects (below) stack freely and vanish on switching out."},
     # weather
@@ -226,7 +226,7 @@ MECHANICS: list[dict] = [
     {"group": "Volatile effects (end on switch)", "gens": [1, 2, 3], "term": "Substitute",
      "text": "Costs 1/4 max HP to create a decoy with that much HP. Damaging moves hit the decoy; status moves aimed at the Pokemon fail (unless they bypass, like Roar or Taunt). Secondary effects on the target do not apply while the decoy stands. Intimidate does nothing against a Substitute."},
     {"group": "Volatile effects (end on switch)", "gens": [1, 2, 3], "term": "Leech Seed",
-     "text": "Seeded Pokemon loses 1/8 max HP each turn; the Pokemon in the seeder's slot heals that amount. Grass types are immune. Gen 1-2: the drain shares the Toxic counter. Rapid Spin (gen 2+) removes it; Baton Pass carries it."},
+     "text": "Seeded Pokemon loses 1/8 max HP each turn (gen 1: 1/16); the Pokemon in the seeder's slot heals that amount. Grass types are immune. Gen 1: the drain shares and advances the Toxic counter; gen 1-2: it lands right after the seeded Pokemon's own move. Rapid Spin (gen 2+) removes it; Baton Pass carries it."},
     {"group": "Volatile effects (end on switch)", "gens": [2, 3], "term": "Protect / Endure",
      "text": "Protect blocks almost every move for the turn; Endure leaves the user at 1 HP instead. Consecutive uses succeed with 1/2, then 1/4, then 1/8 chance. Both fail if the user moves last."},
     {"group": "Volatile effects (end on switch)", "gens": [1, 2, 3], "term": "Flinch",
@@ -234,7 +234,7 @@ MECHANICS: list[dict] = [
     {"group": "Volatile effects (end on switch)", "gens": [1, 2, 3], "term": "Confusion",
      "text": "For 1-4 turns, each time the Pokemon tries to move it has a 50% chance to hit itself instead (40 power, typeless, its own Attack vs Defense). Ends on switching out. Caused by Confuse Ray, Swagger, Dynamic Punch, Psybeam's secondary...; Own Tempo (gen 3) prevents it, Miracle Berry / Lum Berry cure it."},
     {"group": "Volatile effects (end on switch)", "gens": [1, 2, 3], "term": "Partial trapping (Wrap, Clamp, Fire Spin, Bind)",
-     "text": "Gen 1: the user is locked into the move for 2-5 turns, it never misses after the first hit, and the target cannot move at all while trapped (it can still switch). Gen 2-3: the target is trapped for 2-5 turns, loses 1/16 max HP per turn and cannot switch; the user is free."},
+     "text": "Gen 1: the user is locked into the move for 2-5 turns, it never misses after the first hit, and the target cannot move at all while trapped (it can still switch). Gen 2-3: the target is trapped, loses 1/16 max HP at the end of each turn (the timer counts down before the damage: 2-5 turns of damage in gen 3, 2-4 in gen 2) and cannot switch; the user is free."},
     {"group": "Volatile effects (end on switch)", "gens": [2, 3], "term": "Nightmare",
      "text": "A sleeping target loses 1/4 max HP per turn until it wakes or switches. Fails on an awake target."},
     {"group": "Volatile effects (end on switch)", "gens": [3], "term": "Taunt",
@@ -290,7 +290,24 @@ MECHANICS: list[dict] = [
     {"group": "Battle flow", "gens": [1, 2, 3], "term": "Explosion / Self-Destruct",
      "text": "Halve the target's Defense in the damage calculation (gen 1-4) and knock the user out. Self-KO Clause (gen 1-2 presets): a player whose last Pokemon knocks itself out with them loses the tie."},
     {"group": "Battle flow", "gens": [1, 2, 3], "term": "Speed ties and switches",
-     "text": "Equal Speed is a coin flip. Switches happen before moves, faster switcher first. Switch Priority Clause (gen 1-2 presets): the switching order is decided by Speed rather than the order players clicked."},
+     "text": "Equal Speed is a coin flip. Switches happen before moves, faster switcher first. Switch Priority Clause (gen 1-2 presets): the switching order is decided by Speed rather than the order players clicked. "
+             "Each switch resolves completely (Spikes, switch-in ability) before the next action, so when both players switch the first Intimidate hits the Pokemon that is about to leave."},
+    {"group": "Battle flow", "gens": [1, 2, 3], "term": "Fainting before the end of the turn",
+     "text": "As soon as a Pokemon faints during the move phase, the rest of the turn is cancelled (gen 3: every remaining action of both players, so the slower Pokemon never moves "
+             "after the faster one Exploded; gen 1-2: the remaining moves, pending switches still happen) and the replacement is sent out immediately, before the end-of-turn "
+             "effects: it takes that turn's sandstorm damage, receives a pending Wish and its switch-in ability triggers at once. A Pokemon that faints to end-of-turn damage is "
+             "replaced after those effects. Selectable rule 'Fainting before the end of the turn'."},
+    {"group": "Battle flow", "gens": [1, 2, 3], "term": "End-of-turn order",
+     "text": "Gen 3: screens (Reflect / Light Screen / Mist / Safeguard) wear off; Wish; weather countdown and sandstorm / hail damage (faster Pokemon first); then per Pokemon, faster "
+             "first: Ingrain, Rain Dish / Speed Boost / Shed Skin, Leftovers and pinch berries, Leech Seed, poison / Toxic / burn, Nightmare, Curse, partial-trapping damage, Uproar, "
+             "Encore, Taunt, Yawn; then Future Sight, Perish Song, Truant and the one-turn effects (Protect, Endure, flinch...). Exact Speed ties are random and the battle checks for "
+             "a winner after every effect. Gen 1-2: weather, trapping damage, Perish Song, Leftovers, (gen 2) freeze thaw 25/256, Safeguard then Reflect / Light Screen wear off, "
+             "Berry / Gold Berry, Encore; poison, burn, Leech Seed, Nightmare and Curse instead hit right after the afflicted Pokemon's own move or switch-in (Toxic's counter advances "
+             "first; nothing on a turn where the foe fainted). Selectable rules 'End-of-turn order' and 'Status damage timing'."},
+    {"group": "Battle flow", "gens": [1, 2, 3], "term": "Team Preview",
+     "text": "Off in every preset (the first Pokemon in team order is the lead, as in gen 1-4). When on, both players choose who to send out first after seeing whatever opponent information is marked visible. Available on every generation's pool."},
+    {"group": "Battle flow", "gens": [1, 2, 3], "term": "Visible to the opponent",
+     "text": "A multi-select on the rules page: Pokemon, Moves, Ability and Held item. Selected fields of each player's team are public to the other player and to bots from the start of the battle. Unselected fields stay hidden until they are sent out, used or activated (a lead's species is always known once it is out; Sand Stream / Intimidate announce the ability; Leftovers / Knock Off name the item; a used move is added to the revealed list). Your own team is always fully visible to you. Off (nothing selected) is standard hidden information."},
     {"group": "Battle flow", "gens": [1, 2, 3], "term": "Bag items (optional rule)",
      "text": "Off in every preset. When enabled, each player brings the same bag (per-item limits set on the rules page) and may use an item as their action: "
              "the active Pokemon does not move that turn. Items go after switches and before moves, in Speed order. Potions heal a fixed amount or fully "

@@ -17,15 +17,62 @@ python -m web.server       # prints a local URL and a LAN URL
 Open the local URL. Modes:
 
 * **Play vs Random Bot** — the bot brings a random usage-based team and picks random legal actions.
+* **Play vs Max Damage Bot** — picks the move with the highest expected damage from public
+  information; only switches when forced (`heuristics/`).
+* **Play vs Greedy Bot** — max damage plus KO / status bonuses and switching out of bad type
+  matchups.
 * **Play vs Trained Bot** — placeholder, disabled until a trained policy is integrated (`web/bots.py`).
+
+Bots only see `observe(battle, side)`, never the raw battle. `python scripts/eval_bots.py`
+plays every pair of bots and prints win rates (`--preset`, `--rules`, `-n`).
 * **Multiplayer** — create a room (4-letter code); the other player opens the LAN URL on any
   device on the same network (or a second browser tab) and joins with the code. Each player only
-  sees their own team in full; the opponent's Pokémon, moves and items are revealed as they appear.
+  sees their own team in full; the opponent's Pokémon, moves, abilities and items stay hidden
+  unless the **Visible to the opponent** rule marks them public, or they appear in battle.
+  **Team Preview** (off in every preset) lets both players choose a lead after seeing that
+  public information.
 
 The team builder offers all 73 pool species with their legal moves, abilities, items, natures
 and EVs (with live stat calculation), "Common set" / "Random" fills from Smogon usage data,
 JSON import/export, and server-side validation against the [Gen 3] OU rules. Teams are saved
 in the browser.
+
+On the rules page, **Random rules** draws a uniformly random legal value for every implemented
+field (then drops combinations that contradict each other) — the same sampler the evaluation
+scripts use for their random-rules runs, so anything it offers is playable. It does **not**
+start from an official preset and flip a few switches. In the team builder, **Validate** and **Ready** both
+check the team against the room's own ruleset server-side and the result names it, e.g.
+*"Team is valid for [Gen 1] Ubers (modified) (5 Pokemon)."*
+
+### Helpers you can switch on
+
+Each one is a slot the corresponding model will later plug into, and each has an algorithmic
+baseline that only reads public information and adapts to the selected rules.
+
+* **Fill team** (team builder) — a selection box whose options are also buttons: clicking
+  *Random*, *Heuristic* or *Model* builds the team with that selector right away.
+  *Random* samples species and sets from usage stats; *Heuristic* is a greedy builder that
+  weighs type coverage, shared weaknesses, roles and usage inside the legal pool
+  (`heuristics/select.py`); *Model* is the unbuilt set-completion model.
+* **Opponent analysis** (battle screen) — a dropdown: *Off*, *Heuristic analyzer* or the
+  unbuilt *Model analyzer*. The heuristic one predicts the opponent's moves, ability, item and
+  spread from the usage statistics of the pool in force and narrows them with everything the
+  battle has revealed, then reports their hardest hit on you, the speed comparison, which of
+  your Pokémon matches up best, and who is probably still on their bench
+  (`heuristics/analysis.py`). It runs server-side on `observe(battle, side)`, so it physically
+  cannot read a hidden set.
+* **Human predictor** (battle screen) — a *separate* dropdown, disabled until that model exists.
+  It answers a different question ("which action would a human of this rating pick?") from a
+  different data source (rated human replays) and is scored differently (action match rate
+  instead of set accuracy), so it is deliberately not merged into opponent analysis.
+  Registries for all three live in `web/models.py`.
+
+Baseline numbers (both sides playing the greedy policy, so only the helper differs):
+
+```
+python scripts/eval_selectors.py -n 300              # heuristic vs random teams: 70.7% in [Gen 3] OU
+python scripts/eval_analysis.py  -n 120              # move recall 78% with nothing seen, 94% after 2 moves
+```
 
 ## Layout
 
@@ -33,14 +80,26 @@ in the browser.
 pokemon_battle/
   web/
     server.py              Flask API: rooms, team validation, bot / multiplayer battles
-    bots.py                RandomBot; TrainedBot placeholder
+    bots.py                RandomBot; TrainedBot placeholder; registers the heuristic bots
+    models.py              registries for the three model slots: team selectors, opponent
+                           analyzers, human predictors (separate catalogs on purpose)
     static/                index.html, app.js (vanilla JS, no build step), style.css
+  heuristics/
+    score.py               observation-only scoring (expected damage, matchup, per-action scores)
+    bots.py                MaxDamageBot / GreedyBot on the bot protocol
+    select.py              team selection baseline: coverage / weaknesses / roles under the rules
+    analysis.py            opponent set-inference baseline from public information only
+  scripts/eval_bots.py     bot vs bot win rates under any ruleset
+  scripts/eval_selectors.py  team builder A vs B with the same battle policy on both sides
+  scripts/eval_analysis.py   analyzer beliefs graded against the opponent's real sets
   engine/
     dex.py                 static data access (species, moves, abilities, items, type chart, natures)
     state.py               PokemonSet (team-builder input), Pokemon, Side, Field
     actions.py             Action / Request (the decision protocol)
     battle.py              turn order, move execution, gen 3 damage formula, statuses, switching
     effects/               handler registries: abilities.py, items.py, moves.py, conditions.py
+    observe.py             what a side is allowed to know (own team full; opponent = open_info + revealed)
+    rules.py               selectable mechanics, format rules, Team Preview / open information
     team.py                [Gen 3] OU legality checks + usage-based random teams
     rng.py, stats.py       seeded RNG, stat formulas
   tests/                   pytest suite (formula checks, mechanic scenarios, random-battle fuzz)
@@ -113,12 +172,14 @@ weather and hazards, move behaviour, format, clauses):
 * **Presets** `gen{1,2,3}_{ou,uu,nu,ubers}` are complete assignments. Gen 1 and gen 2 presets
   select that generation's pool and type chart and apply its *mechanics* (DVs and maxed stat
   experience, no natures, single Special stat and no items in gen 1, Speed-based or 17/256 crits,
-  1/256 miss, longer sleep with the waking turn lost, permanent or 10% freeze, Toxic becoming
-  poison on switch, Leech Seed sharing the Toxic counter, the stat-recalculation glitch, no or
-  move-only weather, 1/8 sandstorm, one Spikes layer, Normal-type Struggle, no Hyper Beam recharge
-  after a KO, gen 1 partial trapping that skips the target's turns, no secondary status from a
-  move of the target's own type). Pool and mechanics are independent fields, so e.g. gen 3
-  mechanics on the gen 1 pool is a legal custom configuration.
+  1/256 miss, longer sleep with the waking turn lost, permanent or end-of-turn 25/256 freeze thaw,
+  Toxic becoming poison on switch, gen 1 Leech Seed sharing the Toxic counter and 1/16 poison / burn,
+  the stat-recalculation glitch, no or move-only weather, 1/8 sandstorm, one Spikes layer,
+  Normal-type Struggle, no Hyper Beam recharge after a KO, gen 1 partial trapping that skips the
+  target's turns, no secondary status from a move of the target's own type, status damage right
+  after the afflicted Pokémon's move, the gen 2 end-of-turn order, and fainting cancelling only the
+  remaining moves). Pool and mechanics are independent fields, so e.g. gen 3 mechanics on the
+  gen 1 pool is a legal custom configuration.
 * `Rules.vector()` is the fixed-length rule vector for the models; `Rules.banlist()` and
   `validate_team(dex, team, rules)` enforce tiers (OU/UU/NU/Ubers ladders from Smogon tiers),
   the banned abilities/items/moves/combinations, Species/Item/Sleep-Moves clauses and the Baton
@@ -164,8 +225,8 @@ and accuracy/evasion tables; all 6 major statuses with gen 3 timers (sleep 1–4
 Toxic escalation resetting on switch, 20% thaw, 25% full paralysis, Speed ×¼); Sleep and
 Freeze Clause Mod; weather (5 turns from moves, indefinite from Sand Stream, chip damage
 and immunities); Spikes (3 layers); switch order before moves with Pursuit interrupt;
-speed ties; entry abilities firing after all switches land (Intimidate, Sand Stream,
-Trace); Truant, Natural Cure, Pressure, absorb abilities, Flash Fire, Guts, Thick Fat,
+speed ties; each switch resolving completely (Spikes, Intimidate, Sand Stream, Trace)
+before the next action; Truant, Natural Cure, Pressure, absorb abilities, Flash Fire, Guts, Thick Fat,
 Clear Body, Marvel Scale, Synchronize, contact abilities, trapping (Arena Trap, Magnet
 Pull, Mean Look); all 16 pool items (gen 3 type items boost the stat, Choice Band lock,
 Focus Band, pinch berries at end of turn, Lum/Chesto immediate); every pool move including
@@ -175,11 +236,22 @@ Torment, Imprison, Perish Song, Destiny Bond, Wish, Leech Seed, Rapid Spin, Knoc
 Thief, Curse (both forms), Beat Up, Solar Beam, Hyper Beam recharge, Explosion (Def
 halved, Damp), Struggle.
 
-Known approximations (to revisit with differential tests against Showdown): residual
-order follows Showdown's order numbers but is not verified tick-for-tick; stat-modifier
+Turn structure and end-of-turn ordering follow Showdown's simulator (`sim/battle.ts`
+`fieldEvent('Residual')`, `faintMessages`, `checkFainted` at the pinned commit) and were
+checked against gen 3 OU replays: a Pokémon that faints during the move phase cancels the
+rest of the turn and is replaced *before* the end-of-turn effects (the newcomer takes that
+turn's sandstorm damage); end-of-turn handlers are sorted by Showdown's order / Speed /
+sub-order (`engine/residual.py`), so the faster Pokémon's Leftovers, Leech Seed and poison
+all resolve before the slower Pokémon's Leftovers; Wish lands before weather; screens
+expire first; Perish Song and Truant come last. Gen 1–2 use Showdown's gen 2 order and
+after-move status timing. All of this is rule-conditioned (`faint_handling`,
+`end_of_turn_order`, `status_damage_timing`, `poison_damage`).
+
+Known approximations (to revisit with differential tests against Showdown): stat-modifier
 chains are applied as one rounded multiplier each rather than Showdown's 4096-based
 `chainModify`; Beat Up hits never crit; Pursuit only interrupts start-of-turn switches
-(not Baton Pass); confusion is not implemented because no pool move or ability causes it.
+(not Baton Pass); gen 1–2 poison / burn use the Toxic counter only while the Pokémon is
+badly poisoned (Showdown keeps the counter after Rest / Heal Bell).
 
 ## Sources
 

@@ -1,8 +1,11 @@
 """Flask server: team builder, rooms, bot / multiplayer battles.
 
-Run from the repository root:
+Run from the RareCandyRL folder (the old ``pokemon_battle`` directory was renamed):
 
-    python -m web.server            # http://127.0.0.1:5000  (also reachable on the LAN)
+    cd RareCandyRL
+    python -m web.server            # prints http://127.0.0.1:5000 ; leave it running and open that URL yourself
+
+Do not run it from the parent ``GT research`` folder (``No module named 'web'``), and do not add ``--debug`` unless you want Flask's debugger. The server does not open a browser.
 
 Rooms are kept in memory.  Each browser tab gets a token identifying its side.
 Multiplayer works across devices on the same network: the second player opens
@@ -12,6 +15,8 @@ the printed LAN URL and enters the room code.
 from __future__ import annotations
 
 import json
+import os
+import random
 import secrets
 import socket
 import sys
@@ -28,8 +33,10 @@ if str(ROOT) not in sys.path:
 from engine import Action, Battle, Dex, PokemonSet, Rules, TeamValidationError, random_team, validate_team  # noqa: E402
 from engine.bag import BAG_ITEMS, BAG_KIND_LABELS  # noqa: E402
 from engine.dex import DATA_DIR, DEFAULT_CHART  # noqa: E402
+from engine.observe import observe  # noqa: E402
 from engine.rules import schema as rules_schema  # noqa: E402
-from web.bots import BOTS, RandomBot  # noqa: E402
+from web.bots import BOTS, bot_catalog  # noqa: E402
+from web.models import ANALYZERS, SELECTORS, analyzer_catalog, predictor_catalog, selector_catalog  # noqa: E402
 from web.text import ABILITY_CATEGORIES, ABILITY_CATEGORY, ITEM_CATEGORIES, ITEM_CATEGORY, MECHANICS, MOVE_SUMMARY  # noqa: E402
 
 app = Flask(__name__, static_folder=str(Path(__file__).parent / "static"), static_url_path="/static")
@@ -39,9 +46,6 @@ dex = Dex.load(3)                    # default / gen 3 pool under its native cha
 LOCK = threading.Lock()
 ROOMS: dict[str, "Room"] = {}
 ROOM_TTL = 6 * 3600
-
-PUBLIC_VOLATILES = {"substitute", "leechseed", "curse", "perishsong", "taunt", "encore", "torment", "imprison",
-                    "trapped", "destinybond", "focuspunch", "twoturnmove", "mustrecharge", "flashfire"}
 
 
 # --------------------------------------------------------------------------- static dex payload
@@ -101,8 +105,8 @@ def build_dex_payload(dex: Dex) -> dict:
             "abilityCategories": ABILITY_CATEGORIES, "itemCategories": ITEM_CATEGORIES,
             "bagItems": [{"id": b.id, "name": b.name, "desc": b.desc, "kind": BAG_KIND_LABELS[b.kind], "gen": 1} for b in BAG_ITEMS.values()],
             "bagKinds": list(dict.fromkeys(BAG_KIND_LABELS.values())),
-            "format": dex.format_rules, "bots": [{"id": "random", "name": RandomBot.name, "description": RandomBot.description, "available": True},
-                                                  {"id": "trained", "name": "Trained Bot", "description": "Plays with a trained policy. Not available yet.", "available": False}]}
+            "format": dex.format_rules, "bots": bot_catalog(),
+            "selectors": selector_catalog(), "analyzers": analyzer_catalog(), "predictors": predictor_catalog()}
 
 
 DEX_PAYLOADS: dict[tuple[int, str], dict] = {}
@@ -122,7 +126,13 @@ def dex_payload(gen: int, chart: str) -> dict:
     key = (gen, chart)
     if key not in DEX_PAYLOADS:
         DEX_PAYLOADS[key] = build_dex_payload(Dex.load(gen, chart))
-    return DEX_PAYLOADS[key]
+    # Catalogs are live so a stale cached payload cannot hide newly registered entries.
+    payload = dict(DEX_PAYLOADS[key])
+    payload["bots"] = bot_catalog()
+    payload["selectors"] = selector_catalog()
+    payload["analyzers"] = analyzer_catalog()
+    payload["predictors"] = predictor_catalog()
+    return payload
 
 
 # --------------------------------------------------------------------------- rooms
@@ -213,7 +223,7 @@ class Room:
                     continue
                 needed.append(i)
                 if slot.is_bot and slot.pending is None:
-                    slot.pending = slot.bot.choose(b, i)
+                    slot.pending = slot.bot.choose(observe(b, i), req)
             if not needed:
                 break
             if any(self.slots[i].pending is None for i in needed):
@@ -236,7 +246,7 @@ class Room:
         self.advance()
 
     # -- views
-    def view(self, side: int, since: int) -> dict:
+    def view(self, side: int, since: int, analysis: str | None = None) -> dict:
         b = self.battle
         out = {
             "code": self.code, "mode": self.mode, "you": side,
@@ -250,88 +260,46 @@ class Room:
         me, opp = b.sides[side], b.sides[1 - side]
         req = b.request(side)
         waiting = [self.slots[i].name for i in (0, 1) if b.request(i).kind not in ("wait", "end") and self.slots[i].pending is None and i != side]
+        obs = observe(b, side)
         out["battle"] = {
             "turn": b.turn, "phase": b.phase, "ended": b.ended,
             "winner": None if b.winner is None else b.winner, "winnerName": None if b.winner is None else self.slots[b.winner].name,
             "weather": b.field.weather, "weatherTurns": b.field.weather_turns,
-            "request": {"kind": req.kind, "actions": [self._action_view(a, me.active) for a in req.actions]},
+            "request": {"kind": req.kind, "actions": [self._action_view(a, me) for a in req.actions]},
             "waitingFor": waiting, "chosen": self.slots[side].pending is not None,
-            "me": self._own_side(me), "opp": self._foe_side(opp),
+            "me": obs["me"], "opp": obs["opp"],
             "bag": [{"id": k, "name": BAG_ITEMS[k].name, "desc": BAG_ITEMS[k].desc, "count": n} for k, n in me.bag.items()] if b.rules["bag_items"] else None,
-            "oppBag": sum(opp.bag.values()) if b.rules["bag_items"] else None,
+            "oppBag": obs["opp"]["bagCount"] if b.rules["bag_items"] else None,
             "log": b.log_lines[since:], "logLength": len(b.log_lines),
         }
+        if analysis:
+            out["battle"]["analysis"] = self._analysis(analysis, obs)
         return out
 
+    def _analysis(self, analyzer_id: str, obs: dict) -> dict:
+        """Run an opponent analyzer on this side's observation only (never the raw Battle)."""
+        cls = ANALYZERS.get(analyzer_id)
+        if cls is None:
+            return {"error": f"unknown analyzer {analyzer_id!r}"}
+        if not getattr(cls, "available", True):
+            return {"error": f"{cls.name} is not available yet"}
+        try:
+            return cls().analyze(obs, self.dex, self.rules)
+        except (ValueError, KeyError, TypeError, IndexError, ZeroDivisionError) as e:
+            return {"error": f"{cls.name} failed: {e}"}
+
     @staticmethod
-    def _action_view(a: Action, active) -> dict:
+    def _action_view(a: Action, side) -> dict:
         d = {"kind": a.kind, "index": a.index}
         if a.kind == "move":
             d["moveId"] = a.move_id
         elif a.kind == "switch":
-            d["species"] = active.side.team[a.index].name
+            d["species"] = side.team[a.index].name
         elif a.kind == "item":
             d["itemId"] = a.item_id
             d["itemName"] = BAG_ITEMS[a.item_id].name
-            d["target"] = active.side.team[a.index].name
+            d["target"] = side.team[a.index].name
         return d
-
-    @staticmethod
-    def _pokemon_common(p) -> dict:
-        return {
-            "name": p.name, "species": p.species.id, "speciesName": p.species.name, "types": list(p.types),
-            "status": p.status, "fainted": p.fainted, "position": p.position, "isActive": p.is_active and not p.fainted,
-        }
-
-    def _own_side(self, side) -> dict:
-        dex = self.dex
-        team = []
-        for p in side.team:
-            d = self._pokemon_common(p)
-            d.update({
-                "hp": p.hp, "maxhp": p.maxhp, "item": p.item, "itemName": dex.items[p.item].name if p.item in dex.items else p.item,
-                "ability": p.ability, "abilityName": dex.abilities[p.ability].name if p.ability in dex.abilities else (p.ability or "no ability"),
-                "stats": p.stats, "level": p.level,
-                "moves": [{"id": ms.id, "name": dex.moves[ms.id].name, "pp": ms.pp, "maxpp": ms.maxpp,
-                           "type": dex.moves[ms.id].type, "category": dex.moves[ms.id].category,
-                           "basePower": dex.moves[ms.id].base_power, "accuracy": dex.moves[ms.id].accuracy} for ms in p.moves],
-                "boosts": {k: v for k, v in p.boosts.items() if v} if p.is_active else {},
-                "volatiles": self._volatiles(p) if p.is_active else [],
-            })
-            team.append(d)
-        return {"team": team, "conditions": {k: {kk: vv for kk, vv in v.items() if kk in ("layers", "duration")} for k, v in side.conditions.items()},
-                "wish": "wish" in side.slot_conditions}
-
-    def _foe_side(self, side) -> dict:
-        dex = self.dex
-        team = []
-        for p in side.team:
-            if not p.revealed:
-                team.append({"revealed": False, "fainted": False})
-                continue
-            d = self._pokemon_common(p)
-            d.update({
-                "revealed": True, "hpPct": round(100 * p.hp / p.maxhp, 1),
-                "revealedMoves": [dex.moves[m].name for m in sorted(p.revealed_moves)],
-                "lostItem": dex.items[p.item_consumed].name if p.item_consumed in dex.items else None,
-                "boosts": {k: v for k, v in p.boosts.items() if v} if p.is_active else {},
-                "volatiles": self._volatiles(p) if p.is_active else [],
-            })
-            team.append(d)
-        return {"team": team, "conditions": {k: {kk: vv for kk, vv in v.items() if kk in ("layers", "duration")} for k, v in side.conditions.items()}}
-
-    @staticmethod
-    def _volatiles(p) -> list[dict]:
-        out = []
-        for k, st in p.volatiles.items():
-            if k in PUBLIC_VOLATILES:
-                d = {"id": k}
-                if "duration" in st:
-                    d["turns"] = st["duration"]
-                if k == "substitute":
-                    d["hp"] = st.get("hp")
-                out.append(d)
-        return out
 
 
 def _cleanup() -> None:
@@ -424,6 +392,18 @@ def api_rules_validate():
                     "summary": r.summary(), "mechanics": r.generation_mechanics})
 
 
+@app.post("/api/rules/random")
+def api_rules_random():
+    """A random valid ruleset: each implemented field is drawn independently."""
+    try:
+        r = Rules.sample(random.Random(secrets.randbits(31)))
+        dex_for(r)                      # only offer rulesets whose pool we actually have
+    except (ValueError, TypeError) as e:
+        return _err(str(e))
+    return jsonify({"ok": True, "rules": r.to_dict(), "derived": r.derived,
+                    "summary": r.summary(), "mechanics": r.generation_mechanics})
+
+
 @app.post("/api/random_team")
 def api_random_team():
     body = request.get_json(silent=True) or {}
@@ -433,6 +413,28 @@ def api_random_team():
     except ValueError as e:
         return _err(str(e))
     return jsonify({"team": [p.to_dict() for p in team]})
+
+
+@app.post("/api/team/build")
+def api_build_team():
+    """Build a team with one of the registered selectors (random / heuristic / model)."""
+    body = request.get_json(silent=True) or {}
+    selector_id = body.get("selector", "random")
+    cls = SELECTORS.get(selector_id)
+    if cls is None:
+        return _err(f"unknown team selector {selector_id!r}")
+    if not getattr(cls, "available", True):
+        return _err(f"{cls.name} is not available yet")
+    try:
+        rules = _parse_rules(body.get("rules"))
+        rng = secrets.SystemRandom()
+        team = cls().build(dex_for(rules), rules, rng)
+        validate_team(dex_for(rules), team, rules)
+    except TeamValidationError as e:
+        return jsonify({"error": "; ".join(e.problems)}), 400
+    except (ValueError, NotImplementedError) as e:
+        return _err(str(e))
+    return jsonify({"selector": selector_id, "team": [p.to_dict() for p in team]})
 
 
 @app.post("/api/validate")
@@ -532,15 +534,40 @@ def api_set_team(code):
     return jsonify({"ok": True})
 
 
+@app.post("/api/room/<code>/validate")
+def api_validate_for_room(code):
+    """Validate a team against the room's own rules.
+
+    The team builder uses this instead of ``/api/validate`` so the Validate
+    button and the Ready button can never disagree: both check the ruleset the
+    room is actually holding, not a copy the browser sent along.
+    """
+    body = request.get_json(force=True) or {}
+    with LOCK:
+        try:                                  # an unknown room or token is an error, not a team problem
+            room = _room(code)
+            room.side_of(body.get("token", ""))
+        except ValueError as e:
+            return _err(str(e), 404)
+        try:
+            _parse_team(body.get("team"), room.rules)
+        except TeamValidationError as e:
+            return jsonify({"ok": False, "problems": e.problems, "summary": room.rules.summary()})
+        except ValueError as e:
+            return jsonify({"ok": False, "problems": [str(e)], "summary": room.rules.summary()})
+        return jsonify({"ok": True, "problems": [], "summary": room.rules.summary()})
+
+
 @app.get("/api/room/<code>/state")
 def api_state(code):
     token = request.args.get("token", "")
     since = int(request.args.get("since", 0) or 0)
+    analysis = request.args.get("analysis") or None
     with LOCK:
         try:
             room = _room(code)
             side = room.side_of(token)
-            return jsonify(room.view(side, since))
+            return jsonify(room.view(side, since, analysis))
         except ValueError as e:
             return _err(str(e), 404)
 
@@ -572,15 +599,31 @@ def api_action(code):
 
 def main() -> None:
     import argparse
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description="RareCandyRL local battle server. Leave this process running and open the printed URL yourself.")
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=5000)
     ap.add_argument("--debug", action="store_true")
+    ap.add_argument("--open", action="store_true", help="open the local URL in a browser (off by default)")
     args = ap.parse_args()
+    os.chdir(ROOT)
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
     app.config["PORT"] = args.port
-    print(f"Local:  http://127.0.0.1:{args.port}")
-    print(f"LAN:    http://{_lan_ip()}:{args.port}   (share this with the other player)")
-    app.run(host=args.host, port=args.port, debug=args.debug, threaded=True)
+    local = f"http://127.0.0.1:{args.port}"
+    print(f"Serving from {ROOT}", flush=True)
+    print(f"Leave this window open. In your browser open:  {local}", flush=True)
+    print(f"LAN (other devices):  http://{_lan_ip()}:{args.port}", flush=True)
+    if args.open:
+        import webbrowser
+        webbrowser.open(local)
+    try:
+        # Never use the reloader: the parent process would exit immediately and
+        # look like a page/window that opened and closed.
+        app.run(host=args.host, port=args.port, debug=args.debug, threaded=True,
+                use_reloader=False)
+    except OSError as e:
+        print(f"Could not start the server on port {args.port}: {e}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

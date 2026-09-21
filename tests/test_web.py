@@ -1,5 +1,6 @@
 """End-to-end tests of the Flask API using the test client (no network)."""
 
+import json
 import random
 
 import pytest
@@ -71,6 +72,98 @@ def test_dex_payload_and_info(client):
     assert any(b["id"] == "trained" and not b["available"] for b in d["bots"])
     assert client.get("/api/info").get_json()["lanUrl"].startswith("http://")
     assert client.get("/").status_code == 200
+
+
+def test_random_ruleset_endpoint_is_always_valid(client):
+    """The rules page's 'Random rules' button: whatever comes back must be usable."""
+    seen = set()
+    for _ in range(12):
+        r = client.post("/api/rules/random", json={}).get_json()
+        assert r["ok"] and r["summary"]
+        rules = r["rules"]
+        assert rules["preset"] in client.get("/api/rules/schema").get_json()["presets"]
+        seen.add(json.dumps(rules["values"], sort_keys=True))
+        # it round-trips through the normal validator unchanged, and a team can be built for it
+        back = client.post("/api/rules/validate", json={"rules": rules}).get_json()
+        assert back["ok"] and back["problems"] == [] and back["rules"]["values"] == rules["values"]
+        team = client.post("/api/team/build", json={"selector": "heuristic", "rules": rules}).get_json()["team"]
+        assert client.post("/api/validate", json={"team": team, "rules": rules}).get_json()["ok"]
+    assert len(seen) > 1                                       # actually random
+
+
+def test_room_validation_uses_the_rooms_rules(client):
+    """The builder's Validate button must judge the team by the rules that were selected."""
+    ttar = [{"species": "tyranitar", "moves": ["rockslide", "crunch"], "ability": "sandstream",
+             "nature": "adamant", "evs": {"hp": 0, "atk": 252, "def": 0, "spa": 0, "spd": 0, "spe": 0}}]
+    r = client.post("/api/room", json={"mode": "bot", "bot": "random", "name": "A",
+                                       "rules": {"preset": "gen3_ou", "values": {}}}).get_json()
+    code, token = r["code"], r["token"]
+    ok = client.post(f"/api/room/{code}/validate", json={"token": token, "team": ttar}).get_json()
+    assert ok["ok"] and ok["summary"] == "[Gen 3] OU"
+    # switch the room to UU: the same team must now be rejected, named against the new rules
+    client.post(f"/api/room/{code}/rules", json={"token": token, "rules": {"preset": "gen3_uu", "values": {}}})
+    bad = client.post(f"/api/room/{code}/validate", json={"token": token, "team": ttar}).get_json()
+    assert bad["ok"] is False and bad["summary"] == "[Gen 3] UU"
+    assert any("banned in this tier" in p for p in bad["problems"])
+    # Ready agrees with Validate, because both use the room's rules
+    assert client.post(f"/api/room/{code}/team", json={"token": token, "team": ttar}).status_code == 400
+    # custom bans and a changed pool are honoured too
+    client.post(f"/api/room/{code}/rules", json={"token": token,
+                                                 "rules": {"preset": "gen3_ou", "values": {"tier": "custom"},
+                                                           "bannedSpecies": ["tyranitar"]}})
+    banned = client.post(f"/api/room/{code}/validate", json={"token": token, "team": ttar}).get_json()
+    assert banned["ok"] is False and any("banned" in p for p in banned["problems"])
+    client.post(f"/api/room/{code}/rules", json={"token": token, "rules": {"preset": "gen1_ou", "values": {}}})
+    wrong_pool = client.post(f"/api/room/{code}/validate", json={"token": token, "team": ttar}).get_json()
+    assert wrong_pool["ok"] is False and wrong_pool["summary"] == "[Gen 1] OU"
+    # a bad token is rejected rather than silently validated
+    assert client.post(f"/api/room/{code}/validate", json={"token": "nope", "team": ttar}).status_code == 404
+
+
+def test_model_slot_catalogs_are_listed(client):
+    """Team selectors, opponent analyzers and human predictors are separate catalogs."""
+    d = client.get("/api/dex").get_json()
+    assert [s["id"] for s in d["selectors"]] == ["random", "heuristic", "model"]
+    assert [s["available"] for s in d["selectors"]] == [True, True, False]
+    assert [a["id"] for a in d["analyzers"]] == ["heuristic", "model"]
+    assert all(a["kind"] == "sets" for a in d["analyzers"])
+    # the human predictor is its own slot, not an analyzer
+    assert [p["id"] for p in d["predictors"]] == ["model"]
+    assert d["predictors"][0]["kind"] == "behaviour" and d["predictors"][0]["available"] is False
+
+
+def test_team_build_endpoint_uses_the_selected_builder(client):
+    for selector in ("random", "heuristic"):
+        r = client.post("/api/team/build", json={"selector": selector, "rules": {"preset": "gen3_ou"}})
+        assert r.status_code == 200, r.get_json()
+        body = r.get_json()
+        assert body["selector"] == selector and len(body["team"]) == 6
+        assert client.post("/api/validate", json={"team": body["team"], "rules": {"preset": "gen3_ou"}}).get_json()["ok"]
+    # the builder follows the rules it is given
+    body = client.post("/api/team/build", json={"selector": "heuristic",
+                                                "rules": {"preset": "gen1_ou", "values": {"team_size": 3}}}).get_json()
+    assert len(body["team"]) == 3 and all(s["item"] is None for s in body["team"])
+    assert client.post("/api/team/build", json={"selector": "model"}).status_code == 400
+    assert client.post("/api/team/build", json={"selector": "nope"}).status_code == 400
+
+
+def test_opponent_analysis_is_served_on_request(client):
+    r = client.post("/api/room", json={"mode": "bot", "bot": "random", "name": "Alice"}).get_json()
+    code, token = r["code"], r["token"]
+    team = client.post("/api/team/build", json={"selector": "heuristic"}).get_json()["team"]
+    assert client.post(f"/api/room/{code}/team", json={"token": token, "team": team}).status_code == 200
+    plain = client.get(f"/api/room/{code}/state?token={token}").get_json()
+    assert "analysis" not in plain["battle"]                       # off by default
+    v = client.get(f"/api/room/{code}/state?token={token}&analysis=heuristic").get_json()
+    a = v["battle"]["analysis"]
+    assert a["analyzer"] == "heuristic" and a["unknownSlots"] == 5
+    assert a["advice"] and sum(1 for e in a["team"] if e["revealed"]) == 1
+    # it only ever sees this side's observation, so hidden species stay hidden
+    assert all(set(e) == {"position", "revealed"} for e in a["team"] if not e["revealed"])
+    bad = client.get(f"/api/room/{code}/state?token={token}&analysis=model").get_json()
+    assert "not available" in bad["battle"]["analysis"]["error"]
+    nope = client.get(f"/api/room/{code}/state?token={token}&analysis=nope").get_json()
+    assert "unknown analyzer" in nope["battle"]["analysis"]["error"]
 
 
 def test_validate_reports_problems(client):
@@ -146,6 +239,10 @@ def test_custom_bans_and_bag_round_trip(client):
     sc = client.get("/api/rules/schema").get_json()
     bag = next(f for f in sc["fields"] if f["key"] == "bag_contents")
     assert bag["type"] == "counts" and all(o["group"] for o in bag["options"])
+    info = next(f for f in sc["fields"] if f["key"] == "open_info")
+    assert info["type"] == "flags" and {o["value"] for o in info["options"]} == {"pokemon", "moves", "abilities", "items"}
+    preview = next(f for f in sc["fields"] if f["key"] == "team_preview")
+    assert preview["engine"] is True
 
 
 def test_room_rules_flow_and_gen1_battle(client):
@@ -192,3 +289,22 @@ def test_pvp_room_flow(client):
     assert v1["battle"]["turn"] == 1
     # wrong token is rejected
     assert client.get(f"/api/room/{code}/state?token=nope").status_code == 404
+
+
+def test_open_info_and_team_preview_in_room(client):
+    rules = {"preset": "gen3_ou", "values": {"team_preview": True, "open_info": ["pokemon", "moves", "abilities", "items"]}}
+    r = client.post("/api/room", json={"mode": "bot", "bot": "random", "name": "A", "rules": rules}).get_json()
+    code, token = r["code"], r["token"]
+    team = _random_team(client)
+    assert client.post(f"/api/room/{code}/team", json={"token": token, "team": team}).status_code == 200
+    v = client.get(f"/api/room/{code}/state?token={token}").get_json()
+    assert v["battle"]["request"]["kind"] == "preview" and v["battle"]["phase"] == "preview"
+    opp = v["battle"]["opp"]["team"]
+    assert all(p["revealed"] and p.get("moves") and "ability" in p for p in opp)
+    assert all("hp" not in p and "pp" not in (p.get("moves") or [{}])[0] for p in opp)
+    lead = next(a for a in v["battle"]["request"]["actions"] if a["kind"] == "switch")
+    assert client.post(f"/api/room/{code}/action", json={"token": token, "action": lead}).status_code == 200
+    v = client.get(f"/api/room/{code}/state?token={token}").get_json()
+    assert v["battle"]["phase"] == "move" and v["battle"]["request"]["kind"] == "move"
+    assert any(p["isActive"] for p in v["battle"]["me"]["team"])
+    assert any(p["isActive"] for p in v["battle"]["opp"]["team"])

@@ -151,12 +151,14 @@ def test_intimidate_and_clear_body(dex):
     assert b.sides[1].active.boosts["atk"] == 0          # Clear Body blocks
     b2 = make_battle(dex, [mk(dex, "gyarados", [NOOP])], [dummy(dex, "snorlax")])
     assert b2.sides[1].active.boosts["atk"] == -1
-    # Intimidate on a mid-battle switch hits the Pokemon that is on the field after both switches
+    # Showdown: each switch resolves completely before the next one, so the faster switcher's Gyarados
+    # Intimidates the Snorlax that is about to leave; Milotic then comes in untouched
     b3 = make_battle(dex, [dummy(dex, "swampert"), mk(dex, "gyarados", [NOOP])],
                      [dummy(dex, "snorlax"), dummy(dex, "milotic")])
     turn(b3, Action.switch(1), Action.switch(1))
-    assert b3.sides[1].active.species.id == "milotic" and b3.sides[1].active.boosts["atk"] == -1
-    assert b3.sides[1].team[0].boosts["atk"] == 0
+    assert b3.sides[1].active.species.id == "milotic" and b3.sides[1].active.boosts["atk"] == 0
+    assert any("Intimidate cuts Snorlax" in line for line in b3.log_lines)
+    assert b3.log_lines.index("P1 sent out Gyarados!") < b3.log_lines.index("P2 sent out Milotic!")
 
 
 def test_trace_copies_and_activates(dex):
@@ -417,7 +419,9 @@ def test_perish_song_and_destiny_bond(dex):
     turn(b, NOOP, NOOP)
     assert not b.sides[1].active.fainted
     turn(b, NOOP, NOOP)
-    assert b.sides[0].active.fainted and b.sides[1].team[0].fainted
+    # the faster Celebi's count reaches 0 first; it was P1's last Pokemon, so P2 wins on the spot and
+    # Registeel's own Perish Song never resolves (Showdown checks for a winner after every end-of-turn effect)
+    assert b.sides[0].active.fainted and b.ended and b.winner == 1 and not b.sides[1].team[0].fainted
     b2 = make_battle(dex, [mk(dex, "gengar", ["destinybond"])], [mk(dex, "tyranitar", ["crunch"])])
     b2.sides[0].active.hp = 1
     turn(b2, "destinybond", "crunch")

@@ -34,11 +34,13 @@ def _thickclub_atk(b, p, st, atk, move, other):
 
 def _leftovers_residual(b: "Battle", p: "Pokemon", st) -> None:
     if b.heal(p, p.maxhp // 16, effect="leftovers"):
+        p.revealed_item = True
         b.log(f"{p.name} restored a little HP using its Leftovers!")
 
 
 def _focusband_damage(b: "Battle", p: "Pokemon", st, damage: int, source, effect):
     if b.is_move_effect(effect) and damage >= p.hp and b.rng.chance(1, 10):
+        p.revealed_item = True
         b.log(f"{p.name} hung on using its Focus Band!")
         return p.hp - 1
     return None
@@ -49,7 +51,7 @@ def _pinch_berry(stat: str):
         if p.hp * 4 <= p.maxhp:
             b.eat_item(p)
             b.boost(p, {stat: 1}, source=p, effect="berry")
-    return {"on_residual": on_residual, "residual_order": 10.4}
+    return {"on_residual": on_residual}
 
 
 def _lum_update(b: "Battle", p: "Pokemon", st) -> None:
@@ -66,14 +68,15 @@ def _chesto_update(b: "Battle", p: "Pokemon", st) -> None:
         b.cure_status(p)
 
 
-def _goldberry_update(b: "Battle", p: "Pokemon", st) -> None:
-    if p.hp * 2 <= p.maxhp:
+def _goldberry_residual(b: "Battle", p: "Pokemon", st) -> None:
+    # gen 2 healing berries activate at the end of the turn (Showdown: onResidual, hp < maxhp / 2)
+    if p.hp * 2 < p.maxhp:
         b.eat_item(p)
         b.heal(p, 30, effect="goldberry")
 
 
-def _berry_update(b: "Battle", p: "Pokemon", st) -> None:
-    if p.hp * 2 <= p.maxhp:
+def _berry_residual(b: "Battle", p: "Pokemon", st) -> None:
+    if p.hp * 2 < p.maxhp:
         b.eat_item(p)
         b.heal(p, 10, effect="berry")
 
@@ -88,7 +91,7 @@ ITEMS: dict[str, dict[str, Any]] = {
     "softsand": _type_boost("Ground", "on_modify_atk"),
     "choiceband": {"on_modify_atk": _choiceband_atk, "on_after_move": _choiceband_after_move},
     "thickclub": {"on_modify_atk": _thickclub_atk},
-    "leftovers": {"on_residual": _leftovers_residual, "residual_order": 5},
+    "leftovers": {"on_residual": _leftovers_residual},
     "focusband": {"on_damage": _focusband_damage},
     "liechiberry": _pinch_berry("atk"),
     "petayaberry": _pinch_berry("spa"),
@@ -99,7 +102,7 @@ ITEMS: dict[str, dict[str, Any]] = {
     "charcoal": _type_boost("Fire", "on_modify_spa"),
     "miracleseed": _type_boost("Grass", "on_modify_spa"),
     "miracleberry": {"on_update": _lum_update},          # gen 2 name of Lum Berry
-    "goldberry": {"on_update": _goldberry_update},
-    "berry": {"on_update": _berry_update},
+    "goldberry": {"on_residual": _goldberry_residual},
+    "berry": {"on_residual": _berry_residual},
     "mintberry": {"on_update": _chesto_update},          # gen 2 name of Chesto Berry
 }

@@ -3,7 +3,8 @@
 Design:
 * Mutually exclusive choices are *enumerations* (one field, several values), so two
   contradictory settings (e.g. Struggle typeless AND Normal-type) cannot both be
-  selected.  Independent switches are booleans.
+  selected.  Independent switches are booleans. Independent multi-selects are
+  *flags* (a list of option ids; empty means none).
 * Each field may declare ``requires``: a mapping ``{other_field: allowed_values}``.
   A configuration violating a requirement is rejected by :meth:`Rules.validate`
   and the interface disables the offending choice.
@@ -20,6 +21,7 @@ engine behaviour (they need data the project does not have yet, e.g. a gen 4+ po
 
 from __future__ import annotations
 
+import random
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -33,6 +35,7 @@ class Option:
     desc: str = ""
     available: bool = True                     # False: schema slot reserved, data not yet built
     group: str = ""                            # optional heading used to lay out long option lists (bag items)
+    requires: dict[str, tuple] = field(default_factory=dict)  # option-level {field: allowed values}
 
 
 @dataclass(frozen=True)
@@ -41,7 +44,7 @@ class RuleField:
     group: str
     label: str
     desc: str
-    type: str                                  # "enum" | "bool" | "int"
+    type: str                                  # "enum" | "bool" | "int" | "counts" | "flags"
     options: tuple[Option, ...] = ()           # enum only
     default: Any = None
     requires: dict[str, tuple] = field(default_factory=dict)   # {field: allowed values}
@@ -54,6 +57,8 @@ class RuleField:
         if self.type == "bool":
             return value is True
         if self.type == "counts":
+            return bool(value)
+        if self.type == "flags":
             return bool(value)
         return value != self.default
 
@@ -71,6 +76,16 @@ class RuleField:
                 k in keys and isinstance(n, int) and not isinstance(n, bool)
                 and (self.minimum or 0) <= n <= (self.maximum if self.maximum is not None else n)
                 for k, n in value.items())
+        if self.type == "flags":    # unique subset of the option values; empty = nothing selected
+            if not isinstance(value, (list, tuple)):
+                return False
+            keys = {o.value for o in self.options}
+            seen: set = set()
+            for x in value:
+                if x not in keys or x in seen:
+                    return False
+                seen.add(x)
+            return True
         return False
 
 
@@ -89,6 +104,12 @@ def _int(key, group, label, desc, default, lo, hi, requires=None, engine=True):
 def _counts(key, group, label, desc, options, hi, requires=None):
     """Per-option non-negative counts, e.g. how many of each bag item a player may bring (default: none)."""
     return RuleField(key, group, label, desc, "counts", tuple(Option(*o) for o in options), {}, requires or {}, True, 0, hi)
+
+
+def _flags(key, group, label, desc, options, default=None, requires=None, engine=True):
+    """Independent multi-select; value is a list of option ids (empty = none)."""
+    opts = tuple(o if isinstance(o, Option) else Option(*o) for o in options)
+    return RuleField(key, group, label, desc, "flags", opts, list(default or []), requires or {}, engine)
 
 
 G_CORE = "Core mechanics"
@@ -126,8 +147,23 @@ FIELDS: tuple[RuleField, ...] = (
           requires={"stat_formula": ("dv_statexp",)}),
     _bool("abilities", G_CORE, "Abilities", "Abilities exist and take effect (gen 3+). Off: every Pokemon behaves as if it had no ability.", True),
     _bool("held_items", G_CORE, "Held items", "Held items take effect (gen 2+). Off: items are removed at the start of the battle.", True),
-    _bool("team_preview", G_CORE, "Team Preview", "Both teams are revealed before turn 1 (gen 5+). Not available in gen 1-3.", False, engine=False),
     _int("level", G_CORE, "Level", "Level of every Pokemon.", 100, 1, 100),
+    _enum("faint_handling", G_CORE, "Fainting before the end of the turn",
+          "What happens to the rest of the turn when a Pokemon faints during the move phase (Showdown gen 1-3 behaviour: "
+          "the replacement is sent out at once, so it is on the field for the end-of-turn effects and takes that turn's weather damage).",
+          [("gen3", "Every remaining action is cancelled; the replacement enters immediately (gen 3)",
+            "Remaining moves, bag items and pending switches of both players are dropped. The replacement enters before end-of-turn effects; "
+            "its switch-in ability triggers immediately."),
+           ("gen1_2", "Remaining moves are cancelled, pending switches still happen; the replacement enters immediately (gen 1-2)", ""),
+           ("gen4_plus", "Remaining moves still execute; replacements are chosen after the end-of-turn effects (gen 4+)",
+            "Needs gen 4+ data; not available yet.", False)], "gen3"),
+    _enum("end_of_turn_order", G_CORE, "End-of-turn order",
+          "The order in which end-of-turn effects resolve (see the Rule book, 'How a battle works', section 2). Effects of the two active "
+          "Pokemon that share a step run for the faster Pokemon first; exact ties are broken at random.",
+          [("gen3", "Screens end, Wish, weather, then per Pokemon: Ingrain, Rain Dish, Leftovers/berries, Leech Seed, poison/burn, Nightmare, Curse, trapping, Encore, Taunt; then Perish Song (gen 3-4)", ""),
+           ("gen2", "Weather, trapping damage, Perish Song, Leftovers, Safeguard/screens end, berries, Encore (gen 1-2)",
+            "Poison, burn, Leech Seed, Nightmare and Curse are not end-of-turn effects in gen 1-2 (see 'Status damage timing'). "
+            "Partial trapping lasts 2-4 turns of damage instead of 2-5.")], "gen3"),
 
     # ---------------------------------------------------------------- damage / accuracy
     _enum("crit_rule", G_DMG, "Critical hits",
@@ -156,13 +192,21 @@ FIELDS: tuple[RuleField, ...] = (
     _enum("paralysis_speed", G_STATUS, "Paralysis Speed", "Speed multiplier while paralyzed.",
           [("quarter", "x1/4 (gen 1-6)", ""), ("half", "x1/2 (gen 7+)", "")], "quarter"),
     _enum("burn_damage", G_STATUS, "Burn damage", "Burn damage per turn.",
-          [("eighth", "1/8 max HP (gen 1-6)", ""), ("sixteenth", "1/16 max HP (gen 7+)", "")], "eighth"),
+          [("eighth", "1/8 max HP (gen 2-6)", ""), ("sixteenth", "1/16 max HP (gen 1, gen 7+)", "")], "eighth"),
+    _enum("poison_damage", G_STATUS, "Poison damage", "Regular poison damage per turn (Toxic always uses 1/16 x counter).",
+          [("eighth", "1/8 max HP (gen 2+)", ""), ("sixteenth", "1/16 max HP (gen 1)", "Leech Seed also drains 1/16.")], "eighth"),
+    _enum("status_damage_timing", G_STATUS, "Status damage timing",
+          "When poison, burn, Leech Seed, Nightmare and Curse damage is applied.",
+          [("end_of_turn", "At the end of the turn (gen 3+)", ""),
+           ("after_move", "Right after the afflicted Pokemon's own move (gen 1-2)",
+            "Also after it switches in, and when sleep or paralysis stops its move. Nothing is applied on a turn where the foe fainted, "
+            "or after Baton Pass. Toxic's counter advances before each tick.")], "end_of_turn"),
     _enum("toxic_switch", G_STATUS, "Bad poison on switching out",
           "What happens to Toxic's counter when the Pokemon switches out.",
           [("reset_counter", "Counter resets, stays badly poisoned (gen 3+)", ""),
            ("becomes_poison", "Becomes regular poison (gen 1-2)", "")], "reset_counter"),
     _bool("leech_seed_toxic_counter", G_STATUS, "Leech Seed shares the Toxic counter",
-          "Leech Seed drain grows with (and advances) the Toxic counter (gen 1-2).", False),
+          "Leech Seed drain grows with (and advances) the Toxic counter (gen 1). Off (gen 2+): Leech Seed always drains a flat 1/8.", False),
     _bool("status_stat_glitch", G_STATUS, "Stat-recalculation glitch",
           "Paralysis' Speed drop and burn's Attack drop are undone by any later stat change (gen 1).", False),
 
@@ -187,7 +231,7 @@ FIELDS: tuple[RuleField, ...] = (
           "Off (gen 1): no recharge turn if Hyper Beam knocks out the target.", True),
     _enum("partial_trap", G_MOVES, "Partial trapping (Wrap, Clamp, Fire Spin...)",
           "How multi-turn trapping moves work.",
-          [("chip", "Target trapped 2-5 turns, loses 1/16 HP per turn, cannot switch (gen 2-3)", ""),
+          [("chip", "Target trapped for 2-5 turns of 1/16 HP damage (2-4 under the gen 2 end-of-turn order), cannot switch (gen 2-3)", ""),
            ("gen1_skip", "User locked in for 2-5 turns; the target cannot move at all while trapped (gen 1)", "")], "chip"),
     _bool("same_type_status_immunity", G_MOVES, "No secondary status from own type",
           "A move's secondary status cannot affect a target sharing the move's type, e.g. Body Slam cannot paralyze Normal types (gen 1).", False),
@@ -199,6 +243,18 @@ FIELDS: tuple[RuleField, ...] = (
           [("ubers", "Ubers (no species bans)", ""), ("ou", "OU (bans Ubers)", ""), ("uu", "UU (bans OU and UUBL)", ""),
            ("nu", "NU (bans UU and above, RU, NUBL)", ""), ("custom", "Custom (no tier bans)", "Use the banlists below.")], "ou"),
     _int("team_size", G_FORMAT, "Maximum team size", "Pokemon per team.", 6, 1, 6),
+    _bool("team_preview", G_FORMAT, "Team Preview",
+          "Before turn 1 both players see whatever opponent information is marked visible below and choose which Pokemon to send out first. "
+          "Off (gen 1-4 default): the first Pokemon in team order is the lead. Available on every generation's pool.", False),
+    _flags("open_info", G_FORMAT, "Visible to the opponent",
+           "Which parts of each player's team the other player (or bot) can see from the start of the battle. "
+           "Your own team is always fully visible to you. Anything the opponent later sends out, uses or activates is also visible. "
+           "Leave every box unchecked for standard hidden information (only the lead species is known at the start). "
+           "Ability and held item are greyed out when those mechanics are off.",
+           [("pokemon", "Pokemon", "Species, nickname and types of every Pokemon, including the bench."),
+            ("moves", "Moves", "The four moves of each Pokemon. Remaining PP stays hidden."),
+            Option("abilities", "Ability", "Each Pokemon's ability.", True, "", {"abilities": (True,)}),
+            Option("items", "Held item", "Each Pokemon's held item.", True, "", {"held_items": (True,)})]),
     _bool("species_clause", G_CLAUSE, "Species Clause", "No two Pokemon of the same species on a team.", True),
     _bool("item_clause", G_CLAUSE, "Item Clause", "No two Pokemon holding the same item.", False, requires={"held_items": (True,)}),
     _bool("sleep_clause", G_CLAUSE, "Sleep Clause Mod", "You cannot put a second opposing Pokemon to sleep while one is asleep from your move.", True),
@@ -252,14 +308,22 @@ TIER_BANS: dict[str, set[str]] = {
 
 
 def _base_gen3() -> dict[str, Any]:
-    return {f.key: f.default for f in FIELDS}
+    out: dict[str, Any] = {}
+    for f in FIELDS:
+        if f.type == "counts":
+            out[f.key] = dict(f.default or {})
+        elif f.type == "flags":
+            out[f.key] = list(f.default or [])
+        else:
+            out[f.key] = f.default
+    return out
 
 
 def _gen2_mechanics(d: dict[str, Any]) -> dict[str, Any]:
     d.update(species_pool="gen2", stat_formula="dv_statexp", abilities=False, crit_rule="gen2", sleep_rule="gen2",
-             freeze_rule="thaw_10", toxic_switch="becomes_poison", leech_seed_toxic_counter=True, weather="moves_only",
-             sandstorm_damage="eighth", spikes_layers=1, one_boost_passer_clause=False, speed_pass_clause=False,
-             evasion_items_clause=True)
+             freeze_rule="thaw_10", toxic_switch="becomes_poison", status_damage_timing="after_move", weather="moves_only",
+             sandstorm_damage="eighth", spikes_layers=1, faint_handling="gen1_2", end_of_turn_order="gen2",
+             one_boost_passer_clause=False, speed_pass_clause=False, evasion_items_clause=True)
     return d
 
 
@@ -268,6 +332,7 @@ def _gen1_mechanics(d: dict[str, Any]) -> dict[str, Any]:
     d.update(species_pool="gen1", type_chart="gen1", special_stat="single", held_items=False, crit_rule="gen1", miss_1_256=True, sleep_rule="gen1",
              freeze_rule="permanent", status_stat_glitch=True, weather="none", spikes_layers=0, struggle="gen1_normal",
              hyper_beam_recharge_on_ko=False, partial_trap="gen1_skip", same_type_status_immunity=True,
+             burn_damage="sixteenth", poison_damage="sixteenth", leech_seed_toxic_counter=True,
              evasion_items_clause=False, item_clause=False, baton_pass_trap_clause=False)
     d["sandstorm_damage"] = "sixteenth"   # irrelevant without weather; keep the default value
     return d
@@ -332,11 +397,32 @@ class Rules:
                 if not f.requires or not f.active(v):
                     continue
                 if any(self.values.get(dep) not in allowed for dep, allowed in f.requires.items()):
-                    self.values[f.key] = False if f.type == "bool" else {} if f.type == "counts" else f.default
+                    self.values[f.key] = False if f.type == "bool" else {} if f.type == "counts" else [] if f.type == "flags" else f.default
                     changed.append(f.key)
-        for f in FIELDS:   # counts: drop zero entries so equal bags compare equal
+        for f in FIELDS:
             if f.type == "counts" and isinstance(self.values.get(f.key), dict):
                 self.values[f.key] = {k: int(n) for k, n in self.values[f.key].items() if isinstance(n, (int, float)) and int(n) > 0}
+            elif f.type == "flags":
+                raw = list(self.values.get(f.key) or [])
+                keep = []
+                seen: set = set()
+                dropped = False
+                for x in raw:
+                    if x in seen:
+                        dropped = True
+                        continue
+                    seen.add(x)
+                    opt = next((o for o in f.options if o.value == x), None)
+                    if opt is None:
+                        keep.append(x)   # unknown: leave for validate()
+                        continue
+                    if opt.requires and any(self.values.get(dep) not in allowed for dep, allowed in opt.requires.items()):
+                        dropped = True
+                        continue
+                    keep.append(x)
+                if dropped:
+                    changed.append(f.key)
+                self.values[f.key] = keep
         return sorted(set(changed))
 
     # -- access
@@ -427,13 +513,111 @@ class Rules:
                 out.append(1.0 if v else 0.0)
             elif f.type == "counts":
                 out += [v.get(o.value, 0) / (f.maximum or 1) for o in f.options]
+            elif f.type == "flags":
+                s = set(v or [])
+                out += [1.0 if o.value in s else 0.0 for o in f.options]
             else:
                 out.append(v / (f.maximum or 1))
         return out
 
     @staticmethod
     def vector_size() -> int:
-        return sum(len(f.options) if f.type in ("enum", "counts") else 1 for f in FIELDS)
+        return sum(len(f.options) if f.type in ("enum", "counts", "flags") else 1 for f in FIELDS)
+
+    def reveals(self, kind: str) -> bool:
+        """Whether *kind* (pokemon / moves / abilities / items) is public from the start."""
+        return kind in (self.values.get("open_info") or [])
+
+    @classmethod
+    def sample(cls, rng: random.Random | None = None, *, n_flips: int | None = None) -> "Rules":
+        """A fully random valid configuration: every engine field is drawn on its own.
+
+        Starts from the schema defaults, not from an official preset, then picks
+        a uniformly random legal value for each implemented field. ``_normalize``
+        then drops combinations that violate ``requires`` (e.g. Item Clause with
+        held items off). Unavailable and ``engine=False`` options are never
+        chosen. The nearest official preset is kept only as a label.
+
+        ``n_flips`` is ignored (kept so older callers do not break).
+        """
+        _ = n_flips
+        rng = rng or random.Random()
+        engine_fields = [f for f in FIELDS if f.engine]
+        for _ in range(80):
+            values = {f.key: _sample_field_value(f, rng) for f in engine_fields}
+            preset = _closest_preset(values)
+            try:
+                r = cls(values=values, preset=preset)
+            except ValueError:
+                continue
+            need = 1 if not r["species_clause"] else int(r["team_size"])
+            if _legal_pool_size(r) < need:
+                continue
+            return r
+        return cls(preset=rng.choice(list(PRESETS)))
+
+
+def _closest_preset(values: dict[str, Any]) -> str:
+    """Official preset whose values match *values* in the most fields (label only)."""
+    best, best_n = "gen3_ou", -1
+    for name, preset in PRESETS.items():
+        n = sum(1 for k, v in preset.items() if values.get(k) == v)
+        if n > best_n:
+            best, best_n = name, n
+    return best
+
+
+_POOL_CACHE: dict[tuple[int, str], Any] = {}
+
+
+def _legal_pool_size(rules: "Rules") -> int:
+    """How many usage-listed species can actually fill a team under *rules*."""
+    from .dex import Dex
+    key = (rules.gen, rules.chart)
+    dex = _POOL_CACHE.get(key)
+    if dex is None:
+        dex = Dex.load(*key)
+        _POOL_CACHE[key] = dex
+    bl = rules.banlist()
+    banned_tiers, banned_species = set(bl["tiers"]), set(bl["species"])
+    n = 0
+    for sid, sp in dex.species.items():
+        if sid not in dex.pools["speciesUsage"]:
+            continue
+        if sp.tier in banned_tiers or sid in banned_species:
+            continue
+        n += 1
+    return n
+
+
+def _sample_field_value(f: RuleField, rng: random.Random) -> Any:
+    if f.type == "enum":
+        opts = [o.value for o in f.options if o.available]
+        return rng.choice(opts or [f.default])
+    if f.type == "bool":
+        return bool(rng.randint(0, 1))
+    if f.type == "int":
+        if f.key == "level":
+            return rng.choice((50, 100))
+        if f.key == "team_size":
+            return rng.randint(f.minimum or 1, f.maximum or 6)
+        if f.key == "turn_limit":
+            return rng.choice((200, 500, 1000, 2000))
+        return rng.randint(f.minimum if f.minimum is not None else 0,
+                           f.maximum if f.maximum is not None else 1)
+    if f.type == "flags":
+        opts = [o.value for o in f.options if o.available]
+        k = rng.randint(0, len(opts))
+        return rng.sample(opts, k) if opts else []
+    if f.type == "counts":
+        if f.key == "bag_contents":
+            opts = [o.value for o in f.options]
+            k = rng.randint(0, min(6, len(opts)))
+            picked = rng.sample(opts, k) if opts and k else []
+            hi = f.maximum if f.maximum is not None else 5
+            return {item: rng.randint(1, hi) for item in picked}
+        return {}
+    return f.default
 
 
 def schema() -> dict[str, Any]:
@@ -442,7 +626,8 @@ def schema() -> dict[str, Any]:
         "groups": list(GROUPS),
         "fields": [{
             "key": f.key, "group": f.group, "label": f.label, "desc": f.desc, "type": f.type, "default": f.default,
-            "options": [{"value": o.value, "label": o.label, "desc": o.desc, "available": o.available, "group": o.group} for o in f.options],
+            "options": [{"value": o.value, "label": o.label, "desc": o.desc, "available": o.available, "group": o.group,
+                         "requires": {k: list(v) for k, v in o.requires.items()}} for o in f.options],
             "requires": {k: list(v) for k, v in f.requires.items()}, "engine": f.engine,
             "min": f.minimum, "max": f.maximum,
         } for f in FIELDS],
