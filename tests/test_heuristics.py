@@ -91,7 +91,7 @@ def test_greedy_does_not_focus_punch_an_awake_attacker(dex):
 
 
 def test_random_sets_always_carry_an_attack(dex):
-    for preset in ("gen3_nu", "gen2_nu"):
+    for preset in ("gen3_ou", "gen2_ou"):
         rules = Rules(preset=preset)
         d = __import__("engine").Dex.load(rules.gen, rules.chart)
         rng = random.Random(3)

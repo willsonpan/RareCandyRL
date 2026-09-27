@@ -84,7 +84,7 @@ def test_battle_under_modified_pool():
 
 
 def test_random_teams_legal_in_each_pool(dex1, dex2):
-    for dex, preset in ((dex1, "gen1_ou"), (dex2, "gen2_ou"), (dex2, "gen2_uu"), (dex1, "gen1_uu")):
+    for dex, preset in ((dex1, "gen1_ou"), (dex2, "gen2_ou"), (dex2, "gen2_ubers"), (dex1, "gen1_ubers")):
         r = Rules(preset=preset)
         for seed in range(5):
             team = random_team(dex, rng=random.Random(seed), rules=r)

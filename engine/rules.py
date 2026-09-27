@@ -238,10 +238,13 @@ FIELDS: tuple[RuleField, ...] = (
     _bool("rest_full_heal", G_MOVES, "Rest heals fully", "Rest restores all HP and sleeps for 2 turns (all gens).", True, engine=False),
 
     # ---------------------------------------------------------------- format
+    # UU / NU are not offered: our gen 1-3 pools are OU-oriented, so those ladders
+    # leave only a handful of legal species (e.g. gen 3 NU has three). Use Custom
+    # with a ban list if you need a narrower metagame.
     _enum("tier", G_FORMAT, "Tier (banlist)",
-          "Smogon tier. Lower tiers ban everything used in the tiers above them.",
-          [("ubers", "Ubers (no species bans)", ""), ("ou", "OU (bans Ubers)", ""), ("uu", "UU (bans OU and UUBL)", ""),
-           ("nu", "NU (bans UU and above, RU, NUBL)", ""), ("custom", "Custom (no tier bans)", "Use the banlists below.")], "ou"),
+          "Smogon tier. OU bans Ubers; Ubers bans nothing; Custom uses only the lists below.",
+          [("ubers", "Ubers (no species bans)", ""), ("ou", "OU (bans Ubers)", ""),
+           ("custom", "Custom (no tier bans)", "Use the banlists below.")], "ou"),
     _int("team_size", G_FORMAT, "Maximum team size", "Pokemon per team.", 6, 1, 6),
     _bool("team_preview", G_FORMAT, "Team Preview",
           "Before turn 1 both players see whatever opponent information is marked visible below and choose which Pokemon to send out first. "
@@ -298,11 +301,11 @@ BANLISTS: dict[str, dict[str, list[str]]] = {
 }
 
 # Tier ladders: which species tiers are banned in each selectable tier.
+# (UU / NU ladders used to live here; they are gone because the shipped pools
+# are too thin once OU+ is banned.)
 TIER_BANS: dict[str, set[str]] = {
     "ubers": set(),
     "ou": {"Uber"},
-    "uu": {"Uber", "OU", "(OU)", "UUBL"},
-    "nu": {"Uber", "OU", "(OU)", "UUBL", "UU", "RUBL", "RU", "NUBL"},
     "custom": set(),
 }
 
@@ -342,18 +345,24 @@ def _with_tier(d: dict[str, Any], tier: str) -> dict[str, Any]:
     d["tier"] = tier
     if tier == "ubers":
         d.update(one_boost_passer_clause=False, speed_pass_clause=False, one_baton_pass_clause=True)
-    if tier in ("uu", "nu"):
-        d.update(one_boost_passer_clause=tier == "nu", speed_pass_clause=False)
     return d
+
+
+# Old UU / NU presets redirect to OU so saved rooms / localStorage keep loading.
+_REMOVED_PRESETS = {
+    "gen3_uu": "gen3_ou", "gen3_nu": "gen3_ou",
+    "gen2_uu": "gen2_ou", "gen2_nu": "gen2_ou",
+    "gen1_uu": "gen1_ou", "gen1_nu": "gen1_ou",
+}
 
 
 PRESETS: dict[str, dict[str, Any]] = {}
 for _gen, _mech in (("gen3", lambda d: d), ("gen2", _gen2_mechanics), ("gen1", _gen1_mechanics)):
-    for _tier in ("ou", "uu", "nu", "ubers"):
+    for _tier in ("ou", "ubers"):
         _d = _with_tier(_mech(_base_gen3()), _tier)
         PRESETS[f"{_gen}_{_tier}"] = _d
 PRESET_LABELS: dict[str, str] = {
-    **{f"gen{g}_{t}": f"[Gen {g}] {t.upper() if t != 'ubers' else 'Ubers'}" for g in (3, 2, 1) for t in ("ou", "uu", "nu", "ubers")},
+    **{f"gen{g}_{t}": f"[Gen {g}] {t.upper() if t != 'ubers' else 'Ubers'}" for g in (3, 2, 1) for t in ("ou", "ubers")},
 }
 PRESET_NOTES: dict[str, str] = {
     "gen2": "Gen 2 (GSC) mechanics and the gen2ou pool: held items, no abilities, DVs, Dark/Steel types.",
@@ -367,11 +376,16 @@ class Rules:
     def __init__(self, values: dict[str, Any] | None = None, preset: str = "gen3_ou",
                  banned_species: list[str] | None = None, banned_moves: list[str] | None = None,
                  banned_items: list[str] | None = None, banned_abilities: list[str] | None = None):
+        preset = _REMOVED_PRESETS.get(preset, preset)
         if preset not in PRESETS:
             raise ValueError(f"unknown preset {preset!r}")
         self.preset = preset
         self.values: dict[str, Any] = dict(PRESETS[preset])
         if values:
+            values = dict(values)
+            # UU / NU were removed; map leftovers from old clients to OU.
+            if values.get("tier") in ("uu", "nu"):
+                values["tier"] = "ou"
             unknown = set(values) - set(FIELD_MAP)
             if unknown:
                 raise ValueError(f"unknown rule fields: {sorted(unknown)}")
@@ -483,7 +497,7 @@ class Rules:
             "species": list(self.banned_species),
             "combos": [list(c) for c in base["combos"]] if self.values["baton_pass_trap_clause"] else
                       [list(c) for c in base["combos"] if "batonpass" not in c],
-            "tiers": sorted(TIER_BANS[self.values["tier"]]),
+            "tiers": sorted(TIER_BANS.get(self.values["tier"], ())),
         }
 
     def to_dict(self) -> dict[str, Any]:

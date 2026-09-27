@@ -51,11 +51,11 @@ from .score import (
     our_staged_stat,
 )
 
-MAX_MOVE_CANDIDATES = 5
+MAX_MOVE_CANDIDATES = 6
 MAX_ITEM_CANDIDATES = 4
 MAX_BENCH_CANDIDATES = 6
-LIKELY = 0.25            # a candidate at or above this is called "likely"
-STAB_BLEND = 0.0         # extra prior mixed into usage for STAB / high-power moves
+LIKELY = 0.25       # a candidate at or above this is called "likely"
+STAB_BLEND = 0.0       # extra prior mixed into usage for STAB / high-power moves
 
 # A status on the field rules out the abilities that would have prevented it.
 STATUS_RULES_OUT = {

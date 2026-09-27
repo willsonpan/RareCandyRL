@@ -28,7 +28,7 @@ def test_heuristic_team_is_legal_under_sampled_rules():
                        for m in p.moves), (rules.summary(), p.species, p.moves)
 
 
-@pytest.mark.parametrize("preset", ["gen3_ou", "gen3_nu", "gen2_ou", "gen1_ou"])
+@pytest.mark.parametrize("preset", ["gen3_ou", "gen3_ubers", "gen2_ou", "gen1_ou"])
 def test_heuristic_team_is_legal_in_every_pool(preset):
     rules = Rules(preset=preset)
     dex = _dex(rules)

@@ -28,6 +28,11 @@ const S = {
   rulesReadOnly: false,
   selector: localStorage.getItem("pb.selector") || "random",   // team builder in use
   analyzer: localStorage.getItem("pb.analyzer") || "",         // "" = opponent analysis off
+  predictor: localStorage.getItem("pb.predictor") || "",
+  verifier: localStorage.getItem("pb.verifier") || "",
+  rating: Number(localStorage.getItem("pb.rating") || 1500),
+  metaInfo: null,
+  metaKey: "",
   checkedRules: "",                 // ruleset the last team validation ran against
 };
 
@@ -518,6 +523,7 @@ function renderBuilder() {
         <div class="row" style="margin-top:8px"><button data-act="import">Import</button><button data-act="export">Refresh export</button></div></div>` : ""}
       ${S.problems.length ? `<div class="card problems"><b>Team is not valid${S.checkedRules ? ` for ${esc(S.checkedRules)}` : ""}:</b>\n${esc(S.problems.join("\n"))}</div>` : ""}
       ${S.validMsg ? `<div class="card valid">${esc(S.validMsg)}</div>` : ""}
+      ${renderMetaCard()}
       <div class="slots">${slots}</div>
     </div>`;
 }
@@ -534,6 +540,30 @@ function renderSelectorBox(locked) {
   }).join("");
   return `<span class="segmented" title="Pick a team builder; it fills the team immediately">
     <span class="seg-label">Fill team</span>${opts}</span>`;
+}
+
+function renderMetaCard() {
+  const key = JSON.stringify(currentRules());
+  if (S.metaKey !== key) {
+    S.metaKey = key;
+    S.metaInfo = null;
+    api("/api/meta", "POST", { meta: "heuristic", rules: currentRules(), limit: 10 })
+      .then((r) => { if (S.metaKey === key) { S.metaInfo = r; render(); } })
+      .catch((e) => { if (S.metaKey === key) { S.metaInfo = { error: e.message }; render(); } });
+  }
+  const m = S.metaInfo;
+  if (!m) return `<div class="card"><h3>Predicted metagame</h3><div class="muted">Estimating usage under these rules&hellip;</div></div>`;
+  if (m.error) return `<div class="card"><h3>Predicted metagame</h3><div class="problems">${esc(m.error)}</div></div>`;
+  const rows = (m.species || []).slice(0, 8).map((s) =>
+    `<div class="pred-row"><span class="pn">${esc(s.name)}</span>${probBar(s.share)}
+      <span class="pp" title="predicted share / Smogon usage">${s.share}% / ${s.usageShare}%</span></div>`).join("");
+  const notes = (m.notes || []).map((n) => `<div class="muted" style="font-size:11px">${esc(n)}</div>`).join("");
+  return `<div class="card analysis">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Predicted metagame</h3>
+      <span class="muted" style="font-size:11px">${esc(m.metaName || m.meta)} &middot; ${m.poolSize || 0} legal</span></div>
+    ${rows || '<div class="muted">No legal species in this pool.</div>'}
+    ${notes}
+  </div>`;
 }
 
 function bannedTiers() {
@@ -720,6 +750,8 @@ function renderBattle() {
       </div>
       <div class="col">
         ${renderAnalysisPanel(b)}
+        ${renderPredictionPanel(b)}
+        ${renderVerifyPanel(b)}
         <div class="card"><h3>Battle log</h3><div class="log" id="log">${S.log.map((l) => l.startsWith("--- Turn") ? `<div class="turn">${esc(l)}</div>` : `<div>${esc(l)}</div>`).join("")}</div></div>
       </div>
     </div>`;
@@ -732,14 +764,21 @@ function renderBattle() {
 function renderAnalysisControls() {
   const analyzers = S.dex.analyzers || [];
   const preds = S.dex.predictors || [];
+  const vers = S.dex.verifiers || [];
   const aOpts = [`<option value="" ${S.analyzer ? "" : "selected"}>Off</option>`, ...analyzers.map((a) =>
     `<option value="${esc(a.id)}" ${S.analyzer === a.id ? "selected" : ""} ${a.available ? "" : "disabled"}>${esc(a.name)}${a.available ? "" : " (soon)"}</option>`)].join("");
-  const pOpts = [`<option value="">Off</option>`, ...preds.map((p) =>
-    `<option value="${esc(p.id)}" ${p.available ? "" : "disabled"}>${esc(p.name)}${p.available ? "" : " (soon)"}</option>`)].join("");
+  const pOpts = [`<option value="" ${S.predictor ? "" : "selected"}>Off</option>`, ...preds.map((p) =>
+    `<option value="${esc(p.id)}" ${S.predictor === p.id ? "selected" : ""} ${p.available ? "" : "disabled"}>${esc(p.name)}${p.available ? "" : " (soon)"}</option>`)].join("");
+  const vOpts = [`<option value="" ${S.verifier ? "" : "selected"}>Off</option>`, ...vers.map((v) =>
+    `<option value="${esc(v.id)}" ${S.verifier === v.id ? "selected" : ""} ${v.available ? "" : "disabled"}>${esc(v.name)}${v.available ? "" : " (soon)"}</option>`)].join("");
   return `<label class="filt" title="Infers the opponent's moves, ability, item and spread from public information">Opponent analysis
       <select id="analyzer-select">${aOpts}</select></label>
-    <label class="filt" title="Separate model: predicts which action a human would pick, not what they are carrying">Human predictor
-      <select id="predictor-select" ${preds.some((p) => p.available) ? "" : "disabled"}>${pOpts}</select></label>`;
+    <label class="filt" title="Separate model: predicts which action a human of this rating would pick">Human predictor
+      <select id="predictor-select">${pOpts}</select></label>
+    <label class="filt" title="Assumed rating for the human predictor">Rating
+      <input id="rating-input" type="number" min="800" max="2200" step="50" value="${esc(String(S.rating || 1500))}" style="width:72px" ${S.predictor ? "" : "disabled"}></label>
+    <label class="filt" title="Checks type-chart, speed and damage claims against public information">Verifier
+      <select id="verifier-select">${vOpts}</select></label>`;
 }
 
 function probBar(pct) {
@@ -806,6 +845,44 @@ function renderAnalysisPanel(b) {
     ${answersBlock}
     ${othersBlock}
     ${bench}
+  </div>`;
+}
+
+function renderPredictionPanel(b) {
+  if (!S.predictor) return "";
+  const p = b.prediction;
+  if (!p) return `<div class="card"><h3>Human predictor</h3><div class="muted">Predicting&hellip;</div></div>`;
+  if (p.error) return `<div class="card"><h3>Human predictor</h3><div class="problems">${esc(p.error)}</div></div>`;
+  const rows = (p.actions || []).slice(0, 6).map((a) =>
+    `<div class="pred-row ${a.top ? "known" : ""}"><span class="pn">${esc(a.name)}</span>${probBar(a.prob)}
+      <span class="pp">${a.prob}%</span></div>`).join("");
+  const advice = (p.advice || []).map((l) => `<li>${esc(l)}</li>`).join("");
+  return `<div class="card analysis">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Human predictor</h3>
+      <span class="muted" style="font-size:11px">${esc(p.predictorName || p.predictor)} &middot; rating ${p.rating}</span></div>
+    ${advice ? `<ul class="advice">${advice}</ul>` : ""}
+    ${rows || '<div class="muted">No legal actions.</div>'}
+  </div>`;
+}
+
+function renderVerifyPanel(b) {
+  if (!S.verifier) return "";
+  const v = b.verification;
+  if (!v) return `<div class="card"><h3>Verifier</h3><div class="muted">Checking claims&hellip;</div></div>`;
+  if (v.error) return `<div class="card"><h3>Verifier</h3><div class="problems">${esc(v.error)}</div></div>`;
+  const rows = (v.claims || []).map((c) => {
+    const tag = c.verdict === true ? "true" : c.verdict === false ? "false" : "unk";
+    const label = c.verdict === true ? "true" : c.verdict === false ? "false" : "unknown";
+    return `<div class="claim-row"><span class="verdict ${tag}">${label}</span>
+      <span>${esc(c.text || c.kind)}</span>
+      ${c.reason ? `<span class="muted" style="font-size:11px">${esc(c.reason)}</span>` : ""}</div>`;
+  }).join("");
+  const advice = (v.advice || []).map((l) => `<li>${esc(l)}</li>`).join("");
+  return `<div class="card analysis">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Verifier</h3>
+      <span class="muted" style="font-size:11px">${esc(v.verifierName || v.verifier)}</span></div>
+    ${advice ? `<ul class="advice">${advice}</ul>` : ""}
+    ${rows || '<div class="muted">Nothing public to check.</div>'}
   </div>`;
 }
 
@@ -883,6 +960,26 @@ function bind() {
       S.analyzer = el.value;
       localStorage.setItem("pb.analyzer", S.analyzer);
       render();
+      if (S.room) refresh(true).catch((e) => toast(e.message));
+      return;
+    }
+    if (el.id === "predictor-select") {
+      S.predictor = el.value;
+      localStorage.setItem("pb.predictor", S.predictor);
+      render();
+      if (S.room) refresh(true).catch((e) => toast(e.message));
+      return;
+    }
+    if (el.id === "verifier-select") {
+      S.verifier = el.value;
+      localStorage.setItem("pb.verifier", S.verifier);
+      render();
+      if (S.room) refresh(true).catch((e) => toast(e.message));
+      return;
+    }
+    if (el.id === "rating-input") {
+      S.rating = Math.max(800, Math.min(2200, Number(el.value) || 1500));
+      localStorage.setItem("pb.rating", String(S.rating));
       if (S.room) refresh(true).catch((e) => toast(e.message));
       return;
     }
@@ -1042,14 +1139,16 @@ async function newBattle() {
 
 function viewSignature(v) {
   const b = v.battle;
-  return JSON.stringify([v.phase, v.players, v.rules && v.rules.summary, S.analyzer,
+  return JSON.stringify([v.phase, v.players, v.rules && v.rules.summary, S.analyzer, S.predictor, S.verifier, S.rating,
     b && [b.logLength, b.chosen, b.request.kind, b.request.actions.length, b.ended, b.waitingFor, b.turn, b.phase]]);
 }
 let lastSig = null;
 async function refresh(force = false) {
   if (!S.room) return;
   const analysis = S.analyzer ? `&analysis=${encodeURIComponent(S.analyzer)}` : "";
-  const v = await api(`/api/room/${S.room.code}/state?token=${encodeURIComponent(S.room.token)}&since=${S.since}${analysis}`);
+  const prediction = S.predictor ? `&prediction=${encodeURIComponent(S.predictor)}&rating=${encodeURIComponent(S.rating || 1500)}` : "";
+  const verify = S.verifier ? `&verify=${encodeURIComponent(S.verifier)}` : "";
+  const v = await api(`/api/room/${S.room.code}/state?token=${encodeURIComponent(S.room.token)}&since=${S.since}${analysis}${prediction}${verify}`);
   const sig = viewSignature(v);
   S.view = v;
   let changed = force || sig !== lastSig;
@@ -1339,7 +1438,7 @@ function renderRulebookBody() {
         <b>Clauses off</b><div class="muted">${off || "-"}</div>
       </div></div>`;
   }).join("");
-  return `<p class="muted">Team legality under each generation's standard preset (Smogon OU). Tiers: Ubers allows everything; OU bans Ubers; UU also bans OU and UUBL; NU also bans UU, RU and NUBL. Custom rule sets take the pool's generation's banlist.</p><div class="col">${cards}</div>`;
+  return `<p class="muted">Team legality under each generation's standard preset (Smogon OU). Tiers: Ubers allows everything; OU bans Ubers; Custom uses only the lists you pick (UU / NU ladders are not offered — the shipped pools are too thin once OU is banned). Custom rule sets take the pool's generation's banlist.</p><div class="col">${cards}</div>`;
 }
 
 function bindModal() {

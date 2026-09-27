@@ -36,7 +36,10 @@ from engine.dex import DATA_DIR, DEFAULT_CHART  # noqa: E402
 from engine.observe import observe  # noqa: E402
 from engine.rules import schema as rules_schema  # noqa: E402
 from web.bots import BOTS, bot_catalog  # noqa: E402
-from web.models import ANALYZERS, SELECTORS, analyzer_catalog, predictor_catalog, selector_catalog  # noqa: E402
+from web.models import (  # noqa: E402
+    ANALYZERS, METAS, PREDICTORS, SELECTORS, VERIFIERS,
+    analyzer_catalog, meta_catalog, predictor_catalog, selector_catalog, verifier_catalog,
+)
 from web.text import ABILITY_CATEGORIES, ABILITY_CATEGORY, ITEM_CATEGORIES, ITEM_CATEGORY, MECHANICS, MOVE_SUMMARY  # noqa: E402
 
 app = Flask(__name__, static_folder=str(Path(__file__).parent / "static"), static_url_path="/static")
@@ -106,7 +109,9 @@ def build_dex_payload(dex: Dex) -> dict:
             "bagItems": [{"id": b.id, "name": b.name, "desc": b.desc, "kind": BAG_KIND_LABELS[b.kind], "gen": 1} for b in BAG_ITEMS.values()],
             "bagKinds": list(dict.fromkeys(BAG_KIND_LABELS.values())),
             "format": dex.format_rules, "bots": bot_catalog(),
-            "selectors": selector_catalog(), "analyzers": analyzer_catalog(), "predictors": predictor_catalog()}
+            "selectors": selector_catalog(), "analyzers": analyzer_catalog(),
+            "predictors": predictor_catalog(), "verifiers": verifier_catalog(),
+            "metas": meta_catalog()}
 
 
 DEX_PAYLOADS: dict[tuple[int, str], dict] = {}
@@ -132,6 +137,8 @@ def dex_payload(gen: int, chart: str) -> dict:
     payload["selectors"] = selector_catalog()
     payload["analyzers"] = analyzer_catalog()
     payload["predictors"] = predictor_catalog()
+    payload["verifiers"] = verifier_catalog()
+    payload["metas"] = meta_catalog()
     return payload
 
 
@@ -246,7 +253,9 @@ class Room:
         self.advance()
 
     # -- views
-    def view(self, side: int, since: int, analysis: str | None = None) -> dict:
+    def view(self, side: int, since: int, analysis: str | None = None,
+             prediction: str | None = None, rating: float = 1500,
+             verify: str | None = None) -> dict:
         b = self.battle
         out = {
             "code": self.code, "mode": self.mode, "you": side,
@@ -274,6 +283,10 @@ class Room:
         }
         if analysis:
             out["battle"]["analysis"] = self._analysis(analysis, obs)
+        if prediction:
+            out["battle"]["prediction"] = self._predict(prediction, obs, req, rating)
+        if verify:
+            out["battle"]["verification"] = self._verify(verify, obs, req)
         return out
 
     def _analysis(self, analyzer_id: str, obs: dict) -> dict:
@@ -285,6 +298,28 @@ class Room:
             return {"error": f"{cls.name} is not available yet"}
         try:
             return cls().analyze(obs, self.dex, self.rules)
+        except (ValueError, KeyError, TypeError, IndexError, ZeroDivisionError) as e:
+            return {"error": f"{cls.name} failed: {e}"}
+
+    def _predict(self, predictor_id: str, obs: dict, req, rating: float) -> dict:
+        cls = PREDICTORS.get(predictor_id)
+        if cls is None:
+            return {"error": f"unknown predictor {predictor_id!r}"}
+        if not getattr(cls, "available", True):
+            return {"error": f"{cls.name} is not available yet"}
+        try:
+            return cls().predict(obs, req, self.dex, self.rules, rating)
+        except (ValueError, KeyError, TypeError, IndexError, ZeroDivisionError) as e:
+            return {"error": f"{cls.name} failed: {e}"}
+
+    def _verify(self, verifier_id: str, obs: dict, req) -> dict:
+        cls = VERIFIERS.get(verifier_id)
+        if cls is None:
+            return {"error": f"unknown verifier {verifier_id!r}"}
+        if not getattr(cls, "available", True):
+            return {"error": f"{cls.name} is not available yet"}
+        try:
+            return cls().verify(obs, req, self.dex, self.rules)
         except (ValueError, KeyError, TypeError, IndexError, ZeroDivisionError) as e:
             return {"error": f"{cls.name} failed: {e}"}
 
@@ -437,6 +472,24 @@ def api_build_team():
     return jsonify({"selector": selector_id, "team": [p.to_dict() for p in team]})
 
 
+@app.post("/api/meta")
+def api_meta():
+    """Predicted species usage for the posted ruleset (roadmap model J)."""
+    body = request.get_json(silent=True) or {}
+    meta_id = body.get("meta", "heuristic")
+    cls = METAS.get(meta_id)
+    if cls is None:
+        return _err(f"unknown metagame helper {meta_id!r}")
+    if not getattr(cls, "available", True):
+        return _err(f"{cls.name} is not available yet")
+    try:
+        rules = _parse_rules(body.get("rules"))
+        out = cls().predict(dex_for(rules), rules, int(body.get("limit") or 12))
+    except (ValueError, NotImplementedError) as e:
+        return _err(str(e))
+    return jsonify(out)
+
+
 @app.post("/api/validate")
 def api_validate():
     body = request.get_json(force=True) or {}
@@ -563,11 +616,17 @@ def api_state(code):
     token = request.args.get("token", "")
     since = int(request.args.get("since", 0) or 0)
     analysis = request.args.get("analysis") or None
+    prediction = request.args.get("prediction") or None
+    verify = request.args.get("verify") or None
+    try:
+        rating = float(request.args.get("rating") or 1500)
+    except (TypeError, ValueError):
+        rating = 1500
     with LOCK:
         try:
             room = _room(code)
             side = room.side_of(token)
-            return jsonify(room.view(side, since, analysis))
+            return jsonify(room.view(side, since, analysis, prediction, rating, verify))
         except ValueError as e:
             return _err(str(e), 404)
 

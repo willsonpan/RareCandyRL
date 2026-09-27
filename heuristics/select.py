@@ -38,7 +38,7 @@ from engine.team import TeamValidationError, legal_spread, random_team, validate
 # Team-level weights. Usage is down-weighted automatically on tiny / custom
 # pools where Smogon stats are a poor match for the rules in force.
 W_USAGE = 26.0          # how strong the metagame thinks this species is
-W_COVERAGE = 30.0       # share of the metagame we can hit super effectively
+W_COVERAGE = 24.0       # share of the metagame we can hit super effectively
 W_RESIST = 22.0         # share of the metagame's attacks something on the team resists
 W_WEAK = 16.0           # penalty for stacking weaknesses to one common attacking type
 W_ROLE = 9.0            # physical / special / wall / speed diversity
@@ -55,7 +55,7 @@ class MetaProfile:
     """What the metagame attacks with and what it looks like defensively.
 
     Both are usage-weighted over the pool that is legal under the current rules,
-    so the same code produces a gen 1 profile and a gen 3 UU profile.
+    so the same code produces a gen 1 profile and a gen 3 OU profile.
     """
 
     def __init__(self, dex: Dex, threats: dict[str, float], targets: list[tuple[str, float, tuple[str, ...]]]):

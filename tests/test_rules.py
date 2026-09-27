@@ -24,7 +24,7 @@ def test_presets_are_complete_and_valid():
         assert set(values) == set(FIELD_MAP), name
         Rules(preset=name)                       # must not raise
     assert len(Rules().vector()) == Rules.vector_size()
-    assert schema()["fields"] and len(schema()["presets"]) == 12
+    assert schema()["fields"] and len(schema()["presets"]) == 6
 
 
 def test_enum_prevents_contradictions_and_rejects_unknown_values():
@@ -53,7 +53,7 @@ def test_enum_prevents_contradictions_and_rejects_unknown_values():
     assert r["open_info"] == ["pokemon"] and "open_info" in r.derived
     with pytest.raises(ValueError):
         rules(open_info=["banana"])
-    assert rules(species_pool="gen1").gen == 1 and Rules(preset="gen2_uu").gen == 2
+    assert rules(species_pool="gen1").gen == 1 and Rules(preset="gen2_ou").gen == 2
     assert Rules(preset="gen1_ou").chart == "gen1" and rules().chart == "gen2_5"
     assert rules(species_pool="gen3", type_chart="gen1").chart == "gen1"   # pool and chart are independent
 
@@ -90,17 +90,20 @@ def test_round_trip_and_summary():
     assert r2.summary() == "[Gen 2] OU (modified)"
     assert Rules(preset="gen1_ou").summary() == "[Gen 1] OU"
     assert Rules(preset="gen1_ou").generation_mechanics == "gen1"
-    assert Rules(preset="gen3_uu").generation_mechanics == "gen3"
+    assert Rules(preset="gen3_ou").generation_mechanics == "gen3"
+    # Removed UU / NU presets still load (redirected to OU) so old saves do not break.
+    assert Rules(preset="gen3_uu").preset == "gen3_ou"
+    assert Rules(values={"tier": "nu"}).values["tier"] == "ou"
 
 
 # ------------------------------------------------------------------ team validation under rules
 def test_tier_banlists_and_clauses(dex):
     ou = Rules(preset="gen3_ou")
-    uu = Rules(preset="gen3_uu")
     ttar = mk(dex, "tyranitar", ["rockslide"])
     validate_team(dex, [ttar], ou)
+    # Custom bans replace the old UU ladder for narrowing the pool.
     with pytest.raises(TeamValidationError):
-        validate_team(dex, [ttar], uu)                      # OU-tier species banned in UU
+        validate_team(dex, [ttar], Rules(values={"tier": "custom"}, banned_species=["tyranitar"]))
     validate_team(dex, [ttar], Rules(preset="gen3_ubers"))
     # Species Clause off allows duplicates
     with pytest.raises(TeamValidationError):

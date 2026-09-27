@@ -54,6 +54,10 @@ baseline that only reads public information and adapts to the selected rules.
   *Random* samples species and sets from usage stats; *Heuristic* is a greedy builder that
   weighs type coverage, shared weaknesses, roles and usage inside the legal pool
   (`heuristics/select.py`); *Model* is the unbuilt set-completion model.
+* **Predicted metagame** (team builder) — species usage under the selected rules
+  (`heuristics/meta.py`). Starts from Smogon usage of the pool in force and reweights by
+  bans, sleep/OHKO clauses, held items off, and type-chart drops. The learned
+  counterfactual-ladder model (J) will occupy this slot later.
 * **Opponent analysis** (battle screen) — a dropdown: *Off*, *Heuristic analyzer* or the
   unbuilt *Model analyzer*. The heuristic one predicts the opponent's moves, ability, item and
   spread from the usage statistics of the pool in force and narrows them with everything the
@@ -61,17 +65,26 @@ baseline that only reads public information and adapts to the selected rules.
   your Pokémon matches up best, and who is probably still on their bench
   (`heuristics/analysis.py`). It runs server-side on `observe(battle, side)`, so it physically
   cannot read a hidden set.
-* **Human predictor** (battle screen) — a *separate* dropdown, disabled until that model exists.
-  It answers a different question ("which action would a human of this rating pick?") from a
-  different data source (rated human replays) and is scored differently (action match rate
-  instead of set accuracy), so it is deliberately not merged into opponent analysis.
-  Registries for all three live in `web/models.py`.
+* **Human predictor** (battle screen) — a *separate* dropdown plus a rating box. The heuristic
+  stand-in (`heuristics/predict.py`) softmaxes greedy action scores at a temperature that
+  depends on rating: ~1000 looks near-random, ~1800 collapses onto greedy. It is not trained
+  to win. The learned rating-conditioned clone (G) needs human replays.
+* **Verifier** (battle screen) — grades type-chart, speed, damage, KO and legality claims
+  against public information as true / false / unknown (`heuristics/verify.py`). Unknown is
+  the honest answer when the foe is hidden or the numbers sit in a toss-up band. Eval scripts
+  may peek at the real Battle for labels; the helper never does.
+
+Registries for all five live in `web/models.py`.
 
 Baseline numbers (both sides playing the greedy policy, so only the helper differs):
 
 ```
-python scripts/eval_selectors.py -n 300              # heuristic vs random teams: 70.7% in [Gen 3] OU
-python scripts/eval_analysis.py  -n 120              # move recall 78% with nothing seen, 94% after 2 moves
+python scripts/eval_selectors.py -n 300              # heuristic vs random teams
+python scripts/eval_analysis.py  -n 120              # move recall with nothing seen
+python scripts/eval_verify.py    -n 150 --random-rules
+python scripts/eval_predict.py   -n 150
+python scripts/eval_meta.py      -n 200 --random-rules
+python scripts/tune_heuristics.py                    # joint 2500-5000 game retune of A–J
 ```
 
 ## Layout
@@ -81,17 +94,24 @@ pokemon_battle/
   web/
     server.py              Flask API: rooms, team validation, bot / multiplayer battles
     bots.py                RandomBot; TrainedBot placeholder; registers the heuristic bots
-    models.py              registries for the three model slots: team selectors, opponent
-                           analyzers, human predictors (separate catalogs on purpose)
+    models.py              registries for the model slots: team selectors, opponent
+                           analyzers, human predictors, verifiers, metagames
     static/                index.html, app.js (vanilla JS, no build step), style.css
   heuristics/
     score.py               observation-only scoring (expected damage, matchup, per-action scores)
     bots.py                MaxDamageBot / GreedyBot on the bot protocol
     select.py              team selection baseline: coverage / weaknesses / roles under the rules
     analysis.py            opponent set-inference baseline from public information only
+    verify.py              process-verifier baseline: true / false / unknown on public claims
+    predict.py             rating-conditioned action predictor (greedy scores + temperature)
+    meta.py                counterfactual usage: Smogon prior reweighted by the rules
   scripts/eval_bots.py     bot vs bot win rates under any ruleset
   scripts/eval_selectors.py  team builder A vs B with the same battle policy on both sides
   scripts/eval_analysis.py   analyzer beliefs graded against the opponent's real sets
+  scripts/eval_verify.py     verifier claims graded against engine labels
+  scripts/eval_predict.py    1800-rated predictor vs greedy; 1000-rated entropy check
+  scripts/eval_meta.py       predicted-usage teams vs random teams
+  scripts/tune_heuristics.py joint / coordinate-descent tuner for all six heuristics
   engine/
     dex.py                 static data access (species, moves, abilities, items, type chart, natures)
     state.py               PokemonSet (team-builder input), Pokemon, Side, Field
@@ -169,7 +189,7 @@ weather and hazards, move behaviour, format, clauses):
   reported in `Rules.derived`, and greyed out in the interface. Options that need data the
   project does not have yet (per-move physical/special split, Team Preview) are marked
   `engine=False` and cannot be activated.
-* **Presets** `gen{1,2,3}_{ou,uu,nu,ubers}` are complete assignments. Gen 1 and gen 2 presets
+* **Presets** `gen{1,2,3}_{ou,ubers}` are complete assignments. Gen 1 and gen 2 presets
   select that generation's pool and type chart and apply its *mechanics* (DVs and maxed stat
   experience, no natures, single Special stat and no items in gen 1, Speed-based or 17/256 crits,
   1/256 miss, longer sleep with the waking turn lost, permanent or end-of-turn 25/256 freeze thaw,
@@ -181,7 +201,8 @@ weather and hazards, move behaviour, format, clauses):
   remaining moves). Pool and mechanics are independent fields, so e.g. gen 3 mechanics on the
   gen 1 pool is a legal custom configuration.
 * `Rules.vector()` is the fixed-length rule vector for the models; `Rules.banlist()` and
-  `validate_team(dex, team, rules)` enforce tiers (OU/UU/NU/Ubers ladders from Smogon tiers),
+  `validate_team(dex, team, rules)` enforce tiers (OU / Ubers ladders from Smogon tiers;
+  UU / NU are not offered because the shipped pools leave too few legal species),
   the banned abilities/items/moves/combinations, Species/Item/Sleep-Moves clauses and the Baton
   Pass clauses (One Boost Passer, Speed Pass, One Baton Pass, Baton Pass Stat).
 

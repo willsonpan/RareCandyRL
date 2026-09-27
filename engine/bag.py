@@ -26,7 +26,7 @@ class BagItem:
     stat: str | None = None           # boost: stat raised by one stage
 
 
-MAX_PER_ITEM = 9
+MAX_PER_ITEM = 10
 BAG_KIND_LABELS = {"heal": "Healing", "revive": "Revive", "cure": "Status cure", "pp": "PP restore", "boost": "Stat boost (active Pokemon)"}
 
 BAG_ITEMS: dict[str, BagItem] = {b.id: b for b in [

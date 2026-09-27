@@ -38,7 +38,7 @@ Mode = Literal["maxdamage", "greedy"]
 # own). Status/setup got a larger share because many sampled games are
 # small teams where switching is rare and a single status swing decides it.
 W_DMG = 100.0        # damage we deal this turn (fraction of their max HP)
-W_TAKEN = 112.0      # damage we take this turn (also the free hit on a switch)
+W_TAKEN = 134.4      # damage we take this turn (also the free hit on a switch)
 W_KO = 55.0          # chance we KO this turn
 W_DEATH = 49.5       # chance our active is KOed this turn
 W_RACE = 12.1        # per turn of margin in the 1v1 damage race after this turn
@@ -51,7 +51,7 @@ W_TYPE = 4.0         # type-chart tiebreak
 W_PREDICT = 0.6      # weight on "they attack our current active" when judging a switch-in's free hit
 W_SWITCH_WINNING = 15.0  # extra per turn of race margin our current active already holds
 W_RECHARGE = 1.0     # how much of the lost recharge turn Hyper Beam pays for
-W_ITEM = 70.0        # bag-item heals / revives / cures (only when bag_items is on)
+W_ITEM = 40.0        # bag-item heals / revives / cures (only when bag_items is on)
 RACE_CAP = 3.0       # race margin clamp (turns)
 IMMUNE = float("-inf")
 AVG_DAMAGE_ROLL = 0.925       # gen 3 roll is 85–100%; this is the midpoint
@@ -1149,7 +1149,12 @@ def _switch_value(obs: dict[str, Any], incoming: dict[str, Any], foe: dict[str, 
 
 def score_item(obs: dict[str, Any], action: Action, request: Request,
                dex: Dex, mode: Mode) -> float:
-    """Score a bag item. Max-damage never uses items; greedy will heal/revive/cure."""
+    """Score a bag item. Max-damage never uses items; greedy will heal/revive/cure.
+
+    Items resolve before moves and replace our attack, so the foe still gets a
+    free hit.  Heal value must beat that free hit — otherwise the bot loops
+    potions while never attacking.
+    """
     if mode != "greedy":
         return -1e6
     item = BAG_ITEMS.get(action.item_id or "")
@@ -1158,25 +1163,36 @@ def score_item(obs: dict[str, Any], action: Action, request: Request,
         return -1e6
     me = active(obs.get("me") or {})
     foe = active(obs.get("opp") or {})
+    on_active = me is not None and target.get("position") == me.get("position")
+    our_exp = 0.0
+    foe_hp = 1
+    foe_max = 1
     # Using an item skips our attack. If we can reasonably KO this turn, don't.
-    if me is not None and foe is not None and target.get("position") == me.get("position"):
+    if on_active and foe is not None:
         our_exp, _, _ = _best_hit(obs, me, foe, dex, attacker_is_foe=False)
         foe_hp = _combat_foe_hp(foe, dex, obs) or 1
+        foe_max = _combat_foe_stat(foe, "hp", dex, obs) or foe_hp or 1
         if our_exp >= 0.9 * foe_hp:
             return -1e6
     hp = _our_hp(target) or 0
     maxhp = int(target.get("maxhp") or hp or 1)
     hp_frac = hp / maxhp if maxhp else 0.0
     missing = max(0.0, 1.0 - hp_frac)
-    # Tempo: we give up a turn of damage.
-    score = -0.45 * W_DMG
+    # Tempo: give up a turn of damage (scale by how much we actually forgo).
+    opp_frac = min(our_exp, float(foe_hp)) / foe_max if on_active and foe is not None else 0.35
+    score = -W_DMG * (0.55 * opp_frac + 0.25)
+
+    post_hp = float(hp)
     if item.kind == "heal":
+        heal_amt = float(maxhp) if item.amount is None else float(item.amount)
+        post_hp = min(float(maxhp), hp + heal_amt)
         heal_frac = 1.0 if item.amount is None else min(1.0, item.amount / maxhp)
         useful = min(missing, heal_frac)
-        if useful < 0.12:
+        if useful < 0.15:
             return -1e6
-        urgency = 1.6 if hp_frac < 0.35 else (1.1 if hp_frac < 0.55 else 0.45)
-        if not target.get("isActive"):
+        # Prefer heals that actually change survival; soft mid-HP top-offs are weak.
+        urgency = 1.35 if hp_frac < 0.30 else (0.7 if hp_frac < 0.45 else 0.25)
+        if not on_active:
             urgency *= 0.35
         score += W_ITEM * useful * urgency
         if item.statuses and target.get("status"):
@@ -1185,25 +1201,51 @@ def score_item(obs: dict[str, Any], action: Action, request: Request,
         healthy = sum(1 for p in (obs.get("me") or {}).get("team") or []
                       if not p.get("fainted"))
         score += W_ITEM * (1.15 if healthy <= 1 else 0.55)
+        return score
     elif item.kind == "cure":
         if not target.get("status"):
             return -1e6
-        weight = 0.85 if target.get("isActive") else 0.25
+        weight = 0.85 if on_active else 0.25
         if target.get("status") in ("par", "slp", "frz"):
             weight += 0.25
         score += W_STATUS * weight
     elif item.kind == "boost":
-        if not target.get("isActive"):
+        if not on_active:
             return -1e6
         # Same idea as a setup move: only when we live the hit.
         if foe is not None and me is not None:
             their_exp, _, _ = _best_hit(obs, foe, me, dex, attacker_is_foe=True)
-            our_hp = _our_hp(me) or 0
-            if their_exp >= 0.9 * our_hp:
+            if their_exp >= 0.9 * hp:
                 return -1e6
-        score += W_SETUP * 0.7
+        score += W_SETUP * 0.55
     else:
         return -1e6
+
+    # Active item use: foe still attacks after the item (bracket 1). Charge it.
+    if on_active and foe is not None and foe.get("revealed"):
+        act = _foe_act_prob(foe, obs)
+        threat_exp, threat_base, threat_acc = _best_hit(obs, foe, me, dex, attacker_is_foe=True)
+        threat_exp *= act
+        threat_acc *= act
+        taken_frac = min(1.0, threat_exp / maxhp) if maxhp else 1.0
+        p_die = threat_acc * _roll_ko_frac(threat_base, int(post_hp)) if post_hp > 0 else 1.0
+        # Heal that still leaves us OHKOed is wasted.
+        if item.kind == "heal" and p_die >= 0.9:
+            return -1e6
+        score -= W_TAKEN * taken_frac
+        score -= W_DEATH * p_die
+        best_exp, _, _ = _best_hit(obs, me, foe, dex, attacker_is_foe=False)
+        best_first = _we_move_first(me, foe, dex, 0, obs)
+        our_after = post_hp - threat_exp
+        margin = _race_margin(our_after, best_exp, float(foe_hp), threat_exp, best_first,
+                              _net_chip(obs, me, maxhp, dex), _net_chip(obs, foe, foe_max, dex))
+        score += W_RACE * margin
+        # Healing that only buys one more free hit (still KO'd next turn, no damage
+        # dealt) is a potion loop. Cancel the heal bonus; keep a tiny crumb so a
+        # forced stay-alive (e.g. to switch next) is not -inf relative to dying now.
+        if item.kind == "heal" and our_after > 0 and threat_exp >= our_after and margin <= 0:
+            score -= W_ITEM * useful * urgency
+            score += 4.0
     return score
 
 
@@ -1248,3 +1290,17 @@ def pick(obs: dict[str, Any], request: Request, dex: Dex, *,
         elif score == best_score:
             best.append(action)
     return rng.choice(best)
+
+
+def score_legal_actions(obs: dict[str, Any], request: Request, dex: Dex, *,
+                        mode: Mode = "greedy", rules: Any = None) -> list[tuple[Action, float]]:
+    """Score every legal action. Immune / impossible actions get ``-1e9``."""
+    if rules is not None and not obs.get("rules"):
+        values = rules if isinstance(rules, dict) else getattr(rules, "values", None)
+        if isinstance(values, dict):
+            obs = {**obs, "rules": values}
+    out = []
+    for action in request.actions:
+        score = score_action(obs, action, request, dex, mode)
+        out.append((action, -1e9 if score == IMMUNE else float(score)))
+    return out
