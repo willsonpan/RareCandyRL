@@ -28,32 +28,15 @@ from heuristics.predict import predict as predict_actions
 from heuristics.score import pick
 from heuristics.verify import check_claim
 from web.bots import BOTS
+from verify_labels import move_labels
 
 EFFECTS = ("se", "nve", "immune", "neutral")
-
-
-def _legal_dicts(req) -> list[dict]:
-    return [{"kind": a.kind, "index": a.index, "moveId": a.move_id, "itemId": a.item_id}
-            for a in req.actions]
-
-
-def _gold_effect(dex, move_id: str, types: list[str]) -> str | None:
-    mv = dex.moves.get(move_id)
-    if mv is None or mv.category == "Status":
-        return None
-    immune = dex.type_immune(mv.type, types) and not getattr(mv, "ignore_immunity", False)
-    if immune:
-        return "immune"
-    stage = int(dex.effectiveness(mv.type, types))
-    if stage > 0:
-        return "se"
-    if stage < 0:
-        return "nve"
-    return "neutral"
+BENCHMARK_KO_LIKELY = .55
+BENCHMARK_DAMAGE_SLACK = .08
 
 
 def collect(n: int, seed: int, bot_a: str = "greedy", bot_b: str = "maxdamage",
-            sample_every: int = 3) -> dict[str, Any]:
+            sample_every: int = 3, label_samples: int = 32) -> dict[str, Any]:
     """Play ``n`` random-rules games. Return per-game winners plus sampled steps."""
     steps: list[dict] = []
     wins_a = wins_b = ties = 0
@@ -86,9 +69,10 @@ def collect(n: int, seed: int, bot_a: str = "greedy", bot_b: str = "maxdamage",
                         "obs": obs, "request": req, "rules": rules, "dex": dex,
                         "real_team": teams[1], "greedy": greedy,
                         "foe_types": list(foe.types) if foe is not None else None,
-                        "foe_spe": foe.stage_stat("spe") if foe is not None else None,
-                        "me_spe": me.stage_stat("spe") if me is not None else None,
+                        "foe_spe": b.action_speed(foe) if foe is not None else None,
+                        "me_spe": b.action_speed(me) if me is not None else None,
                         "foe_revealed": revealed,
+                        "move_labels": move_labels(b, req, samples=label_samples, seed=gs * 1000 + t),
                     })
             choices = {}
             for side in (0, 1):
@@ -132,89 +116,82 @@ def score_analysis(steps: list[dict]) -> dict[str, Any]:
 
 
 def score_verify(steps: list[dict]) -> dict[str, Any]:
-    correct = wrong = 0
-    hidden_ok = hidden_n = 0
-    clear_unk = clear_n = 0
-    for st in steps:
-        obs, req, dex, rules = st["obs"], st["request"], st["dex"], st["rules"]
-        legal = _legal_dicts(req)
-        me = (obs.get("me") or {}).get("team")
-        me = next((p for p in (me or []) if p.get("isActive")), (me or [None])[0])
-        moves = (me or {}).get("moves") or [] if me else []
+    """Grade all five claim types; ground truth never uses verifier estimates.
 
+    Engine rollout labels use fixed benchmark thresholds, so changing verifier
+    thresholds changes measured performance instead of moving the gold labels.
+    Each claim type contributes equally to the aggregate score.
+    """
+    by_kind = {kind: {"correct": 0, "wrong": 0, "unknown": 0, "ambiguousLabels": 0}
+               for kind in ("type", "speed", "damage", "ko", "legal")}
+    hidden_ok = hidden_n = label_samples = 0
+
+    def grade(claim, expected, st):
+        got = check_claim(claim, st["obs"], st["dex"], st["rules"], request=st["request"])["verdict"]
+        bucket = by_kind[claim["kind"]]
+        bucket["unknown" if got is None else "correct" if got == expected else "wrong"] += 1
+
+    for st in steps:
+        obs, req = st["obs"], st["request"]
         if not st["foe_revealed"]:
             hidden_n += 1
-            claim = {"kind": "type", "moveId": (moves[0]["id"] if moves else "tackle"), "effect": "se"}
-            if check_claim(claim, obs, dex, rules).get("verdict") is None:
+            claim = {"kind": "type", "moveId": "struggle", "effect": "se"}
+            if check_claim(claim, obs, st["dex"], st["rules"], request=req)["verdict"] is None:
                 hidden_ok += 1
             continue
-
-        for mv in moves:
-            mid = mv.get("id")
-            gold = _gold_effect(dex, mid, st["foe_types"] or [])
-            if gold is None:
-                continue
-            got = check_claim({"kind": "type", "moveId": mid, "effect": gold}, obs, dex, rules)
-            if got.get("verdict") is True:
-                correct += 1
-            elif got.get("verdict") is False:
-                wrong += 1
-            else:
-                clear_unk += 1
-            clear_n += 1
-            other = next(e for e in EFFECTS if e != gold)
-            got = check_claim({"kind": "type", "moveId": mid, "effect": other}, obs, dex, rules)
-            if got.get("verdict") is False:
-                correct += 1
-            elif got.get("verdict") is True:
-                wrong += 1
-            else:
-                clear_unk += 1
-            clear_n += 1
-
-        if st["me_spe"] is not None and st["foe_spe"] is not None and st["me_spe"] != st["foe_spe"]:
-            order = "us" if st["me_spe"] > st["foe_spe"] else "them"
-            close = abs(st["me_spe"] - st["foe_spe"]) / max(st["me_spe"], st["foe_spe"], 1) < 0.08
-            got = check_claim({"kind": "speed", "order": order, "priority": 0}, obs, dex, rules)
-            clear_n += 1
-            if got.get("verdict") is True:
-                correct += 1
-            elif got.get("verdict") is False:
-                if close:
-                    clear_unk += 1
+        for label in st.get("move_labels", []):
+            mid, gold = label["moveId"], label["effect"]
+            label_samples += label["samples"]
+            grade({"kind": "type", "moveId": mid, "effect": gold}, True, st)
+            grade({"kind": "type", "moveId": mid, "effect": next(e for e in EFFECTS if e != gold)}, False, st)
+            dlo, dhi = label.get("damageInterval", (label["damage"], label["damage"]))
+            for pct, expected in ((label["damage"], True),
+                                  (label["damage"] + max(.5, label["damage"]), False)):
+                alo, ahi = pct - BENCHMARK_DAMAGE_SLACK, pct + BENCHMARK_DAMAGE_SLACK
+                clear = alo <= dlo and dhi <= ahi if expected else dhi < alo or dlo > ahi
+                if clear:
+                    grade({"kind": "damage", "moveId": mid, "pct": pct}, expected, st)
                 else:
-                    wrong += 1
+                    by_kind["damage"]["ambiguousLabels"] += 1
+            klo, khi = label.get("koInterval", (label["koChance"], label["koChance"]))
+            if klo < BENCHMARK_KO_LIKELY <= khi:
+                by_kind["ko"]["ambiguousLabels"] += 2
             else:
-                clear_unk += 1
-
+                likely = klo >= BENCHMARK_KO_LIKELY
+                grade({"kind": "ko", "moveId": mid, "likely": likely}, True, st)
+                grade({"kind": "ko", "moveId": mid, "likely": not likely}, False, st)
+        if st["me_spe"] is not None and st["foe_spe"] is not None:
+            order = "us" if st["me_spe"] > st["foe_spe"] else "them" if st["me_spe"] < st["foe_spe"] else "tie"
+            grade({"kind": "speed", "order": order, "priority": 0}, True, st)
         if req.actions:
-            a = req.actions[0]
-            got = check_claim({"kind": "legal", "actionKind": a.kind, "index": a.index,
-                               "moveId": a.move_id, "itemId": a.item_id, "legalActions": legal},
-                              obs, dex, rules)
-            clear_n += 1
-            if got.get("verdict") is True:
-                correct += 1
-            else:
-                wrong += 1
-            got = check_claim({"kind": "legal", "actionKind": "move", "index": 99, "moveId": "splash",
-                               "itemId": None, "legalActions": legal}, obs, dex, rules)
-            clear_n += 1
-            if got.get("verdict") is False:
-                correct += 1
-            else:
-                wrong += 1
-
-    labelled = correct + wrong
-    accuracy = correct / labelled if labelled else 0.0
+            action = req.actions[0]
+            grade({"kind": "legal", "actionKind": action.kind, "index": action.index,
+                   "moveId": action.move_id, "itemId": action.item_id}, True, st)
+            grade({"kind": "legal", "actionKind": "move", "index": 99,
+                   "moveId": "splash", "itemId": None}, False, st)
+    correct = sum(row["correct"] for row in by_kind.values())
+    wrong = sum(row["wrong"] for row in by_kind.values())
+    unknown = sum(row["unknown"] for row in by_kind.values())
+    macro_accuracy, macro_unknown = [], []
+    for row in by_kind.values():
+        labelled = row["correct"] + row["wrong"]
+        total = labelled + row["unknown"]
+        row.update(samples=total, accuracy=row["correct"] / labelled if labelled else 0,
+                   coverage=labelled / total if total else 0,
+                   unknownRate=row["unknown"] / total if total else 0)
+        if total:
+            macro_accuracy.append(row["accuracy"])
+            macro_unknown.append(row["unknownRate"])
     hidden_rate = hidden_ok / hidden_n if hidden_n else 1.0
-    unk_rate = clear_unk / clear_n if clear_n else 0.0
-    score = 0.60 * accuracy + 0.35 * hidden_rate - 0.15 * unk_rate
-    return {
-        "correct": correct, "wrong": wrong, "accuracy": accuracy,
-        "hiddenUnknown": hidden_rate, "hiddenN": hidden_n,
-        "unknownWhenClear": unk_rate, "clearN": clear_n, "score": score,
-    }
+    score = (0.60 * sum(macro_accuracy) / len(macro_accuracy) + 0.35 * hidden_rate
+             - 0.15 * sum(macro_unknown) / len(macro_unknown)) if macro_accuracy else 0
+    total = correct + wrong + unknown
+    return {"correct": correct, "wrong": wrong,
+            "accuracy": correct / (correct + wrong) if correct + wrong else 0,
+            "hiddenUnknown": hidden_rate, "hiddenN": hidden_n,
+            "unknownWhenClear": unknown / total if total else 0, "clearN": total,
+            "byKind": by_kind, "engineLabelSamples": label_samples,
+            "ambiguousEngineLabels": sum(row["ambiguousLabels"] for row in by_kind.values()), "score": score}
 
 
 def _entropy(probs: list[float]) -> float:
