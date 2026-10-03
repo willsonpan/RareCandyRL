@@ -875,7 +875,8 @@ function renderVerifyPanel(b) {
     const label = c.verdict === true ? "true" : c.verdict === false ? "false" : "unknown";
     return `<div class="claim-row"><span class="verdict ${tag}">${label}</span>
       <span>${esc(c.text || c.kind)}</span>
-      ${c.reason ? `<span class="muted" style="font-size:11px">${esc(c.reason)}</span>` : ""}</div>`;
+      ${c.reason ? `<span class="muted" style="font-size:11px">${esc(c.reason)}</span>` : ""}
+      ${c.hitChanceRange ? `<span class="muted" style="font-size:11px">Chance to hit and act: ${Math.round(100 * c.hitChanceRange[0])}&ndash;${Math.round(100 * c.hitChanceRange[1])}%</span>` : ""}</div>`;
   }).join("");
   const advice = (v.advice || []).map((l) => `<li>${esc(l)}</li>`).join("");
   return `<div class="card analysis">

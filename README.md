@@ -71,8 +71,18 @@ baseline that only reads public information and adapts to the selected rules.
   to win. The learned rating-conditioned clone (G) needs human replays.
 * **Verifier** (battle screen) — grades type-chart, speed, damage, KO and legality claims
   against public information as true / false / unknown (`heuristics/verify.py`). Unknown is
-  the honest answer when the foe is hidden or the numbers sit in a toss-up band. Eval scripts
-  may peek at the real Battle for labels; the helper never does.
+  the honest answer when hidden spreads/abilities can change the verdict, or a conditional
+  mechanic is unsupported. Damage is potential damage divided by **maximum** HP, including
+  overkill; KO estimates use remaining HP once and account for public conditions such as
+  Substitute, charge turns, accuracy/evasion and status. These estimates assume the current
+  target stays in and the public state does not change before your move. Type claims are
+  explicitly about the type chart; damage/KO calculations also account for abilities.
+  Confusion and trapping restrictions are observable without revealing their random timers;
+  successful waking/thawing attacks use the cured status for damage calculation.
+  Legality and turn-specific claims require a trusted `Request` passed separately to
+  `check_claim(..., request=req)`; an action list inside the claim is not evidence.
+  Eval scripts may peek at the real Battle for independent, seeded rollout labels; the
+  helper never receives the real Battle. Evaluation reports all five claim types separately.
 
 Registries for all five live in `web/models.py`.
 
@@ -86,6 +96,49 @@ python scripts/eval_predict.py   -n 150
 python scripts/eval_meta.py      -n 200 --random-rules
 python scripts/tune_heuristics.py                    # joint 2500-5000 game retune of A–J
 ```
+
+### Verifier test plan
+
+Install the test dependencies (`python3 -m pip install pytest flask`), then run:
+
+```sh
+python3 -m pytest tests/test_verify.py tests/test_verify_regressions.py tests/test_verify_execution.py tests/test_verify_eval.py tests/test_web.py tests/test_observe.py
+python3 -m pytest
+node --check web/static/app.js
+python3 scripts/eval_verify.py -n 100 --seed 42 --label-samples 64 --json /tmp/verifier-eval.json
+python3 scripts/tune_heuristics.py --target verify --mode descent --traces 40 --confirm 40 --no-patch
+```
+
+The regression suite checks injured-target KO arithmetic, full-bar damage percentages,
+ordered overkill ranges, public defense boosts applied once, zero-damage immunity claims,
+Substitute, accuracy/evasion boosts,
+Thunder weather accuracy, Solar Beam's charging/charged/sun states, paralysis/sleep/freeze,
+PP/recharge/Encore/Choice restrictions, Struggle, hidden-speed uncertainty, forged action
+lists, hidden-set isolation, invalid numeric claims, gen 1's hidden stat-recalculation flag,
+and gen 1–3 rules. Execution regressions also cover confusion with paralysis, Gen 1 trapping
+and release, chip-mode trapping, the accuracy of continuing traps, hidden timer isolation,
+and Guts damage after waking/thawing. Evaluation tests
+also ensure real-engine labels do not mutate battles, use effective turn speed, cover all
+five claim types, respond to changed damage/KO thresholds, and report ambiguous sampled
+labels separately.
+
+For a manual interface check, start `python3 -m web.server`, begin a bot battle, and enable
+**Heuristic verifier**. Check that damage uses maximum HP, estimates show ordered ranges,
+unknown verdicts explain missing evidence, and changing turn conditions refreshes the claims.
+In controlled rooms, test a low-HP target with Substitute, a charging Solar Beam, and an
+exhausted attack: none should receive a false guaranteed-KO assertion. Repeat under gen 1,
+gen 2, and gen 3 presets and with abilities/items disabled. In Gen 1, use Confuse Ray and
+Wrap to check that confusion makes KO uncertain and a trapped attacker deals no damage;
+the restriction should clear when the trap ends. Check browser console errors
+and that hidden opponent bench/set details never appear.
+
+Acceptance: all verifier/API regressions pass, generated supported claims never contradict
+their checker, and damage/KO evaluation has nonzero samples. Inspect each claim type's
+accuracy **and coverage**; unknown is an intentional result. Damage/KO gold labels are
+seeded Monte Carlo estimates, so increase `--label-samples` and repeat independent seeds
+before treating benchmark percentages as stable. Labels whose approximate 95% intervals
+cross the benchmark threshold/tolerance are reported separately and skipped in accuracy.
+Conditional/multi-hit moves that are not yet modelled must show unknown with a reason.
 
 ## Layout
 
@@ -103,12 +156,14 @@ pokemon_battle/
     select.py              team selection baseline: coverage / weaknesses / roles under the rules
     analysis.py            opponent set-inference baseline from public information only
     verify.py              process-verifier baseline: true / false / unknown on public claims
+    verify_calc.py         public-position engine calculations with hidden-stat bounds
     predict.py             rating-conditioned action predictor (greedy scores + temperature)
     meta.py                counterfactual usage: Smogon prior reweighted by the rules
   scripts/eval_bots.py     bot vs bot win rates under any ruleset
   scripts/eval_selectors.py  team builder A vs B with the same battle policy on both sides
   scripts/eval_analysis.py   analyzer beliefs graded against the opponent's real sets
   scripts/eval_verify.py     verifier claims graded against engine labels
+  scripts/verify_labels.py   independent seeded engine rollouts for damage/KO labels
   scripts/eval_predict.py    1800-rated predictor vs greedy; 1000-rated entropy check
   scripts/eval_meta.py       predicted-usage teams vs random teams
   scripts/tune_heuristics.py joint / coordinate-descent tuner for all six heuristics
