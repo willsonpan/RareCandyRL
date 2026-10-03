@@ -181,6 +181,8 @@ def test_predictor_and_verifier_are_served_on_request(client):
     assert p["predictor"] == "heuristic" and p["rating"] == 1800 and p["actions"]
     assert p["actions"][0].get("top") is True
     assert ver["verifier"] == "heuristic" and ver["claims"]
+    assert all(c["verdict"] is not False for c in ver["claims"])
+    assert any("damageRange" in c and "maximum HP" in c["reason"] for c in ver["claims"])
     assert client.get(f"/api/room/{code}/state?token={token}&prediction=model").get_json()["battle"]["prediction"]["error"]
     assert "unknown verifier" in client.get(f"/api/room/{code}/state?token={token}&verify=nope").get_json()["battle"]["verification"]["error"]
 

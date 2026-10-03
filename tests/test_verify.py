@@ -17,7 +17,7 @@ def _grade(claim, b, side=0):
     obs, req = observe(b, side), b.request(side)
     if claim.get("kind") == "legal":
         claim = {**claim, "legalActions": _legal(req)}
-    return check_claim(claim, obs, b.dex, b.rules)
+    return check_claim(claim, obs, b.dex, b.rules, request=req)
 
 
 # --------------------------------------------------------------------------- type chart
@@ -54,8 +54,9 @@ def test_damage_claim_near_the_public_estimate_is_true(dex):
     obs, req = observe(b, 0), b.request(0)
     auto = verify(obs, req, dex, b.rules)
     dmg = next(c for c in auto["claims"] if c["kind"] == "damage" and c["moveId"] == "earthquake")
-    assert dmg["verdict"] is True
-    far = check_claim({"kind": "damage", "moveId": "earthquake", "pct": 1.4}, obs, dex, b.rules)
+    # Hidden bulk can make a point estimate unverifiable; it must not contradict itself.
+    assert dmg["verdict"] is not False
+    far = check_claim({"kind": "damage", "moveId": "earthquake", "pct": 10}, obs, dex, b.rules, request=req)
     assert far["verdict"] is False
 
 
@@ -68,9 +69,9 @@ def test_legal_action_claims_use_the_request_only(dex):
     legal = _legal(req)
     ok = check_claim({"kind": "legal", "actionKind": real.kind, "index": real.index,
                       "moveId": real.move_id, "itemId": real.item_id, "legalActions": legal},
-                     obs, dex, b.rules)
+                     obs, dex, b.rules, request=req)
     bad = check_claim({"kind": "legal", "actionKind": "move", "index": 99, "moveId": "splash",
-                       "itemId": None, "legalActions": legal}, obs, dex, b.rules)
+                       "itemId": None, "legalActions": legal}, obs, dex, b.rules, request=req)
     assert ok["verdict"] is True and bad["verdict"] is False
 
 
