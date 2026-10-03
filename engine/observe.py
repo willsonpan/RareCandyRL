@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 PUBLIC_VOLATILES = {
     "substitute", "leechseed", "curse", "perishsong", "taunt", "encore", "torment", "imprison",
     "trapped", "destinybond", "focuspunch", "twoturnmove", "mustrecharge", "flashfire",
+    "confusion", "partiallytrapped", "partialtrappinglock",
 }
 
 
@@ -148,9 +149,19 @@ def _volatiles(p: "Pokemon") -> list[dict]:
         if k not in PUBLIC_VOLATILES:
             continue
         d: dict[str, Any] = {"id": k}
-        if "duration" in st:
+        # These trap counters are random and hidden. Publish only the current
+        # restriction, never the source object or the number of turns left.
+        if "duration" in st and k != "partiallytrapped":
             d["turns"] = st["duration"]
         if k == "substitute":
             d["hp"] = st.get("hp")
+        elif k == "partiallytrapped" and p.rules["partial_trap"] == "gen1_skip":
+            src = st.get("source")
+            held = (src is not None and src.is_active and not src.fainted
+                    and "partialtrappinglock" in src.volatiles)
+            d["blocksMove"] = bool(held or st.get("duration"))
+        elif k == "partialtrappinglock":
+            d["move"] = st.get("move")
+            d["continuing"] = st.get("turns", 0) > 0
         out.append(d)
     return out

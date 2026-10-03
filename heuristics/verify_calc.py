@@ -118,31 +118,52 @@ def _crit_p(b: Battle, move: ActiveMove) -> float:
 
 def _execution(obs: dict, move, rules: Rules) -> tuple[float, float, str]:
     me = active(obs["me"])
-    vols = {v["id"] for v in me.get("volatiles") or []}
+    vols = {v["id"]: v for v in me.get("volatiles") or []}
     if "mustrecharge" in vols:
         return 0, 0, "You must recharge this turn."
     if move.has_flag("charge") and "twoturnmove" not in vols and not (
             move.id == "solarbeam" and obs.get("weather") == "sunnyday"):
         return 0, 0, "The move charges this turn and deals no damage yet."
+    lo = hi = 1.0
+    notes = []
     if me.get("status") == "slp":
         if rules["sleep_rule"] in ("gen1", "gen2"):
             if move.sleep_usable:
-                return 0, 1, "This sleep-usable move still loses the waking turn; sleep duration is hidden."
-            return 0, 0, "Sleeping Pokemon also lose their waking turn under these rules."
-        if not move.sleep_usable:
-            return 0, 1, "The remaining sleep duration is not in the observation."
+                lo = 0
+                notes.append("This sleep-usable move still loses the waking turn; sleep duration is hidden.")
+            else:
+                return 0, 0, "Sleeping Pokemon also lose their waking turn under these rules."
+        elif not move.sleep_usable:
+            lo = 0
+            notes.append("The remaining sleep duration is not in the observation.")
     if me.get("ability") == "truant":
-        return 0, 1, "The current Truant phase is not in the observation."
+        lo = 0
+        notes.append("The current Truant phase is not in the observation.")
     if me.get("status") == "frz" and not move.has_flag("defrost"):
         p = .2 if rules["freeze_rule"] == "thaw_20" else 0.0
-        return p, p, "Includes the chance of thawing before the move."
-    if me.get("status") == "par":
-        return .75, .75, "Includes the 25% full-paralysis chance."
-    return 1, 1, ""
+        lo, hi = lo * p, hi * p
+        notes.append("Includes the chance of thawing before the move.")
+    elif me.get("status") == "par":
+        lo, hi = lo * .75, hi * .75
+        notes.append("Includes the 25% full-paralysis chance.")
+    if "partiallytrapped" in vols and rules["partial_trap"] == "gen1_skip":
+        blocks = vols["partiallytrapped"].get("blocksMove")
+        if blocks is True:
+            return 0, 0, "Gen 1 partial trapping prevents your move this turn."
+        if blocks is None:
+            lo = 0
+            notes.append("Whether the Gen 1 trap still blocks your move is not observed.")
+    if "confusion" in vols:
+        lo *= .5
+        notes.append("Includes confusion; the remaining confusion duration is hidden.")
+    return lo, hi, " ".join(notes)
 
 
 def _hit_p(b: Battle, move: ActiveMove) -> float:
     user, target = (s.active for s in b.sides)
+    lock = user.volatiles.get("partialtrappinglock")
+    if lock and lock.get("move") == move.id and lock.get("continuing"):
+        return 1.0
     if move.accuracy is True:
         return 1.0
     acc = float(move.accuracy)
@@ -158,6 +179,10 @@ def _profile(b: Battle, mid: str, status_penalty: bool = True) -> tuple[float, f
     user, target = (s.active for s in b.sides)
     user.status_penalty = status_penalty
     move = ActiveMove(b.dex.moves[mid])
+    # A successful ordinary attack after sleep/freeze necessarily follows a
+    # cure in _before_move. Damage hooks such as Guts must see that cured state.
+    if user.status == "frz" or (user.status == "slp" and not move.sleep_usable):
+        b.cure_status(user, silent=True)
     hook = MOVES.get(mid, {}).get("on_modify_move")
     if hook:
         hook(b, user, move)
