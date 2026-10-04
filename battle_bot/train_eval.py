@@ -1,7 +1,6 @@
-"""CLI entry: evaluate a checkpoint vs greedy (fixed + random rules).
+"""Command line: evaluate a checkpoint against Greedy, on one preset and on random rules (step 8).
 
-Run from RareCandyRL root:
-  python -m battle_bot.train_eval --checkpoint checkpoints/ppo/latest.pt -n 500
+    python -m battle_bot.train_eval --checkpoint checkpoints/ppo/latest.pt -n 500
 """
 
 from __future__ import annotations
@@ -25,15 +24,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Load ``LearnedBot``, print win rates vs greedy.
+    """Load the checkpoint as a ``LearnedBot`` and print its results against Greedy.
 
-    Pseudo:
-      args = parse_args(argv)
-      dex = Dex.load()
-      bot = LearnedBot(args.checkpoint, seed=args.seed, deterministic=True)
-      fixed = evaluate_vs_greedy(dex, bot, n_games=args.n, preset=args.preset)
-      rand = evaluate_random_rules(dex, bot, n_games=args.n)
-      print(json.dumps({"fixed": fixed, "random_rules": rand}, indent=2))
+    Pseudo-code:
+        args = parse_args(argv)
+        dex = Dex.load()
+        bot = LearnedBot(args.checkpoint, seed=args.seed, deterministic=True)
+        fixed = evaluate_vs_greedy(dex, bot, n_games=args.n, preset=args.preset)
+        random_rules = evaluate_random_rules(dex, bot, n_games=args.n)
+        print(json.dumps({"fixed": fixed, "random_rules": random_rules}, indent=2))
+
+    Names:
+        uses      parse_args, LearnedBot, eval.evaluate_vs_greedy, eval.evaluate_random_rules
     """
     raise NotImplementedError("train_eval.main")
 

@@ -110,6 +110,7 @@ class _DamageRNG(BattleRNG):
             return 255 - round(self.roll * 38 / 15)
         return super().range(lo, hi)
 
+
 def _crit_p(b: Battle, move: ActiveMove) -> float:
     user, target = (s.active for s in b.sides)
     if ABILITIES.get(target.ability, {}).get("blocks_crit"):

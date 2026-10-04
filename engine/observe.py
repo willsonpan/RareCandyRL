@@ -158,12 +158,9 @@ def _volatiles(p: "Pokemon") -> list[dict]:
         if k == "substitute":
             d["hp"] = st.get("hp")
         elif k == "partiallytrapped" and p.rules["partial_trap"] == "gen1_skip":
-            src = st.get("source")
-            held = (src is not None and src.is_active and not src.fainted
-                    and "partialtrappinglock" in src.volatiles)
-            d["blocksMove"] = bool(held or st.get("duration"))
+            d["blocksMove"] = True            # gen 1: the volatile itself stops every move while it lasts
         elif k == "partialtrappinglock":
             d["move"] = st.get("move")
-            d["continuing"] = True            # remaining Wrap uses stay hidden
+            d["continuing"] = True            # the next use repeats the locked damage; the turns left stay hidden
         out.append(d)
     return out

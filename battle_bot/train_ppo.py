@@ -1,7 +1,6 @@
-"""CLI entry: self-play PPO (+ opponent pool).
+"""Command line: self-play PPO with an opponent pool, starting from the cloned net (step 6).
 
-Run from RareCandyRL root:
-  python -m battle_bot.train_ppo --init checkpoints/bc.pt --updates 1000
+    python -m battle_bot.train_ppo --init checkpoints/bc.pt --updates 1000
 """
 
 from __future__ import annotations
@@ -32,31 +31,42 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def make_rules_sampler(seed: int = 0):
-    """Return a callable that samples training rules each game.
+    """Return a function that gives the rules for each training game.
 
-    Pseudo:
-      rng = random.Random(seed)
-      def sample():
-          return Rules.sample(rng)   # or mix with Rules(preset="gen3_ou")
-      return sample
+    Description:
+        Start with one fixed format (gen 3 OU); widen to ``Rules.sample`` once the bot is stable there.
+
+    Pseudo-code:
+        rng = random.Random(seed)
+        def sample():
+            return Rules(preset="gen3_ou") if rng.random() < FIXED_SHARE else Rules.sample(rng)
+        return sample
+
+    Names:
+        uses      Rules, Rules.sample
+        produces  sample() -> Rules
     """
     raise NotImplementedError("make_rules_sampler")
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Load BC net, build pool + PPOTrainer, run ``train``.
+    """Load the cloned net, build the pool and trainer, train.
 
-    Pseudo:
-      args = parse_args(argv)
-      dex = Dex.load()
-      indexer = ActionIndexer(dex)
-      net = BattleNet.load(args.init)
-      pool = OpponentPool(max_size=args.pool_size, current_prob=args.current_prob)
-      cfg = PPOConfig(n_games_per_update=args.games_per_update)
-      trainer = PPOTrainer(net, dex, indexer, pool, cfg)
-      trainer.train(args.updates, make_rules_sampler(args.seed),
-                    checkpoint_every=args.checkpoint_every,
-                    checkpoint_dir=args.checkpoint_dir)
+    Pseudo-code:
+        args = parse_args(argv)
+        dex = Dex.load()
+        indexer = ActionIndexer(dex)
+        net = BattleNet.load(args.init)
+        pool = OpponentPool(max_size=args.pool_size, current_prob=args.current_prob,
+                            rng=random.Random(args.seed))
+        cfg = PPOConfig(n_games_per_update=args.games_per_update)
+        trainer = PPOTrainer(net, dex, indexer, pool, cfg)
+        trainer.train(args.updates, make_rules_sampler(args.seed),
+                      checkpoint_every=args.checkpoint_every, checkpoint_dir=args.checkpoint_dir)
+
+    Names:
+        uses      parse_args, Dex.load, ActionIndexer, BattleNet.load, OpponentPool, PPOConfig, PPOTrainer,
+                  make_rules_sampler
     """
     raise NotImplementedError("train_ppo.main")
 

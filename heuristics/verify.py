@@ -17,9 +17,9 @@ from engine.dex import Dex
 from .score import active
 from .verify_calc import estimate_move, rules_for, speed_range
 
-SPEED_TOSSUP = 0.18    # safety margin between disjoint public speed ranges
+SPEED_TOSSUP = 0.18       # safety margin between disjoint public speed ranges
 KO_LIKELY = 0.55       # a likely-KO claim requires this probability across the range
-DAMAGE_SLACK = 0.08    # tolerance in full health-bar units
+DAMAGE_SLACK = 0.08       # tolerance in full health-bar units
 
 
 def _result(claim, verdict, reason, **details):

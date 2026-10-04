@@ -1,7 +1,6 @@
-"""CLI entry: behavior cloning.
+"""Command line: behaviour cloning from the Greedy bot (step 4).
 
-Run from RareCandyRL root:
-  python -m battle_bot.train_bc --games 50000 --out checkpoints/bc.pt
+    python -m battle_bot.train_bc --games 50000 --out checkpoints/bc.pt
 """
 
 from __future__ import annotations
@@ -29,16 +28,21 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Build indexer + net, run BC pipeline, save checkpoint.
+    """Build the indexer and a fresh net, run the cloning pipeline, save the checkpoint.
 
-    Pseudo:
-      args = parse_args(argv)
-      dex = Dex.load()
-      indexer = ActionIndexer(dex)
-      net = BattleNet(obs_dim=..., rules_dim=..., n_actions=indexer.n_actions)
-      Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-      run_bc_pipeline(dex, indexer, net, n_games=args.games, epochs=args.epochs,
-                      out_path=args.out)
+    Pseudo-code:
+        args = parse_args(argv)
+        torch.manual_seed(args.seed)
+        dex = Dex.load()                                         # gen 3 pool; other pools: Dex.load(gen, chart)
+        indexer = ActionIndexer(dex)
+        net = BattleNet(obs_dim=OBS_DIM, rules_dim=Rules.vector_size(), n_actions=indexer.n_actions,
+                        belief_dim=indexer.n_actions)
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        run_bc_pipeline(dex, indexer, net, n_games=args.games, epochs=args.epochs, out_path=args.out)
+
+    Names:
+        uses      parse_args, Dex.load, ActionIndexer, BattleNet, features.OBS_DIM, Rules.vector_size,
+                  clone.run_bc_pipeline
     """
     raise NotImplementedError("train_bc.main")
 
