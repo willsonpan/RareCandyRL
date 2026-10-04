@@ -46,6 +46,31 @@ def _speed_boosting(dex: Dex, pset: PokemonSet) -> bool:
     return pset.item in SPEED_BOOST_ITEMS
 
 
+def lowers_accuracy_surely(mv) -> bool:
+    """Showdown accuracytrapclause: a move whose own effect, or a 100% secondary, lowers accuracy."""
+    if (mv.boosts or {}).get("accuracy", 0) < 0:
+        return True
+    return any(s.get("chance") == 100 and (s.get("boosts") or {}).get("accuracy", 0) < 0
+               for s in (mv.secondaries or ([mv.secondary] if mv.secondary else [])))
+
+
+def accuracy_trap_violation(dex: Dex, moves, ability: str | None) -> bool:
+    from .rules import ACCURACY_TRAP_TRAPPERS
+    if not any(m in dex.moves and lowers_accuracy_surely(dex.moves[m]) for m in moves):
+        return False
+    return (ability or "") in ACCURACY_TRAP_TRAPPERS or any(m in ACCURACY_TRAP_TRAPPERS for m in moves)
+
+
+def _combo_ids(pset: PokemonSet, moves=None) -> set[str]:
+    """Everything a banned combination may name: moves, species, item and ability (e.g. Wobbuffet + Leftovers)."""
+    ids = set(pset.moves if moves is None else moves) | {pset.species}
+    if pset.item:
+        ids.add(pset.item)
+    if pset.ability:
+        ids.add(pset.ability)
+    return ids
+
+
 def validate_set(dex: Dex, pset: PokemonSet, rules=None) -> list[str]:
     from .rules import Rules
     rules = rules if rules is not None else Rules()
@@ -95,10 +120,12 @@ def validate_set(dex: Dex, pset: PokemonSet, rules=None) -> list[str]:
             problems.append(f"{name}: Evasion Moves Clause bans {mv.name}")
     if hp_variants > 1:
         problems.append(f"{name}: only one Hidden Power type per set")
-    ids = set(pset.moves) | {pset.species}
+    ids = _combo_ids(pset)
     for combo in bl["combos"]:
         if all(c in ids for c in combo):
             problems.append(f"{name}: banned combination {' + '.join(combo)}")
+    if rules["accuracy_trap_clause"] and accuracy_trap_violation(dex, pset.moves, pset.ability if rules["abilities"] else ""):
+        problems.append(f"{name}: Accuracy Trap Clause bans a trapping move/ability together with a move that always lowers accuracy")
     if "batonpass" in pset.moves and rules["baton_pass_stat_clause"] and (_boosting_moves(dex, pset) or pset.item in BOOST_ITEMS):
         problems.append(f"{name}: Baton Pass Stat Clause: a Baton Passer may not boost its stats")
     if "batonpass" in pset.moves and rules["speed_pass_clause"] and _speed_boosting(dex, pset):
@@ -184,8 +211,11 @@ def _weighted_sample(rng: random.Random, weights: dict[str, float], k: int, excl
     return picked
 
 
-def random_set(dex: Dex, species_id: str, rng: random.Random | None = None, rules=None) -> PokemonSet:
-    """Sample a legal set for *species_id* from its gen3ou usage statistics."""
+def random_set(dex: Dex, species_id: str, rng: random.Random | None = None, rules=None,
+               avoid_items=()) -> PokemonSet:
+    """Sample a legal set for *species_id* from its usage statistics.
+
+    *avoid_items* are items already taken by teammates (Item Clause)."""
     from .rules import Rules
     rules = rules if rules is not None else Rules()
     rng = rng or random.Random()
@@ -201,15 +231,17 @@ def random_set(dex: Dex, species_id: str, rng: random.Random | None = None, rule
     else:
         ability = _weighted_sample(rng, abilities, 1)[0] if abilities else next((a for a in sp.abilities if a not in banned), sp.abilities[0])
 
-    items = {i: w for i, w in usage.get("items", {}).items() if i in dex.items and i not in banned}
+    taken = set(avoid_items)
+    items = {i: w for i, w in usage.get("items", {}).items() if i in dex.items and i not in banned and i not in taken}
     if not dex.items or not rules["held_items"]:
         item = None
     else:
-        fallback = next((i for i in ("leftovers", *sorted(dex.items)) if i in dex.items and i not in banned), None)
+        fallback = next((i for i in ("leftovers", *sorted(dex.items)) if i in dex.items and i not in banned and i not in taken), None)
         item = _weighted_sample(rng, items, 1)[0] if items else fallback
 
     legal_moves = set(dex.moves) if sp.can_sketch else sp.learnset_pool
-    move_weights = {m: w for m, w in usage.get("moves", {}).items() if m in legal_moves and m not in banned}
+    move_weights = {m: w for m, w in usage.get("moves", {}).items() if m in legal_moves and m not in banned
+                    and not (rules["sleep_moves_clause"] and dex.moves[m].status == SLEEP_MOVES_STATUS)}
     moves: list[str] = []
     exclude: set[str] = set()
     while len(moves) < 4:
@@ -220,7 +252,11 @@ def random_set(dex: Dex, species_id: str, rng: random.Random | None = None, rule
         if dex.moves[m].base_id == "hiddenpower" and any(dex.moves[x].base_id == "hiddenpower" for x in moves):
             exclude.add(m)
             continue
-        if any(all(c in moves + [m, species_id] for c in combo) for combo in combos):
+        trial_ids = set(moves + [m, species_id]) | ({item} if item else set()) | ({ability} if ability else set())
+        if any(all(c in trial_ids for c in combo) for combo in combos):
+            exclude.add(m)
+            continue
+        if rules["accuracy_trap_clause"] and accuracy_trap_violation(dex, moves + [m], ability if rules["abilities"] else ""):
             exclude.add(m)
             continue
         if "batonpass" in moves + [m] and (rules["speed_pass_clause"] or rules["baton_pass_stat_clause"]):
@@ -276,7 +312,13 @@ def random_team(dex: Dex, n: int | None = None, rng: random.Random | None = None
                if s in dex.species and dex.species[s].tier not in bl["tiers"] and s not in bl["species"]}
     for _ in range(20):   # retry: the Baton Pass team clauses can reject a sampled team
         species = _weighted_sample(rng, weights, n)
-        team = [random_set(dex, s, rng, rules) for s in species]
+        team: list[PokemonSet] = []
+        used_items: set[str] = set()
+        for s in species:
+            pset = random_set(dex, s, rng, rules, avoid_items=used_items if rules["item_clause"] else ())
+            if pset.item:
+                used_items.add(pset.item)
+            team.append(pset)
         try:
             validate_team(dex, team, rules)
             return team

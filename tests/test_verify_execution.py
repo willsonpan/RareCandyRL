@@ -23,7 +23,7 @@ def grade(b, claim, obs=None):
 def test_confusion_cannot_certify_a_ko_and_combines_with_paralysis(status):
     dex = Dex.load(1)
     b = make_battle(dex, [mk(dex, "chansey", ["psychic"])], [mk(dex, "gengar", ["confuseray"])],
-                    rules=Rules(preset="gen1_ou"), luck=True, seed=1)
+                    rules=Rules(preset="gen1_ou"), luck=True, seed=3)
     turn(b, "psychic", "confuseray")
     assert b.sides[0].active.volatiles["confusion"]["time"] > 1
     b.sides[0].active.status = status
@@ -90,7 +90,7 @@ def test_trapping_and_confusion_observations_do_not_reveal_hidden_timers():
     before = copy.deepcopy(observe(b, 0))
     user.volatiles["confusion"]["time"] = 4
     user.volatiles["partiallytrapped"]["duration"] = 4
-    foe.volatiles["partialtrappinglock"]["turns"] = 4
+    foe.volatiles["partialtrappinglock"]["duration"] = 4
     assert observe(b, 0) == before
     for side in (0, 1):
         obs = observe(b, side)
@@ -105,6 +105,7 @@ def test_continuing_gen1_trap_bypasses_accuracy_and_evasion_checks():
     b = make_battle(dex, [mk(dex, "dragonite", ["wrap"])], [mk(dex, "chansey", ["seismictoss"])],
                     rules=Rules(preset="gen1_ou"))
     b.sides[0].active.boosts["atk"] = 6
+    b.recompute_mod_stats(b.sides[0].active)
     turn(b, "wrap", "seismictoss")
     b.sides[0].active.boosts["accuracy"] = -6
     b.sides[1].active.boosts["evasion"] = 6

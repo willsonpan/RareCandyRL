@@ -96,6 +96,27 @@ function loadTeam(gen) {
   } catch (e) { /* ignore */ }
   return [null, null, null, null, null, null];
 }
+function teamSize() { return Math.max(1, Math.min(6, Number(rv("team_size")) || 6)); }
+/* Filled slots first (a saved team can have holes, e.g. slot 4 empty but slot 5 filled), always 6 entries stored */
+/* A team saved under other rules (e.g. a gen 1-2 usage spread of 252 everywhere) is brought within the EV caps
+   of the current stat formula. Returns true when anything changed. */
+function legalizeTeam() {
+  if (!S.dex || rv("stat_formula") !== "iv_ev_nature") return false;
+  let changed = false;
+  for (const set of S.team || []) {
+    if (!set || !S.dex.species[set.species]) continue;
+    const evs = set.evs || {};
+    const over = STATS.some((k) => Number(evs[k] || 0) > 255) || STATS.reduce((a, k) => a + Number(evs[k] || 0), 0) > 510;
+    if (!over) continue;
+    const ls = legalSpread(S.dex.species[set.species], set.nature || "hardy", evs);
+    set.evs = ls.evs; changed = true;
+  }
+  return changed;
+}
+function compactTeam() {
+  const filled = (S.team || []).filter(Boolean);
+  S.team = filled.concat(Array(Math.max(0, 6 - filled.length)).fill(null)).slice(0, Math.max(6, filled.length));
+}
 function saveTeam() {
   localStorage.setItem(`pb.team.gen${currentGen()}`, JSON.stringify(S.team));
   S.problems = []; S.validMsg = ""; S.checkedRules = "";   // validation results are stale once the team changes
@@ -115,7 +136,7 @@ async function ensureDex(gen, chart) {
     S.dex = d;
     S.dexKey = key;
     S.dexGen = gen;
-    if (genChanged) S.team = loadTeam(gen);
+    if (genChanged) { S.team = loadTeam(gen); compactTeam(); }
     S.problems = []; S.validMsg = "";
   }
   return S.dex;
@@ -162,6 +183,16 @@ function weightedIndex(pool) {
   for (let i = 0; i < pool.length; i++) { r -= pool[i][1]; if (r <= 0) return i; }
   return pool.length - 1;
 }
+/* Usage spreads of the gen 1-2 pools report maxed stat experience as 252 in every stat; under the IV/EV formula
+   that would break the 510 cap, so fall back to a standard legal spread (same rule as engine/team.py) */
+function legalSpread(sp, nature, evs) {
+  const out = {};
+  for (const k of STATS) out[k] = Math.max(0, Math.min(255, Number(evs[k] || 0)));
+  const total = STATS.reduce((a, k) => a + out[k], 0);
+  if (rv("stat_formula") !== "iv_ev_nature" || total <= 510) return { nature, evs: out };
+  const atk = sp.baseStats.atk >= sp.baseStats.spa ? "atk" : "spa";
+  return { nature, evs: { hp: 252, atk: 0, def: 0, spa: 0, spd: 0, spe: 4, [atk]: 252 } };
+}
 function commonSet(speciesId) {
   const sp = S.dex.species[speciesId];
   const u = sp.usage;
@@ -170,7 +201,7 @@ function commonSet(speciesId) {
   set.ability = !sp.abilities.length ? "" : abilities.length ? abilities[0][0] : sp.abilities.find((a) => !S.dex.abilities[a].banned) || sp.abilities[0];
   set.item = !Object.keys(S.dex.items).length ? null : u.items.length ? u.items[0][0] : (S.dex.items.leftovers ? "leftovers" : null);
   set.moves = pickMoves(u.moves, sp.learnset, () => 0);
-  if (u.spreads.length) { set.nature = u.spreads[0].nature.toLowerCase(); set.evs = { ...u.spreads[0].evs }; }
+  if (u.spreads.length) { const ls = legalSpread(sp, u.spreads[0].nature.toLowerCase(), u.spreads[0].evs); set.nature = ls.nature; set.evs = ls.evs; }
   return set;
 }
 function randomSet(speciesId) {
@@ -184,7 +215,7 @@ function randomSet(speciesId) {
   set.moves = pickMoves(u.moves, sp.learnset, weightedIndex);
   if (u.spreads.length) {
     const sp2 = u.spreads[weightedIndex(u.spreads.map((s) => [s, s.share]))];
-    set.nature = sp2.nature.toLowerCase(); set.evs = { ...sp2.evs };
+    const ls = legalSpread(sp, sp2.nature.toLowerCase(), sp2.evs); set.nature = ls.nature; set.evs = ls.evs;
   }
   return set;
 }
@@ -197,7 +228,7 @@ function calcStats(set) {
   for (const s of STATS) {
     const base = sp.baseStats[s], ev = Number(set.evs[s] || 0);
     if (dvs) {
-      const raw = Math.floor(((base + 15) * 2 + 64) * L / 100);
+      const raw = Math.floor(((base + 15) * 2 + 63) * L / 100);   // maxed stat experience: +63 (sqrt capped at 255)
       out[s] = s === "hp" ? raw + L + 10 : raw + 5;
     } else if (s === "hp") out[s] = Math.floor((2 * base + 31 + Math.floor(ev / 4)) * L / 100) + L + 10;
     else {
@@ -277,7 +308,6 @@ function renderLobby() {
       </div>
       <div class="card sub row" style="justify-content:space-between">
         <span class="muted">Format: Smogon [Gen 3] OU, 73-species / 113-move pool. Species Clause, Sleep Clause Mod and the OU banlist are enforced.</span>
-        <span class="row"><button data-modal="dict">Dictionary</button><button data-modal="rules">Rule book</button></span>
       </div>
     </div>`;
 }
@@ -488,10 +518,13 @@ function renderBuilder() {
       <div>You: ${p[room.side] && p[room.side].ready ? "<b>ready</b>" : "not ready"}</div>
     </div>`;
   } else if (room) {
-    roomInfo = `<div class="card sub row"><div>Opponent: <b>${esc(v && v.players[1] ? v.players[1].name : "Bot")}</b></div><div class="muted">Submit a team to start.</div></div>`;
+    roomInfo = "";   // the opponent bot is picked in the top bar (renderBotBox)
   }
   const ready = v && v.players[room.side] && v.players[room.side].ready;
-  const slots = S.team.map((set, i) => renderSlot(set, i, ready)).join("");
+  // only the rules' team size is shown; a filled slot beyond it stays visible so it can be removed
+  if (legalizeTeam()) { localStorage.setItem(`pb.team.gen${currentGen()}`, JSON.stringify(S.team)); }
+  const size = teamSize();
+  const slots = S.team.map((set, i) => (i < size || set ? renderSlot(set, i, ready) : "")).join("");
   const rules = v && v.rules;
   const rulesBar = rules ? `<div class="card sub row" style="justify-content:space-between">
       <div>Rules: <b>${esc(rules.summary)}</b> <span class="badge">${esc(rules.mechanics)} mechanics</span>
@@ -508,10 +541,10 @@ function renderBuilder() {
         <h2 style="margin:0">Team builder</h2>
         <div class="row">
           <button data-act="back">&larr; Lobby</button>
-          <button data-modal="dict">Dictionary</button>
-          <button data-modal="rules">Rule book</button>
-          ${renderSelectorBox(ready)}
+          ${renderBotBox(ready)}
           <button data-act="clear-team" ${ready ? "disabled" : ""}>Clear</button>
+          <button data-act="random-team" ${ready ? "disabled" : ""} title="Draw a whole random team that is legal under these rules (team size, bans, clauses), from usage statistics">Random team</button>
+          <button data-act="fill-team" data-selector="heuristic" ${ready ? "disabled" : ""} title="Build a team with the heuristic team selector: coverage, resistances, roles and the predicted metagame under these rules">Suggested team</button>
           <button data-act="toggle-io">${S.showIO ? "Hide" : "Import / Export"}</button>
           <button data-act="validate" ${ready || S.submittingTeam ? "disabled" : ""}>Validate</button>
           <button data-act="ready" class="primary" ${ready || S.submittingTeam ? "disabled" : ""}>${ready ? "Ready &mdash; waiting&hellip;" : "Ready"}</button>
@@ -528,18 +561,16 @@ function renderBuilder() {
     </div>`;
 }
 
-/* Team selector: a box of options that each act as a button - clicking one
-   selects that builder and fills the team with it right away. */
-function renderSelectorBox(locked) {
-  const list = S.dex.selectors || [{ id: "random", name: "Random", description: "", available: true }];
-  const opts = list.map((s) => {
-    const on = S.selector === s.id && s.available;
-    const label = s.available ? esc(s.name) : `${esc(s.name)} (soon)`;
-    return `<button class="seg ${on ? "on" : ""}" data-act="fill-team" data-selector="${esc(s.id)}"
-      title="${esc(s.description)}" ${locked || !s.available ? "disabled" : ""}>${label}</button>`;
-  }).join("");
-  return `<span class="segmented" title="Pick a team builder; it fills the team immediately">
-    <span class="seg-label">Fill team</span>${opts}</span>`;
+/* Opponent bot picker for bot rooms (top bar of the team builder): Random / Max Damage / Greedy / Trained.
+   Changeable until you press Ready; the new bot builds its own team. */
+function renderBotBox(locked) {
+  const room = S.room, v = S.view;
+  if (!room || room.mode !== "bot") return "";
+  const botId = (v && v.botId) || room.bot;
+  const opts = (S.dex.bots || []).map((bt) => `<button class="seg ${bt.id === botId ? "on" : ""}" data-act="set-bot" data-bot="${esc(bt.id)}"
+      title="${esc(bt.description)}" ${locked || !bt.available ? "disabled" : ""}>${esc(bt.name.replace(/ Bot$/, ""))}${bt.available ? "" : " (soon)"}</button>`).join("");
+  return `<span class="segmented" title="The bot you will battle; change it until you press Ready">
+    <span class="seg-label">Opponent bot</span>${opts}</span>`;
 }
 
 function renderMetaCard() {
@@ -785,9 +816,10 @@ function probBar(pct) {
   return `<span class="pbar"><span style="width:${Math.max(2, Math.min(100, pct))}%"></span></span>`;
 }
 function movesList(moves, limit) {
-  return (moves || []).slice(0, limit).map((m) => `<div class="pred-row ${m.known ? "known" : ""}">
-    <span class="pn">${esc(m.name)}</span>${probBar(m.prob)}
-    <span class="pp">${m.known ? "seen" : `${Math.round(m.prob)}%`}</span></div>`).join("");
+  return (moves || []).slice(0, limit).map((m) => `<div class="pred-row ${m.known ? "known" : ""}${m.noEffect ? " noeffect" : ""}"
+      title="${m.known ? (m.source === "public" ? "Shown by the open team sheet (rules), not used yet" : "Used in this battle") : "Chance that it carries this move (usage statistics), not a prediction of its next move"}">
+    <span class="pn">${esc(m.name)}${m.noEffect ? ` <span class="badge" title="Your active Pokemon is immune to this move">no effect on you</span>` : ""}</span>${probBar(m.prob)}
+    <span class="pp">${m.known ? (m.source === "public" ? "public" : "seen") : `${Math.round(m.prob)}%`}</span></div>`).join("");
 }
 function candLine(label, belief) {
   if (!belief) return "";
@@ -804,7 +836,8 @@ function renderAnalysisPanel(b) {
   if (a.error) return `<div class="card"><h3>Opponent analysis</h3><div class="problems">${esc(a.error)}</div></div>`;
   const vis = a.visibility || {};
   const visBadges = [["pokemon", "team public"], ["moves", "moves public"], ["abilities", "abilities public"], ["items", "items public"]]
-    .filter(([k]) => vis[k]).map(([, l]) => `<span class="badge">${l}</span>`).join("")
+    .filter(([k]) => vis[k] && !(k === "abilities" && !vis.abilitiesExist) && !(k === "items" && !vis.itemsExist))
+    .map(([, l]) => `<span class="badge" title="The room's rules (Visible to the opponent) reveal this from the start">${l}</span>`).join("")
     + (vis.abilitiesExist ? "" : `<span class="badge">no abilities</span>`)
     + (vis.itemsExist ? "" : `<span class="badge">no items</span>`);
   const act = (a.team || []).find((e) => e.revealed && e.isActive);
@@ -815,6 +848,7 @@ function renderAnalysisPanel(b) {
     activeBlock = `
       <div class="pred-head"><b>${esc(act.name)}</b> <span class="muted">${(act.types || []).join(" / ")}</span>
         <span class="muted">${act.hpPct != null ? `${act.hpPct}%` : ""}${act.estimatedHp ? ` of ~${act.estimatedHp} HP` : ""}</span></div>
+      <div class="muted" style="font-size:11px">${(act.moves || []).length && act.moves.every((m) => m.known) ? "Its moves (all known):" : "Moves it probably carries (usage statistics, not its next move):"}</div>
       ${movesList(act.moves, 6)}
       ${candLine("Ability", act.ability)}
       ${candLine("Item", act.item)}
@@ -859,7 +893,7 @@ function renderPredictionPanel(b) {
   const advice = (p.advice || []).map((l) => `<li>${esc(l)}</li>`).join("");
   return `<div class="card analysis">
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">Human predictor</h3>
-      <span class="muted" style="font-size:11px">${esc(p.predictorName || p.predictor)} &middot; rating ${p.rating}</span></div>
+      <span class="muted" style="font-size:11px" title="Temperature: how flat the probabilities are (higher = more random). Blunder: share of uniformly random clicks.">${esc(p.predictorName || p.predictor)} &middot; rating ${p.rating}${p.temperature != null ? ` &middot; temperature ${p.temperature}` : ""}${p.blunder != null ? ` &middot; blunder ${Math.round(p.blunder * 100)}%` : ""}</span></div>
     ${advice ? `<ul class="advice">${advice}</ul>` : ""}
     ${rows || '<div class="muted">No legal actions.</div>'}
   </div>`;
@@ -928,6 +962,8 @@ function bind() {
       else if (act === "back") { stopPoll(); S.room = null; S.view = null; S.problems = []; S.screen = "lobby"; sessionStorage.removeItem("pb.room"); render(); }
       else if (act === "fill-team") await fillTeam(el.dataset.selector);
       else if (act === "clear-team") { S.team = [null, null, null, null, null, null]; saveTeam(); render(); }
+      else if (act === "random-team") await fillTeam("random", true);
+      else if (act === "set-bot") await setBot(el.dataset.bot);
       else if (act === "toggle-io") { S.showIO = !S.showIO; S.ioText = ""; render(); }
       else if (act === "export") { S.ioText = ""; render(); }
       else if (act === "import") importTeam($("#io").value);
@@ -1040,7 +1076,14 @@ function bind() {
       else if (field === "item") set.item = el.value || null;
       else if (field === "nature") set.nature = el.value;
       else if (field === "move") { set.moves[+el.dataset.k] = el.value || null; }
-      else if (field === "ev") { set.evs[el.dataset.stat] = Math.max(0, Math.min(255, Number(el.value) || 0)); }
+      else if (field === "ev") {
+        // Showdown / cartridge: at most 255 in one stat and 510 in total (252 is the useful maximum: floor(255/4) = 63)
+        const st = el.dataset.stat;
+        const others = STATS.filter((k) => k !== st).reduce((a, k) => a + Number(set.evs[k] || 0), 0);
+        const cap = rv("stat_formula") === "iv_ev_nature" ? Math.max(0, Math.min(255, 510 - others)) : 255;
+        set.evs[st] = Math.max(0, Math.min(cap, Number(el.value) || 0));
+        if (Number(el.value) > cap) { el.value = set.evs[st]; toast(`EVs are capped at 255 per stat and 510 in total`); }
+      }
     }
     saveTeam();
     render();
@@ -1062,10 +1105,15 @@ function importTeam(text) {
 
 // ------------------------------------------------------------------ flows
 async function enterRoom(r, bot) {
+  // every new battle starts with the opponent analyzer, human predictor and verifier switched off
+  // (a reload of the same room keeps whatever was turned on)
+  S.analyzer = S.predictor = S.verifier = "";
+  for (const k of ["pb.analyzer", "pb.predictor", "pb.verifier"]) localStorage.setItem(k, "");
   S.room = { code: r.code, token: r.token, side: r.side, mode: r.mode, bot: bot || null };
   sessionStorage.setItem("pb.room", JSON.stringify(S.room));
   S.view = null; S.log = []; S.since = 0; S.problems = []; lastSig = null;
   if (r.rules && r.rules.gen) await ensureDex(r.rules.gen, r.rules.chart);
+  compactTeam();
   S.screen = "builder";
   render();
   await refresh(true);
@@ -1086,13 +1134,21 @@ async function joinRoom(code) {
 }
 /* Fill the six slots with the chosen builder. Selecting is the action, so the
    box doubles as a button; the pick is remembered for next time. */
-async function fillTeam(selector) {
+async function setBot(bot) {
+  if (!S.room) return;
+  const r = await api(`/api/room/${S.room.code}/bot`, "POST", { token: S.room.token, bot });
+  S.room.bot = r.bot;
+  sessionStorage.setItem("pb.room", JSON.stringify(S.room));
+  toast(`Opponent: ${r.name}`, true);
+  await refresh(true);
+}
+
+async function fillTeam(selector, keepChoice = false) {
   const list = S.dex.selectors || [];
   const entry = list.find((s) => s.id === selector);
   if (entry && !entry.available) { toast(`${entry.name} is not available yet`); return; }
   const r = await api("/api/team/build", "POST", { rules: currentRules(), selector });
-  S.selector = selector;
-  localStorage.setItem("pb.selector", selector);
+  if (!keepChoice) { S.selector = selector; localStorage.setItem("pb.selector", selector); }
   S.team = r.team.map((s) => ({ ...s }));
   while (S.team.length < 6) S.team.push(null);
   saveTeam();
@@ -1156,7 +1212,13 @@ async function refresh(force = false) {
   lastSig = sig;
   if (v.rules && poolKey(v.rules.gen, v.rules.chart) !== S.dexKey) { await ensureDex(v.rules.gen, v.rules.chart); changed = true; }
   if (v.battle) {
-    if (v.battle.log && v.battle.log.length) { S.log.push(...v.battle.log); S.since = v.battle.logLength; changed = true; }
+    // Two refreshes can overlap (poll + action) and ask for the same `since`: append only the lines past what we
+    // already have, so the log never shows an entry twice ("sent out ..." duplicated after Team Preview)
+    if (v.battle.log && v.battle.logLength > S.since) {
+      const start = v.battle.logLength - v.battle.log.length;
+      S.log.push(...v.battle.log.slice(Math.max(0, S.since - start)));
+      S.since = v.battle.logLength; changed = true;
+    }
     if (S.screen !== "battle") { S.screen = "battle"; changed = true; }
     if (v.battle.ended) stopPoll();
   }
@@ -1233,6 +1295,7 @@ function renderModal() {
   if (!M.open) { el.classList.add("hidden"); el.innerHTML = ""; return; }
   el.classList.remove("hidden");
   if (M.open === "rules") { renderRulebook(el); return; }
+  if (M.open === "models") { renderModels(el); return; }
   if (!M.gen) { const p = currentPool(); M.gen = p.gen; M.chart = p.chart || (p.gen === 1 ? "gen1" : "gen2_5"); }
   const wantKey = poolKey(M.gen, M.chart);
   if (!M.dex || M.dexKey !== wantKey) {
@@ -1247,9 +1310,9 @@ function renderModal() {
       <div class="tabs">${TABS.map(([id, l]) => `<button class="small ${M.tab === id ? "on" : ""}" data-mact="tab" data-tab="${id}">${l}</button>`).join("")}</div>
       <input id="dict-search" placeholder="Search&hellip;" value="${esc(M.query)}" style="width:180px">
       <button data-mact="close">Close</button></div>
-    <div class="modal-body" id="dict-body">${M.dex ? renderDictBody() : '<div class="muted">Loading&hellip;</div>'}</div></div>`;
+    <div class="modal-body${M.tab === "pokemon" ? " split" : ""}" id="dict-body">${M.dex ? renderDictBody() : '<div class="muted">Loading&hellip;</div>'}</div></div>`;
   const inp = $("#dict-search");
-  inp.oninput = () => { M.query = inp.value; $("#dict-body").innerHTML = renderDictBody(); };
+  inp.oninput = () => { M.query = inp.value; setDictBody(); };   // new list: from the top
   $("#dict-gen").onchange = (ev) => { M.gen = Number(ev.target.value); M.selected = null; renderModal(); };
   $("#dict-chart").onchange = (ev) => { M.chart = ev.target.value; M.selected = null; renderModal(); };
 }
@@ -1282,7 +1345,28 @@ function renderDictBody() {
   const d = M.dex || S.dex, q = M.query;
   if (!d) return "";
   const head = dictFilters(d) + ((M.tab === "pokemon" || M.tab === "moves") ? modificationsNote(d) : "");
+  // the Pokemon tab is a two-pane view: list and detail scroll on their own and fill the modal's height
+  if (M.tab === "pokemon") return `<div class="dict-split"><div class="dict-head">${head}</div>${renderDictTab(d, q)}</div>`;
   return head + renderDictTab(d, q);
+}
+
+function setDictBody() {
+  const body = $("#dict-body");
+  if (!body) return;
+  body.classList.toggle("split", M.tab === "pokemon");   // two-pane layout (see style.css .modal-body.split)
+  body.innerHTML = renderDictBody();
+}
+
+/* re-render the dictionary body, keeping the Pokemon list's scroll position */
+function rerenderDict(keepDetailScroll = false) {
+  const body = $("#dict-body");
+  if (!body) return;
+  const list = body.querySelector(".dict-list"), det = body.querySelector(".dict-detail");
+  const ls = list ? list.scrollTop : 0, ds = det ? det.scrollTop : 0;
+  setDictBody();
+  const nl = body.querySelector(".dict-list"), nd = body.querySelector(".dict-detail");
+  if (nl) nl.scrollTop = ls;
+  if (nd && keepDetailScroll) nd.scrollTop = ds;
 }
 
 function renderDictTab(d, q) {
@@ -1363,6 +1447,113 @@ function renderDictTab(d, q) {
 }
 
 // ---- rule book
+
+// ------------------------------------------------------------------ "Models" page: what each helper does
+const MD_TABS = [["overview", "Overview"], ["bots", "Battle bots"], ["predictor", "Human predictor"], ["selector", "Team selector"],
+  ["meta", "Predicted metagame"], ["analyzer", "Opponent analyzer"], ["verifier", "Verifier"]];
+
+const MD_PAGES = {
+  overview: `<h2>Models and helpers</h2>
+    <p>Every helper in the game fills one <b>slot</b> that a trained model will plug into later. Today each slot has a
+    <b>heuristic</b> (a hand-written algorithm) and a greyed-out <b>Model</b> option. All of them only see <b>public
+    information</b>: your own team in full, and of the opponent only what the rules make visible or what has happened in
+    the battle. They never read the hidden state of the battle, so they cannot cheat.</p>
+    <table class="dict"><thead><tr><th>Helper</th><th>Where</th><th>What it answers</th></tr></thead><tbody>
+      <tr><td><b>Battle bots</b></td><td>Lobby / team builder top bar (Opponent bot)</td><td>"Which action should I take?" &mdash; your opponent's policy</td></tr>
+      <tr><td><b>Human predictor</b></td><td>Battle screen</td><td>"What would a player of this rating click here?"</td></tr>
+      <tr><td><b>Team selector</b></td><td>Team builder (Random team / Suggested team)</td><td>"Which six Pokemon and sets should I bring under these rules?"</td></tr>
+      <tr><td><b>Predicted metagame</b></td><td>Team builder card</td><td>"What will people use under these rules?"</td></tr>
+      <tr><td><b>Opponent analyzer</b></td><td>Battle screen</td><td>"What does the opponent probably have, and how dangerous is it?"</td></tr>
+      <tr><td><b>Verifier</b></td><td>Battle screen</td><td>"Is this statement about the position true, false or not knowable?"</td></tr>
+    </tbody></table>
+    <p class="muted">The heuristics' constants were tuned with <code>scripts/tune_heuristics.py</code>; the scripts in
+    <code>scripts/eval_*.py</code> measure each one.</p>`,
+  bots: `<h2>Battle bots</h2>
+    <p>The opponent you play against. Pick one in the lobby, or change it in the team builder's top bar
+    (<b>Opponent bot</b>: Random / Max Damage / Greedy) until you press Ready.</p>
+    <ul>
+      <li><b>Random</b> &mdash; brings a random usage-based team and clicks a uniformly random legal action. A baseline.</li>
+      <li><b>Max Damage</b> &mdash; always uses the move with the highest <i>expected</i> damage (accuracy, crits and the
+        rules' damage formula included), estimated from public information. It only switches when it must.</li>
+      <li><b>Greedy</b> (the heuristic bot) &mdash; scores every legal action for this turn: damage dealt and taken, KO and
+        death chances, the damage race over the next turns, status, set-up, healing, switching into better type matchups,
+        and the cost of a switch. It picks the best score. Its weights are the <code>W_*</code> constants in
+        <code>heuristics/score.py</code>.</li>
+      <li><b>Trained</b> &mdash; reserved for the reinforcement-learning policy (not available yet).</li>
+    </ul>
+    <p>How to read them: the bots never explain themselves in the log; to see what the greedy scores look like for
+    <i>your</i> position, turn on the <b>Human predictor</b> at a high rating (it is built on the same scores).</p>`,
+  predictor: `<h2>Human predictor</h2>
+    <p>Answers "what would a player of rating <i>R</i> do here?" &mdash; not what wins. Enter a rating; the panel shows a
+    probability for each of your legal actions.</p>
+    <ul>
+      <li>It takes the greedy bot's score for every action and turns the scores into probabilities with a softmax. The
+        <b>temperature</b> depends on the rating: around <b>1000</b> the distribution is nearly flat (random clicks, plus a
+        sizeable "blunder" chance); around <b>1800</b> it collapses onto the greedy choice.</li>
+      <li>Read the top entry as "the most likely click", not "the best move". A 40% / 35% split means the predictor thinks
+        a player at that level is close to a coin flip between the two.</li>
+      <li>The panel also shows the temperature and blunder rate used, so you can see how sure it is.</li>
+    </ul>
+    <p class="muted">The trained version will be a rating-conditioned clone of real players once rated replays exist.</p>`,
+  selector: `<h2>Team selector</h2>
+    <p>The <b>Random team</b> and <b>Suggested team</b> buttons in the team builder. Each builds your whole team, legal
+    under the room's rules (team size, tier, bans, clauses).</p>
+    <ul>
+      <li><b>Random team</b> &mdash; samples species by usage and each set (moves, item, ability, spread) from Smogon usage
+        statistics.</li>
+      <li><b>Suggested team</b> (heuristic) &mdash; a greedy builder: it adds one Pokemon at a time, weighing type coverage, shared
+        weaknesses, roles (attackers, walls, hazard setters, spinners...), usage and the predicted metagame.</li>
+      <li><b>Model</b> &mdash; reserved for the set-completion model.</li>
+    </ul>
+    <p>The selector only builds <i>your</i> team; the opponent bot builds its own.</p>`,
+  meta: `<h2>Predicted metagame</h2>
+    <p>The card in the team builder: which species people would use under the selected rules.</p>
+    <ul>
+      <li>It starts from real Smogon usage of the pool in force and re-weights it for the rules: tier bans, Sleep and OHKO
+        clauses, held items off, a type chart that removes a type, and so on.</li>
+      <li>Each row reads <b>predicted share / Smogon usage</b>. A species above its usage gains from these rules; below, it
+        loses. The notes under the list say which rules moved things.</li>
+    </ul>
+    <p class="muted">The trained version (a counterfactual-ladder model) will take its place.</p>`,
+  analyzer: `<h2>Opponent analyzer</h2>
+    <p>Turn it on in the battle screen. For each opponent Pokemon it has seen, it estimates the hidden set from usage
+    statistics and narrows it with everything revealed so far.</p>
+    <ul>
+      <li><b>Move list</b> &mdash; the moves it probably <i>carries</i>, with the chance of each (usage statistics),
+        <b>not</b> a prediction of the move it will choose. "seen" means it has used the move. Moves your active Pokemon is
+        immune to are greyed out with <i>no effect on you</i>.</li>
+      <li><b>Ability / Item</b> &mdash; the remaining candidates and their chances.</li>
+      <li><b>Speed</b> &mdash; its possible Speed range and the verdict: you outspeed it, it outspeeds you, depends on its
+        investment, or <b>speed tie</b> (equal Speed: a coin flip decides the order each turn).</li>
+      <li><b>Advice</b> &mdash; its hardest hit on you (move, chance it has it, damage), which of your Pokemon matches up
+        best (damage dealt vs taken), and who is probably still on its bench.</li>
+    </ul>`,
+  verifier: `<h2>Verifier</h2>
+    <p>Grades statements about the current position &mdash; type matchups, speed order, damage, KO chances and legality
+    &mdash; using only public information, and says why.</p>
+    <ul>
+      <li><b>true</b> / <b>false</b>: provable from what is public, for every hidden possibility.</li>
+      <li><b>unknown</b>: hidden information (the opponent's stats, ability, item, a hidden timer) could make it either.
+        Unknown is an honest answer, not an error.</li>
+      <li><b>Damage</b> claims are a share of the target's <i>maximum</i> HP and are accepted within &plusmn;8%. The panel
+        shows the possible range: if the whole range is inside the claim's tolerance it is true, if it is entirely outside
+        it is false, otherwise unknown.</li>
+      <li><b>KO</b> claims call a KO "likely" at 55% or more. The panel shows the KO chance range over the hidden
+        possibilities; a range that straddles 55% is unknown.</li>
+      <li><b>Chance to hit and act</b> includes accuracy, evasion and conditions such as paralysis, sleep or confusion.
+        The estimates assume the target stays in and nothing changes before your move.</li>
+    </ul>`,
+};
+
+function renderModels(el) {
+  const tab = MD_PAGES[M.mdTab] ? M.mdTab : "overview";
+  el.innerHTML = `<div class="modal">
+    <div class="modal-head"><h2>Models</h2>
+      <div class="tabs">${MD_TABS.map(([id, l]) => `<button class="small ${tab === id ? "on" : ""}" data-mact="mdtab" data-tab="${id}">${l}</button>`).join("")}</div>
+      <button data-mact="close">Close</button></div>
+    <div class="modal-body rules">${MD_PAGES[tab]}</div></div>`;
+}
+
 function renderRulebook(el) {
   const gens = [["all", "All generations"], [1, "Gen 1"], [2, "Gen 2"], [3, "Gen 3"]];
   const groups = S.schema ? S.schema.groups : [];
@@ -1453,21 +1644,22 @@ function bindModal() {
     else if (act === "open-dict") openModal("dict");
     else if (act === "tab") { M.tab = b.dataset.tab; M.selected = null; M.f = {}; renderModal(); }
     else if (act === "rbtab") { M.rbTab = b.dataset.tab; renderModal(); }
-    else if (act === "select") { M.selected = b.dataset.id; $("#dict-body").innerHTML = renderDictBody(); }
-    else if (act === "clear-filters") { M.f = {}; $("#dict-body").innerHTML = renderDictBody(); }
-    else if (act === "sort-dir") { const s = M.sort[b.dataset.tab]; s.dir = s.dir === "asc" ? "desc" : "asc"; $("#dict-body").innerHTML = renderDictBody(); }
+    else if (act === "mdtab") { M.mdTab = b.dataset.tab; renderModal(); }
+    else if (act === "select") { M.selected = b.dataset.id; rerenderDict(); }
+    else if (act === "clear-filters") { M.f = {}; setDictBody(); }
+    else if (act === "sort-dir") { const s = M.sort[b.dataset.tab]; s.dir = s.dir === "asc" ? "desc" : "asc"; setDictBody(); }
   };
   el.onchange = (ev) => {
     const so = ev.target.closest("[data-sort]");
     if (so) {   // numbers default to descending (strongest first), names to ascending; the arrow button flips it
       M.sort[so.dataset.sort] = { key: so.value, dir: so.value === "name" ? "asc" : "desc" };
-      $("#dict-body").innerHTML = renderDictBody(); return;
+      setDictBody(); return;
     }
     const s = ev.target.closest("[data-filter]");
     if (!s) return;
     M.f[s.dataset.filter] = s.value;
     M.selected = null;
-    $("#dict-body").innerHTML = renderDictBody();
+    setDictBody();
   };
   document.querySelectorAll("[data-modal]").forEach((b) => { b.onclick = () => openModal(b.dataset.modal); });
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && M.open) closeModal(); });

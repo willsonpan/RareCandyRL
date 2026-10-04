@@ -194,3 +194,30 @@ def test_analysis_survives_a_whole_random_rules_battle():
                     choices[side] = bots[side].choose(observe(b, side), req)
             b.step(choices)
             turns += 1
+
+
+def test_open_team_sheet_moves_are_public_not_seen():
+    from conftest import make_battle, mk, turn
+    from engine import Action, Dex, Rules, observe
+    from heuristics.analysis import HeuristicAnalyzer
+    d = Dex.load(3)
+    r = Rules(preset="gen3_ou", values={"team_preview": True, "open_info": ["pokemon", "moves"]})
+    b = make_battle(d, [mk(d, "skarmory", ["drillpeck"])],
+                    [mk(d, "snorlax", ["bodyslam", "curse", "rest", "sleeptalk"], ability="thickfat")], rules=r)
+    b.step({0: Action.switch(0), 1: Action.switch(0)})
+    turn(b, "drillpeck", "bodyslam")
+    moves = HeuristicAnalyzer().analyze(observe(b, 0), d, r)["team"][0]["moves"]
+    src = {m["id"]: m["source"] for m in moves}
+    assert src["bodyslam"] == "used" and src["curse"] == "public" and all(m["known"] for m in moves)
+
+
+def test_likely_spread_respects_the_ev_cap_with_a_gen12_pool():
+    # gen 1-2 usage spreads read 252 in every stat; under the IV/EV formula the analyzer shows a legal spread
+    from conftest import make_battle, mk
+    from engine import Dex, Rules, observe
+    from heuristics.analysis import HeuristicAnalyzer
+    d = Dex.load(1)
+    r = Rules(preset="gen3_ubers", values={"species_pool": "gen1", "type_chart": "gen1"})
+    b = make_battle(d, [mk(d, "dragonite", ["wrap"])], [mk(d, "tauros", ["bodyslam"])], rules=r)
+    spread = HeuristicAnalyzer().analyze(observe(b, 0), d, r)["team"][0]["spread"]
+    assert spread["evs"] is not None and sum(spread["evs"].values()) <= 510

@@ -18,7 +18,9 @@ A handler whose effect has a timer first counts the timer down; if it reaches
 zero the effect ends instead of acting (a 5-turn sandstorm therefore damages on
 the turn it is set and the next three, and subsides on the fifth).  Handlers of a
 fainted Pokemon are skipped, except slot conditions (Wish heals whoever occupies
-the slot).  The battle checks for faints after every handler, as Showdown does.
+the slot).  The battle checks for a winner after every handler that acts, as Showdown does, but not
+after an effect merely expires: two Perish Song counts reaching zero are resolved together (a tie when
+both were last Pokemon).
 
 The (order, sub-order) numbers below are the effective values of Showdown's gen 3
 and gen 2 mods (``data/mods/gen{3,4}`` on top of ``data/conditions.ts`` / ``moves.ts``;
@@ -205,8 +207,9 @@ def _end(b: "Battle", h: Handler) -> None:
     elif h.kind == "slot":
         p.side.slot_conditions.pop(h.key, None)
         if h.key == "wish":
+            # gen 3-4: half of the *recipient's* max HP (Showdown gen 4 moves.ts wish)
             target = p.side.active
-            if target is not None and not target.fainted and b.heal(target, h.state["hp"], effect="wish"):
+            if target is not None and not target.fainted and b.heal(target, target.maxhp // 2, effect="wish"):
                 b.log(f"{h.state['source'].name}'s wish came true!")
     elif h.kind == "volatile":
         p.volatiles.pop(h.key, None)
@@ -242,11 +245,17 @@ def _weather_upkeep(b: "Battle", h: Handler) -> None:
 
 def run_residual(b: "Battle") -> None:
     handlers = speed_sort(b, collect_handlers(b))
+    queued: set[int] = set()     # Pokemon knocked out by an expiring effect whose faint Showdown has not processed yet
     for h in handlers:
         if b.ended:
             return
         p = h.holder
         if h.kind not in ("weather", "side", "slot") and p.fainted:
+            if id(p) in queued:
+                # Showdown fieldEvent: the holder is only faintQueued, so its next handler still runs (doing
+                # nothing at 0 HP) and is followed by faintMessages / checkWin
+                queued.clear()
+                b._check_end()
             continue
         if not _still_present(b, h):
             continue
@@ -257,12 +266,17 @@ def run_residual(b: "Battle") -> None:
             if st is not None and "duration" in st:
                 st["duration"] -= 1
                 if st["duration"] <= 0:
+                    # Showdown fieldEvent: an expiring effect does not run faintMessages/checkWin, so faints it
+                    # causes (Perish Song) are resolved together with the next handler's or at the end.
+                    was_fainted = h.kind not in ("weather", "side") and getattr(p, "fainted", False)
                     _end(b, h)
-                    b._check_end()
+                    if h.kind not in ("weather", "side") and getattr(p, "fainted", False) and not was_fainted:
+                        queued.add(id(p))
                     continue
             if h.fn is not None:
                 if h.kind in ("ability", "item"):
                     h.fn(b, p, None)
                 else:
                     h.fn(b, p, st)
+        queued.clear()
         b._check_end()

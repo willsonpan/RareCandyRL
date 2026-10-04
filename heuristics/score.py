@@ -28,6 +28,7 @@ from engine.actions import Action, Request
 from engine.bag import BAG_ITEMS
 from engine.dex import PHYSICAL_TYPES, Dex
 from engine.stats import apply_stage, calc_hp, calc_stat, calc_stat_dv
+from engine.team import legal_spread
 
 Mode = Literal["maxdamage", "greedy"]
 
@@ -37,24 +38,24 @@ Mode = Literal["maxdamage", "greedy"]
 # Retuned on the independent field sampler (every engine rule drawn on its
 # own). Status/setup got a larger share because many sampled games are
 # small teams where switching is rare and a single status swing decides it.
-W_DMG = 100.0        # damage we deal this turn (fraction of their max HP)
-W_TAKEN = 134.4      # damage we take this turn (also the free hit on a switch)
-W_KO = 55.0          # chance we KO this turn
+W_DMG = 100.0       # damage we deal this turn (fraction of their max HP)
+W_TAKEN = 161.3       # damage we take this turn (also the free hit on a switch)
+W_KO = 55.0       # chance we KO this turn
 W_DEATH = 49.5       # chance our active is KOed this turn
-W_RACE = 12.1        # per turn of margin in the 1v1 damage race after this turn
-W_SWITCH = 18.0      # tempo cost of a voluntary switch (scaled down on a thin bench)
-W_STATUS = 65.0      # landing a fresh status when we cannot just KO
+W_RACE = 12.1       # per turn of margin in the 1v1 damage race after this turn
+W_SWITCH = 14.4       # tempo cost of a voluntary switch (scaled down on a thin bench)
+W_STATUS = 65.0       # landing a fresh status when we cannot just KO
 W_SETUP = 55.0       # stat boost when we comfortably live
-W_HEAL = 55.0        # recovery scaled by missing HP
-W_SELF_KO = 60.0     # Explosion / Self-Destruct: losing our active
-W_TYPE = 4.0         # type-chart tiebreak
-W_PREDICT = 0.6      # weight on "they attack our current active" when judging a switch-in's free hit
-W_SWITCH_WINNING = 15.0  # extra per turn of race margin our current active already holds
-W_RECHARGE = 1.0     # how much of the lost recharge turn Hyper Beam pays for
-W_ITEM = 40.0        # bag-item heals / revives / cures (only when bag_items is on)
+W_HEAL = 55.0       # recovery scaled by missing HP
+W_SELF_KO = 60.0       # Explosion / Self-Destruct: losing our active
+W_TYPE = 4.0       # type-chart tiebreak
+W_PREDICT = 0.6       # weight on "they attack our current active" when judging a switch-in's free hit
+W_SWITCH_WINNING = 15.0       # extra per turn of race margin our current active already holds
+W_RECHARGE = 1.0       # how much of the lost recharge turn Hyper Beam pays for
+W_ITEM = 40.0       # bag-item heals / revives / cures (only when bag_items is on)
 RACE_CAP = 3.0       # race margin clamp (turns)
 IMMUNE = float("-inf")
-AVG_DAMAGE_ROLL = 0.925       # gen 3 roll is 85–100%; this is the midpoint
+AVG_DAMAGE_ROLL = 0.925       # gen 3 roll is 85–100% (midpoint); gen 1-2's 217-255/255 averages 0.9255 too
 THREAT_STAB_BP = 95           # assumed unrevealed STAB (Surf / Thunderbolt / ...)
 HEAL_MOVES = frozenset({"recover", "softboiled", "milkdrink", "moonlight", "morningsun", "synthesis",
                         "rest", "wish", "slackoff", "swallow"})
@@ -254,7 +255,8 @@ def _foe_stat_prior(dex: Dex, species_id: str, stat: str, level: int, dv_formula
             acc = 0.0
             for s in spreads:
                 w = float(s.get("share") or 0) / total
-                ev = int((s.get("evs") or {}).get(stat, 0))
+                _, evs = legal_spread(sp, {"stat_formula": "iv_ev_nature"}, "", dict(s.get("evs") or {}))
+                ev = int(evs.get(stat, 0))       # gen 1-2 usage spreads made legal under the 510 cap
                 nat = dex.natures.get(str(s.get("nature") or "").lower())
                 mult = nat.multiplier(stat) if (nat and stat != "hp") else 1.0
                 v = calc_hp(base, ESTIMATE_IV, ev, level) if stat == "hp" else \
@@ -486,6 +488,10 @@ def _pre_roll_damage(obs: dict[str, Any], attacker: dict[str, Any], defender: di
     if _rule(obs, "explosion_halves_defense", True) and mid in ("explosion", "selfdestruct"):
         defense = max(1, defense // 2)
     level = _level(obs, attacker)
+    formula = _rule(obs, "damage_formula", "gen3")
+    if formula in ("gen1", "gen2"):
+        return _old_formula_damage(obs, attacker, defender, info, dex, bp, mtype, physical, level,
+                                   attacker_is_foe, formula)
     base = (((2 * level) // 5 + 2) * bp * attack // defense) // 50
     if physical and attacker.get("status") == "brn" and ab_atk != "guts":
         base = base // 2
@@ -519,6 +525,103 @@ def _pre_roll_damage(obs: dict[str, Any], attacker: dict[str, Any], defender: di
     return max(0, int(base))
 
 
+_OLD_NEG = (100, 66, 50, 40, 33, 28, 25)          # gen 1-2 negative stat stages (x/100)
+_GEN2_TYPE_ITEMS = {"blackbelt": "Fighting", "blackglasses": "Dark", "charcoal": "Fire", "dragonscale": "Dragon",
+                    "hardstone": "Rock", "magnet": "Electric", "metalcoat": "Steel", "miracleseed": "Grass",
+                    "mysticwater": "Water", "nevermeltice": "Ice", "pinkbow": "Normal", "polkadotbow": "Normal",
+                    "poisonbarb": "Poison", "sharpbeak": "Flying", "silverpowder": "Bug", "softsand": "Ground",
+                    "spelltag": "Ghost", "twistedspoon": "Psychic"}
+
+
+def _old_stat(obs: dict[str, Any], mon: dict[str, Any], key: str, is_foe: bool, dex: Dex) -> int | None:
+    """Gen 1-2 getStat from public information: x1.5 ... x4 / 66 ... 25 per cent stages, burn halving Attack,
+    capped at 999 (the engine's ``Battle.old_stat``)."""
+    if is_foe:
+        v = _combat_foe_stat(mon, key, dex, obs)            # estimated, stages already applied
+        if v is None:
+            return None
+    else:
+        stats = mon.get("stats") or {}
+        k = "spa" if key == "spd" and "spd" not in stats and "spa" in stats else key
+        if k not in stats:
+            return None
+        raw, b = int(stats[k]), max(-6, min(6, int((mon.get("boosts") or {}).get(k, 0))))
+        v = raw * (2 + b) // 2 if b >= 0 else raw * _OLD_NEG[-b] // 100
+    if key == "atk" and mon.get("status") == "brn" and _ability(obs, mon, dex) != "guts":
+        v //= 2
+    v = max(1, min(999, int(v)))
+    sp = mon.get("species")
+    if _rule(obs, "held_items", True) and mon.get("item") == "thickclub" and key == "atk" and sp in ("cubone", "marowak"):
+        v *= 2
+    return v
+
+
+def _old_formula_damage(obs: dict[str, Any], attacker: dict[str, Any], defender: dict[str, Any], info: dict[str, Any],
+                        dex: Dex, bp: int, mtype: str, physical: bool, level: int, attacker_is_foe: bool,
+                        formula: str) -> int:
+    """Pre-roll, non-crit damage with Showdown's gen 1 / gen 2 getDamage (mirrors ``Battle._old_damage``)."""
+    a_key, d_key = ("atk", "def") if physical else ("spa", "spd")
+    attack = _old_stat(obs, attacker, a_key, attacker_is_foe, dex)
+    defense = _old_stat(obs, defender, d_key, not attacker_is_foe, dex)
+    if attack is None or defense is None:
+        return 0
+    ab = _ability(obs, attacker, dex)
+    if physical and ab in ("hugepower", "purepower"):
+        attack *= 2
+    if formula == "gen1":
+        vols = {v.get("id") for v in defender.get("volatiles") or [] if isinstance(v, dict)}
+        if ("reflect" if physical else "lightscreen") in vols:
+            defense *= 2
+    else:
+        def_side = "me" if attacker_is_foe else "opp"
+        if ("reflect" if physical else "lightscreen") in ((obs.get(def_side) or {}).get("conditions") or {}):
+            defense *= 2
+    if attack >= 256 or defense >= 256:
+        attack, defense = max(1, (attack // 4) & 255), max(1, (defense // 4) & 255)
+    if _rule(obs, "explosion_halves_defense", True) and info.get("id") in ("explosion", "selfdestruct") and physical:
+        defense = max(1, defense // 2)
+    damage = ((level * 2) // 5 + 2) * bp * attack // max(1, defense)
+    def_types = _types(defender, dex)
+    if formula == "gen1":
+        damage = min(997, damage // 50) + 2
+    else:
+        damage //= 50
+        item = attacker.get("item") if _rule(obs, "held_items", True) else None
+        if item and _GEN2_TYPE_ITEMS.get(item) == mtype:
+            damage = int(damage * 1.1)
+        damage = max(1, min(997, damage)) + 2
+        w = obs.get("weather")
+        if (mtype == "Water" and w == "raindance") or (mtype == "Fire" and w == "sunnyday"):
+            damage = damage * 3 // 2
+        elif ((mtype == "Fire" or info.get("id") == "solarbeam") and w == "raindance") or \
+                (mtype == "Water" and w == "sunnyday"):
+            damage //= 2
+    if mtype and mtype != "???" and mtype in _types(attacker, dex):
+        damage += damage // 2
+    if def_types and mtype and mtype != "???":
+        if formula == "gen1":
+            for t in def_types:
+                e = dex.effectiveness(mtype, [t])
+                damage = damage * 20 // 10 if e > 0 else damage * 5 // 10 if e < 0 else damage
+        else:
+            e = dex.effectiveness(mtype, def_types)
+            damage = damage * (2 if e == 1 else 4) if e > 0 else damage // (2 if e == -1 else 4) if e < 0 else damage
+    return max(0, int(damage))
+
+
+def _accuracy_rule_mult(obs: dict[str, Any], accuracy) -> float:
+    """Hit chance of a move's base accuracy under the accuracy rule (gen 1-2 roll out of 256)."""
+    if accuracy is True or accuracy is None:
+        return 1.0
+    rule = _rule(obs, "accuracy_rule", "percent")
+    if rule == "percent":
+        return _accuracy_mult(accuracy)
+    acc = max(1, min(255, int(accuracy) * 255 // 100))
+    if rule == "gen2" and acc == 255:
+        return 1.0
+    return acc / 256.0
+
+
 def _crit_multiplier(obs: dict[str, Any], attacker: dict[str, Any], info: dict[str, Any], dex: Dex) -> float:
     mid = info.get("id")
     high = bool(mid and mid in dex.moves and dex.moves[mid].crit_ratio >= 2)
@@ -528,8 +631,9 @@ def _crit_multiplier(obs: dict[str, Any], attacker: dict[str, Any], info: dict[s
         sid = attacker.get("species")
         if sid and sid in dex.species:
             spe = dex.species[sid].base_stats["spe"]
-        num = min(255, spe * (8 if high else 1) // 2)
-        p = num / 512.0
+        num = min(255, max(1, (spe // 2) * 2))
+        num = min(255, max(1, num * 4)) if high else num // 2
+        p = num / 256.0
         level = _level(obs, attacker)
         return (1 - p) + p * ((2 * level + 5) / (level + 5))
     if rule == "gen2":
@@ -545,9 +649,7 @@ def _hit(obs: dict[str, Any], attacker: dict[str, Any], defender: dict[str, Any]
     raw = _pre_roll_damage(obs, attacker, defender, info, dex, attacker_is_foe=attacker_is_foe)
     if raw == IMMUNE:
         return IMMUNE, 0, 0.0
-    acc = _accuracy_mult(info.get("accuracy", True))
-    if _rule(obs, "miss_1_256"):
-        acc *= 255.0 / 256.0
+    acc = _accuracy_rule_mult(obs, info.get("accuracy", True))
     base = int(raw)
     if info.get("damage") == "level" or (isinstance(info.get("damage"), int) and info["damage"] > 0):
         return float(base) * acc, base, acc
@@ -879,7 +981,9 @@ def _status_blocked(obs: dict[str, Any], foe: dict[str, Any], info: dict[str, An
         return True
     if st == "frz" and _rule(obs, "freeze_clause", True) and _foe_has_status(obs, "frz"):
         return True
-    if _rule(obs, "same_type_status_immunity") and info.get("type") in types:
+    same = _rule(obs, "same_type_status", "none")
+    if info.get("type") in types and ((same == "par_brn_frz" and st in ("par", "brn", "frz"))
+                                      or (same == "brn_frz" and st in ("brn", "frz"))):
         return True
     ab = _ability(obs, foe, dex)
     if ab == "insomnia" and st == "slp":
@@ -968,9 +1072,7 @@ def _greedy_move_score(obs: dict[str, Any], me: dict[str, Any], foe: dict[str, A
     # Fresh status when we cannot simply KO.
     st = info.get("status")
     if st in ("slp", "par", "brn", "tox", "psn", "frz") and not _status_blocked(obs, foe, info, dex):
-        acc_s = _accuracy_mult(info.get("accuracy", True))
-        if _rule(obs, "miss_1_256"):
-            acc_s *= 255.0 / 256.0
+        acc_s = _accuracy_rule_mult(obs, info.get("accuracy", True))
         mult = 1.0
         if st == "slp":
             mult = 1.6

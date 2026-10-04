@@ -154,7 +154,8 @@ def test_gen1_partial_trap_locks_user_and_freezes_target(dex1):
 
 
 def test_gen1_body_slam_cannot_paralyze_normal_types(dex1):
-    force30 = lambda n, d=1: True if (n, d) == (30, 100) else n / d > 0.5
+    # gen 1 rolls a 30% secondary as ceil(30 * 256 / 100) = 77 out of 256
+    force30 = lambda n, d=1: True if (n, d) == (77, 256) else n / d > 0.5
     b = make_battle(dex1, [mk(dex1, "tauros", ["bodyslam"])], [mk(dex1, "snorlax", ["amnesia"])], rules=r1())
     b.rng.chance = force30
     turn(b, "bodyslam", "amnesia")

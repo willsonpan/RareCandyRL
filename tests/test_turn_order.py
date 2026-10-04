@@ -44,7 +44,8 @@ def test_wish_heals_whoever_occupies_the_slot_after_a_midturn_replacement(dex):
     celebi = b.sides[1].active
     # Wish (order 7) heals the newcomer to full before the sandstorm (order 8) chips it
     assert idx(b, "wish came true") < idx(b, "Celebi is buffeted")
-    assert celebi.hp == celebi.maxhp - celebi.maxhp // 16
+    # gen 3 Wish heals half of the recipient's own max HP (audit case 976), not half of Blissey's
+    assert celebi.hp == min(celebi.maxhp, 100 + celebi.maxhp // 2) - celebi.maxhp // 16
 
 
 # ------------------------------------------------------------------ fainting cancels the rest of the turn (gen 1-3)

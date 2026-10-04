@@ -4,6 +4,7 @@ Hooks (all optional), called by :class:`engine.battle.Battle`:
 
     before_turn(b, user, move)                       at the start of the turn (Focus Punch)
     on_modify_move(b, user, move)                    mutate the ActiveMove before targeting
+    on_base_power(b, user, st, bp, move, target)     the move's own BasePower modifier (calls b.chain_modify)
     on_try(b, user, target, move) -> False|"done"|None   before any hit attempt
     on_try_immunity(b, user, target, move) -> False  extra immunity (Leech Seed vs Grass)
     on_try_hit(b, user, target, move) -> False       after accuracy, before the hit
@@ -22,8 +23,9 @@ if TYPE_CHECKING:
     from ..battle import ActiveMove, Battle
     from ..state import Pokemon
 
-NO_ENCORE = {"assist", "copycat", "encore", "mefirst", "metronome", "mimic", "mirrormove",
-             "naturepower", "sketch", "sleeptalk", "struggle", "transform"}
+# Moves Encore cannot lock in.  Showdown uses the ``failencore`` move flag; this set covers pools whose data
+# predates the flag.  Sleep Talk is NOT in it: Encore can lock a Pokemon into Sleep Talk.
+NO_ENCORE = {"encore", "mimic", "mirrormove", "sketch", "struggle", "transform"}
 
 
 # ------------------------------------------------------------------ helpers
@@ -76,6 +78,15 @@ def _counter_like(b: "Battle", user: "Pokemon", target: "Pokemon", special: bool
 
 
 def _counter_damage(b: "Battle", user: "Pokemon", target: "Pokemon", move: "ActiveMove"):
+    if b.rules["counter_rule"] == "gen1":
+        # Showdown gen 1 Counter: twice the last damage dealt in the battle, if the foe's side last used a damaging
+        # Normal / Fighting move and did not last select Counter (even across switches)
+        last = target.side.last_used_move
+        mv = b.dex.moves.get(last) if last else None
+        counterable = mv is not None and mv.type in ("Normal", "Fighting") and mv.base_power > 0
+        if target.side.last_enemy_selected != "counter" and counterable and b.last_damage > 0:
+            return 2 * b.last_damage
+        return False
     return _counter_like(b, user, target, special=False)
 
 
@@ -90,21 +101,22 @@ def _superfang_damage(b: "Battle", user: "Pokemon", target: "Pokemon", move):
 # ------------------------------------------------------------------ gen 1-2 additions
 def _partialtrap_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move: "ActiveMove"):
     """Wrap / Clamp / Fire Spin / Bind: lock the user (gen 1 rule) or start the chip timer (gen 2+)."""
+    if target.fainted:              # the hit knocked it out: nothing is trapped and the user is not locked in
+        user.volatiles.pop("partialtrappinglock", None)
+        return None
     if b.rules["partial_trap"] == "gen1_skip":
+        # Showdown gen 1: the user is locked in for 2-5 uses (residual timer) repeating the first damage; every use
+        # (re)starts a 2-turn partiallytrapped on the target, except the last one
         lock = user.volatiles.get("partialtrappinglock")
-        if lock is None or lock.get("move") != move.id:
+        if lock is None:
             turns = b.rng.sample([2, 2, 2, 3, 3, 3, 4, 5])
-            user.volatiles["partialtrappinglock"] = {"move": move.id, "turns": turns - 1}
-            target.volatiles["partiallytrapped"] = {"source": user, "move": move.name}
+            lock = user.volatiles["partialtrappinglock"] = {
+                "move": move.id, "duration": turns, "total": turns, "damage": getattr(move, "last_damage", 0), "locked": target}
+            target.volatiles["partiallytrapped"] = {"source": user, "move": move.name, "duration": 2}
             b.log(f"{target.name} was trapped by {move.name}!")
-        else:
-            lock["turns"] -= 1
-            if lock["turns"] <= 0:
-                user.volatiles.pop("partialtrappinglock", None)
-                trapped = target.volatiles.get("partiallytrapped")
-                if trapped is not None:
-                    trapped["duration"] = 1      # the target still loses this turn; freed at end of turn
-                b.log(f"{target.name} will be freed from {move.name} at the end of the turn.")
+        if lock.get("duration") != 1:
+            st = target.volatiles.setdefault("partiallytrapped", {"source": user, "move": move.name})
+            st["duration"], st["source"] = 2, user
     else:
         st = target.volatiles.get("partiallytrapped")
         if st is not None:
@@ -113,11 +125,60 @@ def _partialtrap_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move: "Act
 
 
 def _bellydrum_hit(b: "Battle", user: "Pokemon", target, move):
+    if b.rules["damage_formula"] == "gen2":
+        return _bellydrum_gen2(b, user)
     if user.hp * 2 <= user.maxhp or user.boosts["atk"] >= 6:
         return _fail(b, "But it failed!")
     b.direct_damage(user, user.maxhp // 2)
     user.boosts["atk"] = 6
     b.log(f"{user.name} cut its own HP and maximized its Attack!")
+    return None
+
+
+def _swagger_try_hit_gen2(b: "Battle", user: "Pokemon", target: "Pokemon", move):
+    # Showdown gen 2 swagger.onTryHit: misses if the target's Attack is already +6 or at 999
+    if b.rules["damage_formula"] == "gen2" and target is not user and (
+            target.boosts["atk"] >= 6 or b.old_stat(target, "atk", noburn=True) == 999):
+        return _fail(b, f"{user.name}'s attack missed!")
+    return None
+
+
+def _bellydrum_gen2(b: "Battle", user: "Pokemon"):
+    """Showdown gen 2 Belly Drum: at half HP or less it still raises Attack by 2 (and fails); otherwise it pays
+    half HP and raises Attack two stages at a time only while the stat stays below 999."""
+    if user.boosts["atk"] >= 6:
+        return _fail(b, "But it failed!")
+    if user.hp * 2 <= user.maxhp:
+        b.boost(user, {"atk": 2}, source=user, effect=None)
+        return _fail(b, "But it failed!")
+    b.direct_damage(user, user.maxhp // 2)
+    original = cur = user.boosts["atk"]
+    while cur < 6:
+        loop = cur
+        cur += 1
+        if cur < 6:
+            cur += 1
+        user.boosts["atk"] = loop
+        if b.old_stat(user, "atk", noburn=True) < 999:
+            user.boosts["atk"] = cur
+            continue
+        user.boosts["atk"] = cur - 1
+        break
+    gained = user.boosts["atk"] - original
+    user.boosts["atk"] = original
+    b.boost(user, {"atk": gained}, source=user, effect=None)
+    return None
+
+
+def _gen1_recover_hit(b: "Battle", user: "Pokemon", target, move):
+    """Gen 1 Recover / Soft-Boiled (Showdown gen 1 mod, which removes the declarative heal): half max HP, failing
+    at full HP and when the user is exactly 255 or 511 below max HP (unless its HP is a multiple of 256)."""
+    if move.heal:
+        return None                       # gen 2+ data: the ordinary heal path handles it
+    missing = user.maxhp - user.hp
+    if missing == 0 or (missing in (255, 511) and user.hp % 256 != 0):
+        return _fail(b, "But it failed!")
+    b.heal(user, user.maxhp // 2, effect=move)
     return None
 
 
@@ -135,25 +196,41 @@ def _nightmare_try_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move):
     return None
 
 
-def _present_try(b: "Battle", user: "Pokemon", target: "Pokemon", move: "ActiveMove"):
+def _present_modify(b: "Battle", user: "Pokemon", move: "ActiveMove") -> None:
+    # Showdown present.onModifyMove: random(10) < 2 heals the target 1/4 (through the normal hit checks, ignoring
+    # a Substitute), < 6 is 40 BP, < 9 is 80 BP, else 120 BP
     roll = b.rng.range(0, 10)
-    if roll < 4:
-        move.base_power = 40
-    elif roll < 7:
-        move.base_power = 80
-    elif roll < 8:
-        move.base_power = 120
+    if roll < 2:
+        move.category = "Status"
+        move.ignore_immunity = False          # still a Normal-type hit for immunity (Ghost) purposes
+        move.heal = (1, 4)
+        move.base_power = 0
+        move.flags.add("bypasssub")
     else:
-        if target is not None and not target.fainted:
-            if not b.heal(target, target.maxhp // 4, effect=move):
-                b.log(f"{target.name}'s HP is full!")
-        return "done"
-    return None
+        move.base_power = 40 if roll < 6 else 80 if roll < 9 else 120
 
 
 def _triattack_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move):
     if not target.fainted and b.rng.chance(20, 100):
-        b.set_status(target, b.rng.sample(["par", "brn", "frz"]), source=user, effect=move)
+        status = b.rng.sample(["par", "brn", "frz"])
+        if status == "brn" and target.status == "frz" and b.rules["freeze_rule"] != "thaw_20":
+            b.cure_status(target)   # gen 1-2: a burn roll thaws the target (Showdown gen 2 statusRoll)
+            return None
+        b.set_status(target, status, source=user, effect=move)
+    return None
+
+
+def _imprison_try_hit(b: "Battle", user: "Pokemon", target, move):
+    # Showdown gen 3-4: fails unless a foe knows at least one of the user's moves
+    foe = user.foe
+    if foe is None or foe.fainted or not any(foe.has_move(m.id) for m in user.moves if m.id != "struggle"):
+        return _fail(b, "But it failed!")
+    return None
+
+
+def _destinybond_try(b: "Battle", user: "Pokemon", target, move):
+    # Showdown gen 3-6 onPrepareHit: an existing bond is removed, then the move sets a fresh one
+    user.volatiles.pop("destinybond", None)
     return None
 
 
@@ -190,26 +267,22 @@ def _reversal_base_power(b, user: "Pokemon", target, move):
     return 20
 
 
-def _beatup_try(b: "Battle", user: "Pokemon", target: "Pokemon", move: "ActiveMove"):
-    participants = [m for m in user.side.team if not m.fainted and not m.status]
-    if not participants or target is None or target.fainted:
-        return _fail(b, "But it failed!")
-    hits = 0
-    for member in participants:
-        if target.fainted or user.fainted:
-            break
-        atk = member.species.base_stats["atk"]
-        df = max(1, target.species.base_stats["def"])
-        base = (((2 * user.level) // 5 + 2) * 10 * atk // df) // 50 + 2
-        dmg = max(1, b.rng.damage_roll(base))
-        b.log(f"{member.name}'s attack!")
-        if "substitute" in target.volatiles:
-            b.damage_substitute(target, dmg, user, move)
-        else:
-            b.damage(target, dmg, source=user, effect=move)
-        hits += 1
-    b.log(f"Hit {hits} time(s)!")
-    return "done"
+def _beatup_modify(b: "Battle", user: "Pokemon", move: "ActiveMove") -> None:
+    """Gen 3 Beat Up (Showdown gen 3 moves.ts): typeless and special, one hit per party member that is
+    neither fainted nor statused, in the side's slot order.  Each hit goes through the normal pipeline
+    (Protect, accuracy, Substitute per hit, crits, Light Screen); Battle.get_damage swaps in that
+    member's base Attack against the target's base Defense."""
+    move.type = "???"
+    move.category = "Special"
+    move.beatup_allies = [m for m in user.side.slot_order if not m.fainted and not m.status]
+    move.multihit = len(move.beatup_allies)
+
+
+def _beatup_base_power(b: "Battle", user: "Pokemon", target, move: "ActiveMove"):
+    allies = getattr(move, "beatup_allies", None)
+    if allies is None:            # outside a real use (e.g. a damage estimate): plain 10 power
+        return move.base_power
+    return 10 if allies else None
 
 
 # ------------------------------------------------------------------ type / accuracy tweaks
@@ -245,15 +318,19 @@ def _solarbeam_try(b: "Battle", user: "Pokemon", target, move: "ActiveMove"):
     return "charging"
 
 
-def _solarbeam_base_power(b: "Battle", user, target, move: "ActiveMove") -> int:
+def _solarbeam_on_base_power(b: "Battle", user, st, bp: int, move: "ActiveMove", target) -> None:
     if b.field.weather in ("raindance", "sandstorm", "hail"):
-        return b.modify(move.base_power, 0.5)
-    return move.base_power
+        b.chain_modify(0.5)       # part of the BasePower chain (Showdown onBasePower)
 
 
 # ------------------------------------------------------------------ self-targeting utility moves
 def _rest_try(b: "Battle", user: "Pokemon", target, move):
-    if user.hp >= user.maxhp or user.status == "slp" or user.has_ability("insomnia", "vitalspirit"):
+    # gen 2 (Showdown gen 2 rest.onTry): only full HP fails, so a sleeping Pokemon can Rest again via Sleep Talk
+    asleep_fails = user.status == "slp" and b.rules["sleep_rule"] != "gen2"
+    missing = user.maxhp - user.hp
+    # gen 1 recovery glitch (Showdown gen 1 rest): fails 255 or 511 HP below max unless HP is a multiple of 256
+    glitch = b.rules["sleep_rule"] == "gen1" and missing in (255, 511) and user.hp % 256 != 0
+    if user.hp >= user.maxhp or asleep_fails or glitch or user.has_ability("insomnia", "vitalspirit"):
         return _fail(b, "But it failed!")
     return None
 
@@ -262,7 +339,10 @@ def _rest_hit(b: "Battle", user: "Pokemon", target, move):
     if user.status:
         b.cure_status(user, silent=True)
     user.status = "slp"
-    user.status_state = {"time": 3, "rest": True}
+    # Showdown: Rest sets time 3 (gen 2+, the Pokemon acts on the 3rd attempt) or 2 (gen 1, where the waking
+    # turn is lost); the sleep's source is the user itself, so Sleep Clause Mod ignores it.
+    user.status_state = {"time": 2 if b.rules["sleep_rule"] == "gen1" else 3, "rest": True,
+                         "self_inflicted": True, "skipped": 0}
     b.log(f"{user.name} went to sleep and became healthy!")
     b.heal(user, user.maxhp, effect="rest")
     b.update(user)
@@ -280,7 +360,8 @@ def _sleeptalk_try(b: "Battle", user: "Pokemon", target, move: "ActiveMove"):
     choice = b.rng.sample(options)
     if choice.pp <= 0:
         return _fail(b, f"{user.name} has no PP left for {b.dex.move(choice.id).name}!")
-    b.use_move(user, b.dex.move(choice.id), source_effect="sleeptalk")
+    # Showdown: Pressure against the called move is charged to Sleep Talk (the calling move)
+    b.use_move(user, b.dex.move(choice.id), source_effect="sleeptalk", pressure_slot=user.get_move_slot("sleeptalk"))
     return "done"
 
 
@@ -302,15 +383,24 @@ def _team_cure_hit(b: "Battle", user: "Pokemon", target, move: "ActiveMove"):
 def _substitute_try_hit(b: "Battle", user: "Pokemon", target, move):
     if "substitute" in user.volatiles:
         return _fail(b, f"{user.name} already has a substitute!")
-    if user.hp * 4 <= user.maxhp or user.maxhp == 1:
+    gen1 = b.rules["substitute_rule"] == "gen1"
+    # gen 1 (Showdown gen 1 substitute): only fails below a quarter; at exactly a quarter the user faints
+    if (user.hp * 4 < user.maxhp) if gen1 else (user.hp * 4 <= user.maxhp or user.maxhp == 1):
         return _fail(b, "But it does not have enough HP left to make a substitute!")
     return None
 
 
 def _substitute_hit(b: "Battle", user: "Pokemon", target, move):
     cost = user.maxhp // 4
-    b.direct_damage(user, cost)
-    user.volatiles["substitute"] = {"hp": cost}
+    gen1 = b.rules["substitute_rule"] == "gen1"
+    if not gen1 or user.maxhp > 3:
+        b.direct_damage(user, cost)
+    if user.fainted:
+        return None
+    # gen 1: the doll has floor(max HP / 4) + 1 HP and ends a partial trap on the user
+    user.volatiles["substitute"] = {"hp": cost + 1 if gen1 else cost}
+    if gen1:
+        user.volatiles.pop("partiallytrapped", None)
     b.log(f"{user.name} put in a substitute!")
     return None
 
@@ -319,7 +409,20 @@ def _stall_try_hit(b: "Battle", user: "Pokemon", target, move: "ActiveMove"):
     # Protect/Endure fail if the user moves last, and on failed consecutive-use rolls.
     if not b.queue:
         return _fail(b, "But it failed!")
+    if b.rules["substitute_rule"] == "gen2" and "substitute" in user.volatiles:
+        return _fail(b, "But it failed!")    # gen 2 substitute.onTryPrimaryHit: stalling moves fail behind a doll
     st = user.volatiles.get("stall")
+    if b.rules["protect_rule"] == "gen2":
+        # Showdown gen 2 stall: floor(counter)/255 with the counter starting at 127 and halving on each success;
+        # a failure leaves the counter in place until it expires
+        if st is not None and not b.rng.chance(int(st["counter"]) or 127, 255):
+            return _fail(b, "But it failed!")
+        if st is None:
+            user.volatiles["stall"] = {"counter": 127, "duration": 2}
+        else:
+            st["counter"] /= 2
+            st["duration"] = 2
+        return None
     counter = st["counter"] if st else 1
     if not b.rng.chance(1, counter):
         user.volatiles.pop("stall", None)
@@ -390,7 +493,7 @@ def _curse_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move):
 
 def _encore_try_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move: "ActiveMove"):
     last = target.last_move
-    if "encore" in target.volatiles or not last or last in NO_ENCORE:
+    if "encore" in target.volatiles or not last or last in NO_ENCORE or b.dex.move(last).has_flag("failencore"):
         return _fail(b, "But it failed!")
     slot = target.get_move_slot(last)
     if slot is None or slot.pp <= 0:
@@ -426,6 +529,7 @@ def _knockoff_after_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move, h
         return
     item = target.item
     target.item_consumed = item
+    target.item_knocked_off = True      # gen 3-4: it can never hold an item again (Thief included)
     target.revealed_item = True
     target.item = None
     b.log(f"{user.name} knocked off {target.name}'s {b.dex.items[item].name if item in b.dex.items else item}!")
@@ -433,6 +537,8 @@ def _knockoff_after_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move, h
 
 def _thief_after_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move, hit_sub: bool):
     if hit_sub or user.item or not target.item:
+        return
+    if user.item_knocked_off or target.item_knocked_off:   # Showdown takeItem, gen <= 4
         return
     user.item = target.item
     target.revealed_item = True
@@ -442,11 +548,14 @@ def _thief_after_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move, hit_
 
 
 def _rapidspin_after_hit(b: "Battle", user: "Pokemon", target, move, hit_sub: bool):
+    # a self effect in Showdown, so it also works when the hit lands on a Substitute
     if user.volatiles.pop("leechseed", None) is not None:
         b.log(f"{user.name} blew away Leech Seed!")
     if "spikes" in user.side.conditions:
         b.remove_side_condition(user.side, "spikes")
         b.log(f"{user.name} blew away the spikes!")
+    if user.volatiles.pop("partiallytrapped", None) is not None:
+        b.log(f"{user.name} was freed from the trap!")
 
 
 def _haze_field(b: "Battle", user: "Pokemon", move):
@@ -480,11 +589,11 @@ MOVES: dict[str, dict[str, Any]] = {
     "psywave": {"damage": _psywave_damage},
     "return": {"base_power": _return_base_power},
     "reversal": {"base_power": _reversal_base_power},
-    "beatup": {"on_try": _beatup_try},
+    "beatup": {"on_modify_move": _beatup_modify, "base_power": _beatup_base_power},
     "struggle": {"on_modify_move": _struggle_modify},
     "hiddenpower": {"on_modify_move": _hiddenpower_modify},
     "thunder": {"on_modify_move": _thunder_modify},
-    "solarbeam": {"on_try": _solarbeam_try, "base_power": _solarbeam_base_power},
+    "solarbeam": {"on_try": _solarbeam_try, "on_base_power": _solarbeam_on_base_power},
     "rest": {"on_try": _rest_try, "on_hit": _rest_hit},
     "sleeptalk": {"on_try": _sleeptalk_try},
     "refresh": {"on_hit": _refresh_hit},
@@ -505,6 +614,8 @@ MOVES: dict[str, dict[str, Any]] = {
     "thief": {"on_after_hit": _thief_after_hit},
     "rapidspin": {"on_after_hit": _rapidspin_after_hit},
     "haze": {"on_hit_field": _haze_field},
+    "imprison": {"on_try_hit": _imprison_try_hit},
+    "destinybond": {"on_try": _destinybond_try},
     "perishsong": {"on_hit_field": _perishsong_field},
     # gen 1-2 pool additions
     "mirrorcoat": {"damage": _mirrorcoat_damage},
@@ -514,7 +625,10 @@ MOVES: dict[str, dict[str, Any]] = {
     "morningsun": {"on_hit": _weather_heal_hit},
     "synthesis": {"on_hit": _weather_heal_hit},
     "nightmare": {"on_try_hit": _nightmare_try_hit},
-    "present": {"on_try": _present_try},
+    "present": {"on_modify_move": _present_modify},
+    "swagger": {"on_try_hit": _swagger_try_hit_gen2},
+    "recover": {"on_hit": _gen1_recover_hit},
+    "softboiled": {"on_hit": _gen1_recover_hit},
     "triattack": {"on_hit": _triattack_hit},
     **{m: {"on_hit": _partialtrap_hit} for m in ("wrap", "clamp", "firespin", "bind", "whirlpool", "sandtomb")},
 }

@@ -121,7 +121,9 @@ def test_tier_banlists_and_clauses(dex):
     passer = mk(dex, "jolteon", ["batonpass", "agility"])
     with pytest.raises(TeamValidationError):
         validate_team(dex, [passer], ou)
-    validate_team(dex, [passer], Rules(preset="gen3_ubers"))
+    validate_team(dex, [passer], rules(speed_pass_clause=False))
+    with pytest.raises(TeamValidationError):        # Showdown's [Gen 3] Ubers bans Baton Pass outright
+        validate_team(dex, [passer], Rules(preset="gen3_ubers"))
     # Baton Pass + Mean Look combo ban toggles with the clause
     trapper = mk(dex, "umbreon", ["batonpass", "meanlook"])
     with pytest.raises(TeamValidationError):
@@ -144,10 +146,11 @@ def test_random_teams_are_legal_under_every_preset(dex):
 
 # ------------------------------------------------------------------ engine behaviour per rule
 def test_stat_formula_and_single_special(dex):
-    # Gen 1-2 DV formula, maxed stat exp: Tyranitar Atk = ((134+15)*2 + 64) + 5 = 367; HP = (100+15)*2+64+110 = 404
+    # Gen 1-2 DV formula, maxed stat exp (+63, sqrt capped at 255): Tyranitar Atk = (134+15)*2 + 63 + 5 = 366;
+    # HP = (100+15)*2 + 63 + 110 = 403 (Showdown's [Gen 2] values)
     b = battle(dex, [mk(dex, "tyranitar", [NOOP], evs={"atk": 252}, nature="adamant")], [mk(dex, "gengar", [NOOP])], Rules(preset="gen2_ou"))
     t = b.sides[0].active
-    assert t.stats["atk"] == 367 and t.stats["hp"] == 404          # nature and EVs ignored
+    assert t.stats["atk"] == 366 and t.stats["hp"] == 403          # nature and EVs ignored
     b1 = battle(dex, [mk(dex, "tyranitar", [NOOP])], [mk(dex, "gengar", [NOOP])], Rules(preset="gen1_ou"))
     t1 = b1.sides[0].active
     assert t1.stats["spd"] == t1.stats["spa"]                       # single Special stat
@@ -164,15 +167,13 @@ def test_items_and_abilities_switches(dex):
 
 
 def test_sleep_rules(dex):
-    # gen 2: 1-6 turns and the waking turn is lost
+    # gen 2 (Showdown gen 2 mod): 1-6 turns, and the Pokemon acts on the turn it wakes up
     b = battle(dex, [mk(dex, "breloom", ["spore", NOOP])], [mk(dex, "snorlax", ["bodyslam"], ability="thickfat")], Rules(preset="gen2_ou"))
     lax, bre = b.sides[1].active, b.sides[0].active
     turn(b, "spore", "bodyslam")                                   # Spore lands; Snorlax's sleep turn: timer 2 -> 1
     assert lax.status == "slp" and lax.status_state["time"] == 1
-    turn(b, NOOP, "bodyslam")                                      # timer hits 0: wakes but loses the turn (gen 2)
-    assert lax.status is None and bre.hp == bre.maxhp
-    turn(b, NOOP, "bodyslam")                                      # now it attacks
-    assert bre.hp < bre.maxhp
+    turn(b, NOOP, "bodyslam")                                      # timer hits 0: wakes and attacks (gen 2)
+    assert lax.status is None and bre.hp < bre.maxhp
     # gen 3: acts on the turn it wakes
     b3 = battle(dex, [mk(dex, "breloom", ["spore", NOOP])], [mk(dex, "snorlax", ["bodyslam"], ability="thickfat")], Rules(preset="gen3_ou"))
     bre3 = b3.sides[0].active
@@ -211,7 +212,9 @@ def test_toxic_switch_and_leech_seed_counter(dex):
     d2 = lax.maxhp - lax.hp - d1
     assert d2 == 2 * (lax.maxhp // 16) + lax.maxhp // 8
     turn(b, NOOP, Action.switch(1))
-    assert lax.status == "psn"                 # became regular poison on switching out
+    assert lax.status == "tox"                 # Showdown gen 2: still badly poisoned on the bench ...
+    turn(b, NOOP, Action.switch(0))
+    assert lax.status == "psn"                 # ... and regular poison once it switches back in
     # gen 1: 1/16 poison, and Leech Seed shares (and advances) the Toxic counter
     r1 = Rules(preset="gen1_ou")
     b1 = battle(dex, [mk(dex, "celebi", ["toxic", "leechseed", NOOP])], [mk(dex, "snorlax", [NOOP], ability="thickfat")], r1)
@@ -264,7 +267,8 @@ def test_crit_rules_change_damage(dex):
     # crit / non-crit damage ratio: gen 3 x2, gen 1 (2L+5)/(L+5) = 1.952 at level 100
     def damage(preset, crit):
         b = battle(dex, [mk(dex, "snorlax", ["bodyslam"], ability="thickfat")], [mk(dex, "regirock", [NOOP])], Rules(preset=preset))
-        b.rng.chance = lambda n, d=1: (crit if d in (16, 512) else n / d > 0.5)   # crit rolls only (256 is the gen 1 miss roll)
+        # crit rolls only: 1/16 in gen 3, Snorlax's 15/256 in gen 1 (other x/256 rolls are gen 1 accuracy)
+        b.rng.chance = lambda n, d=1: (crit if (n, d) in ((1, 16), (15, 256)) else n / d > 0.5)
         rock = b.sides[1].active
         turn(b, "bodyslam", NOOP)
         assert ("A critical hit!" in b.log_lines) == crit
@@ -276,6 +280,7 @@ def test_crit_rules_change_damage(dex):
 
 def test_hyper_beam_no_recharge_after_ko_in_gen1(dex):
     b = battle(dex, [mk(dex, "snorlax", ["hyperbeam"], ability="thickfat")], [mk(dex, "jynx", [NOOP]), mk(dex, "regirock", [NOOP])], Rules(preset="gen1_ou"))
+    b.sides[1].active.hp = 60
     turn(b, "hyperbeam", NOOP)
     assert b.sides[1].team[0].fainted
     b.step({1: Action.switch(1)})

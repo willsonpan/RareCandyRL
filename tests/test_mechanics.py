@@ -419,9 +419,9 @@ def test_perish_song_and_destiny_bond(dex):
     turn(b, NOOP, NOOP)
     assert not b.sides[1].active.fainted
     turn(b, NOOP, NOOP)
-    # the faster Celebi's count reaches 0 first; it was P1's last Pokemon, so P2 wins on the spot and
-    # Registeel's own Perish Song never resolves (Showdown checks for a winner after every end-of-turn effect)
-    assert b.sides[0].active.fainted and b.ended and b.winner == 1 and not b.sides[1].team[0].fainted
+    # both counts reach 0 in the same end-of-turn step; Showdown does not check for a winner between two
+    # expiring effects, so Registeel faints too (audit case 325) and P2 wins with its Snorlax
+    assert b.sides[0].active.fainted and b.ended and b.winner == 1 and b.sides[1].team[0].fainted
     b2 = make_battle(dex, [mk(dex, "gengar", ["destinybond"])], [mk(dex, "tyranitar", ["crunch"])])
     b2.sides[0].active.hp = 1
     turn(b2, "destinybond", "crunch")

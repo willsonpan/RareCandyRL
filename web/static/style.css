@@ -163,8 +163,23 @@ textarea.io { width: 100%; min-height: 160px; font-family: ui-monospace, Consola
 .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
 .tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .dict-layout { display: grid; grid-template-columns: 300px 1fr; gap: 12px; min-height: 100%; }
-@media (max-width: 800px) { .dict-layout { grid-template-columns: 1fr; } }
 .dict-list { display: flex; flex-direction: column; gap: 2px; max-height: 70vh; overflow: auto; }
+/* Pokemon tab: filters on top, then list + detail panes that fill the rest of the modal and scroll on their own
+   (no fixed 70vh list leaving an empty band under it, no second scrollbar on the modal) */
+.modal-body.split { overflow: hidden; display: flex; flex-direction: column; }
+.dict-split { flex: 1 1 auto; min-height: 0; height: 100%; display: flex; flex-direction: column; }
+.dict-split > .dict-head { flex: 0 0 auto; }
+.dict-split > .dict-layout { flex: 1 1 auto; min-height: 0; height: auto; grid-template-rows: minmax(0, 1fr); }
+.dict-split .dict-list { max-height: none; min-height: 0; padding-right: 4px; }
+.dict-split .dict-detail { min-height: 0; overflow: auto; padding-right: 6px; }
+@media (max-width: 800px) {
+  .dict-layout { grid-template-columns: 1fr; }
+  .modal-body.split { overflow: auto; display: block; }
+  .dict-split { height: auto; display: block; }
+  .dict-split > .dict-layout { grid-template-rows: auto; }
+  .dict-split .dict-list { max-height: 40vh; }
+  .dict-split .dict-detail { overflow: visible; }
+}
 .dict-list button { text-align: left; padding: 6px 10px; border-radius: 6px; }
 .dict-list button.on { border-color: var(--accent); background: var(--panel2); }
 .dict-detail h2 { font-size: 20px; }
@@ -197,3 +212,5 @@ table.rb td.diff { background: rgba(88, 140, 255, .12); }
 .t-Normal{background:#8a8a6a}.t-Fire{background:#e0742f}.t-Water{background:#4f86e0}.t-Electric{background:#d6b21f;color:#222}.t-Grass{background:#5faa3f}.t-Ice{background:#63c4c4;color:#123}
 .t-Fighting{background:#b23a2e}.t-Poison{background:#9a3f9a}.t-Ground{background:#c9a24d;color:#222}.t-Flying{background:#8c7fe0}.t-Psychic{background:#e85c8a}.t-Bug{background:#8fa11f}
 .t-Rock{background:#a89035}.t-Ghost{background:#5f4e8a}.t-Dragon{background:#5a3fe0}.t-Dark{background:#5b463a}.t-Steel{background:#9a9ab8;color:#222}
+.pred-row.noeffect .pn { opacity: .55; }
+.pred-row.noeffect .badge { opacity: 1; font-size: 10px; padding: 0 4px; }

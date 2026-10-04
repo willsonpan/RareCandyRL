@@ -154,7 +154,8 @@ FIELDS: tuple[RuleField, ...] = (
           [("gen3", "Every remaining action is cancelled; the replacement enters immediately (gen 3)",
             "Remaining moves, bag items and pending switches of both players are dropped. The replacement enters before end-of-turn effects; "
             "its switch-in ability triggers immediately."),
-           ("gen1_2", "Remaining moves are cancelled, pending switches still happen; the replacement enters immediately (gen 1-2)", ""),
+           ("gen1_2", "Remaining moves are cancelled, pending switches still happen; the replacement enters immediately (gen 2)", ""),
+           ("gen1", "The rest of the turn is skipped, end-of-turn timers included; the replacement enters immediately (gen 1)", ""),
            ("gen4_plus", "Remaining moves still execute; replacements are chosen after the end-of-turn effects (gen 4+)",
             "Needs gen 4+ data; not available yet.", False)], "gen3"),
     _enum("end_of_turn_order", G_CORE, "End-of-turn order",
@@ -171,7 +172,20 @@ FIELDS: tuple[RuleField, ...] = (
           [("gen3", "1/16 base, x2 (gen 3)", "High-crit moves 1/8. Ignores the attacker's negative and the defender's positive stages, and screens."),
            ("gen2", "17/256 base, x2 (gen 2)", "High-crit moves 1/4. Ignores stages and screens unless the attacker's offensive stage exceeds the defender's defensive stage."),
            ("gen1", "Base-Speed based (gen 1)", "Chance = base Speed / 512 (high-crit x8). Damage x(2L+5)/(L+5). Ignores all stat stages and screens.")], "gen3"),
-    _bool("miss_1_256", G_DMG, "1/256 miss", "Every accuracy check fails 1 time in 256, even at 100% accuracy (gen 1).", False),
+    _enum("damage_formula", G_DMG, "Damage and stat calculation",
+          "Which generation's damage formula and in-battle stat arithmetic is used (Showdown getDamage / getStat).",
+          [("gen3", "Gen 3", "Fixed-point modifiers, stage fractions (2/3, 1/2 ...), x0.85-1.00 roll, minimum 1 damage."),
+           ("gen2", "Gen 2", "Stages x1.5 ... x4 and 66/100 ... 25/100, stats capped at 999, stats of 256+ divided by 4 (and wrapped), "
+            "crit doubles before the +2, weather / STAB / type steps on integers, 217-255/255 roll; healing moves round up."),
+           ("gen1", "Gen 1", "As gen 2 but crits double the level and use unmodified stats, no weather step, each defending type "
+            "applied separately (x20/10, x5/10), and a hit can deal 0.")], "gen3"),
+    _enum("accuracy_rule", G_DMG, "Accuracy and effect chances",
+          "How accuracy checks and secondary-effect chances are rolled.",
+          [("percent", "Percent (gen 3+)", "100% moves never miss; 3/3 ... 9/3 accuracy/evasion stages; a 10% effect is 10/100."),
+           ("gen2", "Out of 256 (gen 2)", "floor(acc x 255/100)/256 with gen 2's stage tables; 255 (100%) never misses; "
+            "a 10% effect is 25/256 and a 100% secondary 255/256."),
+           ("gen1", "Out of 256 (gen 1)", "floor(acc x 255/100)/256 with the stat stage table; even 100% moves miss 1/256; "
+            "effects are ceil(chance x 256/100)/256 (confusion one less).")], "percent"),
     _enum("category_rule", G_DMG, "Physical / special split",
           "Gen 1-3 decide the category by the move's type; gen 4+ per move.",
           [("by_type", "By type (gen 1-3)", ""), ("by_move", "Per move (gen 4+)", "Needs a gen 4+ pool; not available yet.")], "by_type",
@@ -181,16 +195,20 @@ FIELDS: tuple[RuleField, ...] = (
     # ---------------------------------------------------------------- statuses
     _enum("sleep_rule", G_STATUS, "Sleep",
           "Duration and whether the Pokemon can act on the turn it wakes up.",
-          [("gen3", "1-4 turns, acts on waking (gen 3)", ""),
-           ("gen2", "1-6 turns, loses the waking turn (gen 2)", ""),
-           ("gen1", "1-7 turns, loses the waking turn (gen 1)", "")], "gen3"),
+          [("gen3", "1-4 turns, acts on waking (gen 3)",
+            "Turns spent using Sleep Talk right before switching out are added back when the Pokemon returns."),
+           ("gen2", "1-6 turns, acts on waking (gen 2)", ""),
+           ("gen1", "1-7 turns including the waking turn, which is lost (gen 1)", "Rest sleeps 2 turns.")], "gen3"),
     _enum("freeze_rule", G_STATUS, "Freeze",
           "How a frozen Pokemon thaws.",
-          [("thaw_20", "20% per turn or Fire move (gen 3)", ""),
-           ("thaw_10", "~10% per turn or Fire move (gen 2)", ""),
-           ("permanent", "Only a Fire move thaws (gen 1)", "")], "thaw_20"),
+          [("thaw_20", "20% each time it tries to move, or hit by a damaging Fire move (gen 3)", ""),
+           ("thaw_10", "25/256 at the end of each turn, or hit by a move that can burn (gen 2)", "Fire Spin does not thaw."),
+           ("permanent", "Only a move that can burn thaws it (gen 1)", "Fire Spin does not thaw.")], "thaw_20"),
     _enum("paralysis_speed", G_STATUS, "Paralysis Speed", "Speed multiplier while paralyzed.",
-          [("quarter", "x1/4 (gen 1-6)", ""), ("half", "x1/2 (gen 7+)", "")], "quarter"),
+          [("quarter", "x1/4 (gen 1-6)", "Chained with the other Speed modifiers (Swift Swim, Chlorophyll)."),
+           ("half", "x1/2 (gen 7+)", "Applied after every other Speed modifier, rounded down.")], "quarter"),
+    _enum("full_paralysis", G_STATUS, "Full paralysis chance", "Chance that a paralyzed Pokemon cannot move.",
+          [("quarter", "1/4 (gen 3+)", ""), ("63_256", "63/256, about 24.6% (gen 1-2)", "")], "quarter"),
     _enum("burn_damage", G_STATUS, "Burn damage", "Burn damage per turn.",
           [("eighth", "1/8 max HP (gen 2-6)", ""), ("sixteenth", "1/16 max HP (gen 1, gen 7+)", "")], "eighth"),
     _enum("poison_damage", G_STATUS, "Poison damage", "Regular poison damage per turn (Toxic always uses 1/16 x counter).",
@@ -233,9 +251,39 @@ FIELDS: tuple[RuleField, ...] = (
           "How multi-turn trapping moves work.",
           [("chip", "Target trapped for 2-5 turns of 1/16 HP damage (2-4 under the gen 2 end-of-turn order), cannot switch (gen 2-3)", ""),
            ("gen1_skip", "User locked in for 2-5 turns; the target cannot move at all while trapped (gen 1)", "")], "chip"),
-    _bool("same_type_status_immunity", G_MOVES, "No secondary status from own type",
-          "A move's secondary status cannot affect a target sharing the move's type, e.g. Body Slam cannot paralyze Normal types (gen 1).", False),
-    _bool("rest_full_heal", G_MOVES, "Rest heals fully", "Rest restores all HP and sleeps for 2 turns (all gens).", True, engine=False),
+    _enum("pursuit_rule", G_MOVES, "Pursuit on a switching target",
+          "How Pursuit resolves when it intercepts a Pokemon that is switching out (double power). Baton Pass is never "
+          "intercepted: Pursuit then hits the incoming Pokemon at normal power, as in Showdown.",
+          [("direct", "Hits immediately, skipping paralysis / confusion / flinch / Taunt checks (gen 3-4)",
+            "Sleep, freeze and Truant still prevent it."),
+           ("full_move", "Runs as an ordinary move with every pre-move check (gen 2)", "")], "direct"),
+    _enum("same_type_status", G_MOVES, "No secondary status from the move's own type",
+          "Whether a move's secondary status can affect a target that shares the move's type.",
+          [("none", "Always possible (gen 3+)", ""),
+           ("brn_frz", "Burn and freeze blocked (gen 2)", "Fire Blast cannot burn Fire types; Ice Beam cannot freeze Ice types."),
+           ("par_brn_frz", "Paralysis, burn and freeze blocked (gen 1)", "Body Slam cannot paralyze Normal types.")], "none"),
+    _enum("substitute_rule", G_MOVES, "Substitute",
+          "What a Substitute blocks and how hits on it resolve.",
+          [("gen3", "Gen 3", "Blocks every status move aimed at the user; damage is capped at the doll's HP; recoil and "
+            "drain use the damage dealt to it."),
+           ("gen2", "Gen 2", "Only blocks status-inflicting, stat-lowering and confusing moves (plus Leech Seed, Nightmare, "
+            "Pain Split...); Swagger's boost gets through; draining moves always miss; recoil is 1 HP."),
+           ("gen1", "Gen 1", "Only blocks poisoning, stat-lowering and confusing moves (plus Mean Look, Nightmare...); "
+            "the doll has max HP / 4 + 1; recoil, drain and confusion only happen if it survives; multi-hit moves repeat "
+            "the first hit's damage.")], "gen3"),
+    _enum("protect_rule", G_MOVES, "Protect / Endure in a row",
+          "Success chance of consecutive Protect / Endure.",
+          [("gen3", "1/2, then 1/4, then 1/8 (gen 3-4)", ""),
+           ("gen2", "127/255, then 63/255, 31/255 ... (gen 2)", "A failed use does not reset the chain.")], "gen3"),
+    _enum("counter_rule", G_MOVES, "Counter",
+          "What Counter reflects.",
+          [("gen2_3", "Physical damage the user just took (gen 2-3)", ""),
+           ("gen1", "Last damage dealt in the battle (gen 1)", "Twice the last damage any move dealt, even before a switch, if "
+            "the foe's side last used a damaging Normal / Fighting move.")], "gen2_3"),
+    _bool("phazing_last_only", G_MOVES, "Roar / Whirlwind only as the last action",
+          "Roar and Whirlwind fail unless nothing else is left to happen that turn (gen 2).", False),
+    _bool("no_flinch_sleeping_frozen", G_MOVES, "Sleeping or frozen targets cannot flinch",
+          "A move's flinch chance does nothing against a sleeping or frozen target (gen 2).", False),
 
     # ---------------------------------------------------------------- format
     # UU / NU are not offered: our gen 1-3 pools are OU-oriented, so those ladders
@@ -267,17 +315,25 @@ FIELDS: tuple[RuleField, ...] = (
     _bool("evasion_items_clause", G_CLAUSE, "Evasion Items Clause", "Accuracy-lowering items are banned (none in the pool).", True,
           requires={"held_items": (True,)}),
     _bool("sleep_moves_clause", G_CLAUSE, "Sleep Moves Clause", "Sleep-inducing moves are banned.", False),
-    _bool("baton_pass_trap_clause", G_CLAUSE, "Baton Pass + trapping ban", "Baton Pass and Mean Look on one Pokemon is banned.", True),
+    _bool("baton_pass_trap_clause", G_CLAUSE, "Baton Pass + trapping ban",
+          "Baton Pass together with Mean Look, Spider Web or Block on one Pokemon is banned.", True),
+    _bool("accuracy_trap_clause", G_CLAUSE, "Accuracy Trap Clause",
+          "A Pokemon may not combine a trapping move or ability (Mean Look, Spider Web, Block, Arena Trap, Shadow Tag, "
+          "Magnet Pull) with a move that always lowers accuracy (gen 3 OU).", True),
     _bool("one_boost_passer_clause", G_CLAUSE, "One Boost Passer Clause",
           "At most one Baton Passer that can boost its stats, and it may have only one boosting move.", True),
     _bool("speed_pass_clause", G_CLAUSE, "Speed Pass Clause", "No Baton Passer may be able to boost its Speed.", True),
     _bool("one_baton_pass_clause", G_CLAUSE, "One Baton Pass Clause", "At most one Pokemon with Baton Pass.", False),
     _bool("baton_pass_stat_clause", G_CLAUSE, "Baton Pass Stat Clause", "No Baton Passer may have any stat-boosting move.", False),
     _bool("switch_priority_clause", G_CLAUSE, "Switch Priority Clause Mod",
-          "When both players switch, the faster Pokemon switches first (off: player 1 first, as in gen 3 link battles).", True),
+          "When both players switch, the faster Pokemon switches first. Off (extra rule, no Showdown counterpart: Showdown "
+          "always orders switches by Speed): player 1 switches first, as in Emerald link battles.", True),
     _bool("self_ko_clause", G_CLAUSE, "Self-KO Clause",
-          "If both players' last Pokemon faint in the same turn, the user of the self-KO move (Explosion, Destiny Bond...) loses instead of a tie.", False),
-    _int("turn_limit", G_CLAUSE, "Turn limit", "The battle is a tie after this many turns (Endless Battle Clause stand-in).", 1000, 50, 5000),
+          "If both players' last Pokemon faint together and the final faint was caused by a self-KO move (Explosion, "
+          "Self-Destruct, Memento) or a recoil move, the side that used it loses instead of a tie. A Destiny Bond "
+          "double KO is still a tie (Showdown's Colosseum / Stadium rule).", False),
+    _int("turn_limit", G_CLAUSE, "Turn limit", "The battle is a tie after this many turns. Showdown's fixed limit is 1000; "
+         "any other value is an extra rule.", 1000, 50, 5000),
     # ---------------------------------------------------------------- bag items (off in every preset)
     _bool("bag_items", G_BAG, "Consumable items in battle",
           "Trainers may use items from the bag (Potions, Revives, status cures, Elixirs, X items) as their action for the turn: the active Pokemon "
@@ -290,15 +346,30 @@ FIELDS: tuple[RuleField, ...] = (
 FIELD_MAP: dict[str, RuleField] = {f.key: f for f in FIELDS}
 GROUPS: tuple[str, ...] = (G_CORE, G_DMG, G_STATUS, G_FIELD, G_MOVES, G_FORMAT, G_CLAUSE, G_BAG)
 
-# Banned entities per generation (ids); the gen 3 OU list is authoritative for the current pool.
-BANLISTS: dict[str, dict[str, list[str]]] = {
-    "gen3": {"abilities": ["sandveil", "soundproof"], "items": ["quickclaw"], "moves": ["assist", "swagger"],
-             "combos": [["batonpass", "meanlook"], ["batonpass", "block"], ["batonpass", "spiderweb"], ["smeargle", "ingrain"]]},
-    "gen2": {"abilities": [], "items": [], "moves": [],
-             "combos": [["batonpass", "meanlook"], ["batonpass", "spiderweb"], ["hypnosis", "meanlook"], ["lovelykiss", "meanlook"],
-                        ["sing", "meanlook"], ["sleeppowder", "meanlook"], ["spore", "meanlook"]]},
-    "gen1": {"abilities": [], "items": [], "moves": ["dig", "fly"], "combos": []},
+# Banned entities per generation and tier, from Showdown's config/formats.ts and data/mods/genN/rulesets.ts.
+# "standard" is the generation's Standard ruleset banlist (every tier, Custom included); "ou" / "ubers" are the
+# format banlists.  Baton Pass + trapping combinations are not listed here: they come from the
+# ``baton_pass_trap_clause`` field (on in [Gen 3] OU and [Gen 2] OU) via BP_TRAP_COMBOS.
+_EMPTY = {"abilities": [], "items": [], "moves": [], "combos": []}
+_SLEEP_TRAP = [[s, t] for s in ("hypnosis", "lovelykiss", "sing", "sleeppowder", "spore") for t in ("meanlook", "spiderweb")]
+TIER_BANLISTS: dict[str, dict[str, dict[str, list]]] = {
+    "gen3": {
+        "standard": _EMPTY,
+        "ou": {"abilities": ["sandveil", "soundproof"], "items": ["quickclaw"], "moves": ["assist", "swagger"],
+               "combos": [["smeargle", "ingrain"]]},
+        "ubers": {"abilities": [], "items": [], "moves": ["batonpass"],
+                  "combos": [["wobbuffet", "leftovers"], ["wynaut", "leftovers"]]},
+    },
+    "gen2": {"standard": {**_EMPTY, "combos": _SLEEP_TRAP}, "ou": _EMPTY, "ubers": _EMPTY},
+    "gen1": {"standard": {**_EMPTY, "moves": ["dig", "fly"]}, "ou": _EMPTY, "ubers": _EMPTY},
 }
+BP_TRAP_COMBOS: dict[str, list[list[str]]] = {
+    "gen3": [["batonpass", "meanlook"], ["batonpass", "block"], ["batonpass", "spiderweb"]],
+    "gen2": [["batonpass", "meanlook"], ["batonpass", "spiderweb"]],
+    "gen1": [],
+}
+# trapping moves / abilities for the Accuracy Trap Clause (Showdown data/rulesets.ts accuracytrapclause)
+ACCURACY_TRAP_TRAPPERS = frozenset({"arenatrap", "magnetpull", "shadowtag", "block", "meanlook", "spiderweb"})
 
 # Tier ladders: which species tiers are banned in each selectable tier.
 # (UU / NU ladders used to live here; they are gone because the shipped pools
@@ -326,27 +397,46 @@ def _gen2_mechanics(d: dict[str, Any]) -> dict[str, Any]:
     d.update(species_pool="gen2", stat_formula="dv_statexp", abilities=False, crit_rule="gen2", sleep_rule="gen2",
              freeze_rule="thaw_10", toxic_switch="becomes_poison", status_damage_timing="after_move", weather="moves_only",
              sandstorm_damage="eighth", spikes_layers=1, faint_handling="gen1_2", end_of_turn_order="gen2",
-             one_boost_passer_clause=False, speed_pass_clause=False, evasion_items_clause=True)
+             full_paralysis="63_256", pursuit_rule="full_move", damage_formula="gen2", accuracy_rule="gen2",
+             same_type_status="brn_frz", no_flinch_sleeping_frozen=True, phazing_last_only=True,
+             substitute_rule="gen2", protect_rule="gen2",
+             one_boost_passer_clause=False, speed_pass_clause=False, accuracy_trap_clause=False, evasion_items_clause=True)
     return d
 
 
 def _gen1_mechanics(d: dict[str, Any]) -> dict[str, Any]:
     d = _gen2_mechanics(d)
-    d.update(species_pool="gen1", type_chart="gen1", special_stat="single", held_items=False, crit_rule="gen1", miss_1_256=True, sleep_rule="gen1",
+    d.update(species_pool="gen1", type_chart="gen1", special_stat="single", held_items=False, crit_rule="gen1", sleep_rule="gen1",
+             damage_formula="gen1", accuracy_rule="gen1", same_type_status="par_brn_frz", no_flinch_sleeping_frozen=False,
+             substitute_rule="gen1", counter_rule="gen1",
              freeze_rule="permanent", status_stat_glitch=True, weather="none", spikes_layers=0, struggle="gen1_normal",
-             hyper_beam_recharge_on_ko=False, partial_trap="gen1_skip", same_type_status_immunity=True,
+             hyper_beam_recharge_on_ko=False, partial_trap="gen1_skip",
              burn_damage="sixteenth", poison_damage="sixteenth", leech_seed_toxic_counter=True,
-             evasion_items_clause=False, item_clause=False, baton_pass_trap_clause=False)
+             evasion_items_clause=False, item_clause=False, baton_pass_trap_clause=False, faint_handling="gen1")
     d["sandstorm_damage"] = "sixteenth"   # irrelevant without weather; keep the default value
     return d
 
 
-def _with_tier(d: dict[str, Any], tier: str) -> dict[str, Any]:
+def _with_tier(d: dict[str, Any], gen: str, tier: str) -> dict[str, Any]:
+    """Clauses of Showdown's [Gen N] OU / Ubers formats (config/formats.ts)."""
     d["tier"] = tier
     if tier == "ubers":
-        d.update(one_boost_passer_clause=False, speed_pass_clause=False, one_baton_pass_clause=True)
+        # [Gen 3] Ubers: Standard + One Baton Pass Clause (Baton Pass itself is banned); no Freeze Clause Mod,
+        # One Boost Passer, Speed Pass or Accuracy Trap Clause.  [Gen 1/2] Ubers: Standard only.
+        d.update(one_boost_passer_clause=False, speed_pass_clause=False, accuracy_trap_clause=False,
+                 baton_pass_trap_clause=False, one_baton_pass_clause=(gen == "gen3"))
+        if gen == "gen3":
+            d["freeze_clause"] = False
     return d
 
+
+# Fields that were removed; old saved rooms / localStorage may still send them.
+_REMOVED_FIELDS = {"rest_full_heal"}   # was a constant (Rest always heals fully), not a rule any generation varies
+# Fields replaced by richer ones: old saved rooms are translated (value -> {new field: value}).
+_REPLACED_FIELDS = {
+    "miss_1_256": lambda v: {"accuracy_rule": "gen1"} if v else {},
+    "same_type_status_immunity": lambda v: {"same_type_status": "par_brn_frz"} if v else {},
+}
 
 # Old UU / NU presets redirect to OU so saved rooms / localStorage keep loading.
 _REMOVED_PRESETS = {
@@ -359,7 +449,7 @@ _REMOVED_PRESETS = {
 PRESETS: dict[str, dict[str, Any]] = {}
 for _gen, _mech in (("gen3", lambda d: d), ("gen2", _gen2_mechanics), ("gen1", _gen1_mechanics)):
     for _tier in ("ou", "ubers"):
-        _d = _with_tier(_mech(_base_gen3()), _tier)
+        _d = _with_tier(_mech(_base_gen3()), _gen, _tier)
         PRESETS[f"{_gen}_{_tier}"] = _d
 PRESET_LABELS: dict[str, str] = {
     **{f"gen{g}_{t}": f"[Gen {g}] {t.upper() if t != 'ubers' else 'Ubers'}" for g in (3, 2, 1) for t in ("ou", "ubers")},
@@ -386,6 +476,12 @@ class Rules:
             # UU / NU were removed; map leftovers from old clients to OU.
             if values.get("tier") in ("uu", "nu"):
                 values["tier"] = "ou"
+            for k in _REMOVED_FIELDS:
+                values.pop(k, None)
+            for k, conv in _REPLACED_FIELDS.items():
+                if k in values:
+                    for nk, nv in conv(values.pop(k)).items():
+                        values.setdefault(nk, nv)
             unknown = set(values) - set(FIELD_MAP)
             if unknown:
                 raise ValueError(f"unknown rule fields: {sorted(unknown)}")
@@ -489,14 +585,23 @@ class Rules:
 
     # -- derived
     def banlist(self) -> dict[str, list[str]]:
-        base = BANLISTS[f"gen{self.gen}"]    # the pool's generation decides which Smogon banlist applies
+        """Effective bans: the pool generation's Standard banlist, the selected tier's format banlist (none for
+        Custom), Baton Pass + trapping when that clause is on, and the room's own lists."""
+        gen = f"gen{self.gen}"
+        lists = [TIER_BANLISTS[gen]["standard"]]
+        if self.values["tier"] in TIER_BANLISTS[gen]:
+            lists.append(TIER_BANLISTS[gen][self.values["tier"]])
+        combos: list[list[str]] = []
+        for lst in lists:
+            combos += [list(c) for c in lst["combos"] if list(c) not in combos]
+        if self.values["baton_pass_trap_clause"]:
+            combos += [list(c) for c in BP_TRAP_COMBOS[gen] if list(c) not in combos]
         return {
-            "abilities": sorted(set(base["abilities"]) | set(self.banned_abilities)),
-            "items": sorted(set(base["items"]) | set(self.banned_items)),
-            "moves": sorted(set(base["moves"]) | set(self.banned_moves)),
+            "abilities": sorted(set().union(*(lst["abilities"] for lst in lists)) | set(self.banned_abilities)),
+            "items": sorted(set().union(*(lst["items"] for lst in lists)) | set(self.banned_items)),
+            "moves": sorted(set().union(*(lst["moves"] for lst in lists)) | set(self.banned_moves)),
             "species": list(self.banned_species),
-            "combos": [list(c) for c in base["combos"]] if self.values["baton_pass_trap_clause"] else
-                      [list(c) for c in base["combos"] if "batonpass" not in c],
+            "combos": combos,
             "tiers": sorted(TIER_BANS.get(self.values["tier"], ())),
         }
 
@@ -537,6 +642,24 @@ class Rules:
     @staticmethod
     def vector_size() -> int:
         return sum(len(f.options) if f.type in ("enum", "counts", "flags") else 1 for f in FIELDS)
+
+    def extras(self) -> list[str]:
+        """Active settings with no Showdown counterpart (every other option reproduces some generation's Showdown
+        rule).  They are kept as opt-in extras and never change a preset."""
+        out = []
+        v = self.values
+        if v["bag_items"]:
+            out.append("bag_items")
+        if not v["switch_priority_clause"]:
+            out.append("switch_priority_clause")
+        if v["turn_limit"] != 1000:
+            out.append("turn_limit")
+        info = set(v.get("open_info") or [])
+        sheets = {"moves"} | ({"abilities"} if v["abilities"] else set()) | ({"items"} if v["held_items"] else set())
+        # Showdown: species are revealed only by Team Preview, the rest only by Open Team Sheets (needs Team Preview)
+        if (not v["team_preview"] and info) or (v["team_preview"] and info not in ({"pokemon"}, {"pokemon"} | sheets)):
+            out.append("open_info")
+        return out
 
     def reveals(self, kind: str) -> bool:
         """Whether *kind* (pokemon / moves / abilities / items) is public from the start."""
@@ -647,5 +770,10 @@ def schema() -> dict[str, Any]:
         } for f in FIELDS],
         "presets": {k: {"label": PRESET_LABELS[k], "values": v, "note": PRESET_NOTES.get(k.split("_")[0], "")} for k, v in PRESETS.items()},
         "tierBans": {k: sorted(v) for k, v in TIER_BANS.items()},
-        "banlists": BANLISTS,
+        # effective entity bans of each generation's OU preset (the rules page shows these), plus the raw lists
+        "banlists": {f"gen{g}": {k: v for k, v in Rules(preset=f"gen{g}_ou").banlist().items() if k in ("abilities", "items", "moves", "combos")}
+                     for g in (1, 2, 3)},
+        "tierBanlists": TIER_BANLISTS,
+        # options with no Showdown counterpart (see Rules.extras)
+        "extraRules": ["bag_items", "bag_contents", "switch_priority_clause", "turn_limit", "open_info"],
     }

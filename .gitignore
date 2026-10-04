@@ -27,3 +27,6 @@ data/raw/showdown/data/mods/gen2/learnsets.ts
 .idea/
 .DS_Store
 Thumbs.db
+
+# Showdown checkout built by tests/showdown_differential/setup.sh
+tests/showdown_differential/pokemon-showdown/

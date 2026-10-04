@@ -213,3 +213,25 @@ def test_lobby_lists_heuristic_bots():
     ids = {b["id"] for b in server.bot_catalog()}
     assert {"random", "maxdamage", "greedy", "trained"} <= ids
     assert all(b["available"] for b in server.bot_catalog() if b["id"] in ("maxdamage", "greedy"))
+
+
+@pytest.mark.parametrize("gen, preset, attacker, move, defender", [
+    (2, "gen2_ou", "dragonite", "icebeam", "meganium"),
+    (1, "gen1_ou", "tauros", "bodyslam", "chansey"),
+    (1, "gen1_ou", "starmie", "psychic", "exeggutor"),
+])
+def test_heuristic_damage_uses_the_generation_formula(gen, preset, attacker, move, defender):
+    # the bots' public-information estimate follows the rules' damage formula (here: max DVs on both sides,
+    # so the pre-roll estimate equals the engine's non-random damage)
+    from conftest import make_battle, mk
+    from engine import Dex, Rules, observe
+    from engine.battle import ActiveMove
+    from heuristics.score import _move_info, _pre_roll_damage
+    d = Dex.load(gen)
+    b = make_battle(d, [mk(d, attacker, [move])], [mk(d, defender, ["rest"])], rules=Rules(preset=preset))
+    obs = observe(b, 0)
+    pre = _pre_roll_damage(obs, obs["me"]["team"][0], obs["opp"]["team"][0], _move_info(d, None, move), d,
+                           attacker_is_foe=False)
+    eng = b._old_damage(b.sides[0].active, b.sides[1].active, ActiveMove(d.move(move)), d.move(move).base_power,
+                        False, variance=False)
+    assert pre == eng

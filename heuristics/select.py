@@ -37,12 +37,12 @@ from engine.team import TeamValidationError, legal_spread, random_team, validate
 
 # Team-level weights. Usage is down-weighted automatically on tiny / custom
 # pools where Smogon stats are a poor match for the rules in force.
-W_USAGE = 26.0          # how strong the metagame thinks this species is
+W_USAGE = 26.0       # how strong the metagame thinks this species is
 W_COVERAGE = 24.0       # share of the metagame we can hit super effectively
-W_RESIST = 22.0         # share of the metagame's attacks something on the team resists
-W_WEAK = 16.0           # penalty for stacking weaknesses to one common attacking type
-W_ROLE = 9.0            # physical / special / wall / speed diversity
-W_SPEED = 5.0           # having something fast and something bulky
+W_RESIST = 22.0       # share of the metagame's attacks something on the team resists
+W_WEAK = 16.0       # penalty for stacking weaknesses to one common attacking type
+W_ROLE = 9.0       # physical / special / wall / speed diversity
+W_SPEED = 5.0       # having something fast and something bulky
 W_JITTER = 2.0          # random tiebreak so two clicks do not give the same team
 CANDIDATES_PER_SLOT = 22
 BULK_THRESHOLD = 280    # base hp+def+spd that counts as "bulky"

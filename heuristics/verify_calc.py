@@ -88,6 +88,9 @@ def public_battle(obs: dict, dex: Dex, rules: Rules, foe_stats: dict,
                        for v in mon.get("volatiles") or []}
         b.sides[idx].conditions = dict(obs["me" if idx == 0 else "opp"].get("conditions") or {})
     b.sides[1].active.ability = foe_ability
+    if b.gen1_mod_stats():
+        for side in b.sides:
+            b.recompute_mod_stats(side.active)   # gen 1: stored modified stats from the public stages
     return b
 
 
@@ -102,14 +105,20 @@ class _DamageRNG(BattleRNG):
     def damage_roll(self, base):
         return (base * (100 - self.roll)) // 100
 
+    def range(self, lo, hi):
+        if (lo, hi) == (217, 256):   # gen 1-2 roll: map the 16 enumerated rolls onto 255 (max) ... 217 (min)
+            return 255 - round(self.roll * 38 / 15)
+        return super().range(lo, hi)
 
 def _crit_p(b: Battle, move: ActiveMove) -> float:
     user, target = (s.active for s in b.sides)
     if ABILITIES.get(target.ability, {}).get("blocks_crit"):
         return 0.0
     rule, high = b.rules["crit_rule"], move.crit_ratio >= 2
-    if rule == "gen1":
-        return max(1, min(255, user.species.base_stats["spe"] * (8 if high else 1) // 2)) / 512
+    if rule == "gen1":   # Showdown gen 1 (see Battle.get_damage)
+        num = min(255, max(1, (user.species.base_stats["spe"] // 2) * 2))
+        num = min(255, max(1, num * 4)) if high else num // 2
+        return num / 256
     if rule == "gen2":
         return (64 if high else 17) / 256
     stage = max(0, min(5, move.crit_ratio))
@@ -166,18 +175,31 @@ def _hit_p(b: Battle, move: ActiveMove) -> float:
         return 1.0
     if move.accuracy is True:
         return 1.0
-    acc = float(move.accuracy)
     a, e = user.boosts["accuracy"], target.boosts["evasion"]
+    rule = b.rules["accuracy_rule"]
+    if rule != "percent":   # same arithmetic as Battle._try_move_hit
+        from engine.battle import GEN1_ACC_TABLE, GEN2_ACC_NEG, GEN2_ACC_POS
+        acc = int(move.accuracy) * 255 // 100
+        if rule == "gen2":
+            acc *= GEN2_ACC_POS[a] if a > 0 else GEN2_ACC_NEG[-a]
+            acc *= GEN2_ACC_NEG[e] if e > 0 else GEN2_ACC_POS[-e] if e < 0 else 1
+            acc = max(1, min(255, int(acc)))
+            return 1.0 if acc == 255 else acc / 256
+        acc = max(1, min(255, acc * GEN1_ACC_TABLE[a + 6] // 100 * GEN1_ACC_TABLE[-e + 6] // 100))
+        return acc / 256
+    acc = float(move.accuracy)
     acc *= ACC_TABLE[a] if a > 0 else 1 / ACC_TABLE[-a]
     acc /= ACC_TABLE[e] if e > 0 else 1 / ACC_TABLE[-e]
     acc = b.run_modify(target, "on_modify_accuracy", acc, user, move)
-    return min(1, max(0, acc / 100)) * (255 / 256 if b.rules["miss_1_256"] else 1)
+    return min(1, max(0, acc / 100))
 
 
 def _profile(b: Battle, mid: str, status_penalty: bool = True) -> tuple[float, float, float]:
     """Expected potential damage / max HP, KO probability, hit probability."""
     user, target = (s.active for s in b.sides)
     user.status_penalty = status_penalty
+    if b.gen1_mod_stats():
+        b.recompute_mod_stats(user, status_drop=status_penalty)
     move = ActiveMove(b.dex.moves[mid])
     # A successful ordinary attack after sleep/freeze necessarily follows a
     # cure in _before_move. Damage hooks such as Guts must see that cured state.
@@ -267,5 +289,7 @@ def speed_range(obs: dict, dex: Dex, rules: Rules, foe: bool) -> tuple[int, int]
         p.stats["spe"] = speed
         p.ability = ability
         p.status_penalty = penalty
+        if b.gen1_mod_stats():
+            b.recompute_mod_stats(p, status_drop=penalty)
         values.append(b.action_speed(p))
     return min(values), max(values)

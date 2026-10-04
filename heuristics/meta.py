@@ -23,9 +23,9 @@ from .select import _legal_moves, heuristic_set, meta_profile
 # Tunable mix: how much legality / chart / fitness move the Smogon prior.
 W_PRIOR = 1.0
 W_LEGAL_MOVES = 0.45       # fraction of the species' used moves still legal
-W_CHART = 0.35             # penalty when the species lost a type on this chart
-W_ITEMS_OFF = 0.30         # leftover-dependent species when held items are off
-W_FITNESS = 0.40           # win-rate vs the field, once battles have been recorded
+W_CHART = 0.35       # penalty when the species lost a type on this chart
+W_ITEMS_OFF = 0.36       # leftover-dependent species when held items are off
+W_FITNESS = 0.4       # win-rate vs the field, once battles have been recorded
 FITNESS_PRIOR = 8.0        # Laplace smoothing on recorded wins/games
 
 # (gen, chart, tier, items, sleep_clause) -> species -> (wins, games)

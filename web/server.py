@@ -168,6 +168,24 @@ class Room:
         self.seed = secrets.randbits(31)
         self.error: str | None = None
 
+    def set_bot(self, bot_id: str) -> str:
+        """Swap the opponent bot of a bot room before the battle (a new bot builds its own team)."""
+        if self.mode != "bot":
+            raise ValueError("only bot rooms have an opponent bot")
+        if self.battle is not None:
+            raise ValueError("battle already started")
+        bot_cls = BOTS.get(bot_id)
+        if bot_cls is None:
+            raise ValueError("unknown bot")
+        if not getattr(bot_cls, "available", True):
+            raise ValueError(f"{bot_cls.name} is not available yet")
+        bot = bot_cls(seed=self.seed)
+        slot = Slot(bot.name, None, bot)
+        slot.team = bot.team(self.dex, self.rules)
+        self.slots[1] = slot
+        self.bot_id = bot_id
+        return bot.name
+
     def set_rules(self, rules: Rules) -> None:
         """Replace the rules before the battle starts; teams must be re-submitted (legality changed)."""
         if self.battle is not None:
@@ -263,6 +281,7 @@ class Room:
                         for s in self.slots],
             "phase": "battle" if b else "teambuilder",
             "rules": self.rules_view(side),
+            "botId": self.bot_id,
         }
         if b is None:
             return out
@@ -551,6 +570,21 @@ def api_set_rules(code):
         except ValueError as e:
             return _err(str(e))
         return jsonify({"ok": True, "rules": room.rules_view(side)})
+
+
+@app.post("/api/room/<code>/bot")
+def api_set_bot(code):
+    """Room creator picks a different opponent bot before the battle."""
+    body = request.get_json(force=True) or {}
+    with LOCK:
+        try:
+            room = _room(code)
+            if room.side_of(body.get("token", "")) != 0:
+                return _err("only the room creator can change the bot")
+            name = room.set_bot(str(body.get("bot") or ""))
+        except ValueError as e:
+            return _err(str(e))
+        return jsonify({"ok": True, "bot": room.bot_id, "name": name})
 
 
 @app.post("/api/room/<code>/join")

@@ -115,7 +115,7 @@ def test_speed_gold_uses_effective_speed_including_paralysis(dex):
 
 
 def test_trace_collection_includes_engine_labels():
-    out = collect(1, 7, sample_every=20, label_samples=2)
+    out = collect(1, 9, sample_every=20, label_samples=2)   # a seed whose sampled steps offer moves
     assert out["games"] == 1 and out["steps"]
     assert any(st["move_labels"] for st in out["steps"])
     for st in out["steps"]:

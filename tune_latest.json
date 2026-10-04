@@ -1,0 +1,25 @@
+{
+  "source": "python scripts/tune_heuristics.py (joint mode, seed 21), run on the parity-fixed engine; 3694.5 s",
+  "patched": {
+    "verify": {"SPEED_TOSSUP": 0.18, "KO_LIKELY": 0.55, "DAMAGE_SLACK": 0.08},
+    "predict": {"T_AT_1000": 7.92, "T_AT_1800": 0.4, "P_BLUNDER_1000": 0.4608, "P_BLUNDER_1800": 0.024},
+    "analysis": {"MAX_MOVE_CANDIDATES": 6, "MAX_ITEM_CANDIDATES": 4, "LIKELY": 0.25, "STAB_BLEND": 0.0},
+    "battle": {"W_DMG": 100.0, "W_TAKEN": 161.3, "W_KO": 55.0, "W_DEATH": 49.5, "W_RACE": 12.1, "W_SWITCH": 14.4,
+               "W_STATUS": 65.0, "W_SETUP": 55.0, "W_HEAL": 55.0, "W_SELF_KO": 60.0, "W_TYPE": 4.0, "W_PREDICT": 0.6,
+               "W_SWITCH_WINNING": 15.0, "W_RECHARGE": 1.0, "W_ITEM": 40.0},
+    "select": {"W_USAGE": 26.0, "W_COVERAGE": 24.0, "W_RESIST": 22.0, "W_WEAK": 16.0, "W_ROLE": 9.0, "W_SPEED": 5.0,
+               "CANDIDATES_PER_SLOT": 22},
+    "meta": {"W_LEGAL_MOVES": 0.45, "W_CHART": 0.35, "W_ITEMS_OFF": 0.36, "W_FITNESS": 0.4}
+  },
+  "confirm": {
+    "verify": {"score": 0.918, "accuracy": 0.999, "hiddenUnknown": 1.0},
+    "predict": {"score": 0.897, "agree1800": 0.863, "agree1000": 0.862},
+    "analysis": {"score": 0.787},
+    "battle": {"greedy_vs_maxdamage": "164-82-4 (65.6%)", "greedy_vs_random": "226-21-3 (90.4%)"},
+    "select": {"heuristic_vs_random": "152-91-7 (60.8%)"},
+    "meta": {"meta_vs_random": "120-128-2 (48.0%)", "leftoversDrop": 0.0024}
+  },
+  "changed_from_previous": ["predict T_AT_1000 6.6 -> 7.92", "predict P_BLUNDER_1000 0.384 -> 0.4608",
+                            "battle W_TAKEN 134.4 -> 161.3", "battle W_SWITCH 18.0 -> 14.4",
+                            "meta W_ITEMS_OFF 0.30 -> 0.36"]
+}

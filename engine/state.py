@@ -86,6 +86,7 @@ class Pokemon:
         if self.rules["special_stat"] == "single":
             self.stats["spd"] = self.stats["spa"]     # gen 1: one Special stat
         self.maxhp = self.stats["hp"]
+        self.mod_stats: dict[str, int] = {k: self.stats[k] for k in ("atk", "def", "spa", "spd", "spe")}   # gen 1
         self.hp = self.maxhp
         self.gender = pset.gender
         self.happiness = pset.happiness
@@ -95,10 +96,13 @@ class Pokemon:
         self.item: str | None = pset.item if self.rules["held_items"] else None
         self.status_penalty = True                # gen 1 stat-recalculation glitch bookkeeping
         self.item_consumed: str | None = None     # berry eaten / item knocked off (for record)
+        self.item_knocked_off = False             # gen 3-4: a knocked-off Pokemon can never obtain another item
         self.moves: list[MoveSlot] = []
         for mid in pset.moves:
             mv = dex.move(mid)
             pp = mv.pp if mv.id == "struggle" else (mv.pp * 8) // 5  # max PP-ups, as on the ladder
+            if mv.pp == 40 and mv.id != "struggle" and self.rules["stat_formula"] == "dv_statexp":
+                pp -= 3   # gen 1-2 store PP in 6 bits: a 40 PP move tops out at 61 (Showdown calculatePP)
             self.moves.append(MoveSlot(id=mid, pp=pp, maxpp=pp))
 
         self.status: str | None = None            # brn/par/psn/tox/slp/frz
@@ -171,6 +175,7 @@ class Pokemon:
         self.volatiles = {}
 
     def reset_on_switch_out(self) -> None:
+        self.ability = self.base_ability          # Trace (and any other ability change) ends on switching out
         self.boosts = {b: 0 for b in BOOSTABLE}
         self.volatiles = {}
         self.is_active = False
@@ -183,12 +188,8 @@ class Pokemon:
         self.last_attacked_by = None
         self.stall_counter = 0
         self.stalled_last_turn = False
-        if self.status == "tox":
-            if self.rules["toxic_switch"] == "becomes_poison":   # gen 1-2
-                self.status = "psn"
-                self.status_state = {}
-            else:
-                self.status_state["stage"] = 0
+        # Toxic's counter is reset when the Pokemon next enters (Showdown tox.onSwitchIn, part of its entry effects:
+        # conditions.py _tox_switch_in); gen 1-2 turn it into regular poison on entry instead (Battle._place)
         self.status_penalty = True
 
 
@@ -198,11 +199,19 @@ class Side:
         self.index = index
         self.name = name
         self.team: list[Pokemon] = []
+        # Showdown's ``side.pokemon``: team order with the active Pokemon swapped to the front on every switch
+        # (Beat Up hits in this order).  Filled by Battle._place.
+        self.slot_order: list[Pokemon] = []
         self.active: Pokemon | None = None
         self.conditions: dict[str, dict[str, Any]] = {}       # spikes, lightscreen, reflect
         self.slot_conditions: dict[str, dict[str, Any]] = {}  # wish
         self.pending_action = None                             # action chosen for the current turn
         self.bag: dict[str, int] = {}                          # remaining consumable items (bag_items rule)
+        # gen 1 Counter bookkeeping (Showdown side.lastEnemyMove / lastEnemySelectedMove / lastSelectedMoveSlot)
+        self.last_used_move: str | None = None
+        self.last_selected_move = "nomove"
+        self.last_enemy_selected = "nomove"
+        self.last_selected_slot = 0
 
     @property
     def foe(self) -> "Side":

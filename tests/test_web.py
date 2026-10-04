@@ -346,3 +346,24 @@ def test_open_info_and_team_preview_in_room(client):
     assert v["battle"]["phase"] == "move" and v["battle"]["request"]["kind"] == "move"
     assert any(p["isActive"] for p in v["battle"]["me"]["team"])
     assert any(p["isActive"] for p in v["battle"]["opp"]["team"])
+
+
+def test_opponent_bot_can_be_changed_before_the_battle(client):
+    r = client.post("/api/room", json={"mode": "bot", "bot": "random", "name": "A"}).get_json()
+    code, token = r["code"], r["token"]
+    for bot in ("maxdamage", "greedy"):
+        if bot not in server.BOTS:
+            continue
+        out = client.post(f"/api/room/{code}/bot", json={"token": token, "bot": bot}).get_json()
+        assert out["ok"] and out["bot"] == bot
+        v = client.get(f"/api/room/{code}/state?token={token}").get_json()
+        assert v["botId"] == bot and v["players"][1]["name"] == server.BOTS[bot].name
+    assert "error" in client.post(f"/api/room/{code}/bot", json={"token": token, "bot": "trained"}).get_json()
+    assert "error" in client.post(f"/api/room/{code}/bot", json={"token": "nope", "bot": "random"}).get_json()
+
+
+def test_random_team_respects_team_size_and_ev_cap(client):
+    rules = {"preset": "gen3_ou", "values": {"team_size": 4, "species_pool": "gen2", "stat_formula": "iv_ev_nature"}}
+    r = client.post("/api/team/build", json={"rules": rules, "selector": "random"}).get_json()
+    assert len(r["team"]) == 4
+    assert all(sum(p["evs"].values()) <= 510 for p in r["team"])

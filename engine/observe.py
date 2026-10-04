@@ -106,6 +106,8 @@ def _foe_pokemon(battle: "Battle", p: "Pokemon") -> dict[str, Any]:
     if rules.reveals("moves"):
         known_moves.update(ms.id for ms in p.moves)
     d["revealedMoves"] = [dex.moves[m].name if m in dex.moves else m for m in sorted(known_moves)]
+    # the subset actually used in this battle (revealedMoves also holds moves shown by an open team sheet)
+    d["usedMoves"] = [dex.moves[m].name if m in dex.moves else m for m in sorted(p.revealed_moves)]
     if rules.reveals("moves"):
         d["moves"] = [_move_view(battle, ms, pp=False) for ms in p.moves]
     ability_known = rules.reveals("abilities") or p.revealed_ability
@@ -151,7 +153,7 @@ def _volatiles(p: "Pokemon") -> list[dict]:
         d: dict[str, Any] = {"id": k}
         # These trap counters are random and hidden. Publish only the current
         # restriction, never the source object or the number of turns left.
-        if "duration" in st and k != "partiallytrapped":
+        if "duration" in st and k not in ("partiallytrapped", "partialtrappinglock"):
             d["turns"] = st["duration"]
         if k == "substitute":
             d["hp"] = st.get("hp")
@@ -162,6 +164,6 @@ def _volatiles(p: "Pokemon") -> list[dict]:
             d["blocksMove"] = bool(held or st.get("duration"))
         elif k == "partialtrappinglock":
             d["move"] = st.get("move")
-            d["continuing"] = st.get("turns", 0) > 0
+            d["continuing"] = True            # remaining Wrap uses stay hidden
         out.append(d)
     return out

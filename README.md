@@ -23,6 +23,9 @@ Open the local URL. Modes:
   matchups.
 * **Play vs Trained Bot** — placeholder, disabled until a trained policy is integrated (`web/bots.py`).
 
+The opponent bot can also be changed in the team builder (**Opponent bot**) until you press Ready. The
+**Models** page (top bar) explains every helper below and how to read its output.
+
 Bots only see `observe(battle, side)`, never the raw battle. `python scripts/eval_bots.py`
 plays every pair of bots and prints win rates (`--preset`, `--rules`, `-n`).
 * **Multiplayer** — create a room (4-letter code); the other player opens the LAN URL on any
@@ -178,6 +181,7 @@ pokemon_battle/
     team.py                [Gen 3] OU legality checks + usage-based random teams
     rng.py, stats.py       seeded RNG, stat formulas
   tests/                   pytest suite (formula checks, mechanic scenarios, random-battle fuzz)
+  tests/showdown_differential/  engine-vs-Showdown harness (setup.sh builds the pinned Showdown; run.py)
   data/
     gen3/                  gen3ou pool: 73 species / 113 moves / 44 abilities / 16 items
     gen2/                  gen2ou pool: 56 species / 102 moves / 6 items (no abilities)
@@ -247,7 +251,8 @@ weather and hazards, move behaviour, format, clauses):
 * **Presets** `gen{1,2,3}_{ou,ubers}` are complete assignments. Gen 1 and gen 2 presets
   select that generation's pool and type chart and apply its *mechanics* (DVs and maxed stat
   experience, no natures, single Special stat and no items in gen 1, Speed-based or 17/256 crits,
-  1/256 miss, longer sleep with the waking turn lost, permanent or end-of-turn 25/256 freeze thaw,
+  1/256 miss, longer sleep (gen 1 also losing the waking turn), 63/256 full paralysis, permanent or
+  end-of-turn 25/256 freeze thaw with only burning moves thawing, gen 2 Pursuit as an ordinary move,
   Toxic becoming poison on switch, gen 1 Leech Seed sharing the Toxic counter and 1/16 poison / burn,
   the stat-recalculation glitch, no or move-only weather, 1/8 sandstorm, one Spikes layer,
   Normal-type Struggle, no Hyper Beam recharge after a KO, gen 1 partial trapping that skips the
@@ -258,8 +263,36 @@ weather and hazards, move behaviour, format, clauses):
 * `Rules.vector()` is the fixed-length rule vector for the models; `Rules.banlist()` and
   `validate_team(dex, team, rules)` enforce tiers (OU / Ubers ladders from Smogon tiers;
   UU / NU are not offered because the shipped pools leave too few legal species),
-  the banned abilities/items/moves/combinations, Species/Item/Sleep-Moves clauses and the Baton
-  Pass clauses (One Boost Passer, Speed Pass, One Baton Pass, Baton Pass Stat).
+  the banned abilities/items/moves/combinations, Species/Item/Sleep-Moves clauses, the Baton
+  Pass clauses (One Boost Passer, Speed Pass, One Baton Pass, Baton Pass Stat) and the Accuracy
+  Trap Clause. Banlists follow Showdown's formats per tier: the generation's Standard banlist
+  always applies (gen 1 Dig / Fly, gen 2 sleep + trapping), OU adds its format bans (gen 3: Sand
+  Veil, Soundproof, Quick Claw, Assist, Swagger, Smeargle + Ingrain) and [Gen 3] Ubers instead bans
+  Baton Pass and Wobbuffet + Leftovers, without Freeze Clause Mod. Custom uses only Standard.
+* Every option reproduces a rule some generation actually has in Showdown, so a custom mix is a
+  combination of real per-generation rules. The exceptions are opt-in **extra rules**, off in every
+  preset and listed by `Rules.extras()` (and `schema()["extraRules"]`): **bag items**, Switch Priority
+  Clause *off* (player 1 switches first, as in Emerald link battles; Showdown always uses Speed), a turn
+  limit other than Showdown's 1000, and opponent-information settings Showdown cannot express (Showdown
+  reveals species only through Team Preview, and moves / ability / item only through Open Team Sheets).
+  Team legality is deliberately more lenient than Showdown's validator in one way that never affects a
+  battle: egg-move / event move combinations are not checked.
+* Gen 1 and gen 2 presets select those generations' calculation rules, copied from Showdown's gen 1 / gen 2
+  mods: **Damage and stat calculation** (gen 3 fixed-point modifiers; gen 2 / gen 1 stage tables, 999 cap,
+  stats of 256+ divided by 4, crit / weather / STAB / type steps on integers, 217-255 roll, gen 2 stat items,
+  the gen 2 Present and Belly Drum quirks, gen 1-2 confusion damage and Substitute), **Accuracy and effect
+  chances** (percent; gen 2 out of 256 where 100% never misses; gen 1 out of 256 where even 100% misses
+  1/256), **No secondary status from the move's own type** (none / burn and freeze in gen 2 / paralysis,
+  burn and freeze in gen 1), **Sleeping or frozen targets cannot flinch** and **Roar / Whirlwind only as the
+  last action** (gen 2), **Substitute** (gen 3 / gen 2 / gen 1 blocking and damage rules), **Protect / Endure in a
+  row** (gen 3-4 halving chance / gen 2 x/255 chain), **Counter** (gen 2-3 last physical hit / gen 1 last damage in
+  the battle) and a gen 1 option for **Fainting before the end of the turn** (the rest of the turn, timers
+  included, is skipped). Under the gen 1 calculation rules the engine keeps Showdown's gen 1 stored "modified
+  stats" (paralysis / burn drops applied once, wiped by a stat change, re-applied by the foe's stat moves), and the
+  gen 1 Wrap, Hyper Beam recharge, sleep / freeze move selection and Counter bookkeeping follow Showdown's gen 1
+  mod. Gen 1-2 keep Toxic's counter in Showdown's retained residualdmg form. Saved rules using the old `miss_1_256` / `same_type_status_immunity` switches are
+  translated automatically. Gen 1-2 stats use +63 for maxed stat experience (Tyranitar 403 HP / 366 Atk in
+  gen 2) and 40-PP moves top out at 61 PP.
 
 In the interface, choosing a mode opens a **rules page** (preset dropdown plus every field,
 with unavailable options disabled) before the team builder; the builder shows the effective
@@ -323,11 +356,46 @@ expire first; Perish Song and Truant come last. Gen 1–2 use Showdown's gen 2 o
 after-move status timing. All of this is rule-conditioned (`faint_handling`,
 `end_of_turn_order`, `status_damage_timing`, `poison_damage`).
 
-Known approximations (to revisit with differential tests against Showdown): stat-modifier
-chains are applied as one rounded multiplier each rather than Showdown's 4096-based
-`chainModify`; Beat Up hits never crit; Pursuit only interrupts start-of-turn switches
-(not Baton Pass); gen 1–2 poison / burn use the Toxic counter only while the Pokémon is
-badly poisoned (Showdown keeps the counter after Rest / Heal Bell).
+### Showdown parity
+
+The gen 3 engine was compared with Showdown (`3661ce4`, the official simulator and `gen3ou`
+validator) on 10,000 generated OU battles; every reviewed difference is fixed and has a minimal
+regression test in `tests/test_showdown_parity.py` (audit case ids in the comments). In short:
+modifiers use Showdown's truncated 4096-based constants and are chained per event (Guts + Choice
+Band is one x2.25; type items are 4505/4096); drain and recoil round down (drain into a Substitute
+rounds up); every hit of a multi-hit move checks the Substitute again, and self effects still apply
+through one; Explosion keeps the user's stat stages for its hit; Beat Up is a typeless special
+multi-hit move that respects Protect, crits, Light Screen and the slot order; Memento faints its
+user even if its drops fail; Destiny Bond ends whenever the next move is prevented; two Perish Song
+counts expiring together are resolved before the winner check; Sleep Clause Mod ignores Rest and
+covers Effect Spore; gen 3 Sleep Talk turns are added back on switch-in; Pursuit hits a switching
+Pokémon without pre-move checks (it never intercepts Baton Pass: Showdown's Baton Pass skips the
+BeforeSwitchOut event, so Pursuit hits the incoming Pokémon later at normal power); a Baton Pass recipient fainting to Spikes is replaced
+before the turn resumes; Mean Look ends for good when its user leaves; Trace reverts on switching
+out and a traced ability does not activate; Wish heals half of the recipient's HP; Pressure follows
+Showdown's pressure targets and charges Sleep Talk for the move it calls; a focusing Pokémon cannot
+flinch; Thief fails after Knock Off; Encore can lock Sleep Talk; Imprison-sealed moves stay
+selectable (so the request reveals nothing) and fail when used.
+
+A second differential pass (`tests/showdown_differential/`, which downloads and builds the pinned Showdown,
+plays the same generated battles in both simulators with every random draw pinned, and compares the full
+state after every decision) found and fixed further differences, each with a regression test in
+`tests/test_showdown_parity_followup.py`: exact speed ties, Roar's replacement and simultaneous switch-ins
+resolved exactly like Showdown's `speedSort` / `runSwitch` (one Pokémon at a time; in gen 3 a faster
+newcomer's Spikes KO cancels the slower one's entry effects); Encore lasts 3-6 turns with no extra turn;
+Flash Fire boosts damage (chained with the screens), not the attacking stat; Toxic's counter resets on
+entry; a Choice item obtained with Thief locks the user. With these, all 10,000 generated [Gen 3] OU battles
+(seed 20261003, 100-turn cap) match Showdown at every decision, including those with equal-Speed turns.
+The same harness runs Showdown's `gen2ou` and `gen1ou`: with the gen 1 / gen 2 presets the engine matches
+all 1,500 gen2ou and all 2,000 gen1ou test battles (regressions in `tests/test_showdown_parity_gen12.py`).
+
+Showdown itself rejects an Imprison-sealed choice and asks again; this engine has no re-request
+step, so the choice is accepted and the move fails at execution with the Imprison message.
+The in-repo copies of Showdown's gen 3 mod (`data/raw/`, pinned to `2ddfa04` with the data build)
+predate two `3661ce4` changes the engine follows: Pressure against a called move is charged to the
+calling move, and Pursuit's interception passes its source effect. No known mechanics differences remain in the tested gen 1-3 OU pools. Gen 1 behaviours that the shipped
+pools cannot reach (Bide, Transform, Metronome, Mirror Move, Haze, Thrash / Petal Dance, Dig / Fly) are not
+implemented, as those moves are excluded from the pools.
 
 ## Sources
 

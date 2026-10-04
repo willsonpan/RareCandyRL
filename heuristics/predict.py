@@ -23,9 +23,9 @@ from .score import active, pokemon_at, score_legal_actions
 
 # Tunable skill curve. Rating 1000 ~ random among non-terrible actions;
 # 1800 ~ greedy. Mid ratings interpolate.
-T_AT_1000 = 6.6
-T_AT_1800 = 0.40
-P_BLUNDER_1000 = 0.384
+T_AT_1000 = 7.92
+T_AT_1800 = 0.4
+P_BLUNDER_1000 = 0.4608
 P_BLUNDER_1800 = 0.024
 RATING_LO = 1000.0
 RATING_HI = 1800.0

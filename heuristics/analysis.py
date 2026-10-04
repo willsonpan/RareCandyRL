@@ -35,6 +35,7 @@ from typing import Any
 
 from engine.dex import Dex
 from engine.stats import apply_stage, calc_stat, calc_stat_dv
+from engine.team import legal_spread
 
 from .score import (
     _accuracy_mult,
@@ -109,10 +110,14 @@ def _move_beliefs(obs: dict[str, Any], foe: dict[str, Any], dex: Dex,
     known_ids = _known_foe_move_ids(foe, dex)
     all_known = bool(foe.get("moves")) or len(known_ids) >= 4
     out: list[dict] = []
+    used = {str(n).lower().replace(" ", "").replace("-", "") for n in foe.get("usedMoves") or []}
     for mid in known_ids:
         mv = dex.moves[mid]
+        # "used": seen in this battle; "public": known only from the open team sheet (rules)
+        source = "used" if ("usedMoves" not in foe or mid in used or mv.name.lower().replace(" ", "").replace("-", "") in used) \
+            else "public"
         out.append({"id": mid, "name": mv.name, "type": mv.type, "category": mv.category,
-                    "basePower": mv.base_power, "prob": 100.0, "known": True})
+                    "basePower": mv.base_power, "prob": 100.0, "known": True, "source": source})
     if all_known or sp is None:
         return out, [m["id"] for m in out]
 
@@ -230,10 +235,11 @@ def _spread_beliefs(obs: dict[str, Any], foe: dict[str, Any], dex: Dex) -> dict[
         spreads = (sp.usage or {}).get("spreads") or []
         if spreads:
             top = max(spreads, key=lambda s: s.get("share", 0))
-            nat = dex.natures.get(str(top.get("nature", "")).lower())
-            likely = calc_stat(base, 31, int((top.get("evs") or {}).get("spe", 0)), level,
-                               nat.multiplier("spe") if nat else 1.0)
-            nature, evs = str(top.get("nature", "")).lower(), dict(top.get("evs") or {})
+            # gen 1-2 usage spreads (252 everywhere) are not legal under the IV/EV formula: use a legal one
+            nature, evs = legal_spread(sp, {"stat_formula": "iv_ev_nature"}, str(top.get("nature", "")).lower(),
+                                       dict(top.get("evs") or {}))
+            nat = dex.natures.get(nature)
+            likely = calc_stat(base, 31, int(evs.get("spe", 0)), level, nat.multiplier("spe") if nat else 1.0)
             note = f"Most common spread ({_pct(float(top.get('share', 0)))}% of sets)."
         else:
             likely = calc_stat(base, 31, 0, level, 1.0)
@@ -248,6 +254,18 @@ def _spread_beliefs(obs: dict[str, Any], foe: dict[str, Any], dex: Dex) -> dict[
     return out
 
 
+def _mark_no_effect(moves: list[dict[str, Any]], me: dict[str, Any], dex: Dex) -> None:
+    """Flag predicted damaging moves that cannot affect our active Pokemon (type immunity, a known Levitate).
+    The list is the opponent's likely *moveset*, not a prediction of the move it will choose."""
+    types = list(me.get("types") or [])
+    for m in moves:
+        mv = dex.moves.get(m.get("id"))
+        if mv is None or mv.category == "Status" or not types:
+            continue
+        if dex.type_immune(mv.type, types) or (mv.type == "Ground" and me.get("ability") == "levitate"):
+            m["noEffect"] = True
+
+
 def _speed_verdict(obs: dict[str, Any], dex: Dex, speed: dict[str, int]) -> dict[str, Any]:
     me = active(obs.get("me") or {})
     if me is None or not me.get("stats") or not speed:
@@ -260,8 +278,12 @@ def _speed_verdict(obs: dict[str, Any], dex: Dex, speed: dict[str, int]) -> dict
         verdict = "you outspeed it"
     elif ours < lo:
         verdict = "it outspeeds you"
+    elif lo == hi == ours:
+        # e.g. gen 1-2 DV rules (no investment to guess) with equal base Speed: a coin flip decides every turn
+        verdict = "speed tie: a coin flip decides who moves first each turn"
     else:
-        verdict = "depends on their investment"
+        verdict = "depends on their investment (a speed tie is possible)" if lo <= ours <= hi else \
+            "depends on their investment"
     return {"ours": ours, "theirsMin": lo, "theirsMax": hi, "verdict": verdict}
 
 
@@ -382,6 +404,7 @@ def analyze(observation: dict[str, Any], dex: Dex, rules=None) -> dict[str, Any]
             "spread": spread,
         }
         if me_active is not None and not foe.get("fainted"):
+            _mark_no_effect(moves, me_active, dex)
             entry["threat"] = _threat(obs, foe, me_active, dex, moves)
             if spread.get("speed"):
                 entry["speedCheck"] = _speed_verdict(obs, dex, spread["speed"])
@@ -401,7 +424,8 @@ def analyze(observation: dict[str, Any], dex: Dex, rules=None) -> dict[str, Any]
                           + (f", {t['ohkoChance']:.0f}% to KO" if t.get("ohkoChance") else ""))
         sc = act.get("speedCheck") or {}
         if sc.get("verdict"):
-            advice.append(f"Speed: {sc['verdict']} ({sc['ours']} vs {sc['theirsMin']}-{sc['theirsMax']}).")
+            rng = str(sc["theirsMin"]) if sc["theirsMin"] == sc["theirsMax"] else f"{sc['theirsMin']}-{sc['theirsMax']}"
+            advice.append(f"Speed: {sc['verdict']} ({sc['ours']} vs {rng}).")
         unknown_moves = [m for m in act["moves"] if not m["known"]]
         if unknown_moves:
             top = ", ".join(f"{m['name']} {m['prob']:.0f}%" for m in unknown_moves[:3])

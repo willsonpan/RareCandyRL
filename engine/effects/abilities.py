@@ -9,43 +9,53 @@ if TYPE_CHECKING:
     from ..state import Pokemon
 
 
+# Modifier handlers call ``b.chain_modify`` (Showdown's chainModify): all modifiers of one event are folded
+# into a single 4096-based multiplier and applied once, instead of rounding after each one.
+def _priority(n: int):
+    def deco(fn):
+        fn.priority = n
+        return fn
+    return deco
+
+
 # ---------------------------------------------------------------- pinch / weather / stat
 def _pinch(type_: str):
-    def on_base_power(b: "Battle", p: "Pokemon", st, bp: int, move: "ActiveMove", target) -> int | None:
+    @_priority(2)
+    def on_base_power(b: "Battle", p: "Pokemon", st, bp: int, move: "ActiveMove", target) -> None:
         if move.type == type_ and p.hp * 3 <= p.maxhp:
-            return b.modify(bp, 1.5)
-        return None
+            b.chain_modify(1.5)    # gen 3-4: boosts base power (Showdown gen 4 abilities.ts)
     return {"on_base_power": on_base_power}
 
 
 def _weather_speed(weather: str):
-    def on_modify_spe(b: "Battle", p: "Pokemon", st, spe: int) -> int | None:
+    def on_modify_spe(b: "Battle", p: "Pokemon", st, spe: int) -> None:
         if b.field.weather == weather:
-            return spe * 2
-        return None
+            b.chain_modify(2)
     return {"on_modify_spe": on_modify_spe}
 
 
+@_priority(5)
 def _guts(b, p, st, atk, move, other):
     if p.status:
-        return b.modify(atk, 1.5)
-    return None
+        b.chain_modify(1.5)
 
 
+@_priority(5)
 def _purepower(b, p, st, atk, move, other):
-    return b.modify(atk, 2)
+    b.chain_modify(2)
 
 
+@_priority(6)
 def _marvelscale(b, p, st, df, move, other):
     if p.status:
-        return b.modify(df, 1.5)
-    return None
+        b.chain_modify(1.5)
 
 
+@_priority(1)
 def _thickfat(b, p, st, bp, move, attacker):
+    # gen 3-4 Thick Fat halves the move's base power (Showdown gen 4 abilities.ts removes the gen 5+ stat version)
     if move.type in ("Fire", "Ice"):
-        return b.modify(bp, 0.5)
-    return None
+        b.chain_modify(0.5)
 
 
 # ---------------------------------------------------------------- switch-in abilities
@@ -71,7 +81,9 @@ def _trace_start(b: "Battle", p: "Pokemon", st) -> None:
     ability = b.dex.abilities.get(foe.ability)
     b.log(f"{p.name} traced {foe.name}'s {ability.name if ability else foe.ability}!")
     foe.revealed_ability = True
-    b.set_ability(p, foe.ability)
+    # gen 3: the copied ability does not "start" (Showdown setAbility runs Start only in gen 4+), so a traced
+    # Intimidate or Sand Stream does nothing until the Pokemon switches out and back in.
+    b.set_ability(p, foe.ability, start=False)
 
 
 def _truant_switch_in(b: "Battle", p: "Pokemon", st) -> None:
@@ -153,8 +165,7 @@ def _sandveil_immunity(b, p, st, kind: str):
 
 def _sandveil_accuracy(b: "Battle", p: "Pokemon", st, acc, source, move):
     if b.field.weather == "sandstorm" and isinstance(acc, (int, float)):
-        return acc * 0.8
-    return None
+        b.chain_modify((3277, 4096))
 
 
 def _status_block(*blocked: str):
