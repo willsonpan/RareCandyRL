@@ -60,16 +60,6 @@ THREAT_STAB_BP = 95           # assumed unrevealed STAB (Surf / Thunderbolt / ..
 HEAL_MOVES = frozenset({"recover", "softboiled", "milkdrink", "moonlight", "morningsun", "synthesis",
                         "rest", "wish", "slackoff", "swallow"})
 
-# Backwards-compatible aliases (older tuning scripts / docs).
-KO_BONUS = W_KO
-STATUS_BONUS = W_STATUS
-SWITCH_COST = W_SWITCH
-MATCHUP_SCALE = W_TYPE
-DEATH_PENALTY = W_DEATH
-SETUP_BONUS = W_SETUP
-HEAL_BONUS = W_HEAL
-TYPE_TIEBREAK = W_TYPE
-
 # Foe stats are not in the observation. Public estimate uses a neutral 0-EV spread
 # (tests pin this). Greedy combat estimates use the random_team-like prior below.
 ESTIMATE_LEVEL = 100
@@ -136,7 +126,13 @@ def _rules_map(obs: dict[str, Any] | None) -> dict[str, Any]:
 
 
 def _rule(obs: dict[str, Any] | None, key: str, default: Any = None) -> Any:
-    return _rules_map(obs).get(key, default)
+    # inlined _rules_map: called tens of millions of times per evaluation run
+    r = obs.get("rules") if obs else None
+    if not isinstance(r, dict):
+        r = getattr(r, "values", None)
+        if not isinstance(r, dict):
+            return default
+    return r.get(key, default)
 
 
 _ABILITY_PRIOR: dict[tuple, str | None] = {}
@@ -757,9 +753,44 @@ def _best_hit(obs: dict[str, Any], attacker: dict[str, Any], defender: dict[str,
     return _best_hit_excluding(obs, attacker, defender, dex, attacker_is_foe=attacker_is_foe)
 
 
+# Best-hit results within one pick / score_legal_actions call, where the same attacker / defender pairs are scored
+# again for every legal action. Only valid while the observation is not modified (score.py never writes to it); the
+# entry holds the objects themselves, so an id can not be reused by a different dict while the entry is alive.
+_HIT_CACHE: dict[tuple, tuple] | None = None
+
+
+class _hit_scope:
+    """Turn the best-hit cache on for the outermost scoring call; nested calls share it."""
+
+    def __enter__(self) -> None:
+        global _HIT_CACHE
+        self.outer = _HIT_CACHE is None
+        if self.outer:
+            _HIT_CACHE = {}
+
+    def __exit__(self, *exc: Any) -> None:
+        global _HIT_CACHE
+        if self.outer:
+            _HIT_CACHE = None
+
+
 def _best_hit_excluding(obs: dict[str, Any], attacker: dict[str, Any], defender: dict[str, Any],
                         dex: Dex, *, attacker_is_foe: bool = False,
                         exclude_recharge: bool = False) -> tuple[float, int, float]:
+    cache = _HIT_CACHE
+    if cache is not None:
+        key = (id(obs), id(attacker), id(defender), id(dex), attacker_is_foe, exclude_recharge)
+        hit = cache.get(key)
+        if hit is not None and hit[0] is obs and hit[1] is attacker and hit[2] is defender:
+            return hit[3]
+        result = _best_hit_uncached(obs, attacker, defender, dex, attacker_is_foe, exclude_recharge)
+        cache[key] = (obs, attacker, defender, result)
+        return result
+    return _best_hit_uncached(obs, attacker, defender, dex, attacker_is_foe, exclude_recharge)
+
+
+def _best_hit_uncached(obs: dict[str, Any], attacker: dict[str, Any], defender: dict[str, Any],
+                       dex: Dex, attacker_is_foe: bool, exclude_recharge: bool) -> tuple[float, int, float]:
     best_exp, best_base, best_acc = 0.0, 0, 1.0
     for info in _move_infos_for(attacker, dex, is_foe=attacker_is_foe):
         if exclude_recharge and info.get("recharge"):
@@ -1385,12 +1416,13 @@ def pick(obs: dict[str, Any], request: Request, dex: Dex, *,
     rng = rng or random.Random()
     best: list[Action] = []
     best_score: float | None = None
-    for action in request.actions:
-        score = score_action(obs, action, request, dex, mode)
-        if best_score is None or score > best_score:
-            best, best_score = [action], score
-        elif score == best_score:
-            best.append(action)
+    with _hit_scope():
+        for action in request.actions:
+            score = score_action(obs, action, request, dex, mode)
+            if best_score is None or score > best_score:
+                best, best_score = [action], score
+            elif score == best_score:
+                best.append(action)
     return rng.choice(best)
 
 
@@ -1402,7 +1434,97 @@ def score_legal_actions(obs: dict[str, Any], request: Request, dex: Dex, *,
         if isinstance(values, dict):
             obs = {**obs, "rules": values}
     out = []
-    for action in request.actions:
-        score = score_action(obs, action, request, dex, mode)
-        out.append((action, -1e9 if score == IMMUNE else float(score)))
+    with _hit_scope():
+        for action in request.actions:
+            score = score_action(obs, action, request, dex, mode)
+            out.append((action, -1e9 if score == IMMUNE else float(score)))
     return out
+
+
+# ---------------------------------------------------------------------------
+# Tactical view: the mechanics numbers Greedy's scores are built from (also the learned bot's inputs)
+# ---------------------------------------------------------------------------
+
+def tactical_view(obs: dict[str, Any], dex: Dex, rules: Any = None) -> dict[str, Any] | None:
+    """Damage / KO / speed / race numbers for the current matchup, from public information only.
+
+    These are the quantities ``score_move`` and ``score_switch`` combine (health-bar fractions, probabilities),
+    without the weights that combine them: a learned policy gets the *mechanics* (damage formula, stat estimates,
+    speed order) and still has to learn the *strategy*. Returns None when there is no matchup to evaluate (no
+    active Pokemon of ours, or the opposing active one is not revealed yet, e.g. at team preview).
+
+    ``{"ctx": {...}, "moves": [...], "bench": {position: {...}}}``:
+        ctx    threat   expected damage the foe's best known/likely hit does to our active (fraction of its max HP)
+               p_die    chance that hit KOs our active
+               our_hit  expected damage of our best hit (fraction of the foe's max HP, capped at its remaining HP)
+               first    chance we move before the foe (priority 0)
+               margin   1v1 race margin if we stay in, in [-1, 1] (+: we win the damage race)
+               chip_me / chip_foe   status / weather / Leftovers HP change per turn (fraction of max HP)
+               foe_act  chance the foe can attack this turn (sleep, paralysis, recharge ...)
+        moves  one entry per own move slot: dmg (fraction of the foe's max HP), p_ko, first (move order incl.
+               priority), status_ok (a status move that would land)
+        bench  one entry per healthy benched Pokemon of ours, keyed by team position: threat / p_die (the foe's
+               best hit on it), our_hit (its best hit on the foe), first, margin (race margin after switching in),
+               spike (entry hazard damage, fraction of its max HP)
+    """
+    if rules is not None and not obs.get("rules"):
+        values = rules if isinstance(rules, dict) else getattr(rules, "values", None)
+        if isinstance(values, dict):
+            obs = {**obs, "rules": values}
+    me, foe = active(obs.get("me") or {}), active(obs.get("opp") or {})
+    if me is None or foe is None or not foe.get("revealed"):
+        return None
+    our_hp = _our_hp(me) or 0
+    our_max = int(me.get("maxhp") or our_hp or 1)
+    foe_hp = _combat_foe_hp(foe, dex, obs) or 1
+    foe_max = _combat_foe_stat(foe, "hp", dex, obs) or foe_hp or 1
+    act = _foe_act_prob(foe, obs)
+    threat_exp, threat_base, threat_acc = _best_hit(obs, foe, me, dex, attacker_is_foe=True)
+    best_exp, _, _ = _best_hit(obs, me, foe, dex, attacker_is_foe=False)
+    chip_me, chip_foe = _net_chip(obs, me, our_max, dex), _net_chip(obs, foe, foe_max, dex)
+    first0 = _first_prob(me, foe, dex, 0, obs)
+    margin = _race_margin(our_hp, best_exp, foe_hp, threat_exp * act, first0 > 0.5, chip_me, chip_foe)
+    ctx = {
+        "threat": min(1.0, threat_exp * act / our_max),
+        "p_die": threat_acc * act * _roll_ko_frac(threat_base, our_hp) if our_hp > 0 else 1.0,
+        "our_hit": min(best_exp, float(foe_hp)) / foe_max,
+        "first": first0,
+        "margin": margin / RACE_CAP,
+        "chip_me": max(-1.0, min(1.0, chip_me / our_max)),
+        "chip_foe": max(-1.0, min(1.0, chip_foe / foe_max)),
+        "foe_act": act,
+    }
+
+    moves: list[dict[str, float]] = []
+    for view in me.get("moves") or []:
+        info = _move_info(dex, view, view.get("id") if isinstance(view, dict) else None)
+        if info is None:
+            moves.append({"dmg": 0.0, "p_ko": 0.0, "first": 0.5, "status_ok": 0.0})
+            continue
+        exp, base, acc = _hit(obs, me, foe, info, dex, attacker_is_foe=False)
+        if exp == IMMUNE:
+            exp, p_ko = 0.0, 0.0
+        else:
+            p_ko = _p_ko(info, base, acc, foe_hp)
+        status_ok = bool(info.get("status")) and not _status_blocked(obs, foe, info, dex)
+        moves.append({"dmg": min(exp, float(foe_hp)) / foe_max, "p_ko": p_ko,
+                      "first": _first_prob(me, foe, dex, int(info.get("priority") or 0), obs),
+                      "status_ok": float(status_ok)})
+
+    bench: dict[int, dict[str, float]] = {}
+    for p in (obs.get("me") or {}).get("team") or []:
+        if p.get("isActive") or p.get("fainted"):
+            continue
+        in_hp = _our_hp(p) or 0
+        in_max = int(p.get("maxhp") or in_hp or 1)
+        their_exp, their_base, their_acc = _best_hit(obs, foe, p, dex, attacker_is_foe=True)
+        our_exp, _, _ = _best_hit(obs, p, foe, dex, attacker_is_foe=False)
+        first = _first_prob(p, foe, dex, 0, obs)
+        p_die = their_acc * act * _roll_ko_frac(their_base, in_hp) if in_hp > 0 else 1.0
+        m = _race_margin(in_hp - act * their_exp, our_exp, foe_hp, their_exp, first > 0.5,
+                         _net_chip(obs, p, in_max, dex), chip_foe)
+        bench[int(p.get("position", len(bench)))] = {
+            "threat": min(1.0, act * their_exp / in_max), "p_die": p_die,
+            "our_hit": min(our_exp, float(foe_hp)) / foe_max, "first": first, "margin": m / RACE_CAP,
+            "spike": min(1.0, _spike_chip(obs, p, dex, "me") / in_max)}
+    return {"ctx": ctx, "moves": moves, "bench": bench}

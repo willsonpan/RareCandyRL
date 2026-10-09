@@ -173,6 +173,12 @@ def validate_team(dex: Dex, team: list[PokemonSet], rules=None) -> None:
                 problems.append(f"One Boost Passer Clause: {dex.species[p.species].name} has more than one way to boost stats")
     for pset in team:
         problems += validate_set(dex, pset, rules)
+        if pset.species in dex.species:
+            # Showdown normalisation (on a copy): a typed Hidden Power whose custom IVs give another type is illegal
+            from .hidden_power import normalize_set
+            from .state import PokemonSet as _PS
+            name = dex.species[pset.species].name
+            problems += [f"{name}: {msg}" for msg in normalize_set(_PS.from_dict(pset.to_dict()), dex, rules)]
     if problems:
         raise TeamValidationError(problems)
 

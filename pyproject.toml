@@ -12,3 +12,15 @@ web = ["flask>=2.0"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+markers = [
+    "features: battle_bot step 1 (features.py)",
+    "model: battle_bot step 2 (model.py)",
+    "rollout: battle_bot step 3 (rollout.py)",
+    "bc: battle_bot behaviour cloning (clone.py, data.py, collect_bc.py)",
+    "rl: battle_bot reward / RL core (ppo.py: GAE, loss, update)",
+    "selfplay: battle_bot self-play (pool.py, PPOTrainer collect / train)",
+    "agent: battle_bot LearnedBot (agent.py)",
+    "eval: battle_bot evaluation (eval.py)",
+    "cli: battle_bot command-line scripts",
+    "slow: plays or trains on full games (seconds to a minute)",
+]

@@ -64,7 +64,13 @@ class Pokemon:
     """One Pokemon during a battle."""
 
     def __init__(self, pset: PokemonSet, dex: Dex, side: "Side", position: int, rules=None):
+        from .hidden_power import hidden_power, normalize_set
         from .rules import Rules  # local import to avoid a cycle
+        rules = rules if rules is not None else Rules()
+        # battle with Showdown's normalised copy of the set (clamped IVs / EVs / happiness, standard Hidden Power
+        # IVs); the caller's PokemonSet is left untouched
+        pset = PokemonSet.from_dict(pset.to_dict())
+        normalize_set(pset, dex, rules)
         self.set = pset
         self.dex = dex
         self.side = side
@@ -89,7 +95,9 @@ class Pokemon:
         self.mod_stats: dict[str, int] = {k: self.stats[k] for k in ("atk", "def", "spa", "spd", "spe")}   # gen 1
         self.hp = self.maxhp
         self.gender = pset.gender
-        self.happiness = pset.happiness
+        self.happiness = pset.happiness           # 0-255 (normalize_set)
+        # Hidden Power's type and power come from the IVs (DVs under the gen 1-2 stat formula)
+        self.hp_type, self.hp_power = hidden_power(pset.ivs, self.rules["stat_formula"] == "dv_statexp")
 
         self.base_ability = (pset.ability or "") if self.rules["abilities"] and self.species.abilities else ""
         self.ability = self.base_ability

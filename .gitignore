@@ -30,3 +30,13 @@ Thumbs.db
 
 # Showdown checkout built by tests/showdown_differential/setup.sh
 tests/showdown_differential/pokemon-showdown/
+
+# battle_bot training data and checkpoints (regenerate with collect_* / train_*)
+data/bc/
+data/search/
+data/value/
+checkpoints/
+
+# pipeline runs and exported lobby files
+runs/
+checkpoints/best/

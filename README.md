@@ -179,8 +179,10 @@ pokemon_battle/
   scripts/eval_predict.py    1800-rated predictor vs greedy; 1000-rated entropy check
   scripts/eval_meta.py       predicted-usage teams vs random teams
   scripts/tune_heuristics.py joint / coordinate-descent tuner for all six heuristics
-  battle_bot/              learned battle bot (model slot A) - SKELETON: every function documents what to do,
-                           pseudo-code and the names it needs; build order in battle_bot/__init__.py
+  command.md               every command: tests, UI, Showdown check, heuristic tuning, RL training steps
+  battle_bot/              learned battle bot (model slot A): features (with a damage / KO / speed mechanics
+                           block), model, rollout, data / collect_bc, clone, ppo, pool, agent, eval / compare;
+                           pipeline and rationale in battle_bot/README.md, commands in command.md
     features.py            observation / rules / legal actions -> tensors; ActionIndexer
     model.py               BattleNet: rule + battle encoders, policy / value / belief heads
     rollout.py             play games with any policies, record Transitions
@@ -611,3 +613,93 @@ Team builder (follow-up 3):
   spread exceeds the 510 cap.
 - Dictionary / Rule book / Models buttons appear only in the top-right header (removed the duplicates in the lobby
   and team builder rows); recoil is logged once ("lost N HP from recoil").
+
+Battle fixes (Hidden Power and happiness):
+- Hidden Power takes its type and power from the IVs (DVs under the gen 1-2 stat formula), as Showdown's
+  `getHiddenPower` does, for the plain move and the typed variants; its category follows the type (gen 1-3).
+  `engine/hidden_power.py` holds the formula and Showdown's standard IV / DV tables.
+- Sets are normalised the way Showdown's validator does before a battle (on a copy, the caller's set is left
+  unchanged): IVs clamped to 0-31, EVs to 0-255, happiness to 0-255 (missing or invalid = 255), and a typed
+  Hidden Power with all-31 IVs gets that type's standard IVs (Timid HP Fire Jolteon: 30 Speed IV, 393 Speed). A
+  typed Hidden Power whose custom IVs give another type fails validation. The team builder's stat preview uses
+  the same IVs, and your own observation shows Hidden Power's real type and power.
+- battle_bot: an action layout without bag-item slots now masks bag items out (instead of raising) when a
+  game's rules allow them, and such actions are played but not recorded.
+
+battle_bot completion:
+- Every battle_bot step is implemented and tested; the lobby's "Trained Bot" plays `checkpoints/ppo/latest.pt`
+  (or `$RARECANDY_CHECKPOINT`) when PyTorch is installed and the file exists.
+- Observation encoding (features.py) reworked after the first cloning runs agreed with Greedy only ~30% of the
+  time: the active Pokemon on both sides comes first (move slots line up with the policy outputs), moves carry their
+  effects (status, boosts, healing, hazards, switching, secondaries) and special-move identity, every Pokemon has
+  base stats / ability / item, and type matchups against the opposing active Pokemon are given directly. Same games:
+  held-out agreement 28% -> 47%. obs_dim 1837 -> 4263, so teacher data has to be collected again.
+- train_ppo exposes --lr, --ppo-epochs, --minibatch-size, --entropy-coef and --clip-eps.
+
+PPO stability fix (first real run degraded the clone to 4% vs Greedy):
+- Cause: the cloned net's value head was never trained, so advantages were noise, and the PPO defaults
+  (lr 3e-4, entropy 0.01) moved the policy ~0.25 nats per pass, pushing it towards random play.
+- Behaviour cloning now also fits the value head on each decision's discounted game outcome (`--value-weight`,
+  default 0.5); shards carry the target as `return_`.
+- PPO: lr 3e-5, entropy 0.001, a 3-update value-only warm-up, and early stopping of an update's passes when the
+  approximate KL exceeds 1.5 x 0.02. On the sandbox clone the policy now moves ~0.005 nats per update with stable
+  entropy instead of drifting.
+
+Self-play speed and options:
+- Parallel game collection (`--workers`, default CPU cores - 1): each update sends the current weights to worker
+  processes that play the games; single-process collection is also ~2x faster (features built once per decision and
+  reused for recording, rules vector cached, sampling without torch.distributions overhead).
+- Value warm-up now updates only the value head (the shared layers no longer move the policy during warm-up).
+- `--heuristic-bots` chooses the heuristic opponents; `--faint-reward` adds optional knockout shaping.
+- Behaviour cloning prints the validation value loss next to the validation accuracy.
+
+Self-play monitoring and anchoring:
+- `train_ppo` evaluates the net against Greedy and Max Damage at the start and every `--eval-every` updates (fixed
+  games, most likely action, run on the game workers) and logs every update to `train_log.csv`.
+- `--anchor-kl` (default 0.05) adds a KL penalty towards the starting (cloned) policy: a first unanchored self-play
+  run fell from ~30% / ~57% to ~22% / ~40% against Greedy / Max Damage after 100 updates.
+
+Training-pipeline repair (the PPO runs after the first fixes still did not improve on the clone):
+- Diagnosis (see battle_bot/README.md): the clone agreed with Greedy on 64.7% of decisions because the observation had
+  no damage / KO / speed numbers; the default opponent mix had ~8 Greedy games per update; 64-128 game batches and
+  100-game evaluations were too noisy to learn from or to measure with.
+- `heuristics/score.py`: new public `tactical_view` (the mechanics numbers Greedy's scores are built from); Greedy's
+  own behaviour is unchanged.
+- `features.py`: a 67-number mechanics block is appended to the observation (obs_dim 4263 -> 4330), so old teacher
+  data and checkpoints must be deleted and regenerated.
+- `ppo.py` / `train_ppo.py`: 256 games per update in side-swapped pairs, defaults of 10% self-play / 70% heuristic
+  bots / 20% past checkpoints, optional potential-based HP shaping (`--hp-reward`), advantages standardised over the
+  whole batch, k3 KL estimate for early stopping, anchor 0.02, 5-update value warm-up, 200-game evaluations with
+  confidence intervals every 10 updates, `best.pt` saved on the best evaluation, probability and pairing checks.
+- `clone.py`: cosine learning-rate decay during behaviour cloning. `collect_bc --maxdamage-share` is used by default
+  in `command.md`.
+- Removed: the old checkpoints and teacher data (incompatible), `__pycache__` folders, and the PPOConfig-has-no-device
+  compatibility branch in `train_ppo`.
+
+Search-based RL (expert iteration):
+- PPO against Greedy stayed flat in three configurations (cautious, aggressive, longer); against Max Damage it gained
+  ~4 points. Diagnosis: too little signal per game for a strong opponent.
+- New `battle_bot/search.py` (no PyTorch): rollout search on copies of the battle; Q-values from rollouts scored by
+  the result or the HP potential, common random numbers across candidates. `search_eval.py`: search vs Greedy
+  go / no-go test. `collect_search.py`: labelled shards (`target_probs`, `search_value`) from games against Greedy,
+  with `--base-checkpoint` for iteration 2+. `train_bc --init` distils labels into an existing network; the
+  cloning loss uses soft targets and the searched value when the shards carry them.
+- Observation: Greedy's per-action scores added (obs_dim 4330 -> 4354), so data and checkpoints must be rebuilt.
+- `Battle.clone` shares the read-only Dex / Rules (~4x faster copies, same continuation).
+- PPO: curriculum opponents greedy_eps10 / 25 / 50 (Greedy with random moves).
+- `battle_bot/__init__.py` loads its PyTorch parts lazily, so the search tools run without PyTorch.
+- Fair search: the first search copied the real battle (knew the opponent's hidden team and next move); its labels
+  taught nothing (search_it1 46.6% vs Greedy, clone 48.6%). New `battle_bot/determinize.py` re-draws the opponent's
+  unseen information before each rollout; the search leaves the default move only for a clearly better one
+  (`min_gap`); labels are one-hot on that choice. `--privileged` keeps the old behaviour for comparison.
+- Play-time search: the network distilled from 1000 games of search labels did not beat the clone (47.7% vs Greedy),
+  so the search now plays with the network inside it (`search_eval --policy-checkpoint`), and RL iterations improve
+  that network. Guessed worlds re-draw the stat spread and exact HP of seen Pokemon too. Labels default to soft
+  targets (softmax of searched values). Speedups: early-stopped rollouts, clear-cut skips, turn cap.
+- Learned judge: the search scores rollout ends with a value model trained by RL from game results
+  (`battle_bot/value.py`, `train_value.py`: Monte Carlo evaluation + policy iteration on the search's own games);
+  `search_eval` / `collect_search --value`. Fix: shard listing skips half-written `.tmp.npz` files.
+- Network training: per-action scorer (`train_bc --action-head`, starts as a no-op on a clone) and DAgger labels
+  (`collect_search --play network`). `command.md` section 5 now has two tracks: A (RL-trained judge for the search)
+  and B (the network).
+

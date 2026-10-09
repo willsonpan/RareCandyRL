@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from .dex import PHYSICAL_TYPES
+
 from .bag import BAG_ITEMS
 
 if TYPE_CHECKING:
@@ -81,7 +83,7 @@ def _own_pokemon(battle: "Battle", p: "Pokemon") -> dict[str, Any]:
         "ability": p.ability,
         "abilityName": dex.abilities[p.ability].name if p.ability in dex.abilities else (p.ability or "no ability"),
         "stats": dict(p.stats), "level": p.level,
-        "moves": [_move_view(battle, ms, pp=True) for ms in p.moves],
+        "moves": [_move_view(battle, ms, pp=True, owner=p) for ms in p.moves],
         "boosts": {k: v for k, v in p.boosts.items() if v} if p.is_active else {},
         "volatiles": _volatiles(p) if p.is_active else [],
     })
@@ -131,10 +133,14 @@ def _pokemon_identity(p: "Pokemon") -> dict[str, Any]:
     }
 
 
-def _move_view(battle: "Battle", ms, *, pp: bool) -> dict[str, Any]:
+def _move_view(battle: "Battle", ms, *, pp: bool, owner=None) -> dict[str, Any]:
     m = battle.dex.moves[ms.id]
     d = {"id": ms.id, "name": m.name, "type": m.type, "category": m.category,
          "basePower": m.base_power, "accuracy": m.accuracy}
+    if owner is not None and m.base_id == "hiddenpower":
+        # our own Hidden Power: the type / power its IVs give (the opponent only sees the move's name)
+        d["type"], d["basePower"] = owner.hp_type, owner.hp_power
+        d["category"] = "Physical" if owner.hp_type in PHYSICAL_TYPES else "Special"
     if pp:
         d["pp"] = ms.pp
         d["maxpp"] = ms.maxpp

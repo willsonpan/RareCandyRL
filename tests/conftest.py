@@ -1,3 +1,9 @@
+import os
+
+# Windows + Anaconda: MKL numpy and PyTorch each bring an OpenMP runtime; with both loaded in one test process the
+# first threaded numpy routine can abort ("OMP: Error #15 ... libiomp5md.dll already initialized"). Tolerate it here.
+os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
+
 import sys
 from pathlib import Path
 
@@ -78,3 +84,38 @@ def turn(battle, a0, a1=None):
 @pytest.fixture
 def helpers():
     return {"mk": mk, "make_battle": make_battle, "turn": turn, "move_action": move_action, "Action": Action}
+
+
+# ---------------------------------------------------------------- battle_bot fixtures (tests/test_bb_*.py)
+# Imports are inside the fixtures so the rest of the suite runs without PyTorch.
+@pytest.fixture(scope="session")
+def bb_dex():
+    return Dex.load()
+
+
+@pytest.fixture
+def bb_indexer(bb_dex):
+    from battle_bot.features import ActionIndexer
+    return ActionIndexer(bb_dex)
+
+
+@pytest.fixture
+def bb_net(bb_indexer):
+    """A small untrained BattleNet with a belief head (skips while model.py is a skeleton)."""
+    import torch
+    from bb_helpers import needs
+    from battle_bot.features import OBS_DIM
+    from battle_bot.model import BattleNet
+    from engine import Rules
+    torch.manual_seed(0)
+    return needs(BattleNet, OBS_DIM, Rules.vector_size(), bb_indexer.n_actions, latent_dim=64,
+                 belief_dim=bb_indexer.n_actions)
+
+
+@pytest.fixture
+def bb_checkpoint(bb_net, tmp_path):
+    """Path of a saved untrained net (skips while BattleNet.save is a skeleton)."""
+    from bb_helpers import needs
+    path = tmp_path / "net.pt"
+    needs(bb_net.save, str(path))
+    return str(path)

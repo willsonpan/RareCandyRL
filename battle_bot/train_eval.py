@@ -1,4 +1,4 @@
-"""Command line: evaluate a checkpoint against Greedy, on one preset and on random rules (step 8).
+"""Command line for step 8 (evaluation against Greedy, fixed preset and random rules).
 
     python -m battle_bot.train_eval --checkpoint checkpoints/ppo/latest.pt -n 500
 """
@@ -24,21 +24,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Load the checkpoint as a ``LearnedBot`` and print its results against Greedy.
-
-    Pseudo-code:
-        args = parse_args(argv)
-        dex = Dex.load()
-        bot = LearnedBot(args.checkpoint, seed=args.seed, deterministic=True)
-        fixed = evaluate_vs_greedy(dex, bot, n_games=args.n, preset=args.preset)
-        random_rules = evaluate_random_rules(dex, bot, n_games=args.n)
-        print(json.dumps({"fixed": fixed, "random_rules": random_rules}, indent=2))
-
-    Names:
-        uses      parse_args, LearnedBot, eval.evaluate_vs_greedy, eval.evaluate_random_rules
-    """
-    raise NotImplementedError("train_eval.main")
-
+    """Evaluate one checkpoint against Greedy (fixed preset and random rules) and print the results as JSON."""
+    args = parse_args(argv)
+    dex = Dex.load()
+    bot = LearnedBot(args.checkpoint, seed=args.seed, deterministic=True)
+    results = {"fixed": evaluate_vs_greedy(dex, bot, n_games=args.n, preset=args.preset), "random_rules": evaluate_random_rules(dex, bot, n_games=args.n)}
+    print(json.dumps(results, indent=2))
 
 if __name__ == "__main__":
     main()

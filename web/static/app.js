@@ -219,20 +219,42 @@ function randomSet(speciesId) {
   }
   return set;
 }
+// Showdown's standard IVs (gen 3+) / DVs (gen 2) for a typed Hidden Power, as engine/hidden_power.py applies them
+const HP_IVS = { Bug: { atk: 30, def: 30, spd: 30 }, Dark: {}, Dragon: { atk: 30 }, Electric: { spa: 30 },
+  Fighting: { def: 30, spa: 30, spd: 30, spe: 30 }, Fire: { atk: 30, spa: 30, spe: 30 },
+  Flying: { hp: 30, atk: 30, def: 30, spa: 30, spd: 30 }, Ghost: { def: 30, spd: 30 }, Grass: { atk: 30, spa: 30 },
+  Ground: { spa: 30, spd: 30 }, Ice: { atk: 30, def: 30 }, Poison: { def: 30, spa: 30, spd: 30 },
+  Psychic: { atk: 30, spe: 30 }, Rock: { def: 30, spd: 30, spe: 30 }, Steel: { spd: 30 }, Water: { atk: 30, def: 30, spa: 30 } };
+const HP_DVS = { Bug: { atk: 13, def: 13 }, Dark: {}, Dragon: { def: 14 }, Electric: { atk: 14 }, Fighting: { atk: 12, def: 12 },
+  Fire: { atk: 14, def: 12 }, Flying: { atk: 12, def: 13 }, Ghost: { atk: 13, def: 14 }, Grass: { atk: 14, def: 14 },
+  Ground: { atk: 12 }, Ice: { def: 13 }, Poison: { atk: 12, def: 14 }, Psychic: { def: 12 }, Rock: { atk: 13, def: 12 },
+  Steel: { atk: 13 }, Water: { atk: 14, def: 13 } };
+function battleIvs(set, dvs) {
+  // IVs the battle will use: all 31 (DV 15), or a typed Hidden Power's standard spread
+  const id = (set.moves || []).find((m) => m && m !== "hiddenpower" && /^hiddenpower/.test(m) && S.dex.moves[m]);
+  if (!id) return null;
+  const hp = S.dex.moves[id];
+  if (!dvs) return { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31, ...HP_IVS[hp.type] };
+  const d = { atk: 15, def: 15, spe: 15, spa: 15, ...HP_DVS[hp.type] };
+  const hpDv = ((d.atk & 1) << 3) | ((d.def & 1) << 2) | ((d.spe & 1) << 1) | (d.spa & 1);
+  return { hp: 2 * hpDv, atk: 2 * d.atk, def: 2 * d.def, spa: 2 * d.spa, spd: 2 * d.spa, spe: 2 * d.spe };
+}
 function calcStats(set) {
   const sp = S.dex.species[set.species];
   const nat = S.dex.natures[set.nature] || {};
   const L = rv("level") || 100;
   const dvs = rv("stat_formula") === "dv_statexp";
+  const ivs = battleIvs(set, dvs) || {};
+  const iv = (s) => (ivs[s] !== undefined ? ivs[s] : 31);
   const out = {};
   for (const s of STATS) {
     const base = sp.baseStats[s], ev = Number(set.evs[s] || 0);
     if (dvs) {
-      const raw = Math.floor(((base + 15) * 2 + 63) * L / 100);   // maxed stat experience: +63 (sqrt capped at 255)
+      const raw = Math.floor(((base + Math.floor(iv(s) / 2)) * 2 + 63) * L / 100);   // maxed stat experience: +63
       out[s] = s === "hp" ? raw + L + 10 : raw + 5;
-    } else if (s === "hp") out[s] = Math.floor((2 * base + 31 + Math.floor(ev / 4)) * L / 100) + L + 10;
+    } else if (s === "hp") out[s] = Math.floor((2 * base + iv(s) + Math.floor(ev / 4)) * L / 100) + L + 10;
     else {
-      let v = Math.floor((2 * base + 31 + Math.floor(ev / 4)) * L / 100) + 5;
+      let v = Math.floor((2 * base + iv(s) + Math.floor(ev / 4)) * L / 100) + 5;
       if (nat.plus === s) v = Math.floor(v * 1.1);
       if (nat.minus === s) v = Math.floor(v * 0.9);
       out[s] = v;
@@ -641,7 +663,7 @@ function renderSlot(set, i, locked) {
         <div class="field"><label>EV total${dvs ? " (ignored: stat experience is maxed)" : ""}</label><div class="ev-total ${total > 510 && !dvs ? "bad" : ""}">${dvs ? "n/a" : total + " / 510"}</div></div>
       </div>
       <div class="grid-6" style="margin-top:6px">${dvs ? evInputs.replace(/<input /g, "<input disabled ") : evInputs}</div>
-      <label style="margin-top:6px">Final stats (level ${rv("level") || 100}${dvs ? ", DVs 15, max stat exp" : ", 31 IVs"})</label>
+      <label style="margin-top:6px">Final stats (level ${rv("level") || 100}${battleIvs(set, dvs) ? (dvs ? ", Hidden Power DVs, max stat exp" : ", Hidden Power IVs") : (dvs ? ", DVs 15, max stat exp" : ", 31 IVs")})</label>
       <div class="stats">${STATS.map((s) => `<div>${STAT_NAMES[s]}<b>${st[s]}</b></div>`).join("")}</div>`;
   }
   return `

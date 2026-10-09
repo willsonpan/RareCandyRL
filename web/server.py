@@ -248,7 +248,10 @@ class Room:
                     continue
                 needed.append(i)
                 if slot.is_bot and slot.pending is None:
-                    slot.pending = slot.bot.choose(observe(b, i), req)
+                    if getattr(slot.bot, "needs_battle", False):         # search bots copy and simulate the battle
+                        slot.pending = slot.bot.choose_in_battle(b, i, req)
+                    else:
+                        slot.pending = slot.bot.choose(observe(b, i), req)
             if not needed:
                 break
             if any(self.slots[i].pending is None for i in needed):

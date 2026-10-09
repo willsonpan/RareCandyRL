@@ -19,6 +19,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from ..dex import PHYSICAL_TYPES
+
 if TYPE_CHECKING:
     from ..battle import ActiveMove, Battle
     from ..state import Pokemon
@@ -249,7 +251,7 @@ def _psywave_damage(b: "Battle", user: "Pokemon", target, move):
 
 
 def _return_base_power(b, user: "Pokemon", target, move):
-    return max(1, (user.happiness * 10) // 25)
+    return max(1, (user.happiness * 10) // 25)      # happiness is clamped to 0-255 -> at most 102
 
 
 def _reversal_base_power(b, user: "Pokemon", target, move):
@@ -294,10 +296,11 @@ def _struggle_modify(b: "Battle", user, move: "ActiveMove") -> None:
 
 
 def _hiddenpower_modify(b, user, move: "ActiveMove") -> None:
-    # Untyped Hidden Power (no IV-derived type available): Showdown gen 3 falls back to Dark.
-    move.type = "Dark"
-    move.category = "Special"
-    move.base_power = 70
+    # Showdown: type and power from the user's IVs (Pokemon.hp_type / hp_power), for the plain move and the typed
+    # variants alike; gen 1-3 then take the category from the type
+    move.type = user.hp_type
+    move.base_power = user.hp_power
+    move.category = "Physical" if move.type in PHYSICAL_TYPES else "Special"
 
 
 def _thunder_modify(b: "Battle", user, move: "ActiveMove") -> None:

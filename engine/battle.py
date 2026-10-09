@@ -21,6 +21,11 @@ from .bag import BAG_ITEMS, bag_targets, use_bag_item
 from .dex import Dex, Move
 from .effects import ABILITIES, CONDITIONS, ITEMS, MOVES, SIDE_CONDITIONS, WEATHERS
 from .effects.conditions import SLOT_CONDITIONS, STATUSES
+
+
+def move_hooks(move) -> dict:
+    """Effect hooks of a move; typed Hidden Power variants share the ``hiddenpower`` hooks."""
+    return MOVES.get(move.id) or MOVES.get(getattr(move, "base_id", move.id), {})
 from .residual import AFTER_MOVE_STATUSES, AFTER_MOVE_VOLATILES, run_residual
 from .rng import BattleRNG
 from .rules import Rules
@@ -112,6 +117,27 @@ class QueueItem:
         return (bracket, -self.priority, -self.speed)
 
 
+_SHARED_TABLES = ("species", "moves", "abilities", "items", "typechart", "natures", "format_rules", "pools",
+                  "modifications")
+_SHARED_MEMO: dict[int, tuple] = {}
+
+
+def _shared_memo(dex) -> dict[int, object]:
+    """deepcopy memo that maps every read-only Dex entry to itself (built once per Dex, then reused)."""
+    entry = _SHARED_MEMO.get(id(dex))
+    if entry is None or entry[0] is not dex:             # keep a reference to the Dex so its id is never reused
+        memo: dict[int, object] = {id(dex): dex}
+        for name in _SHARED_TABLES:
+            table = getattr(dex, name, None)
+            if isinstance(table, dict):
+                memo[id(table)] = table
+                for value in table.values():
+                    memo[id(value)] = value
+        entry = (dex, memo)
+        _SHARED_MEMO[id(dex)] = entry
+    return entry[1]
+
+
 class Battle:
     def __init__(self, dex: Dex, team0: list[PokemonSet], team1: list[PokemonSet], seed: int | None = None,
                  names: tuple[str, str] = ("P1", "P2"), log: bool = True, max_turns: int | None = None,
@@ -140,6 +166,9 @@ class Battle:
         self._pending_faint_reset: list[Pokemon] = []   # self-KO users whose boosts last until their move ends
         self.log_enabled = log
         self.log_lines: list[str] = []
+        # Turn order of the two active Pokemon when both used a move at the same priority (see _record_speed_order).
+        # Each side may read only its own entry's "speed" - the other side's is hidden information.
+        self.speed_log: list[dict] = []
         self.queue: list[QueueItem] = []
         self.awaiting: list[int] = []            # sides that must send a replacement
         self.midturn_replacement = False         # the pending replacement request interrupted the turn (gen 1-3): resume it afterwards
@@ -157,7 +186,12 @@ class Battle:
             self.log_lines.append(msg)
 
     def clone(self) -> "Battle":
-        return copy.deepcopy(self)
+        """Deep copy of the whole battle state. The Dex (including every species / move / item / ability entry in
+        its tables) and the Rules are read-only and shared with the copy: Pokemon hold references to Species
+        objects, and copying those made a clone ~2x slower than necessary (search makes thousands of copies)."""
+        memo = dict(_shared_memo(self.dex))
+        memo[id(self.rules)] = self.rules
+        return copy.deepcopy(self, memo)
 
     @staticmethod
     def modify(value: int, mult: float) -> int:
@@ -551,15 +585,31 @@ class Battle:
                     fight_move = None
                 items.append(QueueItem(a.kind, side, p, a, prio, speed, cannotmove=cannot, fight_move=fight_move))
         items = self.speed_sort(items, QueueItem.sort_key)
+        self._record_speed_order(items)
         # start-of-turn move hooks (Focus Punch)
         for it in items:
             if it.kind == "move":
                 mv = self._move_for_action(it.pokemon, it.action)
-                hook = MOVES.get(mv.id, {}).get("before_turn")
+                hook = move_hooks(mv).get("before_turn")
                 if hook:
                     hook(self, it.pokemon, ActiveMove(mv))
         self.queue = items
         self._continue_turn()
+
+    def _record_speed_order(self, items: list[QueueItem]) -> None:
+        """Public speed evidence. When both active Pokemon use a move at the same priority, the order is decided by
+        speed alone (exact ties shuffled), and both players see who acted first, so the first is at least as fast.
+        Kept per turn: who went first, the weather, and per side its effective speed (which only that side may read)
+        and the speed modifiers its opponent can see (Speed stage, paralysis)."""
+        moves = [it for it in items if it.kind == "move"]
+        if len(moves) != 2 or moves[0].priority != moves[1].priority:
+            return
+        entry: dict = {"turn": self.turn, "first": moves[0].side.index, "weather": self.field.weather}
+        for it in moves:
+            p = it.pokemon
+            entry[it.side.index] = {"position": p.position, "species": p.species.id, "speed": it.speed,
+                                    "spe_boost": p.boosts["spe"], "par": p.status == "par"}
+        self.speed_log.append(entry)
 
     def _record_gen1_selection(self, side: Side, p: Pokemon, a: Action) -> bool:
         """Showdown gen 1 Side.commitChoices.  ``last_selected_move`` is the side's own record (what an asleep /
@@ -1151,7 +1201,7 @@ class Battle:
         self.active_move = move
         if source_effect and source_effect not in ("pursuit", "lockedmove"):
             self.log(f"{user.name} used {move.name} (via {source_effect})!")
-        hooks = MOVES.get(move.id, {})
+        hooks = move_hooks(move)
         hook = hooks.get("on_modify_move")
         if hook:
             hook(self, user, move)
@@ -1630,7 +1680,7 @@ class Battle:
 
     # ------------------------------------------------------------------ damage formula (gen 3)
     def get_damage(self, user: Pokemon, target: Pokemon, move: ActiveMove, hooks=None) -> int | bool | None:
-        hooks = hooks if hooks is not None else MOVES.get(move.id, {})
+        hooks = hooks if hooks is not None else move_hooks(move)
         if hooks.get("damage"):
             return hooks["damage"](self, user, target, move)
         if self.rules["partial_trap"] == "gen1_skip" and move.type == "Normal" and target.has_type("Ghost") \
