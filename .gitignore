@@ -40,3 +40,5 @@ checkpoints/
 # pipeline runs and exported lobby files
 runs/
 checkpoints/best/
+data/rl/
+data/qbench/

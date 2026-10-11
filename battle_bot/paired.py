@@ -57,17 +57,24 @@ def describe(cmp: dict[str, Any] | None, a_name: str = "A", b_name: str = "B") -
             f"{a_name} did better in {cmp['a_better_games']} games, {b_name} in {cmp['b_better_games']}) -> "
             f"{a_name} is {cmp['verdict'] if cmp['verdict'] != 'no clear difference' else 'not clearly different'}")
 
+def _load(arg: str) -> dict[str, Any]:
+    """One search_eval result, or several comma-separated ones (blocks of the same arm on different seeds) merged."""
+    per_game: list = []
+    for f in arg.split(","):
+        per_game += json.loads(Path(f).read_text()).get("per_game") or []
+    return {"per_game": per_game}
+
 
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description="Paired comparison of two search_eval results played on the same games")
-    p.add_argument("a", help="search_eval --json result A")
-    p.add_argument("b", help="search_eval --json result B (same --seed and --games)")
-    p.add_argument("--a-name", default="", help="label for A (default: its file name)")
+    p.add_argument("a", help="search_eval --json result A (or several, comma-separated, merged)")
+    p.add_argument("b", help="search_eval --json result B (same --seed and --games blocks)")
+    p.add_argument("--a-name", default="", help="label for A (default: its first file name)")
     p.add_argument("--b-name", default="", help="label for B")
     args = p.parse_args(argv)
-    a, b = (json.loads(Path(f).read_text()) for f in (args.a, args.b))
-    print(describe(compare(a, b), args.a_name or Path(args.a).stem, args.b_name or Path(args.b).stem))
+    a, b = _load(args.a), _load(args.b)
+    print(describe(compare(a, b), args.a_name or Path(args.a.split(",")[0]).stem,
+                   args.b_name or Path(args.b.split(",")[0]).stem))
 
-
-if __name__ == "__main__":
+if __name__ == "__main__": 
     main()

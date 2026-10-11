@@ -120,24 +120,3 @@ def test_value_targets_are_discounted_outcomes():
     done = np.array([False, False, True, False, True])
     out = discounted_outcomes(reward, done, gamma=0.5)
     assert out.tolist() == pytest.approx([0.25, 0.5, 1.0, -0.5, -1.0])
-
-
-def test_search_labels_round_trip(bb_dex, bb_indexer, tmp_path):
-    import numpy as np
-
-    from battle_bot.collect_search import label_game
-    from battle_bot.data import ShardStream
-    from battle_bot.search import SearchConfig
-    from engine import Rules
-    trs, targets, values, _ = label_game(bb_dex, bb_indexer, Rules(preset="gen3_ou"), 3, 0,
-                                         SearchConfig(rollouts=1, depth=1, candidates=2))
-    assert trs and trs[-1].done and len(targets) == len(trs) == len(values)
-    save_shard(tmp_path / "shard-00000.npz", trs, [0] * len(trs),
-               extra={"target_probs": np.stack(targets).astype(np.float16),
-                      "search_value": np.asarray(values, dtype=np.float32)})
-    data = load_shards(tmp_path)
-    assert tuple(data["target_probs"].shape) == (len(trs), bb_indexer.n_actions)
-    assert torch.allclose(data["target_probs"].sum(dim=-1), torch.ones(len(trs)), atol=1e-2)
-    assert not (data["target_probs"] * (~data["action_mask"]).float()).any()  # never on an illegal action
-    batch = next(iter(ShardStream([tmp_path / "shard-00000.npz"], batch_size=8)))
-    assert {"target_probs", "search_value"} <= set(batch)

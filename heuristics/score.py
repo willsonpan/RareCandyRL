@@ -1445,7 +1445,7 @@ def score_legal_actions(obs: dict[str, Any], request: Request, dex: Dex, *,
 # Tactical view: the mechanics numbers Greedy's scores are built from (also the learned bot's inputs)
 # ---------------------------------------------------------------------------
 
-def tactical_view(obs: dict[str, Any], dex: Dex, rules: Any = None) -> dict[str, Any] | None:
+def tactical_view(obs: dict[str, Any], dex: Dex, rules: Any = None, with_bench: bool = True) -> dict[str, Any] | None:
     """Damage / KO / speed / race numbers for the current matchup, from public information only.
 
     These are the quantities ``score_move`` and ``score_switch`` combine (health-bar fractions, probabilities),
@@ -1512,7 +1512,7 @@ def tactical_view(obs: dict[str, Any], dex: Dex, rules: Any = None) -> dict[str,
                       "status_ok": float(status_ok)})
 
     bench: dict[int, dict[str, float]] = {}
-    for p in (obs.get("me") or {}).get("team") or []:
+    for p in ((obs.get("me") or {}).get("team") or []) if with_bench else []:
         if p.get("isActive") or p.get("fainted"):
             continue
         in_hp = _our_hp(p) or 0

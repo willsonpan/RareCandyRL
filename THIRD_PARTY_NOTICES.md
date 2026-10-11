@@ -74,3 +74,4 @@ Showdown battles. Smogon publishes these statistics openly without a formal lice
 compiling scripts (https://github.com/smogon/usage-stats) are MIT-licensed. They are used
 here for non-commercial research with attribution. Smogon's written analyses and sample sets
 are copyrighted by Smogon and its contributors and are **not** used by this project.
+

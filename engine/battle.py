@@ -169,6 +169,7 @@ class Battle:
         # Turn order of the two active Pokemon when both used a move at the same priority (see _record_speed_order).
         # Each side may read only its own entry's "speed" - the other side's is hidden information.
         self.speed_log: list[dict] = []
+        self.action_log: list[tuple] = []
         self.queue: list[QueueItem] = []
         self.awaiting: list[int] = []            # sides that must send a replacement
         self.midturn_replacement = False         # the pending replacement request interrupted the turn (gen 1-3): resume it afterwards
@@ -755,6 +756,7 @@ class Battle:
     # ------------------------------------------------------------------ switching
     def _do_switch_action(self, item: QueueItem) -> Pokemon | None:
         side, outgoing = item.side, item.pokemon
+        self.action_log.append(("switch", self.turn, side.index, item.action.index))
         self._try_pursuit(side, outgoing)
         # gen 2-4: the chosen switch still happens if Pursuit knocked the outgoing Pokemon out
         target = side.team[item.action.index]
@@ -805,6 +807,7 @@ class Battle:
             p.revealed_moves.add("pursuit")
         p.last_move = "pursuit"
         self.log(f"{p.name} used Pursuit!")
+        self.action_log.append(("move", self.turn, p.side.index, "pursuit"))
         ok = self.use_move(p, self.dex.move("pursuit"), source_effect="pursuit", pressure_slot=slot)
         p.last_move_succeeded = bool(ok)
         if not p.fainted:
@@ -999,6 +1002,7 @@ class Battle:
         if slot is not None:
             p.revealed_moves.add(move.id)
         self.log(f"{p.name} used {move.name}!")
+        self.action_log.append(("move", self.turn, p.side.index, move.id))
         # a locked continuation (Solar Beam's second turn, gen 1 Wrap) pays no PP and no Pressure
         ok = self.use_move(p, move, source_effect="lockedmove" if locked else None,
                            pressure_slot=None if locked else slot)
