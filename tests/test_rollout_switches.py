@@ -1,4 +1,4 @@
-"""Round 2a: cheaper rollouts (search.py rollout_switches / base_action moves_only)."""
+"""Cheaper rollouts (search.py rollout_switches / base_action moves_only)."""
 from __future__ import annotations
 
 import random

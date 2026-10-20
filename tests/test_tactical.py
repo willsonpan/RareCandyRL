@@ -1,6 +1,6 @@
 """heuristics.score.tactical_view: the damage / KO / speed numbers the learned bot gets as inputs.
 
-Runs without PyTorch (the neural bot's feature tests are in tests/test_bb_features.py).
+Runs without PyTorch (the neural bot's feature tests are in tests/test_features.py).
 """
 
 import copy

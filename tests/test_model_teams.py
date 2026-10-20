@@ -1,4 +1,4 @@
-"""Batch 5c: model teams in the random-rules sweep, paired_compare, check_model_team, the stable training split."""
+"""Model teams in the random-rules sweep, paired_compare, check_model_team, the stable training split."""
 from __future__ import annotations
 
 import importlib.util
@@ -87,7 +87,7 @@ def test_check_model_team(tmp_path):
 
 
 def test_stable_game_split():
-    st = _script("step4_train")
+    st = _script("train_opp_model")
     games = [f"{i:012x}" for i in range(4000)]
     parts = [st.game_split(g) for g in games]
     assert parts == [st.game_split(g) for g in games]                 # stable

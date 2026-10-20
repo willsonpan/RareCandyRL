@@ -1,15 +1,9 @@
-"""Shared helpers for the battle_bot tests (tests/test_bb_*.py).
-
-Every battle_bot function that is still a skeleton raises NotImplementedError; ``needs`` turns that into a
-skip ("not implemented yet") so the suite reports exactly which steps are done.
-"""
+"""Shared helpers for the battle_bot tests (tests/test_*.py)."""
 
 from __future__ import annotations
 
 import random
 from typing import Any, Callable, Iterator
-
-import pytest
 
 from engine import Battle, Dex, Rules, observe, random_team
 
@@ -21,14 +15,6 @@ RULE_SETS = [
     ("gen3_ou", {"team_preview": True, "open_info": ["pokemon"], "team_size": 4}, None),
     ("gen3_ou", {"bag_items": True}, 99),
 ]
-
-
-def needs(fn: Callable, *args: Any, **kwargs: Any) -> Any:
-    """Call ``fn``; skip the test (instead of failing) while ``fn`` is still a NotImplementedError skeleton."""
-    try:
-        return fn(*args, **kwargs)
-    except NotImplementedError as e:
-        pytest.skip(f"not implemented yet: {e}")
 
 
 def make_rules(preset: str, extra: dict | None = None) -> Rules:

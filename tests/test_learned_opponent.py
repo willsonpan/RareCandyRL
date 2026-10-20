@@ -1,4 +1,4 @@
-"""Step 5: the learned opponent model in the search (search.py opp_learned) and in the adaptive bot (model=)."""
+"""The learned opponent model in the search (search.py opp_learned) and in the adaptive bot (model=)."""
 from __future__ import annotations
 
 import random

@@ -38,6 +38,7 @@ from heuristics.score import score_legal_actions
 
 from .determinize import determinize
 from .search import SearchConfig, config_from_spec, learned_model, search_action, student_model
+from .spec_split import split_spec
 
 SEED_MOD = 2_147_483_647
 LOG_ENV = "RARECANDY_BELIEF_LOG"
@@ -73,7 +74,7 @@ class AdaptiveConfig:
 
 def parse_spec(spec: str) -> tuple[AdaptiveConfig, SearchConfig]:
     """'adaptive[@key=value,...]:<search spec>' -> (AdaptiveConfig, SearchConfig)."""
-    head, sep, rest = spec.partition(":")
+    head, sep, rest = split_spec(spec)
     name, _, opts = head.partition("@")
     if name.strip() != "adaptive" or not sep or not rest:
         raise ValueError(f"{spec!r}: use adaptive[@key=value,...]:<search spec>")

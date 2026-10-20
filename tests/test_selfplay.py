@@ -1,6 +1,6 @@
 """battle_bot steps 5-6 self-play - pool.py and PPOTrainer.collect_selfplay_batch / train.
 
-    python -m pytest tests/test_bb_selfplay.py -v        (or: -m selfplay)
+    python -m pytest tests/test_selfplay.py -v        (or: -m selfplay)
 """
 
 import random
@@ -9,7 +9,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from bb_helpers import fixed_rules, needs  # noqa: E402
+from helpers import fixed_rules  # noqa: E402
 
 from battle_bot.model import BattleNet  # noqa: E402
 from battle_bot.pool import OpponentPool  # noqa: E402
@@ -22,19 +22,19 @@ pytestmark = pytest.mark.selfplay
 def test_pool_keeps_at_most_max_size(bb_net, tmp_path):
     pool = OpponentPool(max_size=2, rng=random.Random(0))
     for step in (1, 2, 3):
-        needs(pool.add_checkpoint, str(tmp_path / f"c{step}.pt"), bb_net, step=step, tag=f"c{step}")
+        pool.add_checkpoint(str(tmp_path / f"c{step}.pt"), bb_net, step=step, tag=f"c{step}")
     assert [e.step for e in pool.entries] == [2, 3]                          # oldest dropped
     assert all((tmp_path / f"c{s}.pt").exists() for s in (1, 2, 3))
 
 
 def test_pool_samples_current_net_when_empty(bb_net):
     pool = OpponentPool(rng=random.Random(0))
-    assert needs(pool.sample_opponent, bb_net) is bb_net
+    assert pool.sample_opponent(bb_net) is bb_net
 
 
 def test_pool_mix_of_opponents(bb_net, tmp_path):
     pool = OpponentPool(current_prob=0.4, heuristic_prob=0.3, rng=random.Random(1))
-    needs(pool.add_checkpoint, str(tmp_path / "c.pt"), bb_net, step=1)
+    pool.add_checkpoint(str(tmp_path / "c.pt"), bb_net, step=1)
     kinds = {"current": 0, "past": 0, "bot": 0}
     for _ in range(300):
         o = pool.sample_opponent(bb_net)
@@ -48,10 +48,10 @@ def test_pool_mix_of_opponents(bb_net, tmp_path):
 
 def test_pool_manifest_round_trip(bb_net, tmp_path):
     pool = OpponentPool(rng=random.Random(0))
-    needs(pool.add_checkpoint, str(tmp_path / "c.pt"), bb_net, step=7, tag="seven")
-    needs(pool.save_manifest, str(tmp_path / "pool.json"))
+    pool.add_checkpoint(str(tmp_path / "c.pt"), bb_net, step=7, tag="seven")
+    pool.save_manifest(str(tmp_path / "pool.json"))
     other = OpponentPool()
-    needs(other.load_manifest, str(tmp_path / "pool.json"))
+    other.load_manifest(str(tmp_path / "pool.json"))
     assert [(e.path, e.step, e.tag) for e in other.entries] == [(e.path, e.step, e.tag) for e in pool.entries]
 
 
@@ -59,12 +59,12 @@ def test_pool_manifest_round_trip(bb_net, tmp_path):
 @pytest.fixture
 def trainer(bb_net, bb_dex, bb_indexer):
     cfg = PPOConfig(n_games_per_update=2, ppo_epochs=1, minibatch_size=64)
-    return needs(PPOTrainer, bb_net, bb_dex, bb_indexer, OpponentPool(rng=random.Random(0)), cfg)
+    return PPOTrainer(bb_net, bb_dex, bb_indexer, OpponentPool(rng=random.Random(0)), cfg)
 
 
 @pytest.mark.slow
 def test_collect_selfplay_batch(trainer):
-    data = needs(trainer.collect_selfplay_batch, fixed_rules())
+    data = trainer.collect_selfplay_batch(fixed_rules())
     assert data
     assert sum(t.done for t in data) == 2                                    # one learner episode per game
     for t in data:
@@ -75,7 +75,7 @@ def test_collect_selfplay_batch(trainer):
 
 @pytest.mark.slow
 def test_train_writes_checkpoints_and_manifest(trainer, tmp_path):
-    needs(trainer.train, 1, fixed_rules(), checkpoint_every=1, checkpoint_dir=str(tmp_path))
+    trainer.train(1, fixed_rules(), checkpoint_every=1, checkpoint_dir=str(tmp_path))
     assert (tmp_path / "latest.pt").exists() and (tmp_path / "pool.json").exists()
     assert len(trainer.pool.entries) == 1
 
@@ -152,7 +152,7 @@ def test_pool_rejects_probabilities_above_one():
 
 def test_noisy_greedy_curriculum_bots(bb_dex):
     from battle_bot.pool import EPSILON_BOTS, NoisyBot, make_bot
-    from bb_helpers import decisions
+    from helpers import decisions
     bot = make_bot("greedy_eps50", 3)
     assert isinstance(bot, NoisyBot) and bot.eps == 0.5 and set(EPSILON_BOTS) >= {"greedy_eps10", "greedy_eps25"}
     bot.team(bb_dex)

@@ -1,7 +1,7 @@
 """Heuristic vs Model analyzer on fresh Greedy games: how often the top predicted item is the hidden item, and how
 many hidden moves the top predictions find, graded against the opponent's true sets at the same positions.
 
-    python scripts/eval_analyzers.py --games 300 --json runs/infer/analyzers.json
+    python scripts/eval_analyzers.py --games 300 --json runs/5_inference/analyzers.json
 """
 
 from __future__ import annotations

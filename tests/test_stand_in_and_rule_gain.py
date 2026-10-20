@@ -1,4 +1,4 @@
-"""Overnight-batch pieces: the learned stand-in player, opp_mode_check --flips, and rule_gain's regression."""
+"""The learned stand-in player, opp_mode_check --flips, and rule_gain's regression."""
 from __future__ import annotations
 
 import importlib.util
@@ -64,7 +64,7 @@ def test_learned_bot_through_make_bot_and_check_bot(model_path):
 
 def test_opp_mode_check_plays_and_filters_random_rules(tmp_path):
     omc = _script("opp_mode_check")
-    arm, pair, rows, _ = omc._job(("a", "greedy", "greedy", "G", 0, "all"))
+    arm, pair, rows, _ = omc._job(("a", "greedy", "greedy", "G", 0, "all", 9_100_000, 9_200_000))
     assert arm == "a" and pair == 0 and len(rows) == 2
     assert all(r["assignment"]["k"] == "all" and not r["error"] for r in rows)
     path = tmp_path / "a.jsonl"

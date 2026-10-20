@@ -37,6 +37,7 @@ from heuristics.score import score_legal_actions
 
 from .adaptive import match_action
 from .determinize import determinize
+from .spec_split import split_spec
 from .state_features import action_slot, encode_state, legal_mask
 
 FORMAT_VERSION = 1
@@ -49,7 +50,7 @@ _NAME = re.compile(r"[A-Za-z0-9_\-]+")
 
 def parse_spec(spec: str) -> tuple[str, dict, str]:
     """'record@source=NAME[,out=DIR]:<house spec>' -> (source, options, house spec)."""
-    head, sep, inner = spec.partition(":")
+    head, sep, inner = split_spec(spec)
     name, _, opts_text = head.partition("@")
     if name.strip() != "record" or not sep or not inner:
         raise ValueError(f"{spec!r}: use record@source=NAME[,out=DIR]:<house spec>")

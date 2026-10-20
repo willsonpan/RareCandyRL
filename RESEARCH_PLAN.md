@@ -224,6 +224,13 @@ logs are being written.
 
 ## 8. Phase 4: final evaluation (fresh seeds, shards)
 
+**Step 4.0, prerequisite: façade fidelity.** Confirm and record the real-Showdown vs façade comparison in
+`runs/metamon/calibration/` with `python -m bridge.calib_compare` (each format passes if p > 0.01 in the
+win/loss/tie chi-square test), including the Kakuna run. This is the paper's evidence that the façade doesn't
+handicap Metamon's agents. It needs no shard time and can be done any time before Phase 4. (The older
+Kakuna-vs-heuristics probe, `scripts/kakuna_calibration.sh` / `~/calib`, is superseded by step 3's data and is
+closed.)
+
 Seeds: rules 9,100,000; battles 9,200,000; house 9,250,000. Nothing tuned on these.
 
 | Group | Runs | Pairs |
@@ -302,11 +309,11 @@ Seeds: rules 9,100,000; battles 9,200,000; house 9,250,000. Nothing tuned on the
 **Key scripts:**
 - `scripts/kakuna_shards.py`, `scripts/paired_compare.py`, `scripts/opp_mode_check.py`
 - `scripts/check_model_team.py`, `scripts/split_by_opp_team.py`, `scripts/rule_gain.py`
-- `scripts/step4_train.py`, `scripts/profile_bot.py`
+- `scripts/train_opp_model.py`, `scripts/profile_bot.py`
 
 **Environment switches:**
 - Teams: `RARECANDY_OPP_TEAM_SET=competitive_rc`, `RARECANDY_OPP_TEAM_SIDE=0`, `RARECANDY_MODEL_TEAM=1`,
-  `RARECANDY_MODEL_TEAM_SIDE=1`, `RARECANDY_TEAM_META=<set>` (C4a, not used)
+  `RARECANDY_MODEL_TEAM_SIDE=1`
 - Rules: `RARECANDY_RULE_SET=v1|v2` (Phase 1)
 - Logging: `RARECANDY_BELIEF_LOG=<path>`, plus the L7 outcome log switch (Phase 1)
 

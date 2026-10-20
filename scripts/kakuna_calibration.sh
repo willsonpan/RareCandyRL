@@ -2,7 +2,7 @@
 # Phase A calibration against Kakuna: the façade logs, for each decision of KakunaMM1, Greedy's and MaxDamage's option
 # in the same state (bridge/server.py --decision-log). 300 pairs of games are played with 3 Metamon clients, so
 # KakunaMM1 plays about 100 of them. Needs port 8000 free. Output: $VARIANT_DIR/calib.facade.jsonl.
-#   tr -d '\r' < scripts/kakuna_calib.sh | bash -s
+#   tr -d '\r' < scripts/kakuna_calibration.sh | bash -s
 set -u
 export PATH=/home/huyic/miniconda3/envs/metamon/bin:/usr/local/bin:/usr/bin:/bin
 export METAMON_CACHE_DIR=$HOME/metamon_cache

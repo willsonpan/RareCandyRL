@@ -1,13 +1,13 @@
 """battle_bot step 1 - features.py (observation / rules / action encoding).
 
-    python -m pytest tests/test_bb_features.py -v        (or: -m features)
+    python -m pytest tests/test_features.py -v        (or: -m features)
 """
 
 import pytest
 
 torch = pytest.importorskip("torch")
 
-from bb_helpers import RULE_SETS, decisions, needs  # noqa: E402
+from helpers import RULE_SETS, decisions  # noqa: E402
 from engine import Rules  # noqa: E402
 
 from battle_bot.features import OBS_DIM, ActionIndexer, build_features, encode_rules  # noqa: E402
@@ -20,8 +20,8 @@ def test_features_shapes_mask_and_round_trip(preset, extra, bag):
     n = 0
     indexer = None
     for _, _, obs, req, dex, rules in decisions(preset, extra, games=4):
-        indexer = indexer or needs(ActionIndexer, dex, max_bag_item_kinds=bag)
-        f = needs(build_features, obs, req, dex, indexer)
+        indexer = indexer or ActionIndexer(dex, max_bag_item_kinds=bag)
+        f = build_features(obs, req, dex, indexer)
         assert f.obs_vec.dtype == torch.float32 and tuple(f.obs_vec.shape) == (OBS_DIM,)
         assert torch.isfinite(f.obs_vec).all()
         assert tuple(f.rules_vec.shape) == (Rules.vector_size(),)
@@ -73,7 +73,7 @@ def test_mechanics_block_is_the_bounded_tail_of_the_observation_and_matches_tact
     from battle_bot.features import MECH_DIM, STATE_DIM
     seen = 0
     for _, _, obs, req, dex, rules in decisions(games=3, seed=2):
-        f = needs(build_features, obs, req, dex, ActionIndexer(dex), rules)
+        f = build_features(obs, req, dex, ActionIndexer(dex), rules)
         tail = f.obs_vec[STATE_DIM - MECH_DIM:STATE_DIM]                   # Greedy's scores come after it
         assert tail.abs().max() <= 1.0 + 1e-6
         view = tactical_view(obs, dex, rules)
@@ -95,7 +95,7 @@ def test_greedy_score_block_marks_greedys_choice():
     from battle_bot.features import GREEDY_SLOTS, STATE_DIM
     for _, _, obs, req, dex, rules in decisions(games=2, seed=4):
         indexer = ActionIndexer(dex)
-        f = needs(build_features, obs, req, dex, indexer, rules)
+        f = build_features(obs, req, dex, indexer, rules)
         block = f.obs_vec[STATE_DIM:]
         rel, best = block[:GREEDY_SLOTS], block[GREEDY_SLOTS:]
         legal = f.action_mask[:GREEDY_SLOTS]

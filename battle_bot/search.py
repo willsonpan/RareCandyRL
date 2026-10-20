@@ -37,6 +37,7 @@ from heuristics.score import pick, score_legal_actions
 
 from .costs import COUNTS
 from .determinize import determinize
+from .spec_split import split_spec
 from engine.actions import Action, Request
 
 Policy = Callable[[Battle, int], "Action | None"]     # (battle, side) -> action
@@ -117,7 +118,7 @@ def make_config(preset: str = "default", **overrides: Any) -> SearchConfig:
 def config_from_spec(spec: str, **extra: Any) -> SearchConfig:
     """A config from a short name: ``<preset>[+priv][@field=value,...][:checkpoint]``, e.g. sharp, sharp+priv,
     sharp_d1@min_gap=0.01, sharp:checkpoints/vq100k.pt (V scores the rollout ends)."""
-    body, _, ckpt = spec.partition(":")
+    body, _, ckpt = split_spec(spec)
     body, _, opts = body.partition("@")
     priv = body.endswith("+priv")
     preset = body[: -len("+priv")] if priv else body

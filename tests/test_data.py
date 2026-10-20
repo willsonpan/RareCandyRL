@@ -1,6 +1,6 @@
 """battle_bot teacher data on disk - data.py and the collect_bc command.
 
-    python -m pytest tests/test_bb_data.py -v            (or: -m bc)
+    python -m pytest tests/test_data.py -v            (or: -m bc)
 """
 
 import json

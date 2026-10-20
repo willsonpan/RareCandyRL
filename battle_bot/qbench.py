@@ -41,6 +41,7 @@ from .costs import COUNTS, since, snapshot
 from .oracle import decision_actions
 from .records import action_from_list, read_shard, replay, shard_paths
 from .search import base_action, config_from_spec, leaf_value, search_action
+from .spec_split import split_spec
 
 EXACT_SEEDS = 8
 EXACT = re.compile(r"(hp|v)(\d+)")
@@ -101,7 +102,7 @@ def make_procedure(name: str) -> Procedure:
         return Procedure(lambda b, s, seed, h: base_action(b, s, name, random.Random(seed)))
     if name == "random":
         return Procedure(lambda b, s, seed, h: random.Random(seed).choice(decision_actions(b, s)))
-    base, _, arg = name.partition(":")
+    base, _, arg = split_spec(name)
     m = EXACT.fullmatch(base)
     if m:
         kind, depth = m.group(1), int(m.group(2))

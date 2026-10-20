@@ -124,9 +124,11 @@ explains the gap. The other rules are within their intervals.
 ### Opponent-model experiment (October 2026)
 
 Hypothesis: the search models the opponent as Greedy, so it pays off against Greedy and less against Kakuna. Tests are on the fixed
-k0 block (Gen 3 OU, no rules changed, mirrored pairs, `scripts/kakuna_*.sh`). Kakuna scores are for RareCandy's side.
+k0 block (Gen 3 OU, no rules changed, mirrored pairs). Kakuna scores are for RareCandy's side. The drivers of these
+variant runs were removed in the cleanup; each row's spec is listed, and `rules_facade rarecandy K I` with
+`HOUSE_SPEC=<spec>` replays one (I = the sweep's seed index for K). The runs used 100 pairs (C1: 200).
 
-**Kakuna, `python -m bridge.variant_report`** (paired Δ against the baseline on the same pairs):
+**Kakuna, paired Δ against the baseline on the same pairs:**
 
 | Variant | Pairs | Score vs Kakuna | Δ vs baseline |
 |---|---|---|---|
@@ -142,7 +144,7 @@ points (95% CI about −2.8 to +12.6, computed from the two paired results): a p
 `rollouts=16` variant was stopped partway and is not reported. The C1 original-block timing (1.54 s per decision) was inflated
 by CPU contention with other runs; the fresh block gives 0.36 s vs 0.32 s for the baseline.
 
-**Engine (no Showdown server), `scripts/benchmark.sh engine`**, 200 mirrored pairs (400 games) per row, rule seed 7,770,000:
+**Engine (no Showdown server), `bridge.rule_sweep local`**, 200 mirrored pairs (400 games) per row, rule seed 7,770,000:
 
 | Bot | vs Greedy | vs MaxDamage | vs Eps25 |
 |---|---|---|---|
@@ -151,7 +153,7 @@ by CPU contention with other runs; the fresh block gives 0.36 s vs 0.32 s for th
 
 C1 gives up 25.5 points against Greedy to gain 14.0 against MaxDamage. The Eps25 row for C1 is too short to use.
 
-**Engine proxy tests for the three A changes** (`scripts/gap_a.sh`, 60 mirrored pairs = 120 games, intervals about ±6–9):
+**Engine proxy tests for the three A changes** (driver removed in the cleanup; 60 mirrored pairs = 120 games, intervals about ±6–9):
 
 | Bot | vs Greedy | vs MaxDamage | vs Eps25 | vs baseline |
 |---|---|---|---|---|
@@ -174,9 +176,46 @@ student used by C1. Learnability of Kakuna's choices is established only with en
 
 For `learn_v4` the held-out top-move agreement with Kakuna is 37.0% for the student against 24.7% for the frequency baseline (Kakuna's own top choice matches what it sends 88.6% of the time), and the KL divergence from Kakuna's distribution falls from 1.50 to 1.32. A `learn_h3` run (its configuration is not recorded in its output) also passes on seeds 0, 2 and 4.
 
-### Calibrating the Phase A opponent-type signal (in progress)
+### Façade fidelity: does the façade change Metamon's results?
 
-Engine check (`scripts/opp_signal.py`, 40 games per opponent, Greedy on our side): an opponent's agreement with our Greedy's and MaxDamage's choices.
+Metamon's GymLeader vs Grunt baseline, paper teams, played on real Showdown (reference) and through the façade, 5,000 games
+per format. Checked with `python -m bridge.calib_compare calibration_rc_ref.log calibration_rc_facade.log --games 5000`
+(a format passes if the win/loss/tie chi-square test gives p > 0.01):
+
+| Format | Showdown W / L / T % | Façade W / L / T % | Δ win (95% CI) | p |
+|---|---|---|---|---|
+| Gen 1 OU | 42.3 / 51.6 / 6.1 | 42.0 / 51.7 / 6.2 | −0.2 ± 1.9 | 0.946 |
+| Gen 2 OU | 50.9 / 41.4 / 7.7 | 51.2 / 40.6 / 8.2 | +0.3 ± 2.0 | 0.512 |
+| Gen 3 OU | 46.8 / 49.8 / 3.5 | 47.4 / 49.6 / 3.0 | +0.6 ± 2.0 | 0.340 |
+
+All three formats pass. The matchups are close to 50%, so a handicap would show. Open caveat: the real-Showdown log
+(`calibration_rc_ref.log`) also contains a `FileNotFoundError` for one gen 2 team file and a "no gen3ou team files found"
+message under `paper_replays_rc`. The gen 2 and gen 3 reference lines are present, but which team set those runs used is
+not yet verified.
+
+Kakuna against six heuristic baselines (Gen 3 OU, Metamon's evaluation summaries, win rates, real Showdown vs façade):
+
+| Opponent | Showdown | Façade | Δ |
+|---|---|---|---|
+| EmeraldKaizo | 97.7% | 95.2% | −2.5 |
+| Gen1BossAI | 100% | 97.9% | −2.1 |
+| Grunt | 94.3% | 96.2% | +1.9 |
+| GymLeader | 96.6% | 94.6% | −1.9 |
+| PokeEnvHeuristic | 92.0% | 88.2% | −3.8 |
+| RandomBaseline | 100% | 100% | 0 |
+| Mean | 96.8% | 95.4% | −1.4 |
+
+No clear difference, but this test is weak. Kakuna wins 88–100% (a ceiling effect), and the logs do not record the number of
+games per opponent. The win-rate fractions fit 17–56 games per opponent (for example 43/44 against EmeraldKaizo), and the true
+counts may be multiples of those. Kakuna's own fidelity needs the head-to-head test (plan Step 4.0c).
+
+The Kakuna-vs-heuristics probe (`scripts/kakuna_calibration.sh`, October 16) is closed. Its decisions are superseded by the
+70,024 Kakuna decisions in the opponent-model data (`report_opp_data.py`): Kakuna matches Greedy 38% of the time and MaxDamage 35%.
+
+### Engine check of the opponent-type signal (Phase A)
+
+Driver removed in the cleanup; 40 games per opponent, Greedy on our side. An opponent's agreement with our Greedy's and
+MaxDamage's choices:
 
 | Opponent | Matches Greedy | Matches MaxDamage |
 |---|---|---|
@@ -184,17 +223,14 @@ Engine check (`scripts/opp_signal.py`, 40 games per opponent, Greedy on our side
 | MaxDamage | 38.6% | 100.0% |
 | Eps25 | 76.8% | 45.1% |
 
-The Kakuna check (`scripts/kakuna_calib.sh`, 300 games, logs KakunaMM1's decisions with `--decision-log`) is running. At the last check
-it had 88 of 300 games and 1,450 logged decisions, with no `reference_error` rows. Its agreement rates are not analysed yet.
-
 ## Limitations
 
 * **Coverage:** results hold for teams our engine builds; Metamon cannot bring uncovered teams.
 * **Protocol shortcuts:** cause tags (`[from] item: Leftovers`), in-turn event order, `[from] Baton Pass` and Heal
-  Bell's team cure are simplified. Kakuna's calibration shows no measurable effect.
+  Bell's team cure are simplified. The façade fidelity check shows no measurable effect on Metamon's baselines (see above).
 * **One Metamon agent** (Kakuna). Larger agents may be stronger.
 * **Random rules are partial:** the sweep varies mechanics and clauses only. Metamon plays them blind (zero-shot).
-* **Power:** the Kakuna calibration would catch large problems (about a doubling of losses), not subtle ones.
+* **Power:** the baseline checks would miss subtle handicaps (ceiling effect for Kakuna). The head-to-head fidelity test (plan Step 4.0c) is the one that can detect them.
 
 ## Reproducing
 

@@ -1,4 +1,4 @@
-"""Step 4: the learned opponent model. Predicts a player's next action from what that player can see and the game so
+"""The learned opponent model. Predicts a player's next action from what that player can see and the game so
 far, for any playing style (it is never told who it is modelling: the style must be read from the behaviour).
 
 Inputs (one decision, as battle_bot/opp_record.py records it):
@@ -32,6 +32,7 @@ import torch
 from torch import nn
 
 from .opp_record import HIST, heuristic_slot, public_features, public_history, read_dir
+from .spec_split import split_spec
 from .state_features import (ACTIVE_COL, GLOB_DIM, MON_DIM, MOVE_DIM, MOVE_OFF, N_SLOTS, PRESENT_COL, action_slot,
                              legal_mask, vocab, vocab_sizes)
 
@@ -396,7 +397,7 @@ class OpponentModel:
 def parse_learned_spec(spec: str) -> tuple[str, float]:
     """'learned[@temp=T]:PATH' -> (checkpoint path, temperature). temp 1 samples the model's distribution, 0 plays its
     most likely action, values in between sharpen it."""
-    head, sep, path = spec.partition(":")
+    head, sep, path = split_spec(spec)
     name, _, opts = head.partition("@")
     if name.strip() != "learned" or not sep or not path.strip():
         raise ValueError(f"{spec!r}: use learned[@temp=T]:PATH")

@@ -6,10 +6,10 @@ games are played at once on N cores (the single façade runs our bot in threads,
 
 Shard i serves pairs [offset_i, offset_i + n_i) on port --port-base + i (RARECANDY_PAIR_OFFSET), with the battle and
 house seeds shifted by 2 * offset_i. Every game therefore gets exactly the rules, teams and seeds it gets in the
-single-façade runner (bridge/runner.sh variant_run), and results pair with earlier runs on the same block.
+single-façade runner (bridge/runner.sh rules_facade), and results pair with earlier runs on the same block.
 Clients start staggered; a client that dies or stalls is restarted for the games its slice still needs (--retries).
-The shards' results are merged into $BENCH/<agent>_vs_b_<name>_k<k>.jsonl (the runner's name, so `benchmark.sh report`
-reads it): one row per (pair, swap), sorted. Environment switches (RARECANDY_MODEL_TEAM, RARECANDY_OPP_TEAM_SET,
+The shards' results are merged into $BENCH/<agent>_vs_b_<name>_k<k>.jsonl (the runner's name, so
+`python -m bridge.sweep_report` reads it): one row per (pair, swap), sorted. Environment switches (RARECANDY_MODEL_TEAM, RARECANDY_OPP_TEAM_SET,
 RARECANDY_BELIEF_LOG, ...) pass through to the servers.
 """
 from __future__ import annotations

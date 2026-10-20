@@ -1,6 +1,6 @@
-"""Step 4: train and evaluate the learned opponent model (battle_bot/opp_model.py) on the step 3 records.
+"""Train and evaluate the learned opponent model (battle_bot/opp_model.py) on the records of collect_opp_*.
 
-    python scripts/step4_train.py --rec ~/probe/step3/rec --out runs/step4/opp_v4 --cache ~/probe/step3/dataset.npz \\
+    python scripts/train_opp_model.py --rec ~/probe/step3/rec --out runs/step4/opp_v4 --cache ~/probe/step3/dataset.npz \\
         --old-student /home/huyic/probe/phase2/learn_v4_seed4/student_v1.pt --kakuna-weight 3.5 --no-hints --dropout 0 \\
         --compare-ckpt runs/step4/opp_v2/opp_model.pt
 

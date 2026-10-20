@@ -1,4 +1,4 @@
-"""Round 1: pair offsets for façade shards, shard slicing and merging, the Metamon port patch, fresh-seed engine
+"""Harness: pair offsets for façade shards, shard slicing and merging, the Metamon port patch, fresh-seed engine
 jobs, temperature calibration and the calibrated predictor."""
 from __future__ import annotations
 

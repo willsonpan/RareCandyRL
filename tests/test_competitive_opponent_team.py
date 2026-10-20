@@ -1,4 +1,4 @@
-"""Test 2: the opponent side brings a team of Metamon's competitive set (RARECANDY_OPP_TEAM_SET)."""
+"""The opponent side brings a team of Metamon's competitive set (RARECANDY_OPP_TEAM_SET)."""
 from __future__ import annotations
 
 import os

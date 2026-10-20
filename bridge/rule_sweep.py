@@ -41,24 +41,12 @@ MODEL_TEAM_ENV = "RARECANDY_MODEL_TEAM"            # "1": one side brings a team
 MODEL_TEAM_SIDE_ENV = "RARECANDY_MODEL_TEAM_SIDE"  # which side: 1 (default; the façade's house, seat p2) or 0
 _SELECTOR = None
 PAIR_OFFSET_ENV = "RARECANDY_PAIR_OFFSET"        # façade shards: this server's first pair (scripts/kakuna_shards.py)
-TEAM_META_ENV = "RARECANDY_TEAM_META"            # e.g. "paper_replays_rc": the model team is chosen against this set
-
 def model_team(dex, rules, rng: random.Random):
-    """A team built by the team model for these rules: against random teams, or with RARECANDY_TEAM_META=<set>
-    against that team set's legal (rule-blind repaired) teams plus 16 random ones."""
+    """A team built by the team model for these rules (against random opponent teams)."""
     global _SELECTOR
     from heuristics.select import ModelSelector
     if not ModelSelector.available:
         raise RuntimeError("team model unavailable (heuristics.select.ModelSelector)")
-    meta = os.environ.get(TEAM_META_ENV, "")
-    if meta:
-        from battle_bot.team_select import load_net, select_team
-        from engine.team import random_team
-        pool = meta_pool(meta, dex, rules)
-        if len(pool) >= 8:
-            opps = pool[:48] + [random_team(dex, rng=rng, rules=rules) for _ in range(16)]
-            team, _ = select_team(dex, rules, load_net(str(ModelSelector.checkpoint_path())), rng, opponents=opps)
-            return team
     if _SELECTOR is None:
         _SELECTOR = ModelSelector()
     return _SELECTOR.build(dex, rules, rng)
@@ -242,33 +230,6 @@ def set_team(set_name: str, dex, rules, seed: str, fmt: str = FORMAT):
                 except TeamValidationError:
                     pass
     return None, {"opp_team": "sweep-fallback", "opp_team_repaired": False, "opp_team_repairs": []}
-
-def meta_pool(set_name: str, dex, rules, limit: int = 48, fmt: str = FORMAT) -> list:
-    """Up to ``limit`` teams of Metamon's team set ``set_name`` that are legal under ``rules`` (as they are, or after
-    the rule-blind repair): a metagame sample for team selection."""
-    from engine.team import TeamValidationError, validate_team
-    key = f"{set_name}/{fmt}"
-    files = _SET_FILES.get(key)
-    if files is None:
-        cache = Path(os.environ.get("METAMON_CACHE_DIR", Path.home() / "metamon_cache"))
-        files = _SET_FILES[key] = sorted((cache / "teams" / set_name / fmt).glob(f"*.{fmt}_team"))
-    out = []
-    for path in files:
-        psets, problems = _set_psets(path, dex, rules.gen, rules, random.Random(f"meta-{path.name}"))
-        try:
-            if problems:
-                raise TeamValidationError(problems)
-            validate_team(dex, psets, rules)
-        except TeamValidationError:
-            _rule_blind_repair(psets, dex, rules)
-            try:
-                validate_team(dex, psets, rules)
-            except TeamValidationError:
-                continue
-        out.append(psets)
-        if len(out) >= limit:
-            break
-    return out
 
 def parse_flips(flips) -> int | None:
     """'all' -> None (every eligible rule drawn at random); otherwise the number of rules to change (>= 0)."""

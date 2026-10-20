@@ -9,8 +9,8 @@ Sources:
     style0..N-1     generated styles for training                                     (--styles, --style-pairs)
     heldout_style*  styles 1000.. for testing only: never train on them               (--heldout-styles)
 
-    python scripts/step3_collect_engine.py --out-dir ~/probe/step3/rec --workers 10
-    python scripts/step3_report.py ~/probe/step3/rec
+    python scripts/collect_opp_engine.py --out-dir ~/probe/step3/rec --workers 10
+    python scripts/report_opp_data.py ~/probe/step3/rec
 """
 from __future__ import annotations
 
@@ -117,7 +117,7 @@ def main(argv=None) -> None:
                 el = time.time() - t0
                 print(f"{n}/{len(jobs)} pairs, {games} games, {errors} errors, {el / 60:.1f} min, "
                       f"ETA {el / n * (len(jobs) - n) / 60:.1f} min", flush=True)
-    print(f"finished: {games} games, {errors} errors. Check: python scripts/step3_report.py {out}")
+    print(f"finished: {games} games, {errors} errors. Check: python scripts/report_opp_data.py {out}")
 
 
 if __name__ == "__main__":

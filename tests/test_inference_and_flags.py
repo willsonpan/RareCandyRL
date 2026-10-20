@@ -1,7 +1,6 @@
-"""Round 2b: set inference in the guessed worlds (B1), opponent model v5 flags (C1), metagame team selection (C4a)."""
+"""Set inference in the guessed worlds, the opponent-model flags, and team selection against given opponents."""
 from __future__ import annotations
 
-import os
 import random
 from pathlib import Path
 
@@ -17,7 +16,6 @@ from bridge.rule_sweep import RuleSweep                                         
 
 ROOT = Path(__file__).resolve().parents[1]
 INFER = ROOT / "checkpoints" / "infer_v1.pt"
-META = Path(os.environ.get("METAMON_CACHE_DIR", Path.home() / "metamon_cache")) / "teams" / "paper_replays_rc" / "gen3ou"
 
 
 def _battle(p: int = 0, flips: str = "0"):
@@ -101,18 +99,6 @@ def test_adaptive_bot_tracks_flags_with_a_v5_model(tmp_path):
         b.step(choice)
     assert bot.updates >= 3 and len(bot.opp_flags) == min(bot.updates, 12)
     assert sum(g for g, _ in bot.opp_flags) >= 1                           # Greedy's moves are flagged as Greedy's
-
-
-@pytest.mark.skipif(not list(META.glob("*.gen3ou_team")), reason="paper_replays_rc gen3ou teams not found")
-@pytest.mark.parametrize("flips", ["0", "all"])
-def test_meta_pool_is_legal(flips):
-    from bridge.rule_sweep import meta_pool
-    from engine.team import validate_team
-    rules, _, dex, _, _ = RuleSweep(flips, 9_400_000).draw(1)
-    pool = meta_pool("paper_replays_rc", dex, rules)
-    assert len(pool) >= 8
-    for team in pool[:10]:
-        validate_team(dex, team, rules)
 
 
 def test_select_team_against_given_opponents():

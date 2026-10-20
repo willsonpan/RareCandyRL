@@ -1,20 +1,24 @@
 """Summarise the adaptive bot's belief logs (RARECANDY_BELIEF_LOG): which player type it settled on, and how fast.
 
     python scripts/belief_report.py runs/step2_greedy/belief.jsonl runs/step2_maxdamage/belief.jsonl
-Each argument is a path given to RARECANDY_BELIEF_LOG; its per-process files <path>.<pid> are read together.
+Each argument is a belief log: a merged belief.jsonl, or the path given to RARECANDY_BELIEF_LOG whose per-process
+files <path>.<pid> are read together.
 """
 from __future__ import annotations
 
 import argparse
 import glob
 import json
+import os
 import statistics
 from collections import defaultdict
 
 
 def load(prefix: str) -> dict[str, list[dict]]:
     games: dict[str, list[dict]] = defaultdict(list)
-    for path in sorted(glob.glob(glob.escape(prefix) + ".*")):
+    # the merged file (if any) and the per-process shards <prefix>.<pid> (what RARECANDY_BELIEF_LOG writes)
+    paths = ([prefix] if os.path.isfile(prefix) else []) + sorted(glob.glob(glob.escape(prefix) + ".*"))
+    for path in paths:
         with open(path, encoding="utf-8") as f:
             for line in f:
                 try:

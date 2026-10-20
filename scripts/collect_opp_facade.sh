@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Step 3, façade side: a Metamon agent plays the recording house; every decision of the agent is recorded.
-#   tr -d '\r' < scripts/step3_collect_facade.sh | bash -s -- AGENT SOURCE FLIPS GAMES SEED
+#   tr -d '\r' < scripts/collect_opp_facade.sh | bash -s -- AGENT SOURCE FLIPS GAMES SEED
 #   e.g. ... -- Kakuna kakuna 0 800 8300000
 # AGENT: Metamon agent (Kakuna, Minikazam, MediumIL, ...). SOURCE: name in the data (prefix heldout_ = test only).
 # FLIPS: 0 (Gen 3 OU) or all (random rules). SEED: rules seed of this run (each run its own; never 7770000).

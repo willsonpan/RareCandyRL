@@ -134,7 +134,7 @@ def test_determinized_world_looks_the_same_from_our_side_and_leaves_the_real_one
 
 
 def test_open_team_sheet_keeps_the_species():
-    from bb_helpers import make_rules
+    from helpers import make_rules
     b = _midgame(rules=make_rules("gen3_ou", {"open_info": ["pokemon"]}))
     w = determinize(b, 0, random.Random(1))
     assert [p.set.species for p in w.sides[1].team] == [p.set.species for p in b.sides[1].team]

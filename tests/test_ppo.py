@@ -1,13 +1,13 @@
 """battle_bot step 6 core - ppo.py: GAE, PPO loss, policy wrapper and update (reward / RL section).
 
-    python -m pytest tests/test_bb_ppo.py -v             (or: -m rl)
+    python -m pytest tests/test_ppo.py -v             (or: -m rl)
 """
 
 import pytest
 
 torch = pytest.importorskip("torch")
 
-from bb_helpers import decisions, needs  # noqa: E402
+from helpers import decisions  # noqa: E402
 
 from battle_bot.features import build_features  # noqa: E402
 from battle_bot.pool import OpponentPool  # noqa: E402
@@ -18,26 +18,26 @@ pytestmark = pytest.mark.rl
 
 # ---------------------------------------------------------------- compute_gae (pure math, no torch needed)
 def test_gae_one_step():
-    adv, ret = needs(compute_gae, [1.0], [0.0], [True], gamma=0.99, gae_lambda=0.95)
+    adv, ret = compute_gae([1.0], [0.0], [True], gamma=0.99, gae_lambda=0.95)
     assert adv == pytest.approx([1.0]) and ret == pytest.approx([1.0])
 
 
 def test_gae_monte_carlo_when_gamma_and_lambda_are_one():
     # advantage = final result - value estimate at each step
     values = [0.2, -0.1, 0.5]
-    adv, ret = needs(compute_gae, [0.0, 0.0, 1.0], values, [False, False, True], gamma=1.0, gae_lambda=1.0)
+    adv, ret = compute_gae([0.0, 0.0, 1.0], values, [False, False, True], gamma=1.0, gae_lambda=1.0)
     assert adv == pytest.approx([1.0 - v for v in values])
     assert ret == pytest.approx([1.0, 1.0, 1.0])
 
 
 def test_gae_lambda_zero_is_one_step_td():
     r, v, g = [0.0, 0.0, -1.0], [0.3, 0.1, 0.4], 0.9
-    adv, _ = needs(compute_gae, r, v, [False, False, True], gamma=g, gae_lambda=0.0)
+    adv, _ = compute_gae(r, v, [False, False, True], gamma=g, gae_lambda=0.0)
     assert adv == pytest.approx([r[0] + g * v[1] - v[0], r[1] + g * v[2] - v[1], r[2] - v[2]])
 
 
 def test_gae_does_not_leak_across_done():
-    adv, _ = needs(compute_gae, [1.0, 1.0], [0.0, 0.0], [True, True], gamma=1.0, gae_lambda=1.0)
+    adv, _ = compute_gae([1.0, 1.0], [0.0, 0.0], [True, True], gamma=1.0, gae_lambda=1.0)
     assert adv == pytest.approx([1.0, 1.0])
 
 
@@ -61,7 +61,7 @@ def _ppo_batch(net, indexer, n=32):
 
 def test_ppo_loss_at_the_collection_point(bb_net, bb_indexer):
     batch = _ppo_batch(bb_net, bb_indexer)
-    loss, metrics = needs(ppo_loss, bb_net, batch, PPOConfig())
+    loss, metrics = ppo_loss(bb_net, batch, PPOConfig())
     assert loss.dim() == 0 and torch.isfinite(loss)                           # masked -inf must not give nan
     assert metrics.get("clip_frac", 0.0) == pytest.approx(0.0)                # ratio == 1 everywhere
     assert metrics["entropy"] >= 0
@@ -73,7 +73,7 @@ def test_ppo_loss_at_the_collection_point(bb_net, bb_indexer):
 
 def test_net_policy_fn_is_legal_and_fills_stash(bb_net, bb_indexer):
     stash = {}
-    fn = needs(net_policy_fn, bb_net, bb_indexer, None, stash=stash)
+    fn = net_policy_fn(bb_net, bb_indexer, None, stash=stash)
     for _, side, o, req, dex, _ in decisions(games=1, seed=6):
         fn = net_policy_fn(bb_net, bb_indexer, dex, stash=stash)
         assert fn(o, req, side) in req.actions
@@ -84,14 +84,14 @@ def test_net_policy_fn_is_legal_and_fills_stash(bb_net, bb_indexer):
 
 def test_update_changes_the_weights(bb_net, bb_dex, bb_indexer):
     from battle_bot.rollout import collect_teacher_transitions
-    data = needs(collect_teacher_transitions, bb_dex, 1, bb_indexer, seed=2)
+    data = collect_teacher_transitions(bb_dex, 1, bb_indexer, seed=2)
     for t in data:                                     # turn teacher data into PPO-style data
         with torch.no_grad():
             _, t.log_prob, t.value, _ = bb_net.act(t.features.obs_vec, t.features.rules_vec, t.features.action_mask)
         t.advantage, t.return_ = 1.0 if t.done and t.reward > 0 else -0.1, t.reward
-    trainer = needs(PPOTrainer, bb_net, bb_dex, bb_indexer, OpponentPool(), PPOConfig(ppo_epochs=1, minibatch_size=32))
+    trainer = PPOTrainer(bb_net, bb_dex, bb_indexer, OpponentPool(), PPOConfig(ppo_epochs=1, minibatch_size=32))
     before = [p.detach().clone() for p in bb_net.parameters()]
-    metrics = needs(trainer.update, data)
+    metrics = trainer.update(data)
     assert isinstance(metrics, dict) and metrics
     assert all(v == v for v in metrics.values())                                 # no nan metrics
     assert any(not torch.equal(a, b) for a, b in zip(before, bb_net.parameters()))
