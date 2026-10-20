@@ -9,7 +9,7 @@ which is the built-in check that the pairing works.
 Bots: "greedy", or "search:<spec>" with any search spec, for example "search:sharp",
 "search:sharp:checkpoints/vq100k.pt" or "search:sharp_d1@min_gap=0.01:checkpoints/vq100k.pt".
 
-    python -m battle_bot.h2h --a "search:sharp:checkpoints/vq100k.pt" --b "search:sharp" --pairs 400 --random-rules-share 1.0 --workers 10 --seed 7691000 --json runs/phaseC/h2h_rr.json
+    python -m battle_bot.h2h --a "search:sharp:checkpoints/vq100k.pt" --b "search:sharp" --pairs 400 --random-rules-share 1.0 --workers 10 --seed 7691000 --json runs/3_value/games/h2h_rr.json
 """
 from __future__ import annotations
 
@@ -36,14 +36,55 @@ def check_bot(spec: str) -> None:
     """Fail early, in the parent process, on a malformed bot or a missing checkpoint."""
     if spec == "greedy":
         return
+    if spec.startswith("student:"):
+        if not os.path.exists(spec[len("student:"):]):
+            raise SystemExit(f"bot {spec!r}: checkpoint not found")
+        return
+    if spec.startswith("learned"):
+        from battle_bot.opp_model import parse_learned_spec
+        try:
+            path, _ = parse_learned_spec(spec)
+        except ValueError as exc:
+            raise SystemExit(f"bot {spec!r}: {exc}")
+        if not os.path.exists(path):
+            raise SystemExit(f"bot {spec!r}: checkpoint {path} not found")
+        return
+    if spec.startswith("adaptive"):
+        from battle_bot.adaptive import parse_spec
+        try:
+            acfg, scfg = parse_spec(spec)
+        except ValueError as exc:
+            raise SystemExit(f"bot {spec!r}: {exc}")
+        for path in (acfg.student, acfg.model, scfg.vq_path, scfg.opp_learned, scfg.infer_path):
+            if path and not os.path.exists(path):
+                raise SystemExit(f"bot {spec!r}: checkpoint {path} not found")
+        return
+    if spec.startswith("record"):
+        from battle_bot.opp_record import out_dir, parse_spec
+        try:
+            _, opts, inner = parse_spec(spec)
+        except ValueError as exc:
+            raise SystemExit(f"bot {spec!r}: {exc}")
+        if not out_dir(opts):
+            raise SystemExit(f"bot {spec!r}: set RARECANDY_OPP_LOG or out=DIR")
+        check_bot(inner)
+        return
     if not spec.startswith("search:"):
-        raise SystemExit(f"bot {spec!r}: use 'greedy' or 'search:<spec>'")
+        # behaviour specs (maxdamage, eps25, random, style7, ...): battle_bot/behavior.py checks them
+        from battle_bot.behavior import check_spec
+        try:
+            check_spec(spec)
+        except ValueError as exc:
+            raise SystemExit(f"bot {spec!r}: {exc}")
+        return
     from battle_bot.search import config_from_spec
-    cfg = config_from_spec(spec[len("search:"):])
-    path = getattr(cfg, "vq_path", None)
-    if path and not os.path.exists(path):
-        raise SystemExit(f"bot {spec!r}: checkpoint {path} not found")
-
+    try:
+        cfg = config_from_spec(spec[len("search:"):])
+    except ValueError as exc:
+        raise SystemExit(f"bot {spec!r}: {exc}")
+    for path in (cfg.vq_path, cfg.opp_model, cfg.opp_learned, cfg.infer_path):
+        if path and not os.path.exists(path):
+            raise SystemExit(f"bot {spec!r}: checkpoint {path} not found")
 
 def new_game(preset: str, share: float, seed: int):
     """The started battle for one game seed, with its rules and dex."""
@@ -61,8 +102,31 @@ def make_bot(spec: str, dex, rules, seed: int):
     greedy = make_policy("greedy", dex, rules, seed)
     if spec == "greedy":
         return lambda battle, side, step: greedy(battle, side)
+    if spec.startswith("student:"):
+        # the Phase 2 student (battle_bot/student_policy.py); Greedy decides only what the student cannot
+        from battle_bot.student_policy import StudentPolicy
+        student = StudentPolicy(spec[len("student:"):], fallback=lambda battle, side: greedy(battle, side))
+        return lambda battle, side, step: student(battle, side, step)
+    if spec.startswith("learned"):
+        # a player that plays by the learned opponent model (battle_bot/opp_model.py): the Kakuna-like stand-in
+        from battle_bot.opp_model import LearnedPlayer, parse_learned_spec
+        path, temp = parse_learned_spec(spec)
+        player = LearnedPlayer(path, temp, seed)
+        return lambda battle, side, step: player(battle, side, step)
+    if spec.startswith("adaptive"):
+        # step 2: search against a running belief over player types (battle_bot/adaptive.py)
+        from battle_bot.adaptive import make_adaptive
+        return make_adaptive(spec, seed)
+    if spec.startswith("record"):
+        # step 3: plays like the inner spec and records the opponent's decisions (battle_bot/opp_record.py)
+        from battle_bot.opp_record import make_recorder
+        return make_recorder(spec, dex, rules, seed)
     if not spec.startswith("search:"):
-        raise ValueError(f"bot {spec!r}: use 'greedy' or 'search:<spec>'")
+        # any other behaviour spec (maxdamage, eps25, greedy_r1500, random, search_fast): battle_bot/behavior.py
+        from battle_bot.behavior import check_spec
+        check_spec(spec)
+        other = make_policy(spec, dex, rules, seed)
+        return lambda battle, side, step: other(battle, side)
     from battle_bot.search import config_from_spec, search_action
     cfg = config_from_spec(spec[len("search:"):])
 

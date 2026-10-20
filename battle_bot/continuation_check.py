@@ -5,7 +5,7 @@
 
 QBench's labels are "this action, then Greedy for both sides" (32 rollouts). Here every action of each position is
 played out again on 2 x --rollouts common seeds, our side continuing with --policy (a search spec such as fast or
-sharp:checkpoints/vq_aft.pt; "greedy" gives the noise floor), the opponent still Greedy. The seeds are split into two
+sharp:checkpoints/vq100k.pt; "greedy" gives the noise floor), the opponent still Greedy. The seeds are split into two
 independent halves: half A picks the best action under the new continuation, half B measures it, so the regret is not
 inflated by picking a lucky maximum.
     changed   share of positions where half A's best action differs from the stored label's best

@@ -4,6 +4,7 @@ The engine is deterministic given the battle seed and the actions, so a game is 
 battle seed and the actions of every ``Battle.step`` - not as feature vectors. ``replay`` re-creates every position
 without running any policy (fast), so the network's inputs can change later without collecting the games again.
 Labels (e.g. oracle.py branch labels: the value of every legal action at a position) are stored with their step.
+On-policy games (RL stage) also store ``player``: the seat of the policy being trained (None in other games).
 
 Shards: ``shard-XXXXX.jsonl.gz``, one JSON record per line, written atomically (a crash never leaves half a shard).
 No PyTorch needed.
@@ -47,6 +48,9 @@ class GameRecord:
     winner: int | None = None
     turns: int = 0
     final_hp: list = field(default_factory=list)    # [[hp of each Pokemon] of side 0, of side 1]: a replay checksum
+    player: int | None = None                       # on-policy games: seat of the policy being trained (else None)
+    search: list = field(default_factory=list)      # on-policy games: the player's search results, one per decision:
+                                                    # {"step", "side", "actions", "q", "se", "n", "best", "default"}
     version: int = FORMAT_VERSION
 
     def to_json(self) -> str:
@@ -72,11 +76,12 @@ def new_battle(record: GameRecord) -> Battle:
 
 
 def play_game(rules: Rules, teams: list, seed: int, policies: list[Policy], specs: list[str],
-              label: Labeler | None = None, max_steps: int = 5000) -> GameRecord:
+              label: Labeler | None = None, max_steps: int = 5000, player: int | None = None) -> GameRecord:
     """Play one game with ``policies[side]`` and record it. ``label(battle, side, step)`` runs before every step for
-    both sides; whatever it returns (if not None) is stored in ``record.labels``. It must not change the battle."""
+    both sides; whatever it returns (if not None) is stored in ``record.labels``. It must not change the battle.
+    ``player``: the seat of the policy being trained, stored in the record (on-policy games)."""
     rec = GameRecord(seed=seed, rules=rules.to_dict(), teams=[[p.to_dict() for p in team] for team in teams],
-                     policies=list(specs))
+                     policies=list(specs), player=player)
     battle = new_battle(rec)
     while not battle.ended and len(rec.steps) < max_steps:
         step = len(rec.steps)

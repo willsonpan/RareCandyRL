@@ -7,7 +7,7 @@ Architecture: one shared Pokemon encoder (numbers + species / ability / item / m
 their active Pokemon, the mean and max of each bench, and the mechanics / field / rules block feed a trunk MLP -> V head.
 The Q head scores each move slot from that move's own numbers and each switch slot from that team member's embedding.
 ``id_dropout`` (training only) blanks random ids, so the network cannot recognise a game by its species and memorise it.
-``mech`` (Phase A ablation): which part of the two mechanics blocks the network reads - "full", "nobench" (without the
+``mech`` (encoder ablation): which part of the two mechanics blocks the network reads - "full", "nobench" (without the
 switch-in numbers) or "none". The dropped part is masked inside forward(), so training data needs no re-encoding, and
 VQEvaluator encodes positions without computing it (the cheaper encoder).
 Training: train_vq.py. Inference: ``VQEvaluator`` (batched, CPU by default).

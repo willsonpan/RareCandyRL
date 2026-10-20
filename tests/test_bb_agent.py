@@ -60,13 +60,10 @@ def test_choose_always_returns_a_legal_action(bb_checkpoint, bb_dex, determinist
         assert needs(bot.choose, obs, req) in req.actions
 
 
-def test_lobby_trained_bot_uses_the_checkpoint(bb_checkpoint, bb_dex, monkeypatch, tmp_path):
-    from web.bots import BOTS, TrainedBot, bot_catalog
-    monkeypatch.setenv("RARECANDY_CHECKPOINT", str(tmp_path / "missing.pt"))
-    assert TrainedBot.available is False and not dict((b["id"], b["available"]) for b in bot_catalog())["trained"]
-    monkeypatch.setenv("RARECANDY_CHECKPOINT", bb_checkpoint)
-    assert BOTS["trained"].available is True
-    bot = TrainedBot(seed=0)
+def test_learned_bot_plays_from_the_checkpoint(bb_checkpoint, bb_dex):
+    # the original plan's policy network (behaviour cloning + PPO) is no longer in the lobby; its agent still works
+    from battle_bot.agent import LearnedBot
+    bot = LearnedBot(bb_checkpoint, seed=0, deterministic=True)
     bot.team(bb_dex, Rules(preset="gen3_ou"))
     _, _, obs, req, _, _ = next(decisions(games=1, seed=2))
     assert bot.choose(obs, req) in req.actions

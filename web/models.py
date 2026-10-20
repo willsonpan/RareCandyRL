@@ -15,7 +15,8 @@ not play or infer. ``METAS`` run before the battle.
 
 Every entry is a class with ``id`` / ``name`` / ``description`` / ``available``.
 Unavailable entries are still listed so the interface can show the slot and grey
-it out, exactly like ``TrainedBot`` in ``bots.py``.
+it out, exactly like ``TrainedSearchBot`` in ``bots.py`` (greyed out without
+PyTorch or its checkpoint).
 """
 
 from __future__ import annotations

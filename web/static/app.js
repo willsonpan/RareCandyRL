@@ -118,6 +118,7 @@ function compactTeam() {
   S.team = filled.concat(Array(Math.max(0, 6 - filled.length)).fill(null)).slice(0, Math.max(6, filled.length));
 }
 function saveTeam() {
+  compactTeam();
   localStorage.setItem(`pb.team.gen${currentGen()}`, JSON.stringify(S.team));
   S.problems = []; S.validMsg = ""; S.checkedRules = "";   // validation results are stale once the team changes
 }

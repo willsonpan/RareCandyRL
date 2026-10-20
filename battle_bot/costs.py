@@ -4,9 +4,8 @@ Wall-clock time depends on whatever else runs on the machine; these counts do no
 procedure and position, how many of each unit one decision used:
     greedy    Greedy evaluations (base_action, the search's candidate scoring)
     step      Battle.step calls inside rollouts and exact look-aheads
-    world     guessed worlds built (determinize, or the opponent filter)
+    world     guessed worlds built (determinize)
     encode    positions encoded for the V network;  vq_batch: V network calls
-    pf_like   opponent-filter likelihoods (one Greedy scoring each);  pf_draw: filter guesses drawn
 profile_leaf.py measures microseconds per unit once on an idle machine, to turn counts into time.
 """
 

@@ -1,4 +1,4 @@
-"""battle_bot.paired: game-by-game comparison of two search evaluations (Phase 1 gate statistics)."""
+"""battle_bot.paired: game-by-game comparison of two search evaluations (gate statistics)."""
 
 import pytest
 

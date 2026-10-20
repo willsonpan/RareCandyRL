@@ -1,18 +1,20 @@
 """Pack a repo's source files into one text file, and rebuild them from it.
 
-    python pack_repo.py pack --out repo_src.txt                 # tracked .py + .md files, web/ skipped
-    python pack_repo.py pack --out repo_src.txt --exclude       # nothing skipped (web/ included)
-    python pack_repo.py pack --out repo_src.txt --ext .py .md .toml .ps1 --exclude web data
-    python pack_repo.py pack --out repo_src.txt --ext .py .md .json .log --exclude data web --all
+    python pack_repo.py pack --out repo_src.txt                 # tracked .py + .md files, nothing skipped
+    python pack_repo.py pack --out repo_src.txt --exclude web   # skip the web/ folder
+    python pack_repo.py pack --out repo_src.txt --ext .py .md .toml .ps1 --exclude data
+    python pack_repo.py pack --out repo_src.txt --ext .py .md .json .log --exclude data --all
                                                                 # every matching file on disk, git-ignored ones too
+    python pack_repo.py pack --out repo_src.txt --max-kb 500    # raise the size limit (0 = no limit)
     python pack_repo.py verify repo_src.txt                     # check the pack matches the files on disk
     python pack_repo.py unpack repo_src.txt --into restored     # rebuild the files under ./restored
 
 Without --all, files come from `git ls-files` (tracked files only). With --all, the folder is walked instead, so
 ignored files (runs/*.json, logs) are included; hidden folders (.git, .pytest_cache, ...) and __pycache__ are skipped.
-JSON files longer than --max-json-lines (default 3000) are skipped: those are per-position QBench results, whose
-summaries can be rebuilt with `qbench --from-json`. Text is read as UTF-8, or UTF-16 when the file starts with a UTF-16
-mark (Windows PowerShell's Tee-Object / Out-File writes logs that way).
+Files bigger than --max-kb (default 200 KB, measured on disk) are skipped. JSON files longer than --max-json-lines
+(default 3000) are skipped too: those are per-position QBench results, whose summaries can be rebuilt with
+`qbench --from-json`. Text is read as UTF-8, or UTF-16 when the file starts with a UTF-16 mark (Windows PowerShell's
+Tee-Object / Out-File writes logs that way; such files take about twice as much space on disk as their text).
 """
 import argparse
 import re
@@ -48,7 +50,8 @@ def list_files(root: Path, exts: set[str], exclude: list[str], all_files: bool =
                                             for part in p.relative_to(root).parts[:-1])]
     prefixes = tuple(e.strip("/") + "/" for e in exclude if e.strip("/"))
     return sorted(f for f in files
-                  if Path(f).suffix.lower() in exts and not f.startswith(prefixes) and (root / f).is_file())
+                  if Path(f).suffix.lower() in exts and not (prefixes and f.startswith(prefixes))
+                  and (root / f).is_file())
 
 
 def split(text: str) -> tuple[list[str], bool]:
@@ -61,16 +64,20 @@ def split(text: str) -> tuple[list[str], bool]:
 
 
 def pack(root: Path, out: Path, exts: set[str], exclude: list[str], all_files: bool = False,
-         max_json_lines: int = 3000) -> None:
+         max_kb: float = 150, max_json_lines: int = 3000) -> None:
     files = list_files(root, exts, exclude, all_files)
     try:
         out_rel = out.resolve().relative_to(root.resolve()).as_posix()
     except ValueError:
         out_rel = None
     files = [f for f in files if f != out_rel]          # never pack the pack itself
-    packed, too_long = [], []
+    packed, too_big, too_long = [], [], []
     with open(out, "w", encoding="utf-8", newline="\n") as w:
         for rel in files:
+            size_kb = (root / rel).stat().st_size / 1024
+            if max_kb and size_kb > max_kb:              # checked before reading, so huge files are never loaded
+                too_big.append((rel, size_kb))
+                continue
             lines, eol = split(read_source(root / rel))
             if Path(rel).suffix.lower() == ".json" and max_json_lines and len(lines) > max_json_lines:
                 too_long.append((rel, len(lines)))
@@ -87,6 +94,8 @@ def pack(root: Path, out: Path, exts: set[str], exclude: list[str], all_files: b
     skipped = f"; skipped {', '.join(e.strip('/') + '/' for e in exclude)}" if exclude else ""
     source = "every file on disk" if all_files else "git-tracked files"
     print(f"packed {len(packed)} {source} ({counts}) into {out} ({out.stat().st_size / 1024:.0f} KB){skipped}")
+    for rel, kb in too_big:
+        print(f"  skipped {rel}: {kb:.0f} KB (over {max_kb:g} KB)")
     for rel, n in too_long:
         print(f"  skipped {rel}: {n} lines (over {max_json_lines})")
 
@@ -142,10 +151,12 @@ def main() -> None:
     a.add_argument("--out", default="repo_src.txt")
     a.add_argument("--root", default=".")
     a.add_argument("--ext", nargs="+", default=[".py", ".md"])
-    a.add_argument("--exclude", nargs="*", default=["web"],
-                   help="top-level folders (or path prefixes) to skip; pass --exclude alone to skip nothing")
+    a.add_argument("--exclude", nargs="*", default=[],
+                   help="top-level folders (or path prefixes) to skip, e.g. --exclude web data (default: none)")
     a.add_argument("--all", action="store_true",
                    help="walk the folder instead of git's list: includes ignored files such as runs/*.json and logs")
+    a.add_argument("--max-kb", type=float, default=150,
+                   help="skip files bigger than this many KB on disk (0 = no limit)")
     a.add_argument("--max-json-lines", type=int, default=3000,
                    help="skip .json files longer than this many lines (0 = keep all)")
     b = sub.add_parser("unpack")
@@ -157,7 +168,7 @@ def main() -> None:
     args = p.parse_args()
     if args.cmd == "pack":
         exts = {e.lower() if e.startswith(".") else "." + e.lower() for e in args.ext}
-        pack(Path(args.root), Path(args.out), exts, args.exclude, args.all, args.max_json_lines)
+        pack(Path(args.root), Path(args.out), exts, args.exclude, args.all, args.max_kb, args.max_json_lines)
     elif args.cmd == "unpack":
         unpack(Path(args.pack_file), Path(args.into))
     else:

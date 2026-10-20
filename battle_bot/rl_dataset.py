@@ -1,10 +1,13 @@
 """Encoded training data for the V/Q network: game records (records.py) replayed and encoded (state_features.py).
 
     python -m battle_bot.rl_dataset --records data/rl/v1 --out data/rl/v1_enc --workers 10
+    python -m battle_bot.rl_dataset --records data/rl/onp_r1 --out data/rl/onp_r1_enc --sides player --workers 10
 
 One ``enc-XXXXX.npz`` per record shard; resumable (finished files are skipped), so after extending the records folder the
 same command encodes only the new shards. Rows are positions before a step, from one side's view: one random side per
-step (``--sides both``: both), plus every labelled (step, side). A game's final position is not a row.
+step (``--sides both``: both; ``--sides player``: the seat of the policy being trained in on-policy games, so every row
+is a position that policy played and ``z`` is the result it got), plus every labelled (step, side). A game's final
+position is not a row.
 Arrays per row:
     mon_num [12, MON_DIM] f16, mon_ids [12, N_IDS] i16, glob [GLOB_DIM] f16   (state_features.encode_state)
     z           i8    the game's result for that side (+1 / -1 / 0)
@@ -41,6 +44,7 @@ DTYPES = {"mon_num": np.float16, "mon_ids": np.int16, "glob": np.float16, "z": n
           "v_oracle": np.float16, "greedy_slot": np.int8}
 SHAPES = {"mon_num": (12, MON_DIM), "mon_ids": (12, N_IDS), "glob": (GLOB_DIM,), "legal": (N_SLOTS,),
           "q": (N_SLOTS,)}
+SIDES = ("random", "both", "player")
 
 
 def encode_records(records: list, sides: str = "random") -> dict[str, np.ndarray]:
@@ -49,10 +53,16 @@ def encode_records(records: list, sides: str = "random") -> dict[str, np.ndarray
         labels = {(lab["step"], lab["side"]): lab for lab in rec.labels}
         rng = random.Random(rec.seed * 1_000_003 + 29)
         n = len(rec.steps)
+        player = getattr(rec, "player", None)
         for step, battle in replay(rec):
             if step >= n:
                 break
-            chosen = {0, 1} if sides == "both" else {rng.randrange(2)}
+            if sides == "both":
+                chosen = {0, 1}
+            elif sides == "player" and player is not None:
+                chosen = {player}
+            else:
+                chosen = {rng.randrange(2)}
             chosen |= {s for (st, s) in labels if st == step}
             for side in sorted(chosen):
                 num, ids, glob = encode_state(battle, side)
@@ -137,7 +147,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--records", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--workers", type=int, default=max(1, (mp.cpu_count() or 2) - 1))
-    p.add_argument("--sides", choices=["random", "both"], default="random")
+    p.add_argument("--sides", choices=SIDES, default="random",
+                   help="random: one random side per step; both; player: the trained policy's seat (on-policy games)")
     a = p.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -148,7 +159,7 @@ def main(argv: list[str] | None = None) -> None:
         dst = out / src.name.replace("shard-", "enc-").replace(".jsonl.gz", ".npz")
         if not dst.exists():
             jobs.append((str(src), str(dst), a.sides))
-    print(f"{len(jobs)} shards to encode with {a.workers} workers -> {out}", flush=True)
+    print(f"{len(jobs)} shards to encode with {a.workers} workers -> {out} (sides: {a.sides})", flush=True)
     t0, rows, labelled = time.time(), 0, 0
 
     def report(k: int, res: tuple) -> None:

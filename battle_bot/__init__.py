@@ -1,14 +1,18 @@
-"""Learned battle bot (model slot A): a rule-conditioned policy / value / belief network.
+"""The battle bot's learned parts (model slot A). Stages and results: README.md, section "Battle bot".
 
-Pipeline (commands in command.md, details in battle_bot/README.md):
+Stage 1, the original plan (kept; not in the lobby): a policy network, trained by behaviour cloning, then PPO self-play.
     collect_bc.py   GreedyBot teacher games -> compressed shards (data.py)
     train_bc.py     behaviour cloning (clone.py) -> checkpoints/bc_*.pt
     train_ppo.py    PPO self-play with an opponent pool (ppo.py, pool.py) -> checkpoints/ppo/latest.pt
     compare.py      win rates against Greedy / Max Damage / Random (eval.py); train_eval.py: JSON report
-    agent.py        LearnedBot, the bot the web lobby plays as "Trained Bot"
+    agent.py        LearnedBot
 
-Building blocks: features.py (observation / rules / action encoding), model.py (BattleNet), rollout.py (playing
-and recording games). Hard rule: a policy only sees ``engine.observe(battle, side)`` and the ``Request``.
+Stages 2-5 (search, the value network V, RL on the bot's own games, opponent-set inference): the modules
+search.py, search_eval.py, paired.py, h2h.py; oracle.py, records.py, collect_rl.py, rl_dataset.py, vq_net.py,
+train_vq.py, gate.py; infer_data.py, infer_net.py, train_infer.py, infer_analyzer.py.
+
+Building blocks: features.py (observation / rules / action encoding), model.py (BattleNet), rollout.py (playing and
+recording games). Hard rule: a policy only sees ``engine.observe(battle, side)`` and the ``Request``.
 """
 
 from __future__ import annotations

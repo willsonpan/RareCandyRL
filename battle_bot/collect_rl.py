@@ -4,15 +4,23 @@
     python -m battle_bot.collect_rl --games 100000 --workers 10 --out data/rl/v1       # extend the same folder
     python -m battle_bot.collect_rl --summary data/rl/v1                               # totals of what is on disk
 
+    # On-policy games (RL stage): the trained search bot on one seat, an opponent from the mix on the other
+    python -m battle_bot.collect_rl --player "search:sharp:checkpoints/vq100k.pt" --opponents "greedy=75,search:sharp=25" \
+        --games 10000 --workers 10 --out data/rl/onp_r1
+
 Every game (fixed by its key = --seed + game index): a fresh sampled rule set (rulesets.py, bag items off), both teams,
-and each side's policy drawn independently from the behaviour mix (behavior.py). After the game, --labels-per-game
-decisions with at least two legal actions are picked at random (a random side each) and labelled with the oracle value
-of every legal action (oracle.py: the action, then Greedy for both sides to the end, --label-rollouts common-seed
-rollouts). Every record is replayed while labelling and checked against its recorded result (mismatches must stay 0).
+and each side's policy drawn independently from the behaviour mix (behavior.py). With --player, the player's policy
+takes seat key % 2 (so it alternates) and the other seat's policy is drawn from --opponents; the record stores the
+player's seat, and the summary reports the player's score per opponent, so the collection doubles as an evaluation.
+After the game, --labels-per-game decisions with at least two legal actions are picked at random (a random side each)
+and labelled with the oracle value of every legal action (oracle.py: the action, then Greedy for both sides to the end,
+--label-rollouts common-seed rollouts). Every record is replayed and checked against its recorded result (mismatches
+must stay 0).
 
 Shards of --shard-games games are written atomically next to a stats file; a re-run skips finished shards, so the same
 command resumes after a crash or a reboot, and a larger --games extends the folder. The settings that shape the data are
-stored in meta.json and must match on every later run (--force overrides). No PyTorch needed.
+stored in meta.json and must match on every later run (--force overrides). No PyTorch needed, except for a --player or
+opponent search that scores rollout ends with a value network.
 """
 
 from __future__ import annotations
@@ -26,13 +34,14 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .behavior import DEFAULT_MIX, make_policy, sample_spec, spec_family
+from .behavior import DEFAULT_MIX, check_spec, make_policy, pick_weighted, sample_spec, spec_family
 from .oracle import decision_actions, oracle_q
 from .records import FORMAT_VERSION, GameRecord, action_to_list, play_game, replay, write_shard
 from .rulesets import setup_game
 
 SETTING_KEYS = ("seed", "shard_games", "preset", "random_rules_share", "mix", "labels_per_game", "label_rollouts",
-                "label_max_steps", "format_version")
+                "label_max_steps", "format_version", "player", "opponents")
+SEED_DEFAULT, SEED_ON_POLICY = 20_000_000, 40_000_000
 
 
 def parse_mix(text: str) -> dict[str, float]:
@@ -49,27 +58,76 @@ def parse_mix(text: str) -> dict[str, float]:
     return mix
 
 
+def parse_opponents(text: str) -> dict[str, float]:
+    """``greedy=75,search:sharp=25`` -> {behaviour spec: weight}. A spec may contain '=' (search overrides) but no
+    comma; the weight is what follows its last '='."""
+    weights: dict[str, float] = {}
+    for part in text.split(","):
+        spec, _, weight = part.strip().rpartition("=")
+        if not spec or not weight:
+            raise SystemExit(f"--opponents {text!r}: use spec=weight pairs, e.g. greedy=75,search:sharp=25")
+        try:
+            check_spec(spec)
+            w = float(weight)
+        except ValueError as e:
+            raise SystemExit(f"--opponents {text!r}: {e}")
+        if w <= 0:
+            raise SystemExit(f"--opponents {text!r}: weights must be positive")
+        weights[spec] = w
+    return weights
+
+
 def config(a: argparse.Namespace) -> dict[str, Any]:
     """The settings that shape the data (stored in meta.json)."""
+    player = a.player or None
+    if player:
+        try:
+            check_spec(player)
+        except ValueError as e:
+            raise SystemExit(f"--player: {e}")
     return {"seed": a.seed, "shard_games": a.shard_games, "preset": a.preset, "random_rules_share": a.random_rules_share,
             "mix": parse_mix(a.mix), "labels_per_game": a.labels_per_game, "label_rollouts": a.label_rollouts,
-            "label_max_steps": a.label_max_steps, "format_version": FORMAT_VERSION}
+            "label_max_steps": a.label_max_steps, "format_version": FORMAT_VERSION, "player": player,
+            "opponents": parse_opponents(a.opponents) if player else None}
 
 
 def collect_game(key: int, cfg: dict[str, Any]) -> tuple[GameRecord, dict[str, Any]]:
-    """Play, label and verify the game of ``key``; returns its record and a few facts for the shard stats."""
+    """Play, label and verify the game of ``key``; returns its record and a few facts for the shard stats. In
+    on-policy games, every search the player runs is recorded in ``record.search`` (change 1's ranking targets);
+    recording only reads the search's result, so the game is the same as without it."""
     rules, dex, teams = setup_game(cfg["preset"], cfg["random_rules_share"], key * 1_000_003, key)
     srng = random.Random(key * 1_000_003 + 11)
-    specs = [sample_spec(srng, cfg["mix"]) for _ in (0, 1)]
-    policies = [make_policy(spec, dex, rules, 2 * key + side) for side, spec in enumerate(specs)]
+    player = None
+    if cfg.get("player"):
+        player = key % 2                                  # the trained policy alternates seats game by game
+        opponent = pick_weighted(srng, cfg["opponents"])
+        specs = [cfg["player"], opponent] if player == 0 else [opponent, cfg["player"]]
+    else:
+        specs = [sample_spec(srng, cfg["mix"]) for _ in (0, 1)]
+    current = {"step": 0}
+    searches: list[dict] = []
+
+    def on_search(battle, side, res):                     # the player's comparisons of its candidate moves
+        if res is None or res.skipped or len(res.actions) < 2:
+            return
+        searches.append({"step": current["step"], "side": side,
+                         "actions": [action_to_list(a) for a in res.actions],
+                         "q": [round(float(x), 6) for x in res.q], "se": [round(float(x), 6) for x in res.se],
+                         "n": res.rollouts, "best": res.actions.index(res.best),
+                         "default": res.actions.index(res.default)})
+
+    policies = [make_policy(spec, dex, rules, 2 * key + side, on_search=on_search if side == player else None)
+                for side, spec in enumerate(specs)]
     eligible: list[tuple[int, int]] = []
 
-    def note(battle, side, step):                         # a real choice: a position worth labelling
-        if len(decision_actions(battle, side)) > 1:
+    def note(battle, side, step):                         # runs before every step: also keeps the step for on_search
+        current["step"] = step
+        if len(decision_actions(battle, side)) > 1:       # a real choice: a position worth labelling
             eligible.append((step, side))
         return None
 
-    rec = play_game(rules, teams, key, policies, specs, label=note)
+    rec = play_game(rules, teams, key, policies, specs, label=note, player=player)
+    rec.search = searches
     lrng = random.Random(key * 1_000_003 + 17)
     picks = sorted(lrng.sample(eligible, min(cfg["labels_per_game"], len(eligible))))
     wanted: dict[int, list[int]] = {}
@@ -90,18 +148,29 @@ def collect_game(key: int, cfg: dict[str, Any]) -> tuple[GameRecord, dict[str, A
           and [[p.hp for p in s.team] for s in final.sides] == rec.final_hp)
     return rec, {"ok": ok, "families": [spec_family(s) for s in specs]}
 
-
-def _new_stats(shard: int, planned: int) -> dict[str, Any]:
+def _new_stats(shard: int, planned: int, player: str | None = None) -> dict[str, Any]:
     return {"shard": shard, "planned": planned, "games": 0, "errors": 0, "error_keys": [], "mismatches": 0,
             "unfinished": 0, "steps": 0, "labels": 0, "label_actions": 0, "label_rollouts": 0, "capped": 0,
-            "families": {}, "winners": {"0": 0, "1": 0, "none": 0}, "seconds": 0.0}
+            "families": {}, "winners": {"0": 0, "1": 0, "none": 0}, "seconds": 0.0,
+            "player": None if player is None else {"spec": player, "games": 0, "wins": 0, "losses": 0, "ties": 0,
+                                                   "by_opponent": {}}}
+
+
+def _count_player(ps: dict[str, Any], rec: GameRecord) -> None:
+    """Add one on-policy game to the player's results ([games, wins, losses, ties] per opponent spec)."""
+    res = 3 if rec.winner is None else (1 if rec.winner == rec.player else 2)
+    row = ps["by_opponent"].setdefault(rec.policies[1 - rec.player], [0, 0, 0, 0])
+    row[0] += 1
+    row[res] += 1
+    ps["games"] += 1
+    ps[("wins", "losses", "ties")[res - 1]] += 1
 
 
 def _work(job: tuple) -> dict[str, Any]:
     """Collect one shard in a worker process; returns its stats (also written next to the shard)."""
     shard, first, n, out, cfg = job
     t0 = time.time()
-    stats = _new_stats(shard, n)
+    stats = _new_stats(shard, n, cfg.get("player"))
     records = []
     for g in range(first, first + n):
         key = cfg["seed"] + g
@@ -124,6 +193,8 @@ def _work(job: tuple) -> dict[str, Any]:
         for fam in info["families"]:
             stats["families"][fam] = stats["families"].get(fam, 0) + 1
         stats["winners"]["none" if rec.winner is None else str(rec.winner)] += 1
+        if rec.player is not None and stats["player"] is not None:
+            _count_player(stats["player"], rec)
     stats["seconds"] = time.time() - t0
     out = Path(out)
     (out / f"shard-{shard:05d}.stats.json").write_text(json.dumps(stats))   # first: the shard file marks it done
@@ -153,7 +224,25 @@ def summarize(out: Path) -> dict[str, Any]:
             total["families"][fam] = total["families"].get(fam, 0) + c
         for w, c in s["winners"].items():
             total["winners"][w] += c
+        ps = s.get("player")
+        if ps:
+            tp = total["player"] or {"spec": ps["spec"], "games": 0, "wins": 0, "losses": 0, "ties": 0,
+                                     "by_opponent": {}}
+            for k in ("games", "wins", "losses", "ties"):
+                tp[k] += ps[k]
+            for opp, row in ps["by_opponent"].items():
+                acc = tp["by_opponent"].setdefault(opp, [0, 0, 0, 0])
+                for i in range(4):
+                    acc[i] += row[i]
+            total["player"] = tp
     return total
+
+
+def _score(row: list[int]) -> str:
+    """'p +- ci (W-L-T)' of a [games, wins, losses, ties] row, ties counted as half."""
+    g, w, l, t = row
+    p = (w + 0.5 * t) / max(1, g)
+    return f"{p:.1%} +- {1.96 * math.sqrt(max(p * (1 - p), 1e-9) / max(1, g)):.1%} ({w}-{l}-{t})"
 
 
 def describe(s: dict[str, Any]) -> str:
@@ -169,6 +258,10 @@ def describe(s: dict[str, Any]) -> str:
         f"ties {s['winners']['none'] / g:.1%}",
         f"  compute: {s['seconds'] / 3600:.2f} core-hours ({s['seconds'] / g:.2f} core-s per game)",
     ]
+    ps = s.get("player")
+    if ps and ps["games"]:
+        lines.append(f"  player {ps['spec']}: scores {_score([ps['games'], ps['wins'], ps['losses'], ps['ties']])}; "
+                     + ", ".join(f"vs {opp} {_score(row)}" for opp, row in sorted(ps["by_opponent"].items())))
     if s["error_keys"]:
         lines.append("  first errors: " + "; ".join(f"key {k}: {e}" for k, e in s["error_keys"][:3]))
     return "\n".join(lines)
@@ -180,17 +273,30 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--workers", type=int, default=max(1, (mp.cpu_count() or 2) - 1))
     p.add_argument("--out", default="data/rl/v1")
     p.add_argument("--shard-games", type=int, default=50)
-    p.add_argument("--seed", type=int, default=20_000_000, help="game keys start here (apart from every eval / QBench span)")
+    p.add_argument("--seed", type=int, default=None,
+                   help=f"game keys start here (default {SEED_DEFAULT:,}; {SEED_ON_POLICY:,} with --player; apart from "
+                        f"every eval / QBench span)")
     p.add_argument("--preset", default="gen3_ou")
     p.add_argument("--random-rules-share", type=float, default=1.0)
     p.add_argument("--mix", default="", help="behaviour mix, e.g. greedy=25,greedy_r=30,eps=15,maxdamage=10,random=5,"
                                              "search_fast=15 (default: behavior.DEFAULT_MIX)")
-    p.add_argument("--labels-per-game", type=int, default=2)
+    p.add_argument("--player", default=None,
+                   help='on-policy games: the policy being trained, on seat key %% 2, e.g. '
+                        '"search:sharp:checkpoints/vq100k.pt"')
+    p.add_argument("--opponents", default="greedy=75,search:sharp=25",
+                   help="with --player: the other seat's policies as spec=weight pairs")
+    p.add_argument("--labels-per-game", type=int, default=None, help="oracle-labelled decisions per game "
+                                                                     "(default 2; 0 with --player)")
     p.add_argument("--label-rollouts", type=int, default=8)
     p.add_argument("--label-max-steps", type=int, default=400)
     p.add_argument("--force", action="store_true", help="allow settings that differ from the folder's meta.json")
     p.add_argument("--summary", default=None, help="only print the totals of this folder")
-    return p.parse_args(argv)
+    a = p.parse_args(argv)
+    if a.seed is None:
+        a.seed = SEED_ON_POLICY if a.player else SEED_DEFAULT
+    if a.labels_per_game is None:
+        a.labels_per_game = 0 if a.player else 2
+    return a
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -216,8 +322,9 @@ def main(argv: list[str] | None = None) -> None:
         if not _done(out, shard, n):
             jobs.append((shard, first, n, str(out), cfg))
     total = sum(j[2] for j in jobs)
+    mode = (f"on-policy: {cfg['player']} on one seat vs {cfg['opponents']}" if cfg["player"] else "behaviour mix")
     print(f"{len(jobs)} shards / {total} games to collect with {a.workers} workers -> {out} "
-          f"({a.labels_per_game} labels per game x {a.label_rollouts} rollouts)", flush=True)
+          f"({mode}; {a.labels_per_game} labels per game x {a.label_rollouts} rollouts; keys from {a.seed:,})", flush=True)
     t0, games, labels, bad, errors = time.time(), 0, 0, 0, 0
 
     def report(s: dict[str, Any]) -> None:

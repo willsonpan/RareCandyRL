@@ -11,8 +11,8 @@ noise. Put the --policy greedy run first: its correlation should come out near 1
 0, which validates the noise model. With --qbench it also regrades QBench choices against new_q on
 the same positions.
 
-    python scripts/cc_rank_shift.py runs/phaseB/cc_greedy.json runs/phaseB/cc_fast.json
-    python scripts/cc_rank_shift.py runs/phaseB/cc_greedy.json runs/phaseB/cc_fast.json --qbench runs/phaseB/qb_v100k.json --compare "sharp=greedy"
+    python scripts/cc_rank_shift.py runs/2_search/cc_greedy.json runs/2_search/cc_fast.json
+    python scripts/cc_rank_shift.py runs/2_search/cc_greedy.json runs/2_search/cc_fast.json --qbench runs/3_value/data_100k/qbench_v100k.json --compare "sharp=greedy"
 """
 from __future__ import annotations
 

@@ -31,6 +31,10 @@ import math
 import random
 from typing import Any
 
+import importlib.util
+import os
+from pathlib import Path
+
 from engine.dex import STATS, Dex
 from engine.state import PokemonSet
 from engine.team import TeamValidationError, legal_spread, random_team, validate_set, validate_team
@@ -392,13 +396,43 @@ class HeuristicSelector:
         return build_team(dex, rules=rules, rng=rng or random.Random())
 
 
+class _Available:
+    """Class-level ``available`` that is re-checked on every access (a checkpoint may appear while running)."""
+
+    def __get__(self, obj, owner):
+        return owner.is_available()
+
+
 class ModelSelector:
-    """Placeholder for the masked set-completion model (B)."""
+    """The learned team model (B): battle_bot/team_net.py predicts how often a team beats random teams under the
+    selected rules; battle_bot/team_select.py scores 128 legal candidates from the usage generator, refines the best
+    swap by swap, and picks the lead."""
 
     id = "model"
     name = "Model"
-    description = "Learned team / set completion model. Not trained yet."
-    available = False
+    description = ("A neural network trained on 200,000 games predicts how often a team beats random teams under the "
+                   "selected rules; the best of 128 legal candidates is refined one swap at a time. With Greedy piloting "
+                   "both sides its teams won 78.9% against random teams, 11 points more than the Heuristic builder's, "
+                   "and 60% of games against Heuristic teams directly.")
+    available = _Available()
+
+    @staticmethod
+    def checkpoint_path() -> Path:
+        env = os.environ.get("RARECANDY_TEAM")
+        return Path(env) if env else Path(__file__).resolve().parents[1] / "checkpoints" / "team_v1.pt"
+
+    @classmethod
+    def is_available(cls) -> bool:
+        return importlib.util.find_spec("torch") is not None and cls.checkpoint_path().exists()
 
     def build(self, dex: Dex, rules=None, rng: random.Random | None = None) -> list[PokemonSet]:
-        raise NotImplementedError("no team model has been trained yet")
+        if not self.is_available():
+            raise ValueError("the team model needs PyTorch and checkpoints/team_v1.pt")
+        from battle_bot.team_select import load_net, select_team
+        from engine.rules import Rules
+        rules = rules if rules is not None else Rules()
+        try:
+            team, _ = select_team(dex, rules, load_net(str(self.checkpoint_path())), rng or random.Random())
+        except Exception as e:                                # surfaced by the server as an error, never a silent swap
+            raise ValueError(f"the team model failed ({type(e).__name__}: {e})") from e
+        return team

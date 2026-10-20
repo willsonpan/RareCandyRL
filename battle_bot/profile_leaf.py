@@ -1,6 +1,6 @@
 """Time per cost unit (costs.py) and per encoder variant: turns QBench's counts into time.
 
-    python -m battle_bot.profile_leaf --positions 100 --checkpoint checkpoints/vq_aft.pt
+    python -m battle_bot.profile_leaf --positions 100 --checkpoint checkpoints/vq100k.pt
 
 Absolute numbers need an idle machine; with other jobs running, read only the ratios.
 """

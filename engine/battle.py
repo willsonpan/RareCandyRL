@@ -31,7 +31,15 @@ from .rng import BattleRNG
 from .rules import Rules
 from .state import Field, Pokemon, PokemonSet, Side
 from .stats import ACC_TABLE, apply_modifier, chain_modifiers, modifier_4096, modify
+import random
 
+from .rng import BattleRNG
+from .state import Field, MoveSlot, Pokemon, PokemonSet, Side
+
+# What Battle.clone's fast path copies by hand: atomic values are shared, these classes are copied attribute by
+# attribute. The Dex / Rules are shared through the memo; anything else goes to copy.deepcopy with the same memo.
+_ATOMIC = frozenset({int, float, str, bool, type(None), bytes})
+_PLAIN = frozenset({Pokemon, Side, Field, BattleRNG})
 CRIT_CHANCE = (0, 16, 8, 4, 3, 2)      # 1/x by crit stage (gen 3)
 OLD_STAGE_NEG = (100, 66, 50, 40, 33, 28, 25)          # gen 1-2 negative stat stages (x/100); positive = (2+n)/2
 GEN2_ACC_POS = (1, 1.33, 1.66, 2, 2.33, 2.66, 3)        # Showdown gen 2 tryMoveHit boost tables
@@ -64,6 +72,66 @@ PRESSURE_EXEMPT_TARGETS = {"self", "allySide", "allyTeam", "allies", "adjacentAl
 def _par_speed_chain(b: "Battle", p: Pokemon, st, spe: int) -> None:
     b.chain_modify(0.25)    # gen 2-4: paralysis is one more link of the Speed modifier chain
 
+def _copy_attrs(src: Any, dst: Any, memo: dict) -> None:
+    """Fill ``dst.__dict__`` with copies of ``src``'s attributes (see ``_fast_copy``)."""
+    d = dst.__dict__
+    for k, x in src.__dict__.items():
+        d[k] = x if type(x) in _ATOMIC else _fast_copy(x, memo)
+
+
+def _fast_copy(v: Any, memo: dict) -> Any:
+    """A deep copy of ``v`` with copy.deepcopy's semantics: ``memo`` maps every already-copied or shared object to its
+    copy (so references and aliasing stay intact), with fast paths for the containers and classes a battle is made of.
+    Anything else goes to copy.deepcopy with the same memo."""
+    t = type(v)
+    if t in _ATOMIC:
+        return v
+    vid = id(v)
+    hit = memo.get(vid)
+    if hit is not None:
+        return hit
+    if t is dict:
+        out: dict = {}
+        memo[vid] = out
+        for k, x in v.items():
+            if type(k) not in _ATOMIC:
+                k = _fast_copy(k, memo)
+            out[k] = x if type(x) in _ATOMIC else _fast_copy(x, memo)
+        return out
+    if t is list:
+        lst: list = []
+        memo[vid] = lst
+        for x in v:
+            lst.append(x if type(x) in _ATOMIC else _fast_copy(x, memo))
+        return lst
+    if t is tuple:
+        items = tuple(x if type(x) in _ATOMIC else _fast_copy(x, memo) for x in v)
+        return v if all(a is b for a, b in zip(items, v)) else items
+    if t is set:
+        st = {x if type(x) in _ATOMIC else _fast_copy(x, memo) for x in v}
+        memo[vid] = st
+        return st
+    if t is MoveSlot:
+        ms = MoveSlot(v.id, v.pp, v.maxpp)
+        memo[vid] = ms
+        return ms
+    if t is PokemonSet:
+        ps = object.__new__(PokemonSet)
+        memo[vid] = ps
+        ps.__dict__.update({k: (list(x) if type(x) is list else dict(x) if type(x) is dict else x)
+                            for k, x in v.__dict__.items()})
+        return ps
+    if t is random.Random:
+        r = random.Random()
+        r.setstate(v.getstate())
+        memo[vid] = r
+        return r
+    if t in _PLAIN:
+        obj = object.__new__(t)
+        memo[vid] = obj
+        _copy_attrs(v, obj, memo)
+        return obj
+    return copy.deepcopy(v, memo)
 
 class ActiveMove:
     """A mutable copy of a :class:`Move` for one use."""
@@ -187,9 +255,27 @@ class Battle:
             self.log_lines.append(msg)
 
     def clone(self) -> "Battle":
-        """Deep copy of the whole battle state. The Dex (including every species / move / item / ability entry in
-        its tables) and the Rules are read-only and shared with the copy: Pokemon hold references to Species
-        objects, and copying those made a clone ~2x slower than necessary (search makes thousands of copies)."""
+        """Deep copy of the whole battle state, independent of the original. The Dex (including every species / move /
+        item / ability entry in its tables) and the Rules are read-only and shared with the copy. The battle, its
+        field, sides and Pokemon are copied attribute by attribute (``_fast_copy``), which gives the same result as
+        copy.deepcopy (``_deep_clone``, the reference the tests compare against) much faster: the search makes
+        thousands of copies per game."""
+        memo = dict(_shared_memo(self.dex))
+        memo[id(self.rules)] = self.rules
+        new = object.__new__(type(self))
+        memo[id(self)] = new
+        shells = []
+        for obj in (self.field, *self.sides, *(p for side in self.sides for p in side.team)):
+            shell = object.__new__(type(obj))
+            memo[id(obj)] = shell
+            shells.append((obj, shell))
+        for obj, shell in shells:
+            _copy_attrs(obj, shell, memo)
+        _copy_attrs(self, new, memo)
+        return new
+
+    def _deep_clone(self) -> "Battle":
+        """The previous clone: copy.deepcopy with the Dex and Rules shared. The reference for ``clone``'s tests."""
         memo = dict(_shared_memo(self.dex))
         memo[id(self.rules)] = self.rules
         return copy.deepcopy(self, memo)

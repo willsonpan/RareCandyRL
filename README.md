@@ -5,17 +5,28 @@ simulator for training, RL battle agents, a team-completion model, an
 opponent-inference model, and a game engine / interface for human play.
 
 This directory contains the **data layer**, the **battle engine** (rules core /
-simulator), a **local web interface** for playing, and the **battle bot**
-(`battle_bot/`, model slot A): the policy network of the original plan (behaviour
-cloning + PPO, kept for comparison) and the current, strongest bot, a rollout search
-whose positions are scored by a learned value network (see [Battle bot](#battle-bot)).
-The other model slots (team completion, opponent inference, human prediction,
-metagame) still run their heuristic baselines.
+simulator), a **local web interface** for playing, the **battle bot**
+(`battle_bot/`, model slot A) and two trained **helper models**: the team selector
+(slot B, which also picks the Trained Search Bot's team) and the opponent-set
+analyzer (slot C). The bot that plays in the lobby is a rollout search whose positions
+are scored by a learned value network. The policy network of the original plan
+(behaviour cloning + PPO) and the later reinforcement-learning experiments are kept in
+the code and documented under [Battle bot](#battle-bot). The other model slots (human
+prediction, verification, metagame) still run their heuristic baselines.
+
+| Slot | Job | State |
+|---|---|---|
+| A | Battle bot | Learned: rollout search scored by a trained position value (the original BC + PPO policy network never beat Greedy) |
+| B | Team builder | Learned: team matchup network choosing whole teams (not yet completing a partly built team) |
+| C | Opponent-set analyzer | Learned: item and unseen-move predictions (trained on simulated teams) |
+| G | Human action predictor | Heuristic baseline (needs human replays) |
+| J | Metagame predictor | Heuristic baseline |
+| V | Claim verifier | Heuristic baseline (rule-based) |
 
 ## Quick start: play in the browser
 
 ```
-pip install flask          # only required dependency of the web app; PyTorch (optional) enables the learned bots
+pip install flask          # only required dependency of the web app; PyTorch (optional) enables the learned parts
 python -m web.server       # prints a local URL and a LAN URL
 ```
 
@@ -26,14 +37,18 @@ Open the local URL. Modes:
   information; only switches when forced (`heuristics/`).
 * **Play vs Greedy Bot** — max damage plus KO / status bonuses and switching out of bad type
   matchups.
-* **Play vs Trained Bot** — the policy network from the original training plan (behaviour cloning of
-  Greedy, then PPO; `battle_bot/agent.py`). Listed when PyTorch is installed and `checkpoints/ppo/latest.pt`
-  (or `$RARECANDY_CHECKPOINT`) exists. It never beat Greedy and stays for comparison.
-* **Play vs Search Bot** — the strongest bot: looks a few turns ahead in many guesses of your hidden
-  information and scores each line with a learned position value (`sharp` + `checkpoints/vq100k.pt`;
-  73.7% / 86.8% against Greedy under random rules / [Gen 3] OU). Configured by search specs in
-  `checkpoints/bot.json` or `$RARECANDY_BOT`; without PyTorch or the checkpoint it scores with the HP rule.
-* **Play vs Search Bot (deep)** — the same bot with a larger look-ahead budget (`sharp_deep`); slower.
+* **Play vs Search Bot** — plans by simulation with nothing learned: tries Greedy's best moves a few turns
+  ahead in many guesses of your hidden information and judges each outcome by remaining HP (`sharp`;
+  70.4% / 80.3% against Greedy under random rules / [Gen 3] OU). It brings a random team.
+* **Play vs Trained Search Bot** — the same search, with each outcome judged by a value network trained on
+  100,000 games (`sharp` + `checkpoints/vq100k.pt`), bringing a team chosen by a second network trained on 200,000
+  games (`checkpoints/team_v1.pt`). With random teams it wins 73.7% / 86.8% against Greedy (random rules / OU) and about 55% against the Search Bot; with the model's teams it wins 92.1% against Greedy, against 82.5% with random
+  teams (half OU, half random rules), and 74.1% against the Search Bot as it appears in the lobby. Listed when PyTorch is installed and the value network exists; without the team model it
+  brings a random team. Both search bots take their search spec from `checkpoints/bot.json` or `$RARECANDY_BOT`
+  (keyed by bot id: `search`, `search_trained`).
+
+The policy network of the original plan (behaviour cloning + PPO) is no longer in the lobby: it never beat Greedy,
+and its code stays in `battle_bot/` (see [Battle bot](#battle-bot)).
 
 The opponent bot can also be changed in the team builder (**Opponent bot**) until you press Ready. The
 **Models** page (top bar) explains every helper below and how to read its output.
@@ -52,7 +67,8 @@ plays every pair of bots and prints win rates (`--preset`, `--rules`, `-n`).
 The team builder offers all 73 pool species with their legal moves, abilities, items, natures
 and EVs (with live stat calculation), "Common set" / "Random" fills from Smogon usage data,
 JSON import/export, and server-side validation against the [Gen 3] OU rules. Teams are saved
-in the browser.
+in the browser. Removing a Pokémon (the × button or "- empty -") shifts the later ones up, so a
+team never has a gap.
 
 On the rules page, **Random rules** draws a uniformly random legal value for every implemented
 field (then drops combinations that contradict each other) — the same sampler the evaluation
@@ -63,25 +79,35 @@ check the team against the room's own ruleset server-side and the result names i
 
 ### Helpers you can switch on
 
-Each one is a slot the corresponding model will later plug into, and each has an algorithmic
-baseline that only reads public information and adapts to the selected rules.
+Each one is a slot the corresponding model plugs into, and each has an algorithmic
+baseline that only reads public information and adapts to the selected rules. The
+team selector's and the opponent analyzer's models are built; the other slots still run
+their baselines.
 
 * **Fill team** (team builder) — a selection box whose options are also buttons: clicking
   *Random*, *Heuristic* or *Model* builds the team with that selector right away.
   *Random* samples species and sets from usage stats; *Heuristic* is a greedy builder that
   weighs type coverage, shared weaknesses, roles and usage inside the legal pool
-  (`heuristics/select.py`); *Model* is the unbuilt set-completion model.
+  (`heuristics/select.py`); *Model* is the learned team model (`battle_bot/team_select.py`, see
+  [Team selection](#team-selection-the-model-selector)), available when PyTorch and
+  `checkpoints/team_v1.pt` (or `$RARECANDY_TEAM`) exist. With Greedy piloting both sides, Model
+  teams won 78.9% against random teams and Heuristic teams 67.8%.
 * **Predicted metagame** (team builder) — species usage under the selected rules
   (`heuristics/meta.py`). Starts from Smogon usage of the pool in force and reweights by
   bans, sleep/OHKO clauses, held items off, and type-chart drops. The learned
   counterfactual-ladder model (J) will occupy this slot later.
-* **Opponent analysis** (battle screen) — a dropdown: *Off*, *Heuristic analyzer* or the
-  unbuilt *Model analyzer*. The heuristic one predicts the opponent's moves, ability, item and
+* **Opponent analysis** (battle screen) — a dropdown: *Off*, *Heuristic analyzer* or *Model
+  analyzer*. The heuristic one predicts the opponent's moves, ability, item and
   spread from the usage statistics of the pool in force and narrows them with everything the
   battle has revealed, then reports their hardest hit on you, the speed comparison, which of
   your Pokémon matches up best, and who is probably still on their bench
-  (`heuristics/analysis.py`). It runs server-side on `observe(battle, side)`, so it physically
-  cannot read a hidden set.
+  (`heuristics/analysis.py`). The Model analyzer (`battle_bot/infer_analyzer.py`) replaces the
+  usage-based item and unseen-move candidates with a neural network's predictions (on fresh
+  simulated games it names the hidden item 85.9% of the time vs 77.1% for the heuristic
+  analyzer, and finds 62.7% of hidden moves vs 59.6%); everything else is as the heuristic one.
+  It is listed when PyTorch is installed and `checkpoints/infer_v1.pt` (or `$RARECANDY_INFER`)
+  exists, and falls back to the heuristic beliefs with a note if it cannot read the rules. Both
+  run server-side on `observe(battle, side)`, so they physically cannot read a hidden set.
 * **Human predictor** (battle screen) — a *separate* dropdown plus a rating box. The heuristic
   stand-in (`heuristics/predict.py`) softmaxes greedy action scores at a temperature that
   depends on rating: ~1000 looks near-random, ~1800 collapses onto greedy. It is not trained
@@ -106,8 +132,9 @@ Registries for all five live in `web/models.py`.
 Baseline numbers (both sides playing the greedy policy, so only the helper differs):
 
 ```
-python scripts/eval_selectors.py -n 300              # heuristic vs random teams
+python scripts/eval_selectors.py -n 300              # heuristic vs random teams (--a model for the team model)
 python scripts/eval_analysis.py  -n 120              # move recall with nothing seen
+python scripts/eval_analyzers.py --games 300         # heuristic vs Model analyzer on the same positions
 python scripts/eval_verify.py    -n 150 --random-rules
 python scripts/eval_predict.py   -n 150
 python scripts/eval_meta.py      -n 200 --random-rules
@@ -172,16 +199,18 @@ Conditional/multi-hit moves that are not yet modelled must show unknown with a r
 pokemon_battle/
   web/
     server.py              Flask API: rooms, team validation, bot / multiplayer battles
-    bots.py                RandomBot, TrainedBot (BC + PPO network), SearchBot / DeepSearchBot (search with the
-                           learned position value); registers the heuristic bots
+    bots.py                RandomBot, SearchBot (search, nothing learned, random team), TrainedSearchBot (search with
+                           the trained value network, team from the team model); registers the heuristic bots
     models.py              registries for the model slots: team selectors, opponent
                            analyzers, human predictors, verifiers, metagames
     static/                index.html, app.js (vanilla JS, no build step), style.css
   heuristics/
     score.py               observation-only scoring (expected damage, matchup, per-action scores)
     bots.py                MaxDamageBot / GreedyBot on the bot protocol
-    select.py              team selection baseline: coverage / weaknesses / roles under the rules
-    analysis.py            opponent set-inference baseline from public information only
+    select.py              team selection: the heuristic builder, and the Model selector around
+                           battle_bot/team_select.py
+    analysis.py            opponent set inference: the heuristic analyzer, and the Model analyzer around
+                           battle_bot/infer_analyzer.py
     verify.py              process-verifier baseline: true / false / unknown on public claims
     verify_calc.py         public-position engine calculations with hidden-stat bounds
     predict.py             rating-conditioned action predictor (greedy scores + temperature)
@@ -189,17 +218,20 @@ pokemon_battle/
   scripts/eval_bots.py     bot vs bot win rates under any ruleset
   scripts/eval_selectors.py  team builder A vs B with the same battle policy on both sides
   scripts/eval_analysis.py   analyzer beliefs graded against the opponent's real sets
+  scripts/eval_analyzers.py  heuristic vs Model analyzer at the same positions, graded against the true sets
   scripts/eval_verify.py     verifier claims graded against engine labels
   scripts/verify_labels.py   independent seeded engine rollouts for damage/KO labels
   scripts/eval_predict.py    1800-rated predictor vs greedy; 1000-rated entropy check
   scripts/eval_meta.py       predicted-usage teams vs random teams
   scripts/tune_heuristics.py joint / coordinate-descent tuner for all six heuristics
-  scripts/cc_rank_shift.py   noise-corrected reading of continuation_check output (does the continuation
-                             policy change how actions compare)
+  scripts/cc_rank_shift.py   kill switch analysis: does the continuation policy change how actions compare
+  scripts/onp_calibration.py ranking-only (cross-fitted recalibrated) log loss of V on on-policy games, with
+                             paired intervals: the filter before any gate
   command.md               every command: tests, UI, Showdown check, heuristic tuning, RL training steps
-  battle_bot/              learned battle bot (model slot A). Original plan, kept for comparison: features (with a
-                           damage / KO / speed mechanics block), model, rollout, data / collect_bc, clone, ppo, pool,
-                           agent, eval / compare; rationale in battle_bot/README.md, commands in command.md.
+  battle_bot/              learned battle bot (model slot A) and the learned helpers (B, C). Original plan, kept for
+                           comparison: features (with a damage / KO / speed mechanics block), model, rollout,
+                           data / collect_bc, clone, ppo, pool, agent, eval / compare; rationale in
+                           battle_bot/README.md, commands in command.md.
                            Current bot: rollout search with a learned position value (see "Battle bot")
     features.py            observation / rules / legal actions -> tensors; ActionIndexer
     mech.py                mechanics-block numbers from heuristics' tactical_view (bench switch-ins optional)
@@ -208,7 +240,7 @@ pokemon_battle/
     clone.py, train_bc.py  behaviour cloning from GreedyBot
     pool.py                opponent pool (past checkpoints + heuristic bots)
     ppo.py, train_ppo.py   self-play PPO
-    agent.py               LearnedBot (bot protocol for the lobby)
+    agent.py               LearnedBot (bot protocol)
     eval.py, train_eval.py win rates vs Greedy / Max Damage / Random
     value.py, train_value.py  value models for rollout ends; the first learned judge (Monte Carlo value from
                            game results) is superseded by V (vq_net.py)
@@ -219,17 +251,29 @@ pokemon_battle/
     search_eval.py         search vs an opponent over many games (win rate, per-game JSON)
     paired.py              paired comparison of two runs on the same seeds (runs may be merged seed blocks)
     h2h.py                 mirrored head-to-head between two bots (each seed played twice, bots swapped)
-    behavior.py            behaviour policies for data collection (Greedy variants, Max Damage, random, fast search)
-    records.py             replayable game records
-    collect_rl.py          game collection with oracle action labels on sampled positions
+    gate.py                adoption gate: paired games against the current network + head-to-head
+    behavior.py            behaviour policies (Greedy variants, Max Damage, random, any search spec)
+    records.py             replayable game records (with the player's seat and search results in on-policy games)
+    collect_rl.py          game collection: behaviour mix with oracle labels, or on-policy games of one player
     oracle.py              per-action values: the action, then Greedy for both sides to the end
-    rl_dataset.py          encode game records into training rows
+    rl_dataset.py          encode game records into training rows (one side, both, or the on-policy player)
     afterstates.py         ranking problems: positions a few steps after each candidate action, oracle-labelled
+    search_afterstates.py  ranking problems labelled with the bot's own search values (Phase D change 1)
     state_features.py      position encoder for the value network (mechanics block: full / nobench / none)
-    vq_net.py, train_vq.py position value V and action values Q; training, data curve, ablations
-    qbench.py              fixed-position benchmark: regret and cost of any decision procedure
-    continuation_check.py  step-6 kill switch: action values with our side continuing by the search vs Greedy
+    vq_net.py, train_vq.py position value V and action values Q; training, data curve, ablations, fine-tuning
+                           with on-policy targets (result, TD, lambda-return) and search afterstates
+    qbench.py              fixed-position benchmark: regret, cost and stored choices of any decision procedure
+    continuation_check.py  kill switch: action values with our side continuing by the search vs Greedy
     profile_leaf.py        time per cost unit (Greedy evaluation, engine step, copy, guess, encoding)
+    infer_data.py          opponent-set inference examples: public features and true-set labels from records
+    infer_net.py           opponent-set inference network (moves, item, ability, nature, EV heads)
+    train_infer.py         trains it and compares it with usage frequencies on held-out games
+    infer_analyzer.py      the Model analyzer: model inputs from an observation, per-Pokemon beliefs
+    team_data.py           team-matchup games: two random teams under the same rules, Greedy on both sides
+    team_net.py            team matchup network: P(team A beats team B | rules), antisymmetric by construction
+    train_team.py          trains it (binary cross-entropy on results) and reports held-out skill
+    team_select.py         the Model selector: score legal candidate teams, refine by swaps, choose the lead
+    team_eval.py           team sources compared in games (model / heuristic / random; any pilot policies)
   tests/showdown_differential/  engine-vs-Showdown harness (setup.sh builds the pinned Showdown; run.py)
   engine/
     dex.py                 static data access (species, moves, abilities, items, type chart, natures)
@@ -256,12 +300,16 @@ pokemon_battle/
     natures.json           nature stat multipliers (shared)
     raw/                   upstream downloads (git-ignored except MANIFEST.json and
                            Showdown's gen 1-3 mechanics mods, kept as engine reference)
-    rl/                    generated: game records (v1, 100k games), encoded rows (v1_enc), afterstate
-                           ranking problems (v1_aft23)
+    rl/                    generated: v1 (100,000 labelled games), v1_enc (encoded rows), v1_aft23 (afterstate
+                           problems), onp_r1 / onp_r1_enc (20,150 on-policy games), ou_inf (50,000 OU games for
+                           inference)
     qbench/                generated: the 3,000-position benchmark with oracle labels (v1)
-  checkpoints/             trained models (vq100k.pt is the Search Bot's value network; bot.json, optional,
-                           configures the lobby's search bots)
-  runs/                    experiment results (phase0, phaseA, phaseB, phaseC; archive/ holds superseded sweeps)
+    inf/                   generated: inference examples (v1: random rules, ou)
+    team/                  generated: team-matchup games (v1: 200,000)
+  checkpoints/             vq100k.pt (the Trained Search Bot's value network), team_v1.pt (Model selector and the
+                           Trained Search Bot's team), infer_v1.pt (Model analyzer), bot.json (optional search-bot
+                           config), archive/ (evidence checkpoints)
+  runs/                    experiment results (phase0, phaseA-D, infer, team, speed; archive/ holds superseded sweeps)
   scripts/
     fetch_raw.py           download upstream sources into data/raw/
     build_data.py          build everything under data/ from data/raw/
@@ -390,10 +438,12 @@ print(battle.winner, battle.log_lines[-1])
 * `Battle.request(side)` returns the legal `Action`s (move slots, switches, Struggle, recharge);
   `Battle.step({side: Action})` advances the state machine. Phases: a normal turn, forced
   replacements after faints, and a mid-turn Baton Pass switch. Illegal actions raise.
-* Deterministic under a seed; `battle.clone()` deep-copies the whole state (for search).
+* Deterministic under a seed; `battle.clone()` makes an independent copy of the whole state (for search). It
+  shares the read-only Dex and Rules and copies the battle, its field, sides and Pokemon attribute by attribute
+  (the same result as `copy.deepcopy`, kept as `_deep_clone()` for the tests; search runs about 1.5x faster).
 * `battle.action_log` lists what each side actually executed, as `("move", turn, side, move_id)` and
   `("switch", turn, side, team_slot)` entries (Pursuit on a switching target included); the opponent filter
-  reads it.
+  reads it. `battle.speed_log` keeps the public turn-order evidence of each turn.
 * Pure Python, ~3,000 turns/s per process with logging on.
 * `python -m pytest` runs the suite (formula values, ~40 mechanic scenarios, random-battle fuzz).
 
@@ -468,24 +518,46 @@ implemented, as those moves are excluded from the pools.
 
 ## Battle bot
 
+### At a glance
+
+| Bot | vs Greedy, random rules | vs Greedy, [Gen 3] OU | Status |
+|---|---|---|---|
+| Policy network (behaviour cloning + PPO, the original plan) | 44-49% | — | Never beat Greedy; code kept |
+| `sharp` search, HP rule, random team (lobby: Search Bot) | 70.4% | 80.3% | Kept |
+| `sharp` search + V100k, random team | 73.7% | 86.8% | Adopted; about 55% head-to-head vs `sharp` |
+| **`sharp` + V100k with the team model's team (lobby: Trained Search Bot)** | **92.1%** on a half-OU, half-random-rules mix (82.5% with random teams on the same seeds) | — | **Adopted** (+9.6 ± 3.5 points) |
+| `sharp` + V fine-tuned on its own games (Phase D) | +0.9 ± 1.3 points vs V100k (pooled, not significant) | -0.9 ± 2.0 | Not adopted |
+| Trained Search Bot vs Search Bot, both as in the lobby | 74.1% (half OU, half random rules) | — | +17.0 ± 4.8 points from the team model |
+
+Paired games, 1,600 per rule set for the first rows (two blocks of 800 at seeds 7,600,000 and 7,600,400), 400 paired
+seeds played from both seats for the team model. Larger fresh samples from the on-policy collections: `sharp` + V100k
+with random teams scored 74.3% ± 0.7% against Greedy (15,035 games) and 53.5% ± 1.4% against `sharp` (5,115 games).
+
 ### The original plan, and why the bot changed
 
 The original plan for model slot A was a policy network trained in two stages: clone Greedy's choices
 (behaviour cloning), then improve the clone with self-play PPO against a pool of past checkpoints and
 heuristic bots (`features.py`, `model.py`, `clone.py`, `train_bc.py`, `ppo.py`, `train_ppo.py`, `pool.py`,
-`agent.py`). It is fully implemented and kept, and the change log below records every repair made along the
-way. It never beat Greedy: the network reached 44-49% against Greedy, and PPO against Greedy stayed flat in
-three configurations (it gained ~4 points against Max Damage). A rollout search on copies of the battle beat
-Greedy by about 20 points without any training. So the bot became a search, with learning applied where the
-search is weakest: judging where a line of play ends up.
+`agent.py`). It is fully implemented and kept, and the change log records every repair (feature reworks that
+raised agreement with Greedy from 28% to 64.7%, a value head, cautious PPO settings, KL anchoring, larger
+batches). It never beat Greedy: the network reached 44-49% against Greedy, and PPO against Greedy stayed flat in
+three configurations (it gained ~4 points against Max Damage). The reason is the signal: one noisy win or loss
+per game, shared by about 25 decisions, is too little to learn to beat a strong opponent. A rollout search on
+copies of the battle beat Greedy by about 20 points without any training, so the bot became a search, and
+learning was applied where the search is weakest: judging where a line of play ends up.
 
-### How the Search Bot decides
+A first attempt to combine the two, distilling the search's choices back into the network and running the
+network inside the search (with a Monte Carlo "learned judge", `value.py`), never beat the cloned network; that
+pipeline was removed and remains in commit `a587d41`.
+
+### How the search decides
 
 At each decision `battle_bot/search.py`:
 
 1. guesses the opponent's hidden information: everything the searching side has not seen (unrevealed
-   Pokémon, moves, abilities, items, stat spreads, exact HP) is re-drawn for each guessed world
-   (`determinize.py`), so the decision never depends on a hidden set;
+   Pokémon, moves, abilities, items, stat spreads, exact HP) is re-drawn for each guessed world from the same
+   usage-based generator that builds random teams (`determinize.py`), so the decision never depends on a
+   hidden set;
 2. takes Greedy's best few actions as candidates (6 in `sharp`);
 3. plays each candidate a few steps ahead in every guessed world, with Greedy choosing for both sides
    afterwards and the same random numbers for every candidate;
@@ -496,57 +568,42 @@ At each decision `battle_bot/search.py`:
 | Preset | Rollouts per candidate | Steps after the move | Candidates | Use |
 |---|---|---|---|---|
 | `fast` | 4 | 2 | 3 | data collection, tests |
-| `sharp` | 8 | 2 | 6 | the lobby's Search Bot and every reported result |
+| `sharp` | 8 | 2 | 6 | both lobby search bots and every reported result |
 | `sharp_d1`, `sharp_d3` | 8 | 1, 3 | 6 | depth controls |
-| `sharp_deep`, `long` | — | — | — | larger budgets (`long`: 6 steps) |
+| `sharp_deep` | 16 | 2 | 6 | twice the rollouts: no measurable gain (+1.4 ± 3.0 points against Greedy; 51.5% ± 3.5% head-to-head with V) |
+| `long` | 16 | 6 | 3 | a longer look-ahead |
 
 Depth counts the steps **after** the searched move, so `sharp` makes 3 engine steps per rollout. Any search is
 named by a spec, `<preset>[+priv][@field=value,...][:checkpoint]`: for example `sharp:checkpoints/vq100k.pt`,
 `sharp_d1@min_gap=0.01:checkpoints/vq100k.pt`, or `sharp+priv`. The last one is a privileged search that sees
 the real hidden sets; it is used only to measure the cost of hidden information, and the lobby refuses it.
+`@reveal=seen_moves / seen_item / seen_stats / seen / bench` are diagnostics that keep one part of the truth.
+The bots' guesses use the usage generator, not the Model analyzer (see below for why).
 
 ### The learned position value V
 
-V is trained by supervised learning on rollout values; it is not trained by RL yet.
+V is trained by supervised learning on rollout values.
 
 1. **Games** (`collect_rl.py`): 100,000 games between a mix of behaviour policies (`behavior.py`: Greedy 25%,
    Greedy with randomised choices 30%, ε-Greedy 15%, fast search 15%, Max Damage 10%, random 5%), 22.6 steps
    per game, stored as replayable records (`records.py`). Two positions per game are labelled with **oracle
-   action values** (`oracle.py`): each legal action followed by Greedy for both sides to the end, 32 rollouts
-   per action. 200,000 labelled positions, 157 core-hours, 0 replay mismatches.
+   action values** (`oracle.py`): each legal action followed by Greedy for both sides to the end. 200,000
+   labelled positions, 157 core-hours, 0 replay mismatches.
 2. **Rows** (`rl_dataset.py`): about 2.1 million training positions from 90,000 training games (10,000 held
    out), encoded by `state_features.py`. The mechanics block skips the bench switch-in numbers
    (`--mech nobench`): as accurate as the full block and about 40% cheaper to encode.
 3. **Ranking problems** (`afterstates.py`): for each labelled position, the positions 2 and 3 steps after
-   every candidate action (2 seeds), labelled with the oracle values; 400,000 problems. These match where
-   `sharp` evaluates (3 steps).
+   every candidate action (2 seeds), labelled with the oracle values; 400,000 problems. Ranking siblings is
+   what the search asks of V, and this was the step that made V useful.
 4. **Training** (`train_vq.py`): V fits game results, oracle values and the afterstate rankings; a Q head
-   fits the oracle values.
+   fits the oracle values (only V is used in play).
 
-On held-out data V100k ranks afterstates better than the HP rule (regret 0.1576 vs 0.1719) and predicts
-oracle values much better (MSE 0.244 vs 0.434). Its Q head is the first learned policy to beat Greedy
-offline (Q regret 0.1927 vs 0.2021). The data curve was still improving at 100k games, with diminishing
-returns (afterstate V - HP: -0.0078 at 22.5k games, -0.0124 at 45k, -0.0143 at 90k).
+On held-out data V100k ranks afterstates better than the HP rule (regret 0.1576 vs 0.1719), predicts oracle
+values much better (MSE 0.244 vs 0.434), and its Q head beats Greedy offline (Q regret 0.1927 vs 0.2021). The
+data curve was still improving at 100k games, with diminishing returns. The same network trained on 18,000 games
+with afterstates at depths 1-2 (V18k) improved QBench but not games (+0.4 ± 2.4).
 
-### Results
-
-Against Greedy, paired games (same seeds and teams for both bots; two blocks of 800 at seeds 7,600,000 and
-7,600,400):
-
-| Bot | Random rules | [Gen 3] OU | Note |
-|---|---|---|---|
-| BC + PPO network | 44-49% | — | original plan |
-| `sharp`, HP rule | 70.4% | 80.3% | 1,600 games each |
-| `sharp` + V trained on 18k games | 70.8% (+0.4 ± 2.4) | — | no gain |
-| **`sharp` + V100k** | **73.7% (+3.3 ± 2.3)** | **86.8% (+6.5 ± 2.4)** | adopted |
-
-Head-to-head (`h2h.py`, mirrored pairs): `sharp` + V100k scores **55.2% ± 2.9%** against `sharp` under random
-rules (400 pairs) and **54.9% ± 4.4%** in [Gen 3] OU (200 pairs), so the gain is general strength, not
-exploitation of Greedy. Two identical bots score exactly 50.0% ± 0.0% in this tool, which confirms that the
-engine and the search are deterministic given the seeds. V adds about 10-15% to the time per decision
-(~0.33 s for `sharp` + V100k on one core).
-
-QBench regret on 3,000 fixed positions (`qbench.py`; lower is better; oracle values as above):
+QBench regret on 3,000 fixed positions (`qbench.py`; lower is better):
 
 | Procedure | Regret | Procedure | Regret |
 |---|---|---|---|
@@ -555,76 +612,175 @@ QBench regret on 3,000 fixed positions (`qbench.py`; lower is better; oracle val
 | `sharp_d1` | 0.1350 | `sharp+priv` (sees hidden sets) | 0.1095 |
 | `sharp` | 0.1231 | `sharp` + opponent filter (32 particles) | 0.1247 |
 
-What the measurements showed:
+### What the measurements showed
 
-* **Data and depth decided whether V helped.** V trained on 18k games with afterstates at depths 1-2 gave no
-  game gain; V100k (5x the data, afterstates at depths 2-3 matching `sharp`'s leaves) gave +3.3 / +6.5 points.
-  The runs do not separate the two causes.
-* **QBench overstates gains from the leaf scorer about 3x.** Its oracle, like V's training labels, assumes
-  Greedy plays after the move, while in a game the search keeps playing. The step-6 kill switch
-  (`continuation_check.py`, `scripts/cc_rank_shift.py`) measured this: when our side continues with the fast
-  search instead of Greedy, the noise-corrected correlation of how actions compare drops to 0.83 [0.75, 0.89]
-  (Greedy noise floor 1.04; paired difference -0.21 [-0.30, -0.14]). About a third of the variation in action
-  values depends on who plays after the move. For search settings with a fixed leaf, QBench and games agree.
-* **Hidden information is the largest remaining gap** (`sharp+priv` beats `sharp` by 0.0135 regret). The
-  opponent filter (`particles.py`, which weights guesses by how well they explain the opponent's past
-  choices) barely moves it: hidden-move recall rises from 83.0% to 84.0% (random rules) and 44.4% to 47.1%
-  (OU), and QBench shows no gain (+0.0016 ± 0.0051). Greedy picks the same move under most guessed sets, so
-  its choices carry little information. Shelved.
-* **Extra depth helps little** (`sharp_d3` - `sharp`: -0.0037 ± 0.0050), and `min_gap` between 0 and 0.03
-  makes no measurable difference.
-* **Copying a battle costs more than a Greedy evaluation** (2.7 ms vs 1.5 ms; `profile_leaf.py`), about a
-  quarter of `sharp`'s time per decision: the cheapest speedup still available.
+* **QBench overstates gains from the leaf scorer about 3x.** Its oracle, like V's labels, assumes Greedy plays
+  after the move, while in a game the search keeps playing. The kill switch (`continuation_check.py`,
+  `scripts/cc_rank_shift.py`) measured it: with a search continuation the noise-corrected correlation of how
+  actions compare is 0.83 [0.75, 0.89] (Greedy noise floor 1.04). For search settings with a fixed leaf (and for
+  changes to the guessed worlds), QBench and games agree.
+* **Hidden information is the largest gap** (`sharp+priv` with V100k: -0.0154 regret), and it splits into the
+  seen Pokémon's moves (-0.0063), the unseen bench (-0.0071), stat spreads (-0.0016, not significant) and items
+  (~0). In OU games with `sharp`, perfect information was worth +10.5 ± 4.3 points.
+* **Neither part is learnable for generator teams.** The usage-based generator picks bench species and moves
+  independently, so the current guesses already follow the true distribution for benchmark teams. The opponent
+  filter (`particles.py`, weighting guesses by how well they explain the opponent's Greedy choices) moved
+  hidden-move recall only 1-3 points and QBench not at all: shelved.
+* **Extra depth or rollouts help little** (`sharp_d3` - `sharp`: -0.0037 ± 0.0050; `sharp_deep` above), and
+  `min_gap` between 0 and 0.03 makes no measurable difference.
+* **The team matters more than any search change:** the team model added +9.6 points for the Trained Search Bot,
+  against +3.3 / +6.5 for V100k over the HP rule.
+
+### Phase D: reinforcement learning on the bot's own games
+
+The kill switch says V should learn values for the search's own continuation. Labelling positions with search
+continuations costs ~31x more than Greedy labels, so Phase D learned from games the bot itself plays
+(`collect_rl.py --player`, `rl_dataset.py --sides player`, `train_vq.py --init --onpolicy`), judged by a
+ranking-only filter (`scripts/onp_calibration.py`: held-out log loss after a 2-parameter rescaling cross-fitted
+on held-out games, so calibration cannot count) and by games (`gate.py`, then a confirmation on fresh seeds).
+
+| Round | Signal | Offline ranking change vs V100k | Games | Verdict |
+|---|---|---|---|---|
+| 1: game results (Monte Carlo), 20,150 games | One result per game | -0.0109 [-0.0235, +0.0016] (mostly a level shift: V100k underrated its own chances by ~10 points) | +1.5 ± 1.9, -1.0 ± 2.1, 51.3% ± 2.6% head-to-head | Rejected |
+| TD-4 / TD(λ = 0.8) | V four moves later in the same game | **-0.0102 [-0.0181, -0.0026]** | Gate: +2.0 ± 1.9, -0.9 ± 2.0, 50.8% ± 2.5% (passed barely); **fresh seeds -0.2 ± 1.8**, pooled +0.9 ± 1.3 | Not confirmed |
+| Change 1: the search's own candidate values, 6,000 games | Sibling comparisons from real decisions | No gain over TD-4 (+0.0022 [-0.0032, +0.0078]) | — | Not gated |
+
+The conclusion: RL on the bot's own games improves V offline (TD's gain is real), but at this scale not enough to
+change play; a ranking gain about a tenth of V100k's is worth roughly half a point. The bottleneck is information
+per game: results are noisy, and the search's own comparisons repeat what V already knows. The same reason
+explains why PPO stalled, and why outcome learning works for the team (one decision per game, below). Phase D's
+tooling stays (on-policy collection, TD targets, the filter, the gate).
+
+### Opponent-set inference (the Model analyzer)
+
+`infer_data.py` turns game records into examples (one opponent Pokémon, from what one side has seen: species,
+used moves, revealed item / ability, HP, status, boosts, other seen Pokémon, turn, rules) with the true set as
+labels. `infer_net.py` is an MLP with embeddings and five heads; the loss is binary cross-entropy on the moves
+and cross-entropy on item, ability, nature and EV bins. Trained on 1.6 million examples from the 100,000
+random-rules games and 50,000 cheap Greedy-family OU games (`train_infer.py`):
+
+| Held-out games | Hidden moves found | Item | Nature | EV bins |
+|---|---|---|---|---|
+| Random rules: usage frequency / model | 66.2% / 68.0% | 70.0% / **85.0%** | 87.6% / 87.5% | 90.4% / 90.3% |
+| OU: usage frequency / model | 55.7% / 57.4% | 74.3% / **84.4%** | 64.0% / 64.0% | 72.6% / 72.7% |
+
+Graded on 300 fresh games against the heuristic analyzer's actual output (`scripts/eval_analyzers.py`), the Model
+analyzer names the hidden item 85.9% of the time vs 77.1%, and finds 62.7% of hidden moves vs 59.6%.
+
+Items are where the model learns (Item Clause makes teammates informative), but items are worth almost nothing to
+the search, and the parts that matter (moves, bench) are drawn independently by the generator. So the model does
+not go into the search; it powers the lobby's **Model analyzer** (`infer_analyzer.py`), where human teams are
+far more structured than generator teams.
+
+### Team selection (the Model selector)
+
+Choosing a team is one decision per game with one result, which makes it a contextual bandit (context: the rules;
+action: a team; reward: winning) and the cleanest fit for learning from outcomes. Random generator teams act as the
+exploration policy, a supervised model learns the reward, and the selector acts greedily on it.
+
+* **Data** (`team_data.py`): 200,000 games of two random usage-based teams under the same rules (half OU, half
+  random rules), Greedy on both sides, so only the teams differ. 6.6 core-hours.
+* **Model** (`team_net.py`, 0.18M parameters): each member set (species, moves, item, ability, nature, EVs, lead flag,
+  rules) is embedded by a shared MLP; a team is the masked mean and max of its members mixed with the rules. The win
+  logit is antisymmetric by construction: logit(A, B) = [s(A) - s(B)] + [g(A, B) - g(B, A)] + mean(A)ᵀ(K - Kᵀ)mean(B),
+  so P(A beats B) + P(B beats A) = 1.
+* **Training** (`train_team.py`): binary cross-entropy on the result (ties 0.5), AdamW, early stopping on 10% held-out
+  games. Held-out log loss 0.6161 against a coin flip's 0.6931 (11.1% skill, 65.4% accuracy); a strength-only
+  ablation (one number per team) reaches 0.6426, so matchups matter.
+* **Selection** (`team_select.py`): 128 legal candidates from the generator are scored by mean predicted win
+  probability against 48 random opponent teams; the best is refined over 10 rounds of 16 swaps, then the best lead is
+  chosen. 0.6 s per team.
+
+| Pilot, 400 paired seeds | Model's team | Heuristic team | Random team |
+|---|---|---|---|
+| Greedy, vs Greedy with a random team | **78.9%** | 67.8% | 50.9% |
+| Trained Search Bot, vs Greedy with a random team | **92.1%** | — | 82.5% |
+
+Model teams also beat heuristic teams directly 60.2% of the time (400 games, Greedy on both sides). The selected teams
+vary (209 different teams in 270 gen 3 selections) around a core of ADV OU staples (Aerodactyl, Swampert, Jirachi,
+Starmie, Suicune). Gen 1 is the weakest case (8% skill; -4.4 ± 9.9 points with search piloting, not significant).
+The model optimises against random opponent teams under Greedy play; its value against human-built teams is not
+measured yet.
 
 ### Measuring changes
 
-* Games decide every change to the leaf scorer; QBench is for search settings with a fixed leaf.
-* Compare bots on the same seed blocks with `paired.py` (blocks can be merged:
-  `paired a_b1.json,a_b2.json b_b1.json,b_b2.json`), and with a mirrored head-to-head (`h2h.py`).
-* Seed spans never overlap: training data 20,000,000+, QBench 30,000,000+, evaluation blocks 7,600,000 and
-  7,600,400, additional evaluations 7,690,000+, earlier evaluations 500,000-7,599,999; Phase D's games will
-  use 40,000,000+.
+* Games decide every change to the leaf scorer or the team; QBench is valid for search settings and for changes to
+  the guessed worlds.
+* Compare bots on the same seed blocks with `paired.py` (`paired a_b1.json,a_b2.json b_b1.json,b_b2.json`) and
+  with a mirrored head-to-head (`h2h.py`; two identical bots score exactly 50.0% ± 0.0%, which also confirms the
+  engine and search are deterministic). `team_eval.py` compares team sources on the same seeds with any pilots.
+* `gate.py` adopts a candidate if one of random rules, OU or head-to-head is clearly better and none is clearly
+  worse. With three chances, a borderline pass must be confirmed on fresh seeds (blocks 7,602,000 and 7,602,800)
+  before adoption.
+* Seed spans never overlap: training games 20,000,000+ (OU inference games 21,000,000+, team games 22,000,000+),
+  QBench 30,000,000+, on-policy games 40,000,000+ (round 1), 40,100,000+ (change 1), 40,900,000+ (smoke);
+  evaluation blocks 7,600,000 / 7,600,400 / 7,602,000 / 7,602,800; head-to-heads, profiles, team and analyzer
+  evaluations 7,690,000-7,699,999 (team evaluations 7,698,000+, analyzer evaluation 7,699,000+, lobby
+  head-to-head 7,699,500+); earlier evaluations 500,000-7,599,999.
 
 ### Reproduce
 
 ```
-# data: 100k games with oracle labels (see -h for collection options), then rows and afterstates
+# V100k: data (see data/rl/v1/meta.json for the collection settings), rows, afterstates, training (GPU ~70 min)
 python -m battle_bot.collect_rl --summary data/rl/v1
 python -m battle_bot.rl_dataset --records data/rl/v1 --out data/rl/v1_enc --workers 10
 python -m battle_bot.afterstates --records data/rl/v1 --out data/rl/v1_aft23 --depths 2,3 --workers 10
-
-# V (GPU, ~70 min with the data curve)
 python -m battle_bot.train_vq --data data/rl/v1_enc --afterstates data/rl/v1_aft23 --select as_regret --label-batch 32 --lr 3e-4 --dropout 0.3 --weight-decay 0.01 --id-dropout 0.3 --w-z 0.3 --mech nobench --curve 0.25,0.5,1 --out checkpoints/vq100k.pt --json runs/vq_sweep/v100k.json
 
-# games against Greedy, paired with the baseline on the same seeds (repeat with --seed 7600400 for block 2;
-# leave out --random-rules-share for [Gen 3] OU)
+# games against Greedy, paired with the baseline (repeat with --seed 7600400; leave out --random-rules-share for OU)
 python -m battle_bot.search_eval --search-preset sharp --vq checkpoints/vq100k.pt --random-rules-share 1.0 --games 800 --workers 10 --seed 7600000 --json runs/phaseC/rr_v100_b1.json
 python -m battle_bot.paired runs/phaseC/rr_v100_b1.json,runs/phaseC/rr_v100_b2.json runs/phase0/rr_sharp.json,runs/phaseA/rr_sharp_b2.json --a-name sharp+V100k --b-name sharp
-
-# mirrored head-to-head
 python -m battle_bot.h2h --a "search:sharp:checkpoints/vq100k.pt" --b "search:sharp" --pairs 400 --random-rules-share 1.0 --workers 10 --seed 7691000 --json runs/phaseC/h2h_rr.json
 
-# QBench and the kill switch
-python -m battle_bot.qbench --bench data/qbench/v1 --workers 10 --json runs/phaseB/qb_v100k.json --procedures greedy sharp "sharp:checkpoints/vq100k.pt" --compare "sharp:checkpoints/vq100k.pt=sharp"
-python -m battle_bot.continuation_check --bench data/qbench/v1 --shards 15 --rollouts 8 --policy greedy --workers 8 --json runs/phaseB/cc_greedy.json
-python -m battle_bot.continuation_check --bench data/qbench/v1 --shards 15 --rollouts 8 --policy fast --workers 8 --json runs/phaseB/cc_fast.json
-python scripts/cc_rank_shift.py runs/phaseB/cc_greedy.json runs/phaseB/cc_fast.json
+# Phase D: on-policy games, TD fine-tuning, the filter, the gate
+python -m battle_bot.collect_rl --player "search:sharp:checkpoints/vq100k.pt" --opponents "greedy=75,search:sharp=25" --games 20000 --workers 10 --out data/rl/onp_r1
+python -m battle_bot.rl_dataset --records data/rl/onp_r1 --out data/rl/onp_r1_enc --sides player --workers 10
+python -m battle_bot.train_vq --data data/rl/v1_enc --afterstates data/rl/v1_aft23 --init checkpoints/vq100k.pt --onpolicy data/rl/onp_r1_enc --onp-target td --td-n 4 --onp-batch 256 --label-batch 32 --w-z 0.3 --weight-decay 0.01 --lr 1e-4 --epochs 6 --patience 2 --select onp_recal --out checkpoints/vq_td_n4.pt
+python scripts/onp_calibration.py --onpolicy data/rl/onp_r1_enc checkpoints/vq100k.pt checkpoints/vq_td_n4.pt
+python -m battle_bot.gate --candidate checkpoints/vq_td_n4.pt --current checkpoints/vq100k.pt --out runs/phaseD/td_n4 --workers 10
+
+# opponent-set inference and the analyzer comparison
+python -m battle_bot.collect_rl --games 50000 --workers 10 --seed 21000000 --random-rules-share 0 --mix "greedy=40,greedy_r=40,eps=10,maxdamage=10" --labels-per-game 0 --out data/rl/ou_inf
+python -m battle_bot.infer_data --records data/rl/v1 --out data/inf/v1 --workers 10
+python -m battle_bot.infer_data --records data/rl/ou_inf --out data/inf/ou --workers 10
+python -m battle_bot.train_infer --data data/inf/v1 data/inf/ou --out checkpoints/infer_v1.pt --json runs/infer/infer_v1.json
+python scripts/eval_analyzers.py --games 300 --json runs/infer/analyzers.json
+
+# team model: games, training, games with the selected teams, the two lobby bots as they appear in the lobby
+python -m battle_bot.team_data --games 200000 --workers 10 --out data/team/v1
+python -m battle_bot.train_team --data data/team/v1 --out checkpoints/team_v1.pt --json runs/team/train_v1.json
+python -m battle_bot.team_eval --model checkpoints/team_v1.pt --arms model,heuristic,random --games 400 --workers 10 --json runs/team/eval_heur.json
+python -m battle_bot.team_eval --model checkpoints/team_v1.pt --our-policy search:sharp:checkpoints/vq100k.pt --arms model,random --games 400 --workers 10 --json runs/team/eval_search.json
+python -m battle_bot.team_eval --model checkpoints/team_v1.pt --our-policy search:sharp:checkpoints/vq100k.pt --opp-policy search:sharp --arms model,random --games 400 --workers 10 --seed 7699500 --json runs/team/lobby_h2h.json
 ```
+
+### Gap to Kakuna (Metamon)
+
+Metamon's pretrained Kakuna beats Greedy about 83% of the time, yet the bot beats Kakuna only about 24% under fixed Gen 3 OU
+rules (k0). The bridge that runs Kakuna in our engine, and the full Kakuna results, are in
+[`bridge/README.md`](bridge/README.md). Current targets and the next steps are in [`plan.md`](plan.md).
+
+| Target (fixed rules, k0) | Best measured | Status |
+|---|---|---|
+| ≥ 40% vs Kakuna | 30.0% (C1 student opponent model, 200 pairs; fresh block 27.9%) | not reached |
+| ≥ 75% vs Greedy | 88.5% (`sharp` + V100k, engine, 400 games) | reached, but C1 drops to 63.0% |
+| ≥ 75% vs MaxDamage | 83.2% (C1, engine, 400 games); 69.2% for `sharp` + V100k | reached by C1 only |
+
+Tested and not adopted: wider candidate sets (`candidates=10`), an ε-Greedy opponent model (`opp_eps=0.25`), and the
+student-network opponent model (C1), which gains against Kakuna and MaxDamage but loses 25.5 points against Greedy. Calibration
+of the opponent-type signal against real Kakuna games is still running.
 
 ### Plan
 
-* **Phase D: the RL loop.** The bot plays games with its own search, and V learns from whether those games
-  were won (outcome targets on its own positions), mostly against Greedy plus a share against the old
-  `sharp`. The improved V then plays the next round. Each round is adopted only if it beats the current bot
-  over 1,600 paired random-rules and 1,600 paired OU games against Greedy, and head-to-head. The kill switch
-  above is the reason: the current V learned values for a Greedy continuation, and labelling with search
-  continuations directly costs ~31x more (137 s vs 4.4 s per position), so outcomes of real games are the
-  affordable target.
-* **Phase E: the product.** A preset for the adopted bot, the team selector, lobby integration (the Search Bot
-  already uses V100k), and documentation.
-* **Later:** hidden information from observed damage rolls (narrowing stats and items) and usage-based OU set
-  priors; a faster battle copy; confirming that `sharp_deep` + V beats `sharp` + V before the lobby
-  advertises the deep bot as stronger.
+* **Phase E: the product.** The team selector is done. Remaining: rewriting `battle_bot/README.md` and
+  `command.md` (they still describe the removed distillation pipeline) and confirming the lobby bots against human
+  play.
+* **Team model follow-ups.** More games (held-out loss bottomed at 200,000), games piloted by the search bot, stronger
+  opponents than random teams (a second bandit round with selected teams on both sides), a gen 1 check, and set
+  completion (keep the user's chosen members, search over the rest).
+* **Open options.** A search-imitation policy for our side inside rollouts (the continuation mismatch); a second
+  speed step (Greedy's evaluation is now the largest search cost); opponent-set inference trained on human team
+  data; the metagame slot (J) from the team model (usage among selected teams under each ruleset).
 
 ## Sources
 
@@ -925,10 +1081,57 @@ Search with a learned position value (Phases 0-C, October 2026; design and resul
   measurement.
 - Engine: `Battle.action_log` records executed moves and switches. heuristics: `tactical_view(..., with_bench=False)`
   skips the bench switch-in numbers (`mech.py` `bench=` flag).
-- Lobby: the Search Bot plays `sharp` + `checkpoints/vq100k.pt` by default, configured by search specs
-  (`checkpoints/bot.json`: `spec`, `deep_spec`); it no longer uses the removed pipeline's network, refuses
-  privileged specs, and counts searches that fell back to Greedy (`SearchBot.search_failures`, checked by the tests).
+- Lobby: two search bots side by side, the Search Bot (`sharp`, HP rule, nothing learned) and the Trained Search
+  Bot (`sharp` + `checkpoints/vq100k.pt`), configured per bot id in `checkpoints/bot.json`. The deep search bot is
+  gone (`sharp_deep` is `sharp` with 16 rollouts instead of 8: +1.4 ± 3.0 points against Greedy, 51.5% ± 3.5%
+  head-to-head with V), and so is the BC + PPO Trained Bot, which never beat Greedy (its code stays in
+  `battle_bot/`). The search bots refuse privileged specs and count searches that fell back to Greedy
+  (`SearchBot.search_failures`, checked by the tests).
 - Result: `sharp` + V100k beats `sharp` by +3.3 ± 2.3 points (random rules) and +6.5 ± 2.4 (OU) against Greedy over
   1,600 paired games each, and scores 55% head-to-head.
 - Cleanup: superseded checkpoints, the depth 1-2 afterstates and smoke-test runs removed; earlier QBench and sweep
   results moved to `runs/archive/pre_phaseA`.
+
+Phase D: reinforcement learning on the bot's own games (October 2026; no adoption):
+- `collect_rl --player SPEC --opponents spec=weight,...`: on-policy games of one player (seat by game key), no oracle
+  labels, seeds from 40,000,000, the player's score per opponent in the summary; `behavior.py` runs any
+  `search:<spec>`; records store the player's seat and its search results.
+- `rl_dataset --sides player`; `train_vq --init --onpolicy --onp-target result / td / lambda --td-refresh
+  --search-afterstates --select onp / onp_recal / sas_regret` (`--out` is now required); `search_afterstates.py`
+  builds ranking problems from recorded searches; `scripts/onp_calibration.py` is the ranking-only filter with
+  paired intervals; `gate.py` runs the adoption test.
+- Results: Monte Carlo targets learned mostly calibration (gate rejected); TD targets gave a real offline ranking gain
+  but the gate's borderline pass was not confirmed on fresh seeds (pooled +0.9 ± 1.3); the search's own values added
+  nothing over TD. V100k stays adopted.
+
+Engine speed (October 2026):
+- `Battle.clone` copies the battle, field, sides and Pokemon attribute by attribute (with the Dex and Rules shared and
+  any other object through `copy.deepcopy`); the previous copy stays as `_deep_clone()` for the tests. The 20
+  reference games replay identically; on-policy collection went from 14.2 to 9.7 core-seconds per game.
+
+Opponent-set inference and the Model analyzer (October 2026):
+- `infer_data.py`, `infer_net.py`, `train_infer.py`: examples from public information with true-set labels, a
+  multi-task network, comparison with usage frequencies. Items 70% -> 85% (random rules) and 74% -> 84% (OU) on
+  held-out games; moves +1.7 points; natures and EVs unchanged.
+- QBench with truthful reveals put the value of hidden information at -0.0154 regret, almost all in the seen
+  Pokemon's moves and the unseen bench, which the usage-based generator draws independently: the search's current
+  guesses are already right for generator teams, so the model is not used in the search.
+- The lobby's Model analyzer (`battle_bot/infer_analyzer.py`, `heuristics/analysis.py`) shows the model's item and
+  unseen-move predictions when PyTorch and `checkpoints/infer_v1.pt` are present, and falls back to the heuristic
+  beliefs otherwise; tests cover both. `scripts/eval_analyzers.py` grades both analyzers at the same positions:
+  items 85.9% vs 77.1%, hidden moves 62.7% vs 59.6%.
+
+Team selection model (October 2026):
+- `team_data.py`, `team_net.py`, `train_team.py`, `team_select.py`, `team_eval.py`: Greedy-vs-Greedy team games, an
+  antisymmetric team matchup network (binary cross-entropy on results), generate-and-refine selection, and paired
+  evaluation with any pilot policies.
+- The team builder's *Model* selector is live (`heuristics/select.py`, `$RARECANDY_TEAM`), and the Trained Search Bot
+  brings its teams (`TEAM_FROM_MODEL`); the Search Bot keeps random teams so it stays learning-free.
+- Results: model teams 78.9% vs heuristic 67.8% vs random 50.9% with Greedy piloting; 92.1% vs 82.5% with the Trained
+  Search Bot piloting (+9.6 ± 3.5 points); 60.2% against heuristic teams directly.
+- Tests: `test_team_model.py`, `test_team_selector.py`; the placeholder assertions in `test_select.py` and `test_web.py`
+  now check both the unavailable and the available Model selector.
+
+Interface (October 2026):
+- Team builder: removing a Pokemon (× or "- empty -") shifts the later ones up; `saveTeam` compacts the team before
+  saving, so the saved team never has a gap either.

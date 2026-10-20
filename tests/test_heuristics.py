@@ -211,8 +211,8 @@ def test_lobby_lists_heuristic_bots():
     flask = pytest.importorskip("flask")  # noqa: F841
     from web import server
     ids = {b["id"] for b in server.bot_catalog()}
-    assert {"random", "maxdamage", "greedy", "trained"} <= ids
-    assert all(b["available"] for b in server.bot_catalog() if b["id"] in ("maxdamage", "greedy"))
+    assert {"random", "maxdamage", "greedy", "search", "search_trained"} <= ids and "trained" not in ids
+    assert all(b["available"] for b in server.bot_catalog() if b["id"] in ("maxdamage", "greedy", "search"))
 
 
 @pytest.mark.parametrize("gen, preset, attacker, move, defender", [

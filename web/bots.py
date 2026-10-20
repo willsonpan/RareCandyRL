@@ -7,6 +7,11 @@ read the raw ``Battle``. Own team is complete; the opponent is start-of-game
 ``needs_battle`` (the search bots) also get ``choose_in_battle(battle, side, request)``:
 they copy and simulate the battle, but decide only from what their side can see.
 
+Lobby order: Random, Max Damage, Greedy, Search Bot (rollout search, nothing learned), Trained Search Bot (the
+same search with a trained position judge). The policy network of the original plan (behaviour cloning + PPO,
+``battle_bot.agent.LearnedBot``) is no longer listed: it never beat Greedy, and its code stays in ``battle_bot/``
+for comparison.
+
 Heuristic baselines live in ``heuristics/`` and are registered here.
 """
 
@@ -50,74 +55,41 @@ class _Available:
         return owner.is_available()
 
 
-class TrainedBot:
-    """The policy network from the original plan: imitate Greedy (behaviour cloning), then improve with PPO.
-
-    Kept in the lobby for comparison: it never beat Greedy (44-49%), which is why the project moved to search with
-    a learned position value (the Search Bot). Checkpoint: ``$RARECANDY_CHECKPOINT`` if set, else
-    ``checkpoints/ppo/latest.pt`` (what train_ppo writes), else ``checkpoints/best/net.pt`` (exported by the removed
-    distillation pipeline; still used if present). Available when PyTorch is installed and the checkpoint exists;
-    PyTorch is only imported when the bot is used.
-    """
-
-    id = "trained"
-    name = "Trained Bot"
-    description = "The policy network from the original training plan (imitating Greedy, then PPO); weaker than Greedy."
-    available = _Available()
-
-    @staticmethod
-    def checkpoint_path() -> Path:
-        env = os.environ.get("RARECANDY_CHECKPOINT")
-        if env:
-            return Path(env)
-        root = ROOT / "checkpoints"
-        latest, exported = root / "ppo" / "latest.pt", root / "best" / "net.pt"
-        return exported if exported.exists() and not latest.exists() else latest
-
-    @classmethod
-    def is_available(cls) -> bool:
-        return importlib.util.find_spec("torch") is not None and cls.checkpoint_path().exists()
-
-    def __init__(self, seed: int | None = None):
-        from battle_bot.agent import LearnedBot          # imported lazily: the server runs without PyTorch
-        self._bot = LearnedBot(str(self.checkpoint_path()), seed=seed, deterministic=True)
-
-    def team(self, dex: Dex, rules=None) -> list[PokemonSet]:
-        return self._bot.team(dex, rules)
-
-    def choose(self, observation: dict, request: Request) -> Action:
-        return self._bot.choose(observation, request)
-
-
 class SearchBot:
-    """The strongest bot: rollout search with a learned position value (battle_bot/search.py).
+    """Rollout search, algorithm only (battle_bot/search.py): nothing in it is learned.
 
     At every decision it guesses the opponent's hidden information (everything its side has not seen is re-drawn,
-    see battle_bot/determinize.py), plays Greedy's top candidate moves a few turns ahead in each guess, and scores
-    where each line ends with the learned position value V (battle_bot/vq_net.py). Without PyTorch or the checkpoint
-    it scores with the HP rule instead. The search needs the ``Battle`` object only to copy and simulate it
-    (``needs_battle``; the room passes it to ``choose_in_battle``).
+    see battle_bot/determinize.py), plays Greedy's best candidate moves a few turns ahead in each guess, and judges
+    where each line ends by remaining HP (the HP rule). It needs the ``Battle`` object only to copy and simulate it
+    (``needs_battle``; the room passes it to ``choose_in_battle``) and decides only from what its side can see.
 
-    Config: ``$RARECANDY_BOT`` or ``checkpoints/bot.json``, a JSON object of search specs; missing keys use
-    ``DEFAULTS``::
+    Config: ``$RARECANDY_BOT`` or ``checkpoints/bot.json``, a JSON object mapping bot ids to search specs; a missing
+    entry uses the class's ``DEFAULT_SPEC``::
 
-        {"spec": "sharp:checkpoints/vq100k.pt", "deep_spec": "sharp_deep:checkpoints/vq100k.pt"}
+        {"search": "sharp", "search_trained": "sharp:checkpoints/vq100k.pt"}
 
     A spec is ``<preset>[@field=value,...][:checkpoint]`` (battle_bot.search.config_from_spec); a relative checkpoint
-    path is resolved from the repo root. Privileged specs (``+priv``) are refused: they read hidden information.
-    Measured in Phase C: ``sharp`` + vq100k wins 73.7% (random rules) and 86.8% (Gen 3 OU) against Greedy, and
-    about 55% head-to-head against ``sharp`` with the HP rule.
+    path is resolved from the repo root. This bot ignores a checkpoint, so it stays learning-free. Privileged specs
+    (``+priv``) are refused: they read hidden information.
+        exists, so it never quietly plays as the Search Bot. Measured with random teams: ``sharp`` + vq100k wins 73.7%
+    (random rules) and 86.8% ([Gen 3] OU) against Greedy, and about 55% head-to-head against the Search Bot.
+
+    It brings the team model's team (heuristics.select.ModelSelector) when that model is available, and a random team
+    otherwise (logged); ``TEAM_FROM_MODEL = False`` switches back to random teams. With the model's teams it won 92.1%
+    against Greedy with random teams, vs 82.5% with random teams of its own (400 paired seeds, half OU and half random
+    rules: +9.6 +- 3.5 points; gen 1 mechanics -4.4 +- 9.9, not significant).
     """
 
     id = "search"
     name = "Search Bot"
-    description = ("Looks a few turns ahead in many guesses of your hidden information and scores each line with a "
-                   "learned position value.")
+    description = ("Plans by simulation, with nothing learned: tries Greedy's best moves a few turns ahead in many "
+                   "guesses of your hidden team and judges each outcome by remaining HP.")
     available = True
     needs_battle = True
-    spec_key = "spec"
-    DEFAULTS = {"spec": "sharp:checkpoints/vq100k.pt", "deep_spec": "sharp_deep:checkpoints/vq100k.pt"}
+    learned = False
+    DEFAULT_SPEC = "sharp"
     search_failures = 0          # searches that raised and fell back to Greedy, all search bots in this process
+    team_source = "random"
 
     @staticmethod
     def root() -> Path:
@@ -129,28 +101,45 @@ class SearchBot:
         return Path(env) if env else ROOT / "checkpoints" / "bot.json"
 
     @classmethod
-    def load_config(cls) -> dict:
-        config = dict(cls.DEFAULTS)
+    def configured_spec(cls) -> str:
+        """This bot's search spec: its entry (keyed by bot id) in the config file, else ``DEFAULT_SPEC``."""
         path = cls.config_path()
         if path.exists():
-            config.update(json.loads(path.read_text()))
-        return config
+            try:
+                value = json.loads(path.read_text()).get(cls.id)
+            except (OSError, ValueError, AttributeError):
+                log.exception("search bots: cannot read %s; using the default specs", path)
+                value = None
+            if value:
+                return value
+        return cls.DEFAULT_SPEC
+
+    @staticmethod
+    def checkpoint_of(spec: str) -> Path | None:
+        """The checkpoint named after the first ':' of a spec, resolved from the repo root; None if there is none."""
+        _, _, checkpoint = spec.partition(":")
+        if not checkpoint:
+            return None
+        path = Path(checkpoint)
+        return path if path.is_absolute() else ROOT / path
 
     @classmethod
     def make_search_config(cls, spec: str):
-        """(SearchConfig, leaf name) for a spec; the leaf falls back to the HP rule if the checkpoint can't be used."""
+        """(SearchConfig, leaf name) for a spec. The leaf is the HP rule unless this bot is ``learned`` and the
+        spec's checkpoint can be used."""
         from battle_bot.search import config_from_spec
-        base, _, checkpoint = spec.partition(":")
+        base = spec.partition(":")[0]
         if "+priv" in base:
             raise ValueError(f"search spec {spec!r}: a privileged search reads hidden information")
         cfg = config_from_spec(base)
-        if not checkpoint:
+        path = cls.checkpoint_of(spec)
+        if path is None:
             return cfg, "HP rule"
-        path = Path(checkpoint)
-        if not path.is_absolute():
-            path = ROOT / path
+        if not cls.learned:
+            log.warning("%s plays without learned parts; ignoring checkpoint %s", cls.name, path)
+            return cfg, "HP rule"
         if not path.exists() or importlib.util.find_spec("torch") is None:
-            log.warning("search bot: %s unavailable (missing file or PyTorch); scoring with the HP rule", path)
+            log.warning("%s: %s unavailable (missing file or PyTorch); scoring with the HP rule", cls.name, path)
             return cfg, "HP rule (checkpoint unavailable)"
         try:
             cfg = dataclasses.replace(cfg, vq_path=str(path))
@@ -160,14 +149,15 @@ class SearchBot:
 
     def __init__(self, seed: int | None = None):
         self.rng = random.Random(seed)
-        self.config = self.load_config()
-        self.spec = self.config.get(self.spec_key) or self.config.get("spec") or "sharp"
+        self.spec = self.configured_spec()
         self.cfg, self.leaf = self.make_search_config(self.spec)
         self.dex: Dex | None = None
         self.rules = None
 
     def team(self, dex: Dex, rules=None) -> list[PokemonSet]:
+        """A random usage-based team: the learning-free bot brings nothing learned."""
         self.dex, self.rules = dex, rules
+        self.team_source = "random"
         return random_team(dex, rng=self.rng, rules=rules)
 
     def choose(self, observation: dict, request: Request) -> Action:
@@ -189,17 +179,55 @@ class SearchBot:
             return self.choose(observe(battle, side), request)
 
 
-class DeepSearchBot(SearchBot):
-    """The same bot with the larger look-ahead budget (``deep_spec``): slower, meant to be a little stronger."""
+class TrainedSearchBot(SearchBot):
+    """The same search with a trained judge: line ends are scored by the position value V (battle_bot/vq_net.py).
 
-    id = "search_deep"
-    name = "Search Bot (deep)"
-    description = "The Search Bot with a larger look-ahead budget; takes longer to move."
-    spec_key = "deep_spec"
+    V is a neural network trained on 100,000 games (checkpoints/vq100k.pt); a newer network replaces it once it
+    beats this one in paired games. Listed as available only when PyTorch is installed and the checkpoint in its spec
+    exists, so it never quietly plays as the Search Bot. Measured: ``sharp`` + vq100k wins 73.7% (random rules) and
+    86.8% ([Gen 3] OU) against Greedy, and about 55% head-to-head against the Search Bot.
 
+    It brings the team model's team (heuristics.select.ModelSelector) when that model is available, and a random team
+    otherwise (logged); ``TEAM_FROM_MODEL = False`` switches back to random teams.
 
-# Lobby order.
-BOTS = {b.id: b for b in (RandomBot, MaxDamageBot, GreedyBot, TrainedBot, SearchBot, DeepSearchBot)}
+        Against the Search Bot exactly as both appear in the lobby (its model team vs the Search Bot's random team) it
+    won 74.1% +- 3.4 over 400 paired seeds; with a random team of its own it won 57.1% +- 3.9 (V alone).
+    """
+
+    id = "search_trained"
+    name = "Trained Search Bot"
+    description = ("The same planning, with each outcome judged by a neural network trained on 100,000 games, and a "
+                   "team chosen by a second network trained on 200,000 games. The strongest bot.")
+    available = _Available()
+    learned = True
+    DEFAULT_SPEC = "sharp:checkpoints/vq100k.pt"
+    TEAM_FROM_MODEL = True
+
+    @classmethod
+    def is_available(cls) -> bool:
+        if importlib.util.find_spec("torch") is None:
+            return False
+        path = cls.checkpoint_of(cls.configured_spec())
+        return path is not None and path.exists()
+
+    def team(self, dex: Dex, rules=None) -> list[PokemonSet]:
+        self.dex, self.rules = dex, rules
+        if self.TEAM_FROM_MODEL:
+            from heuristics.select import ModelSelector
+            if ModelSelector.available:
+                try:
+                    team = ModelSelector().build(dex, rules, self.rng)
+                    self.team_source = "model"
+                    return team
+                except ValueError:
+                    log.exception("%s: the team model failed; bringing a random team", self.name)
+            else:
+                log.warning("%s: team model unavailable (PyTorch or checkpoints/team_v1.pt); bringing a random team",
+                            self.name)
+        self.team_source = "random"
+        return random_team(dex, rng=self.rng, rules=rules)
+
+BOTS = {b.id: b for b in (RandomBot, MaxDamageBot, GreedyBot, SearchBot, TrainedSearchBot)}
 
 
 def bot_catalog() -> list[dict]:

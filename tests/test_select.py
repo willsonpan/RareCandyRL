@@ -122,12 +122,15 @@ def test_heuristic_set_is_legal_and_uses_the_pool_chart():
     assert not validate_set(d1, pset, r1)
 
 
-def test_selector_classes_expose_the_protocol():
+def test_selector_classes_expose_the_protocol(tmp_path, monkeypatch):
     dex = Dex.load()
     rules = Rules()
     for cls in (RandomSelector, HeuristicSelector):
         team = cls().build(dex, rules, random.Random(5))
         validate_team(dex, team, rules)
+    # without its checkpoint the Model selector is listed as unavailable and refuses to build
+    # (the available path is tested in test_team_selector.py)
+    monkeypatch.setenv("RARECANDY_TEAM", str(tmp_path / "missing.pt"))
     assert ModelSelector.available is False
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(ValueError):
         ModelSelector().build(dex, rules, random.Random(0))

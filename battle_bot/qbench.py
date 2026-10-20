@@ -4,15 +4,14 @@ Build the positions once with collect_rl (one 32-rollout label per game, fresh s
     python -m battle_bot.collect_rl --games 3000 --workers 10 --shard-games 20 --labels-per-game 1 \
         --label-rollouts 32 --mix greedy=1,search_fast=1 --seed 30000000 --out data/qbench/v1
 Grade procedures (regret = oracle value of the best action - oracle value of the chosen one; lower is better):
-    python -m battle_bot.qbench --bench data/qbench/v1 --procedures greedy sharp sharp_d1:checkpoints/vq_aft.pt --json runs/qb.json
+    python -m battle_bot.qbench --bench data/qbench/v1 --procedures greedy sharp sharp_d1:checkpoints/vq100k.pt --json runs/qb.json
 Paired comparisons A=B (negative: A is better), also on a saved run:
-    python -m battle_bot.qbench --from-json runs/qb.json --compare sharp_d1:checkpoints/vq_aft.pt=sharp
+    python -m battle_bot.qbench --from-json runs/qb.json --compare sharp_d1:checkpoints/vq100k.pt=sharp
 
 Procedures:
     greedy, maxdamage, random     the heuristic choices (observation only)
     <spec>                        the search (search.config_from_spec): <preset>[+priv][@field=value,...][:checkpoint],
-                                  e.g. sharp, sharp+priv, sharp_d1@min_gap=0.01, sharp:checkpoints/vq_aft.pt,
-                                  sharp@pf_particles=32 (opponent filter: the procedure also gets the game so far)
+                                  e.g. sharp, sharp+priv, sharp_d1@min_gap=0.01, sharp:checkpoints/vq100k.pt
     hp<d>, v<d>:<checkpoint>      EXACT information: each action d steps ahead in the real battle on 8 shared seeds
                                   (Greedy for the opponent and the extra steps), scored by the HP rule / V. d counts all
                                   steps, so hp3 / v3 look as far ahead as sharp (search depth 2 = 3 steps)
@@ -45,7 +44,7 @@ from .search import base_action, config_from_spec, leaf_value, search_action
 
 EXACT_SEEDS = 8
 EXACT = re.compile(r"(hp|v)(\d+)")
-COST_KEYS = ("greedy", "step", "world", "encode", "pf_like")
+COST_KEYS = ("greedy", "step", "world", "encode")
 _NETS: dict[str, Any] = {}
 
 
@@ -113,7 +112,7 @@ def make_procedure(name: str) -> Procedure:
         elif arg:
             scorer = lambda states, side: _net(arg).values([(c, side) for c in states])
         else:
-            raise ValueError(f"{name}: give a checkpoint, e.g. {base}:checkpoints/vq_aft.pt")
+            raise ValueError(f"{name}: give a checkpoint, e.g. {base}:checkpoints/vq100k.pt")
 
         def look(b, s, seed, h):
             acts = decision_actions(b, s)
@@ -122,15 +121,6 @@ def make_procedure(name: str) -> Procedure:
     if base == "q" and arg:
         return Procedure(lambda b, s, seed, h: _net(arg).best_action(b, s), ckpt=arg)
     cfg = config_from_spec(name)                        # raises ValueError for an unknown name
-    if cfg.fair and cfg.pf_particles > 0:
-        from .particles import OpponentFilter
-
-        def filtered(b, s, seed, h):
-            filt = OpponentFilter(s, cfg.pf_particles, cfg.pf_history, cfg.pf_eps)
-            for pos in h or ():
-                filt.add(pos)
-            return search_action(b, s, cfg, seed=seed, rng=random.Random(seed), filt=filt)[0]
-        return Procedure(filtered, history=True, ckpt=cfg.vq_path)
     return Procedure(lambda b, s, seed, h: search_action(b, s, cfg, seed=seed, rng=random.Random(seed))[0],
                      ckpt=cfg.vq_path)
 
@@ -223,15 +213,15 @@ def _pair(c: str, names: list[str]) -> tuple[str, str]:
 def describe(s: dict[str, Any], positions: int, se: float, baseline: str) -> str:
     w = max([34] + [len(n) for n in s])
     lines = [f"{positions} positions (mean SE of an oracle action value {se:.3f}); regret: lower is better; cost per "
-             f"decision: Greedy evaluations, engine steps, guessed worlds, encoded positions, filter likelihoods",
+             f"decision: Greedy evaluations, engine steps, guessed worlds, encoded positions",
              f"{'procedure':<{w}} {'regret':>17} {'best':>7} {'greedy':>7} {'steps':>7} {'worlds':>6} {'enc':>6} "
-             f"{'pf':>6} {'s/dec':>6} {'vs ' + baseline:>24}"]
+             f"{'s/dec':>6} {'vs ' + baseline:>24}"]
     for name, r in s.items():
         c = r.get("cost") or {}
         vs = "baseline" if name == baseline else f"{r['diff']:+.4f} +- {r['diff_ci95']:.4f}"
         lines.append(f"{name:<{w}} {r['regret']:.4f} +- {r['ci95']:.4f} {r['best']:>7.1%} {c.get('greedy', 0):>7.1f} "
                      f"{c.get('step', 0):>7.1f} {c.get('world', 0):>6.1f} {c.get('encode', 0):>6.1f} "
-                     f"{c.get('pf_like', 0):>6.1f} {r['seconds']:>6.3f} {vs:>24}")
+                     f"{r['seconds']:>6.3f} {vs:>24}")
     return "\n".join(lines)
 
 

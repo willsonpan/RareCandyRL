@@ -35,9 +35,12 @@ tests/showdown_differential/pokemon-showdown/
 data/bc/
 data/search/
 data/value/
-checkpoints/
+checkpoints/*
+# the two lobby checkpoints are committed: the Trained Search Bot (V) and the Model analyzer (inference)
+!checkpoints/vq100k.pt
+!checkpoints/infer_v1.pt
 
-# pipeline runs and exported lobby files
+# experiment runs and exported lobby files
 runs/
 checkpoints/best/
 data/rl/

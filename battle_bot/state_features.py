@@ -196,7 +196,7 @@ def _rules_vec(rules: Rules) -> np.ndarray:
 def encode_state(battle: Battle, me: int, mech: str = "full") -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Full-information encoding of ``battle`` from ``me``'s point of view (see the module docstring).
     ``mech``: "full", "nobench" (mechanics blocks without their switch-in numbers, most of their cost) or "none" (both
-    blocks left at zero): the cheaper variants of the Phase A ablation. A network trained with a variant (vq_net
+    blocks left at zero): the cheaper variants of the encoder ablation. A network trained with a variant (vq_net
     ``mech``) masks the same part, so its evaluator can skip computing it."""
     if mech not in ("full", "nobench", "none"):
         raise ValueError(f"mech {mech!r}: full, nobench or none")

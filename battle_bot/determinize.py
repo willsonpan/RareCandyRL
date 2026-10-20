@@ -9,8 +9,7 @@ information is re-drawn from the same usage-based generator that builds random t
   a consumed item); its other moves, its item and its ability are re-drawn from its species' usage sets, and so is its
   stat spread (EVs / IVs / nature, hence stats and Hidden Power), with its HP set from the observed percentage.
 
-A guess is drawn (``draw_hidden``) and written into a copy (``apply_hidden``) separately, so the opponent filter
-(particles.py) can write one guess into earlier positions of the same game. ``determinize`` = draw + apply, with exactly
+A guess is drawn (``draw_hidden``) and written into a copy (``apply_hidden``) separately, so one guess can also be written into earlier positions of the same game. ``determinize`` = draw + apply, with exactly
 the random draws of the former single function (same rng, same world).
 
 Still taken from the real battle (minor, not in the observation): hidden counters such as sleep / confusion turns left
@@ -52,10 +51,43 @@ def _slot(battle: Battle, move_id: str) -> MoveSlot:
         pp -= 3
     return MoveSlot(id=move_id, pp=pp, maxpp=pp)
 
+def _weighted_picks(rng: random.Random, weights: dict, k: int) -> list:
+    """Up to k distinct keys, drawn without replacement with probability proportional to their weights."""
+    pool = {m: w for m, w in weights.items() if w > 0}
+    out: list = []
+    while pool and len(out) < k:
+        r, acc = rng.random() * sum(pool.values()), 0.0
+        for m, w in pool.items():
+            acc += w
+            if acc >= r:
+                out.append(m)
+                del pool[m]
+                break
+    return out
 
-def draw_hidden(battle: Battle, me: int, rng: random.Random, keep: str = "none") -> list:
+
+def _belief_moves(dex, p: Pokemon, probs: dict, kept: set, rules, rng: random.Random, k: int) -> list[str]:
+    """k unknown moves for a revealed Pokemon, drawn from the inference model's P(move in its set): legal for its
+    species, not banned, not already known, no Hidden Power (its type follows the drawn spread)."""
+    sp = p.species
+    banned = set(rules.banlist()["moves"])
+    cand = {m: w for m, w in probs.items()
+            if m in dex.moves and m not in kept and m not in banned and dex.moves[m].base_id != "hiddenpower"
+            and (getattr(sp, "can_sketch", False) or m in getattr(sp, "learnset_pool", ()))}
+    return _weighted_picks(rng, cand, k)
+
+
+def _belief_item(dex, probs: dict, rules, rng: random.Random):
+    banned = set(rules.banlist()["items"])
+    cand = {i: w for i, w in probs.items() if i in dex.items and i not in banned}
+    picks = _weighted_picks(rng, cand, 1)
+    return picks[0] if picks else None
+
+def draw_hidden(battle: Battle, me: int, rng: random.Random, keep: str = "none", beliefs: dict | None = None) -> list:
     """One guess of everything ``me`` has not seen about the opponent: one ``Guess`` (or None = keep the real Pokemon)
-    per opposing team position. Consumes ``rng`` exactly as ``determinize`` always has."""
+    per opposing team position. ``beliefs`` (search.infer_beliefs: {position: {"moves": {id: p}, "items": {id: p}}}):
+    a revealed Pokemon's unknown moves and item are drawn from the inference model instead of its species' usage
+    sets. Without beliefs, consumes ``rng`` exactly as ``determinize`` always has."""
     side = battle.sides[1 - me]
     dex, rules = battle.dex, battle.rules
     show_species, show_moves = rules.reveals("pokemon"), rules.reveals("moves")
@@ -84,19 +116,26 @@ def draw_hidden(battle: Battle, me: int, rng: random.Random, keep: str = "none")
             continue
         sample = random_set(dex, p.set.species, rng, rules)  # drawn whatever is kept, so the guesses stay paired
         g = Guess("seen", sample, spread=keep != "seen_stats")
+        b = beliefs.get(p.position) if beliefs else None
         if not show_moves and keep != "seen_moves":
             known = set(p.revealed_moves)
             kept = {m.id for m in p.moves if m.id in known}
             pool = [m for m in sample.moves if m not in kept]
+            if b and b.get("moves"):
+                n_unknown = sum(1 for ms in p.moves if ms.id not in known)
+                picks = _belief_moves(dex, p, b["moves"], kept, rules, rng, n_unknown)
+                pool = picks + [m for m in pool if m not in picks]
             g.moves = [None if (ms.id in known or not pool) else pool.pop(0) for ms in p.moves]
         if keep != "seen_item":
             if rules["held_items"] and not (show_items or p.revealed_item or p.item_consumed):
-                g.item_set, g.item = True, sample.item
+                item = sample.item
+                if b and b.get("items"):
+                    item = _belief_item(dex, b["items"], rules, rng) or item
+                g.item_set, g.item = True, item
             if rules["abilities"] and p.species.abilities and not (show_abilities or p.revealed_ability):
                 g.ability = sample.ability or None
         out.append(g)
     return out
-
 
 def apply_hidden(c: Battle, me: int, hidden: list) -> Battle:
     """Write a guess into ``c`` (a copy: changed in place and returned). Also valid for an earlier position of the same
@@ -137,14 +176,14 @@ def _complete(p: Pokemon, g: Guess) -> PokemonSet:
                       ivs=dict(spread.ivs), level=p.set.level, gender=p.set.gender, nickname=p.set.nickname)
 
 
-def determinize(battle: Battle, me: int, rng: random.Random, keep: str = "none") -> Battle:
+def determinize(battle: Battle, me: int, rng: random.Random, keep: str = "none", beliefs: dict | None = None) -> Battle:
     """A copy of ``battle`` with the opponent's hidden information re-drawn from ``me``'s point of view.
 
     ``keep`` (diagnostic, cheats) leaves part of the real battle un-guessed: "seen" keeps the true moves, item,
     ability and stats of the Pokemon already revealed - or only one part of that: "seen_moves", "seen_item" (item and
-    ability), "seen_stats" (stats and exact HP); "bench" keeps the true unseen Pokemon. "none" guesses everything."""
-    return apply_hidden(battle.clone(), me, draw_hidden(battle, me, rng, keep))
-
+    ability), "seen_stats" (stats and exact HP); "bench" keeps the true unseen Pokemon. "none" guesses everything.
+    ``beliefs``: draw revealed Pokemon's unknown moves and item from the inference model (draw_hidden)."""
+    return apply_hidden(battle.clone(), me, draw_hidden(battle, me, rng, keep, beliefs))
 
 def _redraw_spread(p: Pokemon, sample, hp_pct: float | None) -> None:
     """Stats from a re-drawn EV / IV / nature spread; HP from the observed percentage; live state kept."""

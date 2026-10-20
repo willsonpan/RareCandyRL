@@ -1,7 +1,7 @@
 """The mechanics block: damage / KO / speed / race numbers of the current matchup (no PyTorch needed).
 
 ``heuristics.score.tactical_view`` computes the quantities Greedy's scores are built from; ``mechanics_block`` flattens them
-into ``MECH_DIM`` floats. Read by features.py (policy network), value.py (neural judge) and state_features.py (V/Q
+into ``MECH_DIM`` floats. Read by features.py (policy network) and state_features.py (V/Q
 encoder), so this module must stay importable without PyTorch.
 """
 

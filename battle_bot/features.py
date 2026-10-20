@@ -73,7 +73,7 @@ SIDE_DIM = 1 + len(SIDE_CONDITIONS) + 1                  # spikes layers / 3, co
 FIELD_DIM = len(WEATHERS) + 2 + 2 * SIDE_DIM + 1 + len(PHASES)
 # mechanics block (heuristics.score.tactical_view): damage / KO / speed / race numbers the net could not otherwise
 # compute (the damage formula and stat estimates are not something to rediscover from win / loss alone)
-# (MECH_* keys / MECH_DIM / mechanics_block live in mech.py, which needs no PyTorch: the search judge uses them too)
+# (MECH_* keys / MECH_DIM / mechanics_block live in mech.py, which needs no PyTorch: the V network uses them too)
 # layout: [our active, their active] (copies, so the move-slot logits line up with a fixed place in the input)
 #         + our 6 Pokemon by team position + their 6 by team position + field + mechanics block
 STATE_DIM = OWN_DIM + FOE_DIM + MAX_TEAM * OWN_BENCH_DIM + MAX_TEAM * FOE_BENCH_DIM + FIELD_DIM + MECH_DIM

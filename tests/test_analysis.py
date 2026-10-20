@@ -162,13 +162,39 @@ def test_bench_candidates_exclude_banned_species(dex):
     assert all(c["species"] not in ("swampert", "skarmory") for c in a["benchCandidates"])
 
 
-def test_analyzer_classes_expose_the_protocol(dex):
+def _tiny_infer_checkpoint(path):
+    """An untrained inference network with the real vocabulary and feature size: enough to exercise the analyzer."""
+    from battle_bot import infer_data
+    from battle_bot.infer_net import InferNet
+    from engine.dex import BOOSTABLE
+    sz = infer_data.sizes()
+    num_dim = 9 + len(infer_data.STATUS) + len(BOOSTABLE) + len(infer_data.rules_vector(Rules(preset="gen3_ou")))
+    InferNet(sz["species"], sz["moves"], sz["items"], sz["abilities"], len(infer_data.natures()), num_dim,
+             emb=8, hidden=16).save(str(path))
+    return path
+
+
+def test_analyzer_classes_expose_the_protocol(dex, tmp_path, monkeypatch):
     b = make_battle(dex, [mk(dex, "snorlax", ["bodyslam"])], [mk(dex, "swampert", ["surf"])])
     out = HeuristicAnalyzer().analyze(observe(b, 0), dex, b.rules)
     assert out["analyzer"] == "heuristic" and out["team"]
-    assert HeuristicAnalyzer.kind == "sets" and ModelAnalyzer.available is False
-    with pytest.raises(NotImplementedError):
-        ModelAnalyzer().analyze(observe(b, 0), dex, b.rules)
+    assert HeuristicAnalyzer.kind == ModelAnalyzer.kind == "sets"
+    # without its checkpoint the model analyzer is listed as unavailable, and still answers with the heuristic beliefs
+    monkeypatch.setenv("RARECANDY_INFER", str(tmp_path / "missing.pt"))
+    assert ModelAnalyzer.available is False
+    fallback = ModelAnalyzer().analyze(observe(b, 0), dex, b.rules)
+    assert fallback["analyzer"] == "model" and fallback["team"] and "heuristic beliefs" in fallback["advice"][0]
+
+
+def test_model_analyzer_with_a_checkpoint(dex, tmp_path, monkeypatch):
+    pytest.importorskip("torch")
+    b = make_battle(dex, [mk(dex, "snorlax", ["bodyslam"])], [mk(dex, "swampert", ["surf"])])
+    monkeypatch.setenv("RARECANDY_INFER", str(_tiny_infer_checkpoint(tmp_path / "infer.pt")))
+    assert ModelAnalyzer.available is True
+    out = ModelAnalyzer().analyze(observe(b, 0), dex, b.rules)
+    ref = HeuristicAnalyzer().analyze(observe(b, 0), dex, b.rules)
+    assert out["analyzer"] == "model" and out["unknownSlots"] == ref["unknownSlots"] and out["team"]
+    assert not any("heuristic beliefs" in line for line in out["advice"])      # the model itself answered
 
 
 def test_analysis_survives_a_whole_random_rules_battle():

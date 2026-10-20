@@ -69,7 +69,9 @@ def test_dex_payload_and_info(client):
     assert all(set(m["gens"]) <= {1, 2, 3} and m["gens"] for m in d["mechanics"])
     assert d["abilityCategories"] and d["itemCategories"]
     assert d["mechanics"] and client.get("/static/rules.html").status_code == 200
-    assert any(b["id"] == "trained" and not b["available"] for b in d["bots"])
+    # the lobby's bot cards: both search bots listed; the one with nothing learned is always playable
+    bots = {b["id"]: b for b in d["bots"]}
+    assert {"search", "search_trained"} <= set(bots) and bots["search"]["available"]
     assert client.get("/api/info").get_json()["lanUrl"].startswith("http://")
     assert client.get("/").status_code == 200
 
@@ -116,8 +118,10 @@ def test_room_validation_uses_the_rooms_rules(client):
     assert client.post(f"/api/room/{code}/validate", json={"token": "nope", "team": ttar}).status_code == 404
 
 
-def test_model_slot_catalogs_are_listed(client):
+def test_model_slot_catalogs_are_listed(client, tmp_path, monkeypatch):
     """Team selectors, opponent analyzers and human predictors are separate catalogs."""
+    import importlib.util
+    monkeypatch.setenv("RARECANDY_TEAM", str(tmp_path / "missing.pt"))     # the team model starts unavailable
     d = client.get("/api/dex").get_json()
     assert [s["id"] for s in d["selectors"]] == ["random", "heuristic", "model"]
     assert [s["available"] for s in d["selectors"]] == [True, True, False]
@@ -133,9 +137,16 @@ def test_model_slot_catalogs_are_listed(client):
     assert [m["id"] for m in d["metas"]] == ["heuristic", "model"]
     assert d["metas"][0]["kind"] == "meta" and d["metas"][0]["available"] is True
     assert d["metas"][1]["available"] is False
+    # with a checkpoint the Model selector is listed as available
+    if importlib.util.find_spec("torch") is not None:
+        monkeypatch.setenv("RARECANDY_TEAM", str(_tiny_team_checkpoint(tmp_path / "team.pt")))
+        d = client.get("/api/dex").get_json()
+        assert [s["available"] for s in d["selectors"]] == [True, True, True]
 
 
-def test_team_build_endpoint_uses_the_selected_builder(client):
+def test_team_build_endpoint_uses_the_selected_builder(client, tmp_path, monkeypatch):
+    import importlib.util
+    monkeypatch.setenv("RARECANDY_TEAM", str(tmp_path / "missing.pt"))     # the team model starts unavailable
     for selector in ("random", "heuristic"):
         r = client.post("/api/team/build", json={"selector": selector, "rules": {"preset": "gen3_ou"}})
         assert r.status_code == 200, r.get_json()
@@ -148,9 +159,28 @@ def test_team_build_endpoint_uses_the_selected_builder(client):
     assert len(body["team"]) == 3 and all(s["item"] is None for s in body["team"])
     assert client.post("/api/team/build", json={"selector": "model"}).status_code == 400
     assert client.post("/api/team/build", json={"selector": "nope"}).status_code == 400
+    # with a checkpoint the Model selector builds a legal team for the rules it is given
+    if importlib.util.find_spec("torch") is not None:
+        monkeypatch.setenv("RARECANDY_TEAM", str(_tiny_team_checkpoint(tmp_path / "team.pt")))
+        r = client.post("/api/team/build", json={"selector": "model", "rules": {"preset": "gen3_ou"}})
+        assert r.status_code == 200, r.get_json()
+        body = r.get_json()
+        assert body["selector"] == "model" and len(body["team"]) == 6
+        assert client.post("/api/validate", json={"team": body["team"], "rules": {"preset": "gen3_ou"}}).get_json()["ok"]
 
+def _tiny_team_checkpoint(path):
+    """An untrained team network with the real vocabulary and rule-vector size: enough to exercise the selector."""
+    from battle_bot.infer_data import natures, rules_vector, sizes
+    from battle_bot.team_net import TeamNet
+    from engine import Rules
+    sz = sizes()
+    TeamNet(sz["species"], sz["moves"], sz["items"], sz["abilities"], len(natures()),
+            len(rules_vector(Rules(preset="gen3_ou"))), emb=8, hidden=16).save(str(path))
+    return path
 
-def test_opponent_analysis_is_served_on_request(client):
+def test_opponent_analysis_is_served_on_request(client, tmp_path, monkeypatch):
+    import importlib.util
+    monkeypatch.setenv("RARECANDY_INFER", str(tmp_path / "missing.pt"))     # the model analyzer starts unavailable
     r = client.post("/api/room", json={"mode": "bot", "bot": "random", "name": "Alice"}).get_json()
     code, token = r["code"], r["token"]
     team = client.post("/api/team/build", json={"selector": "heuristic"}).get_json()["team"]
@@ -167,7 +197,25 @@ def test_opponent_analysis_is_served_on_request(client):
     assert "not available" in bad["battle"]["analysis"]["error"]
     nope = client.get(f"/api/room/{code}/state?token={token}&analysis=nope").get_json()
     assert "unknown analyzer" in nope["battle"]["analysis"]["error"]
+    # with a checkpoint the model analyzer answers in the same shape, and hidden Pokemon stay hidden
+    if importlib.util.find_spec("torch") is not None:
+        monkeypatch.setenv("RARECANDY_INFER", str(_tiny_infer_checkpoint(tmp_path / "infer.pt")))
+        m = client.get(f"/api/room/{code}/state?token={token}&analysis=model").get_json()["battle"]["analysis"]
+        assert m["analyzer"] == "model" and m["unknownSlots"] == 5
+        assert all(set(e) == {"position", "revealed"} for e in m["team"] if not e["revealed"])
 
+
+def _tiny_infer_checkpoint(path):
+    """An untrained inference network with the real vocabulary and feature size: enough to exercise the analyzer."""
+    from battle_bot import infer_data
+    from battle_bot.infer_net import InferNet
+    from engine import Rules
+    from engine.dex import BOOSTABLE
+    sz = infer_data.sizes()
+    num_dim = 9 + len(infer_data.STATUS) + len(BOOSTABLE) + len(infer_data.rules_vector(Rules(preset="gen3_ou")))
+    InferNet(sz["species"], sz["moves"], sz["items"], sz["abilities"], len(infer_data.natures()), num_dim,
+             emb=8, hidden=16).save(str(path))
+    return path
 
 def test_predictor_and_verifier_are_served_on_request(client):
     r = client.post("/api/room", json={"mode": "bot", "bot": "random", "name": "Alice"}).get_json()
@@ -209,9 +257,14 @@ def test_validate_reports_problems(client):
     assert client.post("/api/validate", json={"team": team}).get_json()["ok"] is True
 
 
-def test_trained_bot_not_available(client):
-    r = client.post("/api/room", json={"mode": "bot", "bot": "trained", "name": "A"})
+def test_unavailable_and_removed_bots_are_refused(client, tmp_path, monkeypatch):
+    cfg = tmp_path / "bot.json"
+    cfg.write_text('{"search_trained": "sharp:checkpoints/does_not_exist.pt"}')
+    monkeypatch.setenv("RARECANDY_BOT", str(cfg))
+    r = client.post("/api/room", json={"mode": "bot", "bot": "search_trained", "name": "A"})
     assert r.status_code == 400 and "not available" in r.get_json()["error"]
+    r = client.post("/api/room", json={"mode": "bot", "bot": "trained", "name": "A"})     # the removed BC + PPO bot
+    assert r.status_code == 400 and "unknown bot" in r.get_json()["error"]
 
 
 def test_bot_battle_full_game(client):
@@ -348,19 +401,22 @@ def test_open_info_and_team_preview_in_room(client):
     assert any(p["isActive"] for p in v["battle"]["opp"]["team"])
 
 
-def test_opponent_bot_can_be_changed_before_the_battle(client):
+def test_opponent_bot_can_be_changed_before_the_battle(client, tmp_path, monkeypatch):
+    cfg = tmp_path / "bot.json"
+    cfg.write_text('{"search_trained": "sharp:checkpoints/does_not_exist.pt"}')
+    monkeypatch.setenv("RARECANDY_BOT", str(cfg))
     r = client.post("/api/room", json={"mode": "bot", "bot": "random", "name": "A"}).get_json()
     code, token = r["code"], r["token"]
-    for bot in ("maxdamage", "greedy"):
+    for bot in ("maxdamage", "greedy", "search"):
         if bot not in server.BOTS:
             continue
         out = client.post(f"/api/room/{code}/bot", json={"token": token, "bot": bot}).get_json()
         assert out["ok"] and out["bot"] == bot
         v = client.get(f"/api/room/{code}/state?token={token}").get_json()
         assert v["botId"] == bot and v["players"][1]["name"] == server.BOTS[bot].name
+    assert "error" in client.post(f"/api/room/{code}/bot", json={"token": token, "bot": "search_trained"}).get_json()
     assert "error" in client.post(f"/api/room/{code}/bot", json={"token": token, "bot": "trained"}).get_json()
     assert "error" in client.post(f"/api/room/{code}/bot", json={"token": "nope", "bot": "random"}).get_json()
-
 
 def test_random_team_respects_team_size_and_ev_cap(client):
     rules = {"preset": "gen3_ou", "values": {"team_size": 4, "species_pool": "gen2", "stat_formula": "iv_ev_nature"}}

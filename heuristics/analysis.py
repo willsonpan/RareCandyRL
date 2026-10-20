@@ -37,6 +37,10 @@ from engine.dex import Dex
 from engine.stats import apply_stage, calc_stat, calc_stat_dv
 from engine.team import legal_spread
 
+import importlib.util
+import os
+from pathlib import Path
+
 from .score import (
     _accuracy_mult,
     _combat_foe_hp,
@@ -355,10 +359,45 @@ def _bench_candidates(obs: dict[str, Any], dex: Dex, rules_banned_species: set[s
     return [{"species": s, "name": dex.species[s].name,
              "prob": _pct(min(0.95, w / n)), "types": list(dex.species[s].types)} for s, w in ranked]
 
+def _model_moves(obs: dict[str, Any], foe: dict[str, Any], dex: Dex, moves: list[dict], probs: dict[str, float],
+                 banned_moves: set[str]) -> list[dict]:
+    """Known moves as the heuristic reports them; the unknown slots' candidates from the model (legal moves only)."""
+    known = [m for m in moves if m.get("known")]
+    sp = dex.species.get(foe.get("species"))
+    if sp is None or len(known) >= 4 or foe.get("moves"):
+        return moves
+    legal = set(dex.moves) if sp.can_sketch else sp.learnset_pool
+    known_ids = {m["id"] for m in known}
+    cands = sorted(((mid, p) for mid, p in probs.items()
+                    if mid in legal and mid not in known_ids and _move_allowed(obs, dex, mid, banned_moves)),
+                   key=lambda kv: -kv[1])[:MAX_MOVE_CANDIDATES]
+    if not cands:
+        return moves
+    out = list(known)
+    for mid, p in cands:
+        mv = dex.moves[mid]
+        out.append({"id": mid, "name": mv.name, "type": mv.type, "category": mv.category, "basePower": mv.base_power,
+                    "prob": _pct(min(0.97, p)), "known": False, "source": "model"})
+    return out
+
+
+def _model_item(obs: dict[str, Any], foe: dict[str, Any], dex: Dex, item: dict[str, Any], probs: dict[str, float],
+                banned_items: set[str]) -> dict[str, Any]:
+    """The model's item candidates, unless the item is known, already used, or switched off by the rules."""
+    if not _rule(obs, "held_items", True) or not dex.items or foe.get("item") or foe.get("lostItem"):
+        return item
+    weights = {i: p for i, p in probs.items() if i in dex.items and i not in banned_items and p > 0}
+    total = sum(weights.values())
+    if total <= 0:
+        return item
+    cands = [{"id": i, "name": dex.items[i].name, "prob": _pct(w / total), "known": False}
+             for i, w in sorted(weights.items(), key=lambda kv: -kv[1])[:MAX_ITEM_CANDIDATES]]
+    return {"known": False, "candidates": cands, "note": "Learned model."}
 
 # --------------------------------------------------------------------------- entry point
-def analyze(observation: dict[str, Any], dex: Dex, rules=None) -> dict[str, Any]:
-    """Public-information beliefs about the opponent's team. JSON-friendly."""
+def analyze(observation: dict[str, Any], dex: Dex, rules=None, beliefs: dict | None = None) -> dict[str, Any]:
+    """Public-information beliefs about the opponent's team. JSON-friendly. ``beliefs`` (the Model analyzer): per
+    team position, model probabilities for its moves and item that replace the usage-based candidates."""
     obs = observation
     if rules is not None and not obs.get("rules"):
         values = rules.values if hasattr(rules, "values") else rules
@@ -386,6 +425,11 @@ def analyze(observation: dict[str, Any], dex: Dex, rules=None) -> dict[str, Any]
             continue
         revealed_species.add(foe.get("species"))
         moves, _ = _move_beliefs(obs, foe, dex, banned_moves)
+        item = _item_beliefs(obs, foe, dex, banned_items)
+        b = (beliefs or {}).get(foe.get("position"))
+        if b:
+            moves = _model_moves(obs, foe, dex, moves, b.get("moves") or {}, banned_moves)
+            item = _model_item(obs, foe, dex, item, b.get("items") or {}, banned_items)
         spread = _spread_beliefs(obs, foe, dex)
         entry = {
             "position": foe.get("position"),
@@ -400,7 +444,7 @@ def analyze(observation: dict[str, Any], dex: Dex, rules=None) -> dict[str, Any]
             "estimatedHp": _combat_foe_hp(foe, dex, obs),
             "moves": moves,
             "ability": _ability_beliefs(obs, foe, dex, banned_abilities),
-            "item": _item_beliefs(obs, foe, dex, banned_items),
+            "item": item,
             "spread": spread,
         }
         if me_active is not None and not foe.get("fainted"):
@@ -465,15 +509,46 @@ class HeuristicAnalyzer:
     def analyze(self, observation: dict[str, Any], dex: Dex, rules=None) -> dict[str, Any]:
         return analyze(observation, dex, rules)
 
+class _Available:
+    """Class-level ``available`` that is re-checked on every access (a checkpoint may appear while running)."""
+
+    def __get__(self, obj, owner):
+        return owner.is_available()
+
 
 class ModelAnalyzer:
-    """Placeholder for the learned belief tracker (C)."""
+    """The learned set-inference model (C): battle_bot/infer_net.py, trained on simulated games (train_infer.py).
+    Shows the model's item and unseen-move probabilities; everything else as the heuristic analyzer."""
 
     id = "model"
     name = "Model analyzer"
     kind = "sets"
-    description = "Learned opponent-set belief tracker. Not trained yet."
-    available = False
+    description = ("A neural network trained on 1.6 million positions of simulated games. It predicts the opponent's "
+                   "item much better than usage statistics (85% vs 70% on held-out games) and its unseen moves "
+                   "slightly better; spread, ability and bench as the heuristic analyzer. Simulated teams are "
+                   "usage-based, so real players' teams may differ.")
+    available = _Available()
+
+    @staticmethod
+    def checkpoint_path() -> Path:
+        env = os.environ.get("RARECANDY_INFER")
+        return Path(env) if env else Path(__file__).resolve().parents[1] / "checkpoints" / "infer_v1.pt"
+
+    @classmethod
+    def is_available(cls) -> bool:
+        return importlib.util.find_spec("torch") is not None and cls.checkpoint_path().exists()
 
     def analyze(self, observation: dict[str, Any], dex: Dex, rules=None) -> dict[str, Any]:
-        raise NotImplementedError("no opponent-set model has been trained yet")
+        b, note = None, ""
+        try:
+            from battle_bot.infer_analyzer import beliefs
+            b = beliefs(observation, dex, rules, str(self.checkpoint_path()))
+            if b is None:
+                note = "The model does not cover these rules: showing the heuristic beliefs."
+        except Exception as e:                       # a model problem must not break the battle screen
+            note = f"The model failed ({type(e).__name__}): showing the heuristic beliefs."
+        out = analyze(observation, dex, rules, beliefs=b)
+        out["analyzer"], out["analyzerName"] = self.id, self.name
+        if note:
+            out["advice"].insert(0, note)
+        return out

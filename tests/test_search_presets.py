@@ -21,6 +21,6 @@ def test_presets():
 def test_flags_override_the_preset():
     p = argparse.ArgumentParser()
     add_search_arguments(p)
-    c = config_from_args(p.parse_args(["--search-preset", "fast", "--depth", "3"]), value_path="judge.json")
-    assert (c.rollouts, c.depth, c.value_path) == (4, 3, "judge.json")
+    c = config_from_args(p.parse_args(["--search-preset", "fast", "--depth", "3"]))
+    assert (c.rollouts, c.depth) == (4, 3)
     assert config_from_args(p.parse_args([])) == SearchConfig()              # no flags: the old default behaviour
