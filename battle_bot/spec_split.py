@@ -7,12 +7,16 @@ from __future__ import annotations
 
 import re
 
-_SEPARATOR = re.compile(r":(?![\\/])")
+# A drive letter is one ASCII letter at the start of the spec or right after a spec delimiter (``:``, ``=``, ``,``,
+# ``@`` or whitespace), followed by ``:`` and a path separator. So ``learned:/x.pt`` keeps its separator, while
+# ``learned@temp=0:C:\\x.pt`` and ``C:/x.pt`` keep their drive colon.
+_DRIVE = re.compile(r"(?:^|(?<=[:=,@\s]))[A-Za-z]:[\\/]")
 
 
 def split_spec(spec: str) -> tuple[str, str, str]:
     """``str.partition(":")`` for a bot spec, except that a drive letter's colon is not the separator."""
-    m = _SEPARATOR.search(spec)
-    if m is None:
-        return spec, "", ""
-    return spec[:m.start()], ":", spec[m.end():]
+    drive_colons = {m.start() + 1 for m in _DRIVE.finditer(spec)}
+    for i, ch in enumerate(spec):
+        if ch == ":" and i not in drive_colons:
+            return spec[:i], ":", spec[i + 1:]
+    return spec, "", ""
