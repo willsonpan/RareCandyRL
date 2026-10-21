@@ -206,8 +206,13 @@ Kakuna against six heuristic baselines (Gen 3 OU, Metamon's evaluation summaries
 | Mean | 96.8% | 95.4% | −1.4 |
 
 No clear difference, but this test is weak. Kakuna wins 88–100% (a ceiling effect), and the logs do not record the number of
-games per opponent. The win-rate fractions fit 17–56 games per opponent (for example 43/44 against EmeraldKaizo), and the true
-counts may be multiples of those. Kakuna's own fidelity needs the head-to-head test (plan Step 4.0c).
+games per opponent. The win rates are exact fractions with small denominators (for example 43/44 against EmeraldKaizo on real
+Showdown, 40/42 on the façade). Their candidate counts sit near 50 per opponent, which suggests about 300 battles per platform.
+This count is a reconstruction from those fractions, not a recorded number. Using it, the pooled win rate is 290/300 (96.7%) on
+real Showdown and 286/300 (95.3%) on the façade: Δ −1.3 ± 3.1 points, p ≈ 0.40. The test is inconclusive: a drop of about
+3 points cannot be ruled out. If the observed gap stayed the same, p would reach about 0.24 at 600 games per platform and about
+0.01 only at about 3,000. Kakuna's own fidelity needs the head-to-head test (plan Step 4.0c), and the battle count should be
+recorded for any future run.
 
 The Kakuna-vs-heuristics probe (`scripts/kakuna_calibration.sh`, October 16) is closed. Its decisions are superseded by the
 70,024 Kakuna decisions in the opponent-model data (`report_opp_data.py`): Kakuna matches Greedy 38% of the time and MaxDamage 35%.
@@ -227,7 +232,7 @@ MaxDamage's choices:
 
 * **Coverage:** results hold for teams our engine builds; Metamon cannot bring uncovered teams.
 * **Protocol shortcuts:** cause tags (`[from] item: Leftovers`), in-turn event order, `[from] Baton Pass` and Heal
-  Bell's team cure are simplified. The façade fidelity check shows no measurable effect on Metamon's baselines (see above).
+  Bell's team cure are simplified. The façade fidelity check found no detectable effect on Metamon's baselines, but its power is limited (see above).
 * **One Metamon agent** (Kakuna). Larger agents may be stronger.
 * **Random rules are partial:** the sweep varies mechanics and clauses only. Metamon plays them blind (zero-shot).
 * **Power:** the baseline checks would miss subtle handicaps (ceiling effect for Kakuna). The head-to-head fidelity test (plan Step 4.0c) is the one that can detect them.
