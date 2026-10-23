@@ -7,7 +7,7 @@ This file is the map from stages to modules and tests.
 
 | Stage | Question it answers | Main modules | Tests |
 |---|---|---|---|
-| 1. Original plan (kept) | Can a policy network learn from Greedy, then from self-play? No: 44-49% vs Greedy. | `collect_bc`, `data`, `clone`, `train_bc`, `ppo`, `pool`, `train_ppo`, `agent`, `eval`, `compare`, `train_eval` | `test_bb_data`, `test_bb_clone`, `test_bb_ppo`, `test_bb_selfplay`, `test_bb_eval`, `test_bb_agent`, `test_bb_cli` |
+| 1. Original plan (kept) | Can a policy network learn from Greedy, then from self-play? No: 44-49% vs Greedy. | `collect_bc`, `data`, `clone`, `train_bc`, `ppo`, `pool`, `train_ppo`, `agent`, `eval`, `compare`, `train_eval` | `test_data`, `test_clone`, `test_ppo`, `test_selfplay`, `test_eval`, `test_agent`, `test_cli` |
 | 2. Rollout search (HP rule) | How much does planning by simulation add? About 20 points vs Greedy. | `search` (presets, specs, rollouts), `determinize` (guessed worlds), `search_eval`, `costs`, `paired`, `profile_leaf` | `test_search`, `test_search_core`, `test_search_presets`, `test_fast_clone`, `test_paired` |
 | 3. Learned position value V | Does a learned judge of the end of a line beat the HP rule? Yes, a little: 73.7% vs 70.4%. | `state_features`, `mech`, `oracle`, `records`, `behavior`, `collect_rl`, `rl_dataset`, `afterstates`, `vq_net` (V and Q), `train_vq`, `qbench`, `continuation_check`, `h2h`, `gate` | `test_oracle`, `test_records`, `test_rl_dataset`, `test_state_features`, `test_vq_net`, `test_qbench`, `test_h2h`, `test_afterstates`, `test_collect_rl` |
 | 4. RL on the bot's own games | Does TD learning on on-policy games help? Offline ranking yes; games not confirmed. | `collect_rl --player`, `rl_dataset --sides player`, `train_vq --onpolicy --onp-target td`, `scripts/onp_calibration.py`, `gate` | `test_rl_stage`, `test_onpolicy_records`, `test_td_targets` |
@@ -42,7 +42,7 @@ worlds at every turn, beat Greedy without any training. The network is kept for 
 ## Tests
 
 ```
-python -m pytest tests/test_bb_*.py -v        # the original plan (needs PyTorch; otherwise these skip)
+python -m pytest tests/test_features.py tests/test_model.py tests/test_rollout.py tests/test_clone.py tests/test_data.py tests/test_eval.py tests/test_ppo.py tests/test_selfplay.py tests/test_cli.py tests/test_agent.py -v   # the RL battle bot tests (needs PyTorch)
 python -m pytest tests/test_search_core.py -v  # search and its measurement tools
 python -m pytest -q                            # everything (about 4 minutes)
 ```

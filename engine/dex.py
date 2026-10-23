@@ -74,9 +74,57 @@ class Move:
     sleep_usable: bool = False
     non_ghost_target: str | None = None
     raw: dict = field(default_factory=dict, compare=False, repr=False)
+    split_category: str = ""           # per-move category of gen 4+ (data "categoryModern"); "" = same as `category`
 
     def has_flag(self, flag: str) -> bool:
         return flag in self.flags
+
+
+def move_category(move, rules=None) -> str:
+    """Physical / Special / Status of *move* (a :class:`Move` or a battle ``ActiveMove``) under *rules*.
+
+    ``category_rule = by_type`` (and no rules): the move's own ``category`` (gen 1-3: decided by the move's type; an
+    ActiveMove keeps whatever its hooks set).  ``by_move``: the gen 4+ per-move category, Hidden Power always Special.
+    """
+    cat = move.category
+    if rules is None or cat == "Status" or rules.get("category_rule", "by_type") != "by_move":
+        return cat
+    if move.base_id == "hiddenpower":
+        return "Special"
+    return getattr(getattr(move, "data", move), "split_category", "") or cat
+
+
+_MOVE_PATCH: dict[str, dict] | None = None
+
+
+def move_patch() -> dict[str, dict]:
+    """The modern base power / accuracy patch table (data/raw/move_patch_modern.json, see scripts/build_move_patch.py)."""
+    global _MOVE_PATCH
+    if _MOVE_PATCH is None:
+        path = DATA_DIR / "raw" / "move_patch_modern.json"
+        if not path.exists():
+            raise FileNotFoundError(f"{path} is missing (rule move_numbers=modern): run scripts/build_move_patch.py")
+        _MOVE_PATCH = json.loads(path.read_text(encoding="utf-8"))
+    return _MOVE_PATCH
+
+
+def move_numbers(move, rules=None) -> tuple[int, int | bool]:
+    """(base power, accuracy) of *move* under *rules*: the stored numbers, or the modern patch (``move_numbers=modern``).
+
+    Knock Off's base power under ``knock_off_rule=modern`` is 65 (the x1.5 for a held item is applied by the damage
+    code, not here); Hidden Power's power is not touched (it comes from the user: ``hidden_power_power``).
+    """
+    bp, acc = move.base_power, move.accuracy
+    if rules is None:
+        return bp, acc
+    if rules.get("move_numbers", "gen3") == "modern" and move.base_id != "hiddenpower":
+        patch = move_patch().get(move.id)
+        if patch:
+            bp = patch.get("basePower", bp)
+            acc = patch.get("accuracy", acc)
+    if rules.get("knock_off_rule", "gen3") == "modern" and move.id == "knockoff":
+        bp = 65
+    return bp, acc
 
 
 @dataclass(frozen=True)
@@ -211,7 +259,7 @@ class Dex:
                 selfdestruct=d.get("selfdestruct"), ohko=bool(d.get("ohko")), damage=d.get("damage"),
                 ignore_immunity=d.get("ignoreImmunity"), stalling_move=bool(d.get("stallingMove")),
                 sleep_usable=bool(d.get("sleepUsable")), non_ghost_target=d.get("nonGhostTarget"),
-                raw=d,
+                raw=d, split_category=d.get("categoryModern") or category,
             )
 
         species = {}

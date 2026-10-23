@@ -45,3 +45,7 @@ runs/
 checkpoints/best/
 data/rl/
 data/qbench/
+
+# Pinned external metamon checkout (see vendor/metamon/VENDORED_COMMIT.txt) and the local model/team cache (~3.5 GB)
+vendor/
+metamon_cache/

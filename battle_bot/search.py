@@ -21,6 +21,14 @@ Measured against Greedy (800 paired games each, seed 7600000): ``sharp`` 80.8% +
 under random rule sets; twice the worlds (``sharp_deep``) +1.4% +- 3.0% for 2.1x the time. The search is limited by
 bias (the HP rule, Greedy rollouts, the guesses), not by rollout noise.
 ``fair=False`` searches the real battle (knows the hidden information): for comparison only.
+
+Phase 1 levers (all off by default, then the search is exactly the one above; RESEARCH_PLAN.md section 5):
+    own_top=N   (L2) a learned model (``own_model``, the adaptive bot's opponent model) names its N most likely actions for
+                OUR side; they join Greedy's candidates, the default stays Greedy's;
+    reply_k=K   (L3) a world whose opponent is a learned model plays its top K replies, weighted by probability, and the
+                world's value is their weighted mean (K = 0 or 1: the single sampled reply);
+    endgame=N   (L4) a rollout goes on past ``depth`` (at most ``endgame_cap`` more steps) while both sides have at most
+                N Pokemon left, so short games are played to their end instead of scored by the HP rule.
 """
 
 from __future__ import annotations
@@ -37,6 +45,7 @@ from heuristics.score import pick, score_legal_actions
 
 from .costs import COUNTS
 from .determinize import determinize
+from .spec_split import split_spec
 from engine.actions import Action, Request
 
 Policy = Callable[[Battle, int], "Action | None"]     # (battle, side) -> action
@@ -73,6 +82,14 @@ class SearchConfig:
                                  # in the guessed worlds come from it ("" = usage sets, as before)
     opp_flags: tuple = ()        # (set by the adaptive bot) the real opponent's earlier decisions this game:
                                  # ((matched Greedy, matched MaxDamage), ...) for a v5 opponent model
+    own_model: str = ""          # L2: learned model (opp_model.py) whose most likely moves for OUR side join the candidates
+                                 # ("" = off; the adaptive bot fills it with its own model when own_top > 0)
+    own_top: int = 0             # ... its own_top best actions that are not already among Greedy's top ``candidates``
+    reply_k: int = 0             # L3: each learned-model world plays its top reply_k replies, weighted by probability,
+                                 # instead of one sampled reply (0 or 1 = one sampled reply, as before; cost ~ k x)
+    endgame: int = 0             # L4: when both sides have at most this many Pokemon left at the end of the rollout,
+                                 # keep playing to the end of the game (0 = off)
+    endgame_cap: int = 60        # ... for at most this many extra steps
 
     def __post_init__(self) -> None:
         if self.reveal not in REVEALS:
@@ -85,6 +102,14 @@ class SearchConfig:
             raise ValueError(f"opp_mode {self.opp_mode!r}: choose one of {OPP_MODES}")
         if self.rollout_switches not in ROLLOUT_SWITCHES:
             raise ValueError(f"rollout_switches {self.rollout_switches!r}: choose one of {ROLLOUT_SWITCHES}")
+        if self.own_top < 0:
+            raise ValueError(f"own_top {self.own_top}: must be >= 0")
+        if self.reply_k < 0:
+            raise ValueError(f"reply_k {self.reply_k}: must be >= 0")
+        if not 0 <= self.endgame <= 6:
+            raise ValueError(f"endgame {self.endgame}: must be between 0 and 6")
+        if self.endgame_cap < 1:
+            raise ValueError(f"endgame_cap {self.endgame_cap}: must be >= 1")
 
 REVEALS = ("none", "seen", "bench", "seen_moves", "seen_item", "seen_stats")
 OPP_MODES = ("", "greedy", "maxdamage")
@@ -117,7 +142,7 @@ def make_config(preset: str = "default", **overrides: Any) -> SearchConfig:
 def config_from_spec(spec: str, **extra: Any) -> SearchConfig:
     """A config from a short name: ``<preset>[+priv][@field=value,...][:checkpoint]``, e.g. sharp, sharp+priv,
     sharp_d1@min_gap=0.01, sharp:checkpoints/vq100k.pt (V scores the rollout ends)."""
-    body, _, ckpt = spec.partition(":")
+    body, _, ckpt = split_spec(spec)
     body, _, opts = body.partition("@")
     priv = body.endswith("+priv")
     preset = body[: -len("+priv")] if priv else body
@@ -259,6 +284,16 @@ def infer_beliefs(battle: Battle, me: int, path: str):
     except Exception:
         return None
 
+def own_model_actions(battle: Battle, me: int, cfg: SearchConfig, seed: int) -> list[Action]:
+    """L2: the learned model's ``cfg.own_top`` most likely actions for OUR side, from our own view (its distribution
+    over our legal actions; it was trained on a strong player's decisions, so it names what such a player would
+    consider). The adaptive bot supplies its opponent model as ``own_model`` when ``own_top`` is set without one."""
+    if not cfg.own_model:
+        raise ValueError("own_top > 0 needs own_model=PATH (the adaptive bot supplies its own opponent model)")
+    dist = learned_model(cfg.own_model).distributions([(battle, me)], random.Random(seed ^ 0x2545F491))[0]
+    return sorted(dist, key=lambda a: -dist[a])[:cfg.own_top]
+
+
 def _sample_dist(dist: dict, rng: random.Random) -> Action | None:
     """One draw from {action: probability} (None for an empty distribution)."""
     if not dist:
@@ -299,6 +334,35 @@ def _root_replies(worlds: list, me: int, ocfgs: list, seeds: list[int]) -> list:
         for j, dist in zip(idx, dists):
             replies[j] = _sample_dist(dist, random.Random(seeds[j]))
     return replies
+
+
+def _top_replies(dist: dict, k: int) -> list[tuple]:
+    """[(action, weight)]: the ``k`` most likely replies of a distribution, weights renormalised to sum to 1. An empty
+    distribution (the side has no decision) gives one reply, None."""
+    if not dist:
+        return [(None, 1.0)]
+    ranked = sorted(dist.items(), key=lambda t: -t[1])[:max(1, k)]
+    total = sum(p for _, p in ranked) or 1.0
+    return [(a, p / total) for a, p in ranked]
+
+
+def _root_reply_sets(worlds: list, me: int, ocfgs: list, seeds: list[int], k: int) -> list[list[tuple]]:
+    """L3: the modelled opponent's replies in every world as [(action, weight)]. A learned-model world gets its top ``k``
+    replies weighted by probability (one batched call per (checkpoint, opponent history), as in _root_replies); any
+    other world keeps its single heuristic reply with weight 1."""
+    sets: list = [None] * len(worlds)
+    learned: dict[tuple, list[int]] = {}
+    for j, (w, ocfg, s) in enumerate(zip(worlds, ocfgs, seeds)):
+        if ocfg.opp_learned:
+            learned.setdefault((ocfg.opp_learned, ocfg.opp_flags), []).append(j)
+        else:
+            sets[j] = [(opponent_action(w, 1 - me, ocfg, random.Random(s)), 1.0)]
+    for (path, flags), idx in learned.items():
+        dists = learned_model(path).distributions([(worlds[j], 1 - me) for j in idx],
+                                                  random.Random(seeds[idx[0]] ^ 0x9E3779B1), flags=list(flags))
+        for j, dist in zip(idx, dists):
+            sets[j] = _top_replies(dist, k)
+    return sets
 
 
 def opponent_action(battle: Battle, side: int, cfg: SearchConfig, rng: random.Random,
@@ -374,10 +438,21 @@ def play_out(battle: Battle, me: int, action: Action, opp_action: Action | None,
     cheap = cfg.rollout_switches == "forced"
     _step(c, cfg.base_mode, rng, fixed, opp=opp)
     steps = 0
-    while not c.ended and (cfg.depth <= 0 or steps < cfg.depth):
+    while not c.ended and (cfg.depth <= 0 or steps < cfg.depth or _in_endgame(c, cfg, steps)):
         _step(c, cfg.base_mode, rng, own=own, opp=opp, cheap=cheap)
         steps += 1
     return c
+
+
+def _alive(side) -> int:
+    return sum(1 for p in side.team if not p.fainted)
+
+
+def _in_endgame(battle: Battle, cfg: SearchConfig, steps: int) -> bool:
+    """L4: past the normal depth, keep playing while both sides have at most ``cfg.endgame`` Pokemon left (and for at most
+    ``cfg.endgame_cap`` extra steps). Always False with endgame = 0."""
+    return (cfg.endgame > 0 and steps < cfg.depth + cfg.endgame_cap
+            and _alive(battle.sides[0]) <= cfg.endgame and _alive(battle.sides[1]) <= cfg.endgame)
 
 def rollout(battle: Battle, me: int, action: Action, opp_action: Action | None, seed: int,
             cfg: SearchConfig, own_policy: Policy | None = None, inplace: bool = False) -> float:
@@ -416,6 +491,8 @@ def search(battle: Battle, me: int, cfg: SearchConfig, seed: int,
         order = order[: cfg.candidates]
     cands = [scored[i][0] for i in order]
     default = cands[0]
+    if cfg.own_top > 0:                                  # L2: the learned model's picks for our side join the candidates
+        cands += [a for a in own_model_actions(battle, me, cfg, seed) if a not in cands]
     if own_policy is not None:
         mine = own_policy(battle, me)
         if mine is not None:
@@ -489,20 +566,24 @@ def _values(battle: Battle, me: int, cands: list[Action], seeds: list[int], cfg:
             COUNTS["world"] += 1
         else:
             worlds.append(battle)
-    replies = _root_replies(worlds, me, ocfgs, seeds)
+    if cfg.reply_k > 1:                                  # L3: weighted top-k replies; a world's value is their average
+        reply_sets = _root_reply_sets(worlds, me, ocfgs, seeds, cfg.reply_k)
+    else:
+        reply_sets = [[(o, 1.0)] for o in _root_replies(worlds, me, ocfgs, seeds)]
     pending, where = [], []
-    for j, (s, w, ocfg, o) in enumerate(zip(seeds, worlds, ocfgs, replies)):
+    for j, (s, w, ocfg, rs) in enumerate(zip(seeds, worlds, ocfgs, reply_sets)):
         for i, a in enumerate(cands):
-            end = play_out(w, me, a, o, s, cfg, own_policy, inplace=(w is not battle) and i == len(cands) - 1,
-                           opp_cfg=ocfg)
-            if vq is None or end.ended:
-                out[i][j] = leaf_value(end, me)
-            else:
-                pending.append((end, me))
-                where.append((i, j))
+            for r, (o, wt) in enumerate(rs):
+                last = (w is not battle) and i == len(cands) - 1 and r == len(rs) - 1
+                end = play_out(w, me, a, o, s, cfg, own_policy, inplace=last, opp_cfg=ocfg)
+                if vq is None or end.ended:
+                    out[i][j] += wt * leaf_value(end, me)
+                else:
+                    pending.append((end, me))
+                    where.append((i, j, wt))
     if pending:
-        for (i, j), v in zip(where, vq.values(pending)):
-            out[i][j] = float(v)
+        for (i, j, wt), v in zip(where, vq.values(pending)):
+            out[i][j] += wt * float(v)
     return out
 
 def _diff_se(vs: list[float], base: list[float]) -> float:

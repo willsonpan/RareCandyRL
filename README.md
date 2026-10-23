@@ -499,7 +499,7 @@ selectable (so the request reveals nothing) and fail when used.
 A second differential pass (`tests/showdown_differential/`, which downloads and builds the pinned Showdown,
 plays the same generated battles in both simulators with every random draw pinned, and compares the full
 state after every decision) found and fixed further differences, each with a regression test in
-`tests/test_showdown_parity_followup.py`: exact speed ties, Roar's replacement and simultaneous switch-ins
+`tests/test_showdown_parity_regressions.py`: exact speed ties, Roar's replacement and simultaneous switch-ins
 resolved exactly like Showdown's `speedSort` / `runSwitch` (one Pokémon at a time; in gen 3 a faster
 newcomer's Spikes KO cancels the slower one's entry effects); Encore lasts 3-6 turns with no extra turn;
 Flash Fire boosts damage (chained with the screens), not the attacking stat; Toxic's counter resets on
@@ -725,26 +725,26 @@ measured yet.
 python -m battle_bot.collect_rl --summary data/rl/v1
 python -m battle_bot.rl_dataset --records data/rl/v1 --out data/rl/v1_enc --workers 10
 python -m battle_bot.afterstates --records data/rl/v1 --out data/rl/v1_aft23 --depths 2,3 --workers 10
-python -m battle_bot.train_vq --data data/rl/v1_enc --afterstates data/rl/v1_aft23 --select as_regret --label-batch 32 --lr 3e-4 --dropout 0.3 --weight-decay 0.01 --id-dropout 0.3 --w-z 0.3 --mech nobench --curve 0.25,0.5,1 --out checkpoints/vq100k.pt --json runs/vq_sweep/v100k.json
+python -m battle_bot.train_vq --data data/rl/v1_enc --afterstates data/rl/v1_aft23 --select as_regret --label-batch 32 --lr 3e-4 --dropout 0.3 --weight-decay 0.01 --id-dropout 0.3 --w-z 0.3 --mech nobench --curve 0.25,0.5,1 --out checkpoints/vq100k.pt --json runs/3_value/data_100k/train_v100k.json
 
 # games against Greedy, paired with the baseline (repeat with --seed 7600400; leave out --random-rules-share for OU)
-python -m battle_bot.search_eval --search-preset sharp --vq checkpoints/vq100k.pt --random-rules-share 1.0 --games 800 --workers 10 --seed 7600000 --json runs/phaseC/rr_v100_b1.json
-python -m battle_bot.paired runs/phaseC/rr_v100_b1.json,runs/phaseC/rr_v100_b2.json runs/phase0/rr_sharp.json,runs/phaseA/rr_sharp_b2.json --a-name sharp+V100k --b-name sharp
-python -m battle_bot.h2h --a "search:sharp:checkpoints/vq100k.pt" --b "search:sharp" --pairs 400 --random-rules-share 1.0 --workers 10 --seed 7691000 --json runs/phaseC/h2h_rr.json
+python -m battle_bot.search_eval --search-preset sharp --vq checkpoints/vq100k.pt --random-rules-share 1.0 --games 800 --workers 10 --seed 7600000 --json runs/3_value/games/rr_v100_b1.json
+python -m battle_bot.paired runs/3_value/games/rr_v100_b1.json,runs/3_value/games/rr_v100_b2.json runs/2_search/rr_sharp.json,runs/2_search/rr_sharp_b2.json --a-name sharp+V100k --b-name sharp
+python -m battle_bot.h2h --a "search:sharp:checkpoints/vq100k.pt" --b "search:sharp" --pairs 400 --random-rules-share 1.0 --workers 10 --seed 7691000 --json runs/3_value/games/h2h_rr.json
 
 # Phase D: on-policy games, TD fine-tuning, the filter, the gate
 python -m battle_bot.collect_rl --player "search:sharp:checkpoints/vq100k.pt" --opponents "greedy=75,search:sharp=25" --games 20000 --workers 10 --out data/rl/onp_r1
 python -m battle_bot.rl_dataset --records data/rl/onp_r1 --out data/rl/onp_r1_enc --sides player --workers 10
 python -m battle_bot.train_vq --data data/rl/v1_enc --afterstates data/rl/v1_aft23 --init checkpoints/vq100k.pt --onpolicy data/rl/onp_r1_enc --onp-target td --td-n 4 --onp-batch 256 --label-batch 32 --w-z 0.3 --weight-decay 0.01 --lr 1e-4 --epochs 6 --patience 2 --select onp_recal --out checkpoints/vq_td_n4.pt
 python scripts/onp_calibration.py --onpolicy data/rl/onp_r1_enc checkpoints/vq100k.pt checkpoints/vq_td_n4.pt
-python -m battle_bot.gate --candidate checkpoints/vq_td_n4.pt --current checkpoints/vq100k.pt --out runs/phaseD/td_n4 --workers 10
+python -m battle_bot.gate --candidate checkpoints/vq_td_n4.pt --current checkpoints/vq100k.pt --out runs/4_rl/td_n4 --workers 10
 
 # opponent-set inference and the analyzer comparison
 python -m battle_bot.collect_rl --games 50000 --workers 10 --seed 21000000 --random-rules-share 0 --mix "greedy=40,greedy_r=40,eps=10,maxdamage=10" --labels-per-game 0 --out data/rl/ou_inf
 python -m battle_bot.infer_data --records data/rl/v1 --out data/inf/v1 --workers 10
 python -m battle_bot.infer_data --records data/rl/ou_inf --out data/inf/ou --workers 10
-python -m battle_bot.train_infer --data data/inf/v1 data/inf/ou --out checkpoints/infer_v1.pt --json runs/infer/infer_v1.json
-python scripts/eval_analyzers.py --games 300 --json runs/infer/analyzers.json
+python -m battle_bot.train_infer --data data/inf/v1 data/inf/ou --out checkpoints/infer_v1.pt --json runs/5_inference/infer_v1.json
+python scripts/eval_analyzers.py --games 300 --json runs/5_inference/analyzers.json
 
 # team model: games, training, games with the selected teams, the two lobby bots as they appear in the lobby
 python -m battle_bot.team_data --games 200000 --workers 10 --out data/team/v1
@@ -756,20 +756,41 @@ python -m battle_bot.team_eval --model checkpoints/team_v1.pt --our-policy searc
 
 ### Gap to Kakuna (Metamon)
 
-Metamon's pretrained Kakuna beats Greedy about 83% of the time, yet the bot beats Kakuna only about 24% under fixed Gen 3 OU
-rules (k0). The bridge that runs Kakuna in our engine, and the full Kakuna results, are in
-[`bridge/README.md`](bridge/README.md). Current targets and the next steps are in [`plan.md`](plan.md).
+Metamon's pretrained Kakuna beats Greedy about 83% of the time. The current bot (the adaptive bot with the learned
+opponent model, `checkpoints/opp_v2.pt`) beats Kakuna about 32% of mirrored games under fixed Gen 3 OU rules (k0) and
+45.8% under the random-rules block. The bridge that runs Kakuna in our engine, and the full Kakuna results, are in
+[`bridge/README.md`](bridge/README.md). Current targets, the frozen bot's spec and the next steps are in
+[`RESEARCH_PLAN.md`](RESEARCH_PLAN.md).
 
-| Target (fixed rules, k0) | Best measured | Status |
+| Target | Best measured | Status |
 |---|---|---|
-| ≥ 40% vs Kakuna | 30.0% (C1 student opponent model, 200 pairs; fresh block 27.9%) | not reached |
-| ≥ 75% vs Greedy | 88.5% (`sharp` + V100k, engine, 400 games) | reached, but C1 drops to 63.0% |
-| ≥ 75% vs MaxDamage | 83.2% (C1, engine, 400 games); 69.2% for `sharp` + V100k | reached by C1 only |
+| ≥ 40% vs Kakuna, fixed rules (k0) | about 32% (31.5-32.1) | not reached |
+| ≥ 50% vs Kakuna, random rules (v1 block) | 45.8% | not reached |
+| ≥ 75% vs Greedy | 81.8-85.4% | reached |
+| ≥ 75% vs MaxDamage | 84.5-91.8% | reached |
 
 Tested and not adopted: wider candidate sets (`candidates=10`), an ε-Greedy opponent model (`opp_eps=0.25`), and the
-student-network opponent model (C1), which gains against Kakuna and MaxDamage but loses 25.5 points against Greedy. Calibration
-of the opponent-type signal against real Kakuna games is still running.
+student-network opponent model (C1), which gains against Kakuna and MaxDamage but loses 25.5 points against Greedy.
 
+### Phase 1 search levers (off by default)
+
+`battle_bot/search.py` has three opt-in levers; with all of them off the search is exactly the one described above
+(tests: `tests/test_phase1_search.py`, and the golden tests `tests/test_rules_v1_golden.py`, `tests/test_battle_golden.py`).
+They are set in the search spec, e.g. `sharp@rollout_switches=forced,own_top=2,reply_k=2,endgame=2`:
+
+| Option | Lever | Effect |
+|---|---|---|
+| `own_top=K` (`own_model=PATH`) | L2 | the learned model's K most likely moves for our own side join Greedy's candidates (the adaptive bot uses its `model=` as `own_model`) |
+| `reply_k=K` | L3 | a learned-model world plays the model's top K replies, weighted by probability, instead of one sampled reply |
+| `endgame=N` (`endgame_cap=60`) | L4 | rollouts continue past `depth` while both sides have at most N Pokémon left |
+
+**Decision log (L7).** Set `RARECANDY_DECISION_LOG=DIR` (or `--decision-log DIR` on `scripts/kakuna_shards.py`) and the
+adaptive bot appends one record per decision to `DIR/decisions.<pid>.rec` (encoded state, legal-move mask, chosen and
+Greedy's move, search value, belief weights, game id and `(k, pair, swap)`); it never changes a decision.
+`python scripts/l7_join.py --decisions DIR --results RESULTS.jsonl --out joined.npz` labels every decision with the
+game's outcome, the training data for the value network of Phase 2. The Kakuna runs of Phase 1 are driven by
+`scripts/phase1_kakuna.sh`. `RARECANDY_RULE_SET=v1|v2` (or `--rule-set`) selects the random-rules list: v1 (default) is the
+original block, v2 also draws the later-generation rules R1-R8 (RESEARCH_PLAN.md section 5, track T2).
 ### Plan
 
 * **Phase E: the product.** The team selector is done. Remaining: rewriting `battle_bot/README.md` and
@@ -893,7 +914,7 @@ New engine-vs-Showdown harness: `tests/showdown_differential/` (pinned Showdown 
 gen1ou). Final result: 10,000 / 10,000 [Gen 3] OU, 1,500 / 1,500 [Gen 2] OU and 2,000 / 2,000 [Gen 1] OU
 generated battles match Showdown at every decision.
 
-Gen 3 fixes found by the harness (tests in `tests/test_showdown_parity_followup.py`):
+Gen 3 fixes found by the harness (tests in `tests/test_showdown_parity_regressions.py`):
 - Pursuit never intercepts Baton Pass (README previously claimed it did).
 - Exact speed ties and simultaneous switch-ins use Showdown's speedSort shuffle.
 - Roar / Whirlwind pick the replacement in Showdown's slot order.
@@ -1089,8 +1110,8 @@ Search with a learned position value (Phases 0-C, October 2026; design and resul
   (`SearchBot.search_failures`, checked by the tests).
 - Result: `sharp` + V100k beats `sharp` by +3.3 ± 2.3 points (random rules) and +6.5 ± 2.4 (OU) against Greedy over
   1,600 paired games each, and scores 55% head-to-head.
-- Cleanup: superseded checkpoints, the depth 1-2 afterstates and smoke-test runs removed; earlier QBench and sweep
-  results moved to `runs/archive/pre_phaseA`.
+- Cleanup: superseded checkpoints, the depth 1-2 afterstates, smoke-test runs and the earlier QBench and sweep
+  results removed from the repo.
 
 Phase D: reinforcement learning on the bot's own games (October 2026; no adoption):
 - `collect_rl --player SPEC --opponents spec=weight,...`: on-policy games of one player (seat by game key), no oracle

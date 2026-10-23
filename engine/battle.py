@@ -18,7 +18,7 @@ from typing import Any
 
 from .actions import Action, Request
 from .bag import BAG_ITEMS, bag_targets, use_bag_item
-from .dex import Dex, Move
+from .dex import Dex, Move, move_category, move_numbers
 from .effects import ABILITIES, CONDITIONS, ITEMS, MOVES, SIDE_CONDITIONS, WEATHERS
 from .effects.conditions import SLOT_CONDITIONS, STATUSES
 
@@ -136,15 +136,15 @@ def _fast_copy(v: Any, memo: dict) -> Any:
 class ActiveMove:
     """A mutable copy of a :class:`Move` for one use."""
 
-    def __init__(self, move: Move):
+    def __init__(self, move: Move, rules: Rules | None = None):
+        # with rules: the v2 rule fields decide the category (category_rule) and the numbers (move_numbers, knock_off_rule)
         self.data = move
         self.id = move.id
         self.base_id = move.base_id
         self.name = move.name
         self.type = move.type
-        self.category = move.category
-        self.base_power = move.base_power
-        self.accuracy = move.accuracy
+        self.category = move_category(move, rules)
+        self.base_power, self.accuracy = move_numbers(move, rules)
         self.priority = move.priority
         self.target = move.target
         self.flags = set(move.flags)
@@ -679,7 +679,7 @@ class Battle:
                 mv = self._move_for_action(it.pokemon, it.action)
                 hook = move_hooks(mv).get("before_turn")
                 if hook:
-                    hook(self, it.pokemon, ActiveMove(mv))
+                    hook(self, it.pokemon, ActiveMove(mv, self.rules))
         self.queue = items
         self._continue_turn()
 
@@ -1094,7 +1094,7 @@ class Battle:
                            pressure_slot=None if locked else slot)
         p.last_move_succeeded = bool(ok)
         if not p.fainted:
-            self.run_each(p, "on_after_move", ActiveMove(move))
+            self.run_each(p, "on_after_move", ActiveMove(move, self.rules))
             self.update(p)
             if not move.self_switch:
                 self._after_move_status_damage(p)
@@ -1286,7 +1286,7 @@ class Battle:
             self._finish_pending_faints()
 
     def _use_move(self, user: Pokemon, move_data: Move, source_effect: str | None, pressure_slot) -> bool:
-        move = ActiveMove(move_data)
+        move = ActiveMove(move_data, self.rules)
         move.source_effect = source_effect
         self.active_move = move
         if source_effect and source_effect not in ("pursuit", "lockedmove"):
@@ -1415,6 +1415,9 @@ class Battle:
         hook = hooks.get("on_try_immunity")
         if hook and hook(self, user, target, move) is False:
             immune = True
+        if target is not user and move.has_flag("powder") and self.rules["status_immunities"] == "modern" \
+                and target.has_type("Grass"):
+            immune = True       # gen 6+: powder moves fail against Grass types
         # accuracy
         acc = move.accuracy
         acc_rule = self.rules["accuracy_rule"]
@@ -1842,6 +1845,8 @@ class Battle:
                                      extra=[(target, "on_source_modify_" + atk_stat)])
             defense = self.run_modify(target, "on_modify_" + def_stat, defense, move, user,
                                       extra=[(user, "on_foe_modify_" + def_stat)])
+            if def_stat == "spd" and self.sand_spdef_boosted(target):
+                defense = modify(defense, 1.5)      # gen 4+: Rock types in a sandstorm (sand_spdef_boost)
         if move.id in ("explosion", "selfdestruct") and self.rules["explosion_halves_defense"]:
             defense = max(1, defense // 2)
         attack, defense = max(1, attack), max(1, defense)
@@ -1885,6 +1890,10 @@ class Battle:
         base = self.rng.damage_roll(base)
         return max(1, base)
 
+    def sand_spdef_boosted(self, target: Pokemon) -> bool:
+        """Rule ``sand_spdef_boost``: a Rock type in a sandstorm has x1.5 Special Defense."""
+        return bool(self.rules["sand_spdef_boost"] and self.field.weather == "sandstorm" and target.has_type("Rock"))
+
     def _old_damage(self, user: Pokemon, target: Pokemon, move: ActiveMove | None, bp: int, crit: bool,
                     variance: bool = True, selfdestruct: bool = False) -> int:
         """Showdown's gen 1 / gen 2 ``getDamage`` (``damage_formula`` = gen1 / gen2).  *move* None is the
@@ -1910,6 +1919,8 @@ class Battle:
             screen = "reflect" if def_stat == "def" else "lightscreen"
             if not unboosted and screen in target.side.conditions:
                 defense *= 2
+            if def_stat == "spd" and self.sand_spdef_boosted(target):
+                defense = defense * 3 // 2          # sand_spdef_boost
         if allies:
             ally = allies.pop(0)
             self.log(f"{ally.name}'s attack!")
@@ -2164,6 +2175,8 @@ class Battle:
             return False
         if self.dex.status_immune_by_type(status, target.types):
             return False
+        if status == "par" and self.rules["status_immunities"] == "modern" and target.has_type("Electric"):
+            return False        # gen 6+: Electric types cannot be paralysed (any source)
         if status == "frz" and self.field.weather == "sunnyday":
             return False
         if self.run_try(target, "on_set_status", status, source, effect) is False:
@@ -2261,6 +2274,12 @@ class Battle:
         rule = self.rules["weather"]
         if rule == "none" or (indefinite and rule != "moves_and_abilities"):
             return False
+        if indefinite and self.rules["ability_weather_turns"] == "five":
+            # gen 6+: a weather started by an ability lasts 5 turns like a weather move's, and cannot extend or
+            # restart the same weather that is already up
+            if self.field.weather == weather:
+                return False
+            indefinite = False
         if self.field.weather == weather:
             # Showdown Field.setWeather: gen 3-5 an ability makes a move-set weather of the same kind permanent;
             # gen 2 a weather move restarts the same weather's timer (except Sandstorm)

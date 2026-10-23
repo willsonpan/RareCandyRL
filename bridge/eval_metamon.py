@@ -1,4 +1,4 @@
-"""Step 4: our house bot vs a Metamon agent, from the façade's results log.
+"""Our house bot vs a Metamon agent, from the façade's results log.
 
     python -m bridge.eval_metamon ~/rc_vs_kakuna.jsonl --house RareCandy
 

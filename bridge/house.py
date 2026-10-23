@@ -33,6 +33,14 @@ def pack_sets(psets) -> str:
         ",".join(str(p.ivs.get(s, 31)) for s in STATS), "", str(p.level), f"{p.happiness},,"]) for p in psets)
 
 
+def attach_context(policy, context: dict) -> None:
+    """Tell a bot which game it plays (room, pair, swap, k ...) if it wants to know (AdaptiveBot.set_context: the L7
+    decision log records it so a game's result can be joined to its decisions)."""
+    setter = getattr(policy, "set_context", None)
+    if callable(setter):
+        setter(context)
+
+
 class _Sink:
     """The house player's outbox: it reads its battles from the engine, not from frames."""
 
@@ -86,6 +94,7 @@ class HousePlayer:
                 "policy": make_bot(self.spec, battle.dex, battle.rules, seed),
                 "greedy": make_bot("greedy", battle.dex, battle.rules, seed),
                 "steps": 0, "decisions": 0, "seconds": 0.0}
+            attach_context(state["policy"], {"room": room.id, **(getattr(room.backend, "assignment", None) or {})})
         step = state["steps"]
         state["steps"] += 1
         loop = asyncio.get_running_loop()

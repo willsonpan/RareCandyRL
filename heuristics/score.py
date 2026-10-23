@@ -26,8 +26,8 @@ from typing import Any, Literal
 
 from engine.actions import Action, Request
 from engine.bag import BAG_ITEMS
-from engine.dex import PHYSICAL_TYPES, Dex
-from engine.stats import apply_stage, calc_hp, calc_stat, calc_stat_dv
+from engine.dex import PHYSICAL_TYPES, Dex, move_category, move_numbers
+from engine.stats import apply_modifier, apply_stage, calc_hp, calc_stat, calc_stat_dv, modifier_4096
 from engine.team import legal_spread
 
 Mode = Literal["maxdamage", "greedy"]
@@ -301,17 +301,26 @@ def _types(mon: dict[str, Any], dex: Dex) -> list[str]:
     return []
 
 
-def _move_info(dex: Dex, move_view: dict[str, Any] | None, move_id: str | None) -> dict[str, Any] | None:
+def _move_info(dex: Dex, move_view: dict[str, Any] | None, move_id: str | None,
+               obs: dict[str, Any] | None = None) -> dict[str, Any] | None:
     mid = (move_view or {}).get("id") or move_id
     if not mid or mid not in dex.moves:
         return None
     mv = dex.moves[mid]
+    # without a move view (the foe's known moves) the category and numbers come from the rules (category_rule,
+    # move_numbers, knock_off_rule): the same helpers the engine uses
+    rules = obs.get("rules") if obs else None
+    if rules is not None and not hasattr(rules, "get"):
+        rules = None
+    cat = move_category(mv, rules)
+    bp, acc = move_numbers(mv, rules)
     return {
         "id": mid,
         "type": (move_view or {}).get("type") or mv.type,
-        "category": (move_view or {}).get("category") or mv.category,
-        "basePower": (move_view or {}).get("basePower", mv.base_power),
-        "accuracy": (move_view or {}).get("accuracy", mv.accuracy),
+        "category": (move_view or {}).get("category") or cat,
+        "basePower": (move_view or {}).get("basePower", bp),
+        "accuracy": (move_view or {}).get("accuracy", acc),
+        "powder": mv.has_flag("powder"),
         "damage": mv.damage,
         "status": mv.status,
         "priority": mv.priority,
@@ -408,7 +417,15 @@ def _defense_stat(defender: dict[str, Any], physical: bool, defender_is_foe: boo
         return None
     if physical and _ability(obs, defender, dex) == "marvelscale" and defender.get("status"):
         defense = int(defense * 1.5)
+    if not physical and _sand_spdef(obs, defender, dex):
+        defense = int(defense * 1.5)
     return defense
+
+
+def _sand_spdef(obs: dict[str, Any] | None, mon: dict[str, Any], dex: Dex) -> bool:
+    """Rule sand_spdef_boost: a Rock type in a sandstorm has x1.5 Special Defense (the engine's Battle.sand_spdef_boosted)."""
+    return bool(obs and obs.get("weather") == "sandstorm" and _rule(obs, "sand_spdef_boost", False)
+                and "Rock" in _types(mon, dex))
 
 
 def _hp_frac(mon: dict[str, Any] | None) -> float:
@@ -461,6 +478,11 @@ def _pre_roll_damage(obs: dict[str, Any], attacker: dict[str, Any], defender: di
     bp = int(info.get("basePower") or 0)
     if bp <= 0:
         return 0
+    if mid == "knockoff" and _rule(obs, "knock_off_rule", "gen3") == "modern" and _rule(obs, "held_items", True):
+        # modern Knock Off: x1.5 against a target that holds an item (the engine's chain_modify(1.5)); a foe whose item
+        # is not known yet is assumed to hold one unless it is known to have lost it
+        if defender.get("item") or (attacker_is_foe is False and not defender.get("lostItem")):
+            bp = apply_modifier(bp, modifier_4096(1.5))
     hits = _hits_per_use(info)
     if hits != 1.0:
         bp = int(bp * hits)
@@ -572,6 +594,8 @@ def _old_formula_damage(obs: dict[str, Any], attacker: dict[str, Any], defender:
         def_side = "me" if attacker_is_foe else "opp"
         if ("reflect" if physical else "lightscreen") in ((obs.get(def_side) or {}).get("conditions") or {}):
             defense *= 2
+        if not physical and _sand_spdef(obs, defender, dex):
+            defense = defense * 3 // 2
     if attack >= 256 or defense >= 256:
         attack, defense = max(1, (attack // 4) & 255), max(1, (defense // 4) & 255)
     if _rule(obs, "explosion_halves_defense", True) and info.get("id") in ("explosion", "selfdestruct") and physical:
@@ -657,7 +681,7 @@ def expected_damage(obs: dict[str, Any], move_view: dict[str, Any] | None,
                     dex: Dex, move_id: str | None = None) -> float:
     """Expected HP damage of one of our damaging moves, from public info only."""
     me, foe = active(obs.get("me") or {}), active(obs.get("opp") or {})
-    info = _move_info(dex, move_view, move_id)
+    info = _move_info(dex, move_view, move_id, obs)
     if me is None or foe is None or info is None:
         return 0.0
     if not foe.get("revealed"):
@@ -718,11 +742,11 @@ def _known_foe_move_ids(foe: dict[str, Any], dex: Dex) -> list[str]:
     return out
 
 
-def _move_infos_for(mon: dict[str, Any], dex: Dex, *, is_foe: bool) -> list[dict[str, Any]]:
+def _move_infos_for(mon: dict[str, Any], dex: Dex, *, is_foe: bool, obs: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     infos: list[dict[str, Any]] = []
     if is_foe:
         for mid in _known_foe_move_ids(mon, dex):
-            info = _move_info(dex, None, mid)
+            info = _move_info(dex, None, mid, obs)
             if info:
                 infos.append(info)
         # Only a subset of their moves is known (no open_info "moves" and
@@ -735,7 +759,7 @@ def _move_infos_for(mon: dict[str, Any], dex: Dex, *, is_foe: bool) -> list[dict
             infos.extend(_stab_infos(_types(mon, dex), max(40, bp)))
     else:
         for view in mon.get("moves") or []:
-            info = _move_info(dex, view, view.get("id") if isinstance(view, dict) else None)
+            info = _move_info(dex, view, view.get("id") if isinstance(view, dict) else None, obs)
             if info:
                 infos.append(info)
     if not infos:
@@ -792,7 +816,7 @@ def _best_hit_excluding(obs: dict[str, Any], attacker: dict[str, Any], defender:
 def _best_hit_uncached(obs: dict[str, Any], attacker: dict[str, Any], defender: dict[str, Any],
                        dex: Dex, attacker_is_foe: bool, exclude_recharge: bool) -> tuple[float, int, float]:
     best_exp, best_base, best_acc = 0.0, 0, 1.0
-    for info in _move_infos_for(attacker, dex, is_foe=attacker_is_foe):
+    for info in _move_infos_for(attacker, dex, is_foe=attacker_is_foe, obs=obs):
         if exclude_recharge and info.get("recharge"):
             continue
         exp, base, acc = _hit(obs, attacker, defender, info, dex, attacker_is_foe=attacker_is_foe)
@@ -909,6 +933,10 @@ def _spike_chip(obs: dict[str, Any], mon: dict[str, Any], dex: Dex, side_key: st
     if maxhp <= 0:
         return 0.0
     frac = {1: 8, 2: 6, 3: 4}.get(min(layers, 3), 8)
+    if _rule(obs, "spikes_damage", "fixed") == "type_scaled":
+        types = _types(mon, dex)
+        if types and not dex.type_immune("Ground", types):
+            return maxhp / frac * 2.0 ** dex.effectiveness("Ground", types)    # layer fraction x Ground effectiveness
     return maxhp / frac
 
 
@@ -937,7 +965,7 @@ def score_move(obs: dict[str, Any], action: Action, request: Request,
     """Score a ``kind=="move"`` (including Struggle)."""
     view = our_move_view(obs, action)
     mid = action.move_id or (view or {}).get("id")
-    info = _move_info(dex, view, mid)
+    info = _move_info(dex, view, mid, obs)
     dmg = expected_damage(obs, view, dex, move_id=mid)
     if dmg == IMMUNE:
         return IMMUNE
@@ -1008,6 +1036,9 @@ def _status_blocked(obs: dict[str, Any], foe: dict[str, Any], info: dict[str, An
     types = _types(foe, dex)
     if types and dex.status_immune_by_type(st, types):
         return True
+    if types and _rule(obs, "status_immunities", "gen3") == "modern" and (
+            (st == "par" and "Electric" in types) or (info.get("powder") and "Grass" in types)):
+        return True     # gen 6-7: Electric types cannot be paralysed; powder moves fail against Grass types
     if st == "slp" and _rule(obs, "sleep_clause", True) and _foe_has_status(obs, "slp"):
         return True
     if st == "frz" and _rule(obs, "freeze_clause", True) and _foe_has_status(obs, "frz"):
@@ -1149,7 +1180,7 @@ def _best_base(obs: dict[str, Any], me: dict[str, Any], foe: dict[str, Any], dex
 
 def _threat_is_physical(obs: dict[str, Any], foe: dict[str, Any], me: dict[str, Any], dex: Dex) -> bool:
     best, best_phys = 0.0, True
-    for info in _move_infos_for(foe, dex, is_foe=True):
+    for info in _move_infos_for(foe, dex, is_foe=True, obs=obs):
         exp, _, _ = _hit(obs, foe, me, info, dex, attacker_is_foe=True)
         if exp != IMMUNE and exp > best:
             best, best_phys = exp, info.get("category") == "Physical"
@@ -1230,7 +1261,7 @@ def _predicted_foe_move(obs: dict[str, Any], foe: dict[str, Any], target: dict[s
                         dex: Dex) -> dict[str, Any] | None:
     """The move the foe most likely picks against ``target`` (its best hit there)."""
     best, best_info = -1.0, None
-    for info in _move_infos_for(foe, dex, is_foe=True):
+    for info in _move_infos_for(foe, dex, is_foe=True, obs=obs):
         exp, _, _ = _hit(obs, foe, target, info, dex, attacker_is_foe=True)
         if exp != IMMUNE and exp > best:
             best, best_info = exp, info
@@ -1497,7 +1528,7 @@ def tactical_view(obs: dict[str, Any], dex: Dex, rules: Any = None, with_bench: 
 
     moves: list[dict[str, float]] = []
     for view in me.get("moves") or []:
-        info = _move_info(dex, view, view.get("id") if isinstance(view, dict) else None)
+        info = _move_info(dex, view, view.get("id") if isinstance(view, dict) else None, obs)
         if info is None:
             moves.append({"dmg": 0.0, "p_ko": 0.0, "first": 0.5, "status_ok": 0.0})
             continue

@@ -41,24 +41,12 @@ MODEL_TEAM_ENV = "RARECANDY_MODEL_TEAM"            # "1": one side brings a team
 MODEL_TEAM_SIDE_ENV = "RARECANDY_MODEL_TEAM_SIDE"  # which side: 1 (default; the façade's house, seat p2) or 0
 _SELECTOR = None
 PAIR_OFFSET_ENV = "RARECANDY_PAIR_OFFSET"        # façade shards: this server's first pair (scripts/kakuna_shards.py)
-TEAM_META_ENV = "RARECANDY_TEAM_META"            # e.g. "paper_replays_rc": the model team is chosen against this set
-
 def model_team(dex, rules, rng: random.Random):
-    """A team built by the team model for these rules: against random teams, or with RARECANDY_TEAM_META=<set>
-    against that team set's legal (rule-blind repaired) teams plus 16 random ones."""
+    """A team built by the team model for these rules (against random opponent teams)."""
     global _SELECTOR
     from heuristics.select import ModelSelector
     if not ModelSelector.available:
         raise RuntimeError("team model unavailable (heuristics.select.ModelSelector)")
-    meta = os.environ.get(TEAM_META_ENV, "")
-    if meta:
-        from battle_bot.team_select import load_net, select_team
-        from engine.team import random_team
-        pool = meta_pool(meta, dex, rules)
-        if len(pool) >= 8:
-            opps = pool[:48] + [random_team(dex, rng=rng, rules=rules) for _ in range(16)]
-            team, _ = select_team(dex, rules, load_net(str(ModelSelector.checkpoint_path())), rng, opponents=opps)
-            return team
     if _SELECTOR is None:
         _SELECTOR = ModelSelector()
     return _SELECTOR.build(dex, rules, rng)
@@ -243,33 +231,6 @@ def set_team(set_name: str, dex, rules, seed: str, fmt: str = FORMAT):
                     pass
     return None, {"opp_team": "sweep-fallback", "opp_team_repaired": False, "opp_team_repairs": []}
 
-def meta_pool(set_name: str, dex, rules, limit: int = 48, fmt: str = FORMAT) -> list:
-    """Up to ``limit`` teams of Metamon's team set ``set_name`` that are legal under ``rules`` (as they are, or after
-    the rule-blind repair): a metagame sample for team selection."""
-    from engine.team import TeamValidationError, validate_team
-    key = f"{set_name}/{fmt}"
-    files = _SET_FILES.get(key)
-    if files is None:
-        cache = Path(os.environ.get("METAMON_CACHE_DIR", Path.home() / "metamon_cache"))
-        files = _SET_FILES[key] = sorted((cache / "teams" / set_name / fmt).glob(f"*.{fmt}_team"))
-    out = []
-    for path in files:
-        psets, problems = _set_psets(path, dex, rules.gen, rules, random.Random(f"meta-{path.name}"))
-        try:
-            if problems:
-                raise TeamValidationError(problems)
-            validate_team(dex, psets, rules)
-        except TeamValidationError:
-            _rule_blind_repair(psets, dex, rules)
-            try:
-                validate_team(dex, psets, rules)
-            except TeamValidationError:
-                continue
-        out.append(psets)
-        if len(out) >= limit:
-            break
-    return out
-
 def parse_flips(flips) -> int | None:
     """'all' -> None (every eligible rule drawn at random); otherwise the number of rules to change (>= 0)."""
     if flips is None or str(flips).lower() == "all":
@@ -302,15 +263,37 @@ def _other_value(f, current, rng: random.Random):
     return None                                   # flags / counts: only fixed fields use them
 
 
-def eligible_fields(preset: str = PRESET) -> list:
-    """Engine rule fields the sweep may change: implemented, not fixed, and with some other legal value."""
+RULE_SET_ENV = "RARECANDY_RULE_SET"        # "v1" (default): the original random-rules block; "v2": also R1-R8
+RULE_SETS = ("v1", "v2")
+
+
+def rule_set_name(name: str | None = None) -> str:
+    """The rule list of a sweep: ``name``, else $RARECANDY_RULE_SET, else v1. v1 draws exactly the rules it always drew
+    (the later-generation rules R1-R8 are excluded); v2 also draws them, a separate benchmark."""
+    name = (name or os.environ.get(RULE_SET_ENV, "") or "v1").strip().lower()
+    if name not in RULE_SETS:
+        raise ValueError(f"{RULE_SET_ENV}={name!r}: choose one of {RULE_SETS}")
+    return name
+
+
+def v2_only_keys() -> frozenset:
+    """The rule fields of the v2 expansion (engine.rules.V2_FIELD_KEYS); empty before they exist."""
+    from engine import rules
+    return frozenset(getattr(rules, "V2_FIELD_KEYS", ()))
+
+
+def eligible_fields(preset: str = PRESET, rule_set: str | None = None) -> list:
+    """Engine rule fields the sweep may change: implemented, not fixed, and with some other legal value. Under v1 the
+    R1-R8 fields are left out, so the v1 list (and every draw from it) is exactly the original."""
     from engine.rules import FIELDS, PRESETS
     base, probe = PRESETS[preset], random.Random(0)
+    skip = v2_only_keys() if rule_set_name(rule_set) == "v1" else frozenset()
     return [f for f in FIELDS
-            if f.engine and f.key not in FIXED and _other_value(f, base.get(f.key), probe) is not None]
+            if f.engine and f.key not in FIXED and f.key not in skip
+            and _other_value(f, base.get(f.key), probe) is not None]
 
 
-def sample_rules(flips, rng: random.Random, preset: str = PRESET):
+def sample_rules(flips, rng: random.Random, preset: str = PRESET, rule_set: str | None = None):
     """(Rules, changed keys): the preset with `flips` eligible rules changed (None / 'all': all drawn at random).
 
     A draw is kept only if, after the engine's own consistency fixes (e.g. Item Clause needs held items), it differs
@@ -318,7 +301,7 @@ def sample_rules(flips, rng: random.Random, preset: str = PRESET):
     from engine.rules import PRESETS, Rules, _legal_pool_size, _sample_field_value
     k = parse_flips(flips)
     base = dict(PRESETS[preset])
-    fields = eligible_fields(preset)
+    fields = eligible_fields(preset, rule_set)
     if k is not None and k > len(fields):
         raise ValueError(f"only {len(fields)} rules can change, not {k}")
     for _ in range(MAX_ATTEMPTS):
@@ -356,6 +339,7 @@ class RuleSweep:
         self.k = parse_flips(flips)
         self.label = flips_label(flips)
         self.seed, self.preset, self.max_turns = seed, preset, max_turns
+        self.rule_set = rule_set_name()                  # v1 (default) or v2; read once, when the sweep is made
         self.count = 0
         self.offset = int(os.environ.get(PAIR_OFFSET_ENV, "0") or 0)   # a shard serves pairs offset, offset + 1, ...
 
@@ -375,9 +359,9 @@ class RuleSweep:
         """(rules, changed keys, dex, team A, team B) of a pair: the same for every matchup with this seed and k."""
         from battle_bot.rulesets import random_team
         from engine.dex import Dex
-        rng = random.Random(f"{self.seed}-{self.label}-{pair}")
+        rng = random.Random(f"{self.seed}-{self.label}-{pair}" + ("-v2" if self.rule_set == "v2" else ""))
         for _ in range(MAX_ATTEMPTS):
-            rules, changed = sample_rules(self.k, rng, self.preset)
+            rules, changed = sample_rules(self.k, rng, self.preset, self.rule_set)
             dex = Dex.load(rules.gen, rules.chart)
             try:
                 team_a = random_team(dex, rng=rng, rules=rules)
@@ -424,6 +408,8 @@ class RuleSweep:
         battle = Battle(dex, team_a, team_b, seed=battle_seed, rules=rules, log=False,
                         max_turns=max_turns or self.max_turns or ENGINE_MAX_TURNS)
         battle.start()
+        if self.rule_set != "v1":
+            extra["rule_set"] = self.rule_set                # v1 assignments stay exactly as they were
         return battle, {"pair": pair, "swap": swap, "k": self.label,
                         "changed": {key: rules.values[key] for key in changed}, **extra}
 
@@ -441,6 +427,9 @@ def play_pair(job: dict) -> list[dict]:
         try:
             battle, row["assignment"] = sweep.build(job["pair"], swap, battle_seed, max_turns=1000)
             policies = [make_bot(job["bots"][s], battle.dex, battle.rules, 2 * battle_seed + s) for s in (0, 1)]
+            for s, policy in enumerate(policies):             # the L7 decision log records which game this is
+                if callable(getattr(policy, "set_context", None)):
+                    policy.set_context({"room": f"local-{job['pair']}-{swap}-{s}", **row["assignment"]})
             step = 0
             while not battle.ended and step < LOCAL_MAX_STEPS:
                 choices = {}
@@ -496,6 +485,8 @@ def main(argv=None) -> None:
         p.add_argument("--flips", default="1", help="rules changed per pair: 0, 1, 2, ... or 'all'")
         p.add_argument("--pairs", type=int, default=5)
         p.add_argument("--seed", type=int, default=RULES_SEED)
+        p.add_argument("--rule-set", choices=RULE_SETS, default=None,
+                       help=f"rule list: v1 (default, the original block) or v2 (also R1-R8); sets {RULE_SET_ENV}")
     loc = sub.choices["local"]
     loc.add_argument("--a", default="greedy", help="bot in seat p1 (h2h spec)")
     loc.add_argument("--b", default="search:sharp:checkpoints/vq100k.pt", help="bot in seat p2 (h2h spec)")
@@ -504,6 +495,8 @@ def main(argv=None) -> None:
     loc.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     loc.add_argument("--out", required=True)
     args = ap.parse_args(argv)
+    if args.rule_set:
+        os.environ[RULE_SET_ENV] = args.rule_set          # inherited by the spawned workers
     (describe if args.command == "describe" else run_local)(args)
 
 

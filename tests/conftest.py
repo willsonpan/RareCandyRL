@@ -86,7 +86,7 @@ def helpers():
     return {"mk": mk, "make_battle": make_battle, "turn": turn, "move_action": move_action, "Action": Action}
 
 
-# ---------------------------------------------------------------- battle_bot fixtures (tests/test_bb_*.py)
+# ---------------------------------------------------------------- battle_bot fixtures (tests/test_*.py)
 # Imports are inside the fixtures so the rest of the suite runs without PyTorch.
 @pytest.fixture(scope="session")
 def bb_dex():
@@ -101,21 +101,19 @@ def bb_indexer(bb_dex):
 
 @pytest.fixture
 def bb_net(bb_indexer):
-    """A small untrained BattleNet with a belief head (skips while model.py is a skeleton)."""
+    """A small untrained BattleNet with a belief head."""
     import torch
-    from bb_helpers import needs
     from battle_bot.features import OBS_DIM
     from battle_bot.model import BattleNet
     from engine import Rules
     torch.manual_seed(0)
-    return needs(BattleNet, OBS_DIM, Rules.vector_size(), bb_indexer.n_actions, latent_dim=64,
-                 belief_dim=bb_indexer.n_actions)
+    return BattleNet(OBS_DIM, Rules.vector_size(), bb_indexer.n_actions, latent_dim=64,
+                     belief_dim=bb_indexer.n_actions)
 
 
 @pytest.fixture
 def bb_checkpoint(bb_net, tmp_path):
-    """Path of a saved untrained net (skips while BattleNet.save is a skeleton)."""
-    from bb_helpers import needs
+    """Path of a saved untrained net."""
     path = tmp_path / "net.pt"
-    needs(bb_net.save, str(path))
+    bb_net.save(str(path))
     return str(path)

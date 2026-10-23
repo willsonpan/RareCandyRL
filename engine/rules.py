@@ -51,6 +51,7 @@ class RuleField:
     engine: bool = True                        # implemented in the engine
     minimum: int | None = None
     maximum: int | None = None
+    in_vector: bool = True                     # False: kept out of Rules.vector() (the v2 rule fields; the vector length is frozen)
 
     def active(self, value: Any) -> bool:
         """Whether *value* turns this rule 'on' (requirements only apply to active values)."""
@@ -89,12 +90,13 @@ class RuleField:
         return False
 
 
-def _enum(key, group, label, desc, options, default, requires=None, engine=True):
-    return RuleField(key, group, label, desc, "enum", tuple(Option(*o) for o in options), default, requires or {}, engine)
+def _enum(key, group, label, desc, options, default, requires=None, engine=True, in_vector=True):
+    return RuleField(key, group, label, desc, "enum", tuple(Option(*o) for o in options), default, requires or {}, engine,
+                     in_vector=in_vector)
 
 
-def _bool(key, group, label, desc, default, requires=None, engine=True):
-    return RuleField(key, group, label, desc, "bool", (), default, requires or {}, engine)
+def _bool(key, group, label, desc, default, requires=None, engine=True, in_vector=True):
+    return RuleField(key, group, label, desc, "bool", (), default, requires or {}, engine, in_vector=in_vector)
 
 
 def _int(key, group, label, desc, default, lo, hi, requires=None, engine=True):
@@ -188,9 +190,18 @@ FIELDS: tuple[RuleField, ...] = (
             "effects are ceil(chance x 256/100)/256 (confusion one less).")], "percent"),
     _enum("category_rule", G_DMG, "Physical / special split",
           "Gen 1-3 decide the category by the move's type; gen 4+ per move.",
-          [("by_type", "By type (gen 1-3)", ""), ("by_move", "Per move (gen 4+)", "Needs a gen 4+ pool; not available yet.")], "by_type",
-          engine=False),
+          [("by_type", "By type (gen 1-3)", ""),
+           ("by_move", "Per move (gen 4+)", "Each move is physical, special or status as in the modern games (Bite and Shadow Ball "
+            "change category); Hidden Power is always special.")], "by_type"),
     _bool("explosion_halves_defense", G_DMG, "Explosion halves Defense", "Explosion / Self-Destruct halve the target's Defense (gen 1-4).", True),
+    _enum("move_numbers", G_DMG, "Move power and accuracy",
+          "Base power and accuracy of the moves in the pool.",
+          [("gen3", "Gen 3 numbers", ""),
+           ("modern", "Current numbers (gen 6+)", "Base power and accuracy of every pool move whose current value differs "
+            "(data/raw/move_patch_modern.json).")], "gen3", in_vector=False),
+    _enum("hidden_power_power", G_DMG, "Hidden Power base power",
+          "Base power of Hidden Power.",
+          [("variable", "Depends on the IVs, 30-70 (gen 2-5)", ""), ("fixed60", "Always 60 (gen 6+)", "")], "variable", in_vector=False),
 
     # ---------------------------------------------------------------- statuses
     _enum("sleep_rule", G_STATUS, "Sleep",
@@ -228,6 +239,12 @@ FIELDS: tuple[RuleField, ...] = (
     _bool("status_stat_glitch", G_STATUS, "Stat-recalculation glitch",
           "Paralysis' Speed drop and burn's Attack drop are undone by any later stat change (gen 1).", False),
 
+    _enum("status_immunities", G_STATUS, "Type-based status immunities",
+          "Extra immunities that appeared in later generations.",
+          [("gen3", "None (gen 3)", ""),
+           ("modern", "Powder moves fail against Grass types; Electric types cannot be paralysed (gen 6-7)", "")],
+          "gen3", in_vector=False),
+
     # ---------------------------------------------------------------- field
     _enum("weather", G_FIELD, "Weather",
           "Which weather sources exist.",
@@ -239,12 +256,29 @@ FIELDS: tuple[RuleField, ...] = (
           requires={"weather": ("moves_and_abilities", "moves_only")}),
     _enum("spikes_layers", G_FIELD, "Spikes", "Maximum Spikes layers on a side.",
           [(3, "Up to 3 layers: 1/8, 1/6, 1/4 (gen 3+)", ""), (1, "One layer: 1/8 (gen 2)", ""), (0, "No Spikes (gen 1)", "Spikes fails.")], 3),
+    _bool("sand_spdef_boost", G_FIELD, "Sandstorm Special Defense boost",
+          "Rock types have x1.5 Special Defense in a sandstorm (gen 4+).", False,
+          requires={"weather": ("moves_and_abilities", "moves_only")}, in_vector=False),
+    _enum("ability_weather_turns", G_FIELD, "Weather from abilities",
+          "How long the weather started by an ability (Drizzle, Drought, Sand Stream) lasts.",
+          [("permanent", "Permanent (gen 3)", ""), ("five", "5 turns, like a weather move (gen 6+)", "")], "permanent",
+          requires={"weather": ("moves_and_abilities",)}, in_vector=False),
+    _enum("spikes_damage", G_FIELD, "Spikes damage",
+          "How much a Pokemon switching in takes from Spikes.",
+          [("fixed", "Fixed fraction per layer, whatever the type (gen 2-3)", ""),
+           ("type_scaled", "Scaled by Ground-type effectiveness", "1/8, 1/6, 1/4 times the Ground type's effectiveness against the "
+            "Pokemon (x2 for a Bug, x1/2 for a Rock; Flying and Levitate stay immune).")], "fixed", in_vector=False),
 
     # ---------------------------------------------------------------- moves
     _enum("struggle", G_MOVES, "Struggle",
           "The move used when out of PP.",
           [("typeless", "Typeless, 1/4 recoil of damage dealt (gen 2-3)", "Hits every type neutrally, no STAB."),
            ("gen1_normal", "Normal-type, 1/2 recoil of damage dealt (gen 1)", "Ghost immune, Rock resists, STAB applies.")], "typeless"),
+    _enum("knock_off_rule", G_MOVES, "Knock Off",
+          "Knock Off's power.",
+          [("gen3", "20 power (gen 3)", ""),
+           ("modern", "65 power, x1.5 against a target holding an item (gen 6+)", "Removing the item is unchanged.")], "gen3",
+          in_vector=False),
     _bool("hyper_beam_recharge_on_ko", G_MOVES, "Hyper Beam recharges after a KO",
           "Off (gen 1): no recharge turn if Hyper Beam knocks out the target.", True),
     _enum("partial_trap", G_MOVES, "Partial trapping (Wrap, Clamp, Fire Spin...)",
@@ -344,6 +378,12 @@ FIELDS: tuple[RuleField, ...] = (
 )
 
 FIELD_MAP: dict[str, RuleField] = {f.key: f for f in FIELDS}
+
+# The "v2" rule set: later-generation mechanics added as Gen 3 rules (Track T2, R1-R8). All default to Gen 3 behaviour.
+# Every one except ``category_rule`` (an old field that was already in the rule vector) is kept out of the vector.
+# ``Rules.sample`` draws them only with ``v2=True`` (after the v1 fields, so v1 draws never change).
+V2_FIELD_KEYS: tuple[str, ...] = ("category_rule", "move_numbers", "status_immunities", "sand_spdef_boost",
+                                  "hidden_power_power", "knock_off_rule", "ability_weather_turns", "spikes_damage")
 GROUPS: tuple[str, ...] = (G_CORE, G_DMG, G_STATUS, G_FIELD, G_MOVES, G_FORMAT, G_CLAUSE, G_BAG)
 
 # Banned entities per generation and tier, from Showdown's config/formats.ts and data/mods/genN/rulesets.ts.
@@ -460,6 +500,33 @@ PRESET_NOTES: dict[str, str] = {
 }
 
 
+class _Values(dict):
+    """The rule values of a ``Rules``: a plain dict, except that comparing with a dict that lacks some v2 fields
+    ignores the v2 fields that are at their default (so a record written before the v2 rules existed, e.g. the v1
+    golden fixture, still equals the same configuration)."""
+
+    def __eq__(self, other):
+        if isinstance(other, dict):
+            keys = set(self) | set(other)
+            for k in keys:
+                if k in self and k in other:
+                    if self[k] != other[k]:
+                        return False
+                elif k in V2_FIELD_KEYS:
+                    if (self[k] if k in self else other[k]) != FIELD_MAP[k].default:
+                        return False
+                else:
+                    return False
+            return True
+        return NotImplemented
+
+    def __ne__(self, other):
+        res = self.__eq__(other)
+        return res if res is NotImplemented else not res
+
+    __hash__ = None
+
+
 class Rules:
     """A complete, validated rule configuration."""
 
@@ -470,7 +537,7 @@ class Rules:
         if preset not in PRESETS:
             raise ValueError(f"unknown preset {preset!r}")
         self.preset = preset
-        self.values: dict[str, Any] = dict(PRESETS[preset])
+        self.values: dict[str, Any] = _Values(PRESETS[preset])
         if values:
             values = dict(values)
             # UU / NU were removed; map leftovers from old clients to OU.
@@ -625,6 +692,8 @@ class Rules:
     def vector(self) -> list[float]:
         out: list[float] = []
         for f in FIELDS:
+            if not f.in_vector:
+                continue
             v = self.values[f.key]
             if f.type == "enum":
                 out += [1.0 if o.value == v else 0.0 for o in f.options]
@@ -641,7 +710,7 @@ class Rules:
 
     @staticmethod
     def vector_size() -> int:
-        return sum(len(f.options) if f.type in ("enum", "counts", "flags") else 1 for f in FIELDS)
+        return sum(len(f.options) if f.type in ("enum", "counts", "flags") else 1 for f in FIELDS if f.in_vector)
 
     def extras(self) -> list[str]:
         """Active settings with no Showdown counterpart (every other option reproduces some generation's Showdown
@@ -666,7 +735,7 @@ class Rules:
         return kind in (self.values.get("open_info") or [])
 
     @classmethod
-    def sample(cls, rng: random.Random | None = None, *, n_flips: int | None = None) -> "Rules":
+    def sample(cls, rng: random.Random | None = None, *, n_flips: int | None = None, v2: bool = False) -> "Rules":
         """A fully random valid configuration: every engine field is drawn on its own.
 
         Starts from the schema defaults, not from an official preset, then picks
@@ -676,12 +745,17 @@ class Rules:
         chosen. The nearest official preset is kept only as a label.
 
         ``n_flips`` is ignored (kept so older callers do not break).
+
+        The v2 rule fields (``V2_FIELD_KEYS``) keep their Gen 3 defaults unless ``v2=True``; then each is drawn after
+        all the v1 fields, so the v1 part of a draw is the same with or without it.
         """
         _ = n_flips
         rng = rng or random.Random()
-        engine_fields = [f for f in FIELDS if f.engine]
+        engine_fields = [f for f in FIELDS if f.engine and f.key not in V2_FIELD_KEYS]
+        v2_fields = [FIELD_MAP[k] for k in V2_FIELD_KEYS] if v2 else []
         for _ in range(80):
             values = {f.key: _sample_field_value(f, rng) for f in engine_fields}
+            values.update({f.key: _sample_field_value(f, rng) for f in v2_fields})
             preset = _closest_preset(values)
             try:
                 r = cls(values=values, preset=preset)
@@ -766,7 +840,7 @@ def schema() -> dict[str, Any]:
             "options": [{"value": o.value, "label": o.label, "desc": o.desc, "available": o.available, "group": o.group,
                          "requires": {k: list(v) for k, v in o.requires.items()}} for o in f.options],
             "requires": {k: list(v) for k, v in f.requires.items()}, "engine": f.engine,
-            "min": f.minimum, "max": f.maximum,
+            "min": f.minimum, "max": f.maximum, "inVector": f.in_vector,
         } for f in FIELDS],
         "presets": {k: {"label": PRESET_LABELS[k], "values": v, "note": PRESET_NOTES.get(k.split("_")[0], "")} for k, v in PRESETS.items()},
         "tierBans": {k: sorted(v) for k, v in TIER_BANS.items()},

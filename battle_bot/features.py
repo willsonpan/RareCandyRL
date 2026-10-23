@@ -14,7 +14,7 @@ import torch
 
 from engine.actions import Action, Request
 from engine.bag import BAG_ITEMS
-from engine.dex import Dex
+from engine.dex import Dex, move_category, move_numbers
 from engine.effects import MOVES as MOVE_HOOKS
 from engine.observe import PUBLIC_VOLATILES
 from engine.rules import Rules
@@ -239,7 +239,7 @@ def move_effects(m: Any) -> list[float]:
 
 
 def move_block(move: Any, dex: Dex | None = None, full: bool = True, att_types: list[str] | None = None,
-               def_types: list[str] | None = None) -> list[float]:
+               def_types: list[str] | None = None, rules: Any = None) -> list[float]:
     """One move: [present, type, category, power/150, accuracy/100, pp ratio, effects, special-move identity];
     zeros if None.
 
@@ -254,7 +254,8 @@ def move_block(move: Any, dex: Dex | None = None, full: bool = True, att_types: 
         pp, maxpp = move.get("pp"), move.get("maxpp")
         data = dex.moves.get(move.get("id")) if dex is not None else None
     else:
-        mtype, cat, bp, acc = move.type, move.category, move.base_power, move.accuracy
+        mtype, cat = move.type, move_category(move, rules)       # rules: category_rule / move_numbers / knock_off_rule
+        bp, acc = move_numbers(move, rules)
         pp = maxpp = None
         data = move
     acc_f = 1.0 if acc is True else float(acc or 0) / 100.0
@@ -330,7 +331,8 @@ def encode_own_mon(p: dict | None, dex: Dex, full: bool = True, foe_types: list[
     return out
 
 
-def encode_foe_mon(p: dict | None, dex: Dex, full: bool = True, my_types: list[str] | None = None) -> list[float]:
+def encode_foe_mon(p: dict | None, dex: Dex, full: bool = True, my_types: list[str] | None = None,
+                   rules: Any = None) -> list[float]:
     """One opponent Pokemon from public info only: ``FOE_DIM`` floats. An unrevealed member is present=1,
     revealed=0 and otherwise zero; an empty slot (smaller team) is all zeros."""
     size = FOE_DIM if full else FOE_BENCH_DIM
@@ -350,7 +352,7 @@ def encode_foe_mon(p: dict | None, dex: Dex, full: bool = True, my_types: list[s
         # bench: how it matches up with OUR active Pokemon (its STAB types stand in for unknown moves)
         out += mon_match(dex, p.get("types"), [(t, "Physical") for t in p.get("types") or []], my_types)
     for j in range(MAX_MOVES):
-        out += move_block(known[j] if j < len(known) else None, dex, full, p.get("types"), my_types)
+        out += move_block(known[j] if j < len(known) else None, dex, full, p.get("types"), my_types, rules)
     return out
 
 
@@ -403,11 +405,15 @@ def encode_observation(obs: dict[str, Any], dex: Dex, rules: Any = None) -> Any:
     mine, theirs = _active(obs["me"]["team"]), _active(obs["opp"]["team"])
     my_types = (mine or {}).get("types")
     foe_types = (theirs or {}).get("types") if theirs and theirs.get("revealed") else None
-    vec: list[float] = encode_own_mon(mine, dex, foe_types=foe_types) + encode_foe_mon(theirs, dex, my_types=my_types)
+    obs_rules = obs.get("rules")
+    if obs_rules is not None and not hasattr(obs_rules, "get"):
+        obs_rules = None
+    vec: list[float] = (encode_own_mon(mine, dex, foe_types=foe_types)
+                        + encode_foe_mon(theirs, dex, my_types=my_types, rules=obs_rules))
     for p in _by_position(obs["me"]["team"]):
         vec += encode_own_mon(p, dex, full=False, foe_types=foe_types)
     for p in _by_position(obs["opp"]["team"]):
-        vec += encode_foe_mon(p, dex, full=False, my_types=my_types)
+        vec += encode_foe_mon(p, dex, full=False, my_types=my_types, rules=obs_rules)
     turns = obs.get("weatherTurns")
     vec += one_hot(obs.get("weather"), WEATHERS)
     vec += [float(turns or 0) / 8.0, float(bool(obs.get("weather")) and turns is None)]   # timer / permanent

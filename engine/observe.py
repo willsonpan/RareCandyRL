@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from .dex import PHYSICAL_TYPES
+from .dex import PHYSICAL_TYPES, move_category, move_numbers
 
 from .bag import BAG_ITEMS
 
@@ -135,12 +135,16 @@ def _pokemon_identity(p: "Pokemon") -> dict[str, Any]:
 
 def _move_view(battle: "Battle", ms, *, pp: bool, owner=None) -> dict[str, Any]:
     m = battle.dex.moves[ms.id]
-    d = {"id": ms.id, "name": m.name, "type": m.type, "category": m.category,
-         "basePower": m.base_power, "accuracy": m.accuracy}
+    bp, acc = move_numbers(m, battle.rules)           # the move_numbers / knock_off_rule patches
+    d = {"id": ms.id, "name": m.name, "type": m.type, "category": move_category(m, battle.rules),
+         "basePower": bp, "accuracy": acc}
+    if m.base_id == "hiddenpower" and battle.rules["hidden_power_power"] == "fixed60":
+        d["basePower"] = 60                           # gen 6+: the same for everybody
     if owner is not None and m.base_id == "hiddenpower":
         # our own Hidden Power: the type / power its IVs give (the opponent only sees the move's name)
         d["type"], d["basePower"] = owner.hp_type, owner.hp_power
-        d["category"] = "Physical" if owner.hp_type in PHYSICAL_TYPES else "Special"
+        d["category"] = ("Special" if battle.rules["category_rule"] == "by_move"
+                         else "Physical" if owner.hp_type in PHYSICAL_TYPES else "Special")
     if pp:
         d["pp"] = ms.pp
         d["maxpp"] = ms.maxpp

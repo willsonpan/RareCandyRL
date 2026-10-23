@@ -5,7 +5,7 @@
 
 Fits one temperature T (probabilities softmax(logits / T)) by minimising log-loss on the held-out agents' decisions
 (--fit-groups; neither model ever trained on them), then reports log-loss at T = 1 and at T for every group's test
-rows (the stable md5 game split of scripts/step4_train.py). The top move, and so top-move accuracy, does not change.
+rows (the stable md5 game split of scripts/train_opp_model.py). The top move, and so top-move accuracy, does not change.
 --out: a copy of the checkpoint with info["temperature"] = T; OpponentModel applies it.
 """
 from __future__ import annotations
@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 
 def game_split(game: str) -> str:
-    """Same as scripts/step4_train.py."""
+    """Same as scripts/train_opp_model.py."""
     h = int(hashlib.md5(str(game).encode()).hexdigest()[:8], 16) % 20
     return "test" if h < 2 else "val" if h < 4 else "fit"
 
@@ -46,7 +46,7 @@ def fit_temperature(logits: np.ndarray, labels: np.ndarray) -> tuple[float, floa
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ckpt", required=True)
-    ap.add_argument("--cache", required=True, help="dataset .npz written by scripts/step4_train.py")
+    ap.add_argument("--cache", required=True, help="dataset .npz written by scripts/train_opp_model.py")
     ap.add_argument("--fit-groups", default="heldout_mediumil,heldout_alakazam")
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)

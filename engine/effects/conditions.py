@@ -207,6 +207,11 @@ def _spikes_switch_in(b: "Battle", p: "Pokemon", st: dict) -> None:
         return
     layers = st.get("layers", 1)
     dmg = (p.maxhp * (0, 3, 4, 6)[layers]) // 24
+    if b.rules["spikes_damage"] == "type_scaled" and not b.dex.type_immune("Ground", p.types):
+        # layer fraction x the Ground type's effectiveness against the Pokemon (x2 per weakness, x1/2 per resistance)
+        eff = b.dex.effectiveness("Ground", p.types)
+        num = p.maxhp * (0, 3, 4, 6)[layers]
+        dmg = max(1, (num << eff) // 24 if eff >= 0 else num // (24 << -eff))
     b.log(f"{p.name} is hurt by the spikes!")
     b.damage(p, dmg, effect="spikes")
 

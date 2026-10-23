@@ -1,4 +1,4 @@
-"""Step 4 opponent model (battle_bot/opp_model.py): history encoding, hints, the network, training and the predictor."""
+"""Opponent model (battle_bot/opp_model.py): history encoding, hints, the network, training and the predictor."""
 from __future__ import annotations
 
 import random

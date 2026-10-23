@@ -117,7 +117,8 @@ class SearchBot:
     @staticmethod
     def checkpoint_of(spec: str) -> Path | None:
         """The checkpoint named after the first ':' of a spec, resolved from the repo root; None if there is none."""
-        _, _, checkpoint = spec.partition(":")
+        from battle_bot.spec_split import split_spec
+        _, _, checkpoint = split_spec(spec)
         if not checkpoint:
             return None
         path = Path(checkpoint)
@@ -128,7 +129,8 @@ class SearchBot:
         """(SearchConfig, leaf name) for a spec. The leaf is the HP rule unless this bot is ``learned`` and the
         spec's checkpoint can be used."""
         from battle_bot.search import config_from_spec
-        base = spec.partition(":")[0]
+        from battle_bot.spec_split import split_spec
+        base = split_spec(spec)[0]
         if "+priv" in base:
             raise ValueError(f"search spec {spec!r}: a privileged search reads hidden information")
         cfg = config_from_spec(base)
