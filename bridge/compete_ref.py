@@ -20,7 +20,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-SHOWDOWN = Path.home() / "metamon" / "server" / "pokemon-showdown"
+SHOWDOWN = Path(__file__).resolve().parents[1] / "vendor" / "metamon" / "server" / "pokemon-showdown"
 
 
 def _is_valid(text: str, fmt: str) -> bool:

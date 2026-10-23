@@ -10,7 +10,7 @@ import re
 # A drive letter is one ASCII letter at the start of the spec or right after a spec delimiter (``:``, ``=``, ``,``,
 # ``@`` or whitespace), followed by ``:`` and a path separator. So ``learned:/x.pt`` keeps its separator, while
 # ``learned@temp=0:C:\\x.pt`` and ``C:/x.pt`` keep their drive colon.
-_DRIVE = re.compile(r"(?:^|(?<=[:=,@\s]))[A-Za-z]:[\\/]")
+_DRIVE = re.compile(r"(?<=[:=,@\s])[A-Za-z]:[\\/]")   # not at the start: "q:/path" is procedure q, not drive q:
 
 
 def split_spec(spec: str) -> tuple[str, str, str]:
