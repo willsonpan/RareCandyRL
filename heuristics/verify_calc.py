@@ -201,7 +201,7 @@ def _profile(b: Battle, mid: str, status_penalty: bool = True) -> tuple[float, f
     user.status_penalty = status_penalty
     if b.gen1_mod_stats():
         b.recompute_mod_stats(user, status_drop=status_penalty)
-    move = ActiveMove(b.dex.moves[mid])
+    move = ActiveMove(b.dex.moves[mid], b.rules)
     # A successful ordinary attack after sleep/freeze necessarily follows a
     # cure in _before_move. Damage hooks such as Guts must see that cured state.
     if user.status == "frz" or (user.status == "slp" and not move.sleep_usable):

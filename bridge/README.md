@@ -249,6 +249,20 @@ python -m bridge.sweep_report ~/rules/*.jsonl
 python -m bridge.calib_compare REF.log FACADE.log --games 5000   # calibration check
 ```
 
+Sharded Kakuna runs (`scripts/kakuna_shards.py`; the Phase 1 stages are in `scripts/phase1_kakuna.sh`):
+
+```bash
+python scripts/kakuna_shards.py --spec "$SPEC" --name NAME --k 0|all --pairs 400 --shards auto
+    --start 200            # pairs 200..399 only: the same rules, teams and seeds as those pairs of a longer run
+    --rule-set v2          # RARECANDY_RULE_SET: the random-rules list (v1, default: the original block; v2 adds R1-R8)
+    --decision-log DIR     # RARECANDY_DECISION_LOG: the L7 decision records, joined to the results by scripts/l7_join.py
+```
+
+The façade passes each game's `(room, pair, swap, k, changed rules)` to the house bot (`bridge/house.py:attach_context`),
+which an `AdaptiveBot` writes into its decision records. v1 rule draws are protected by `tests/test_rules_v1_golden.py`:
+`RARECANDY_RULE_SET` unset or `v1` reproduces the original block byte for byte; v2 uses its own draws (a `-v2` suffix in
+the pair's random seed), so the two blocks never share a pair.
+
 ## Seed blocks
 
 | Seeds | Use |

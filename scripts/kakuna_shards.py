@@ -10,7 +10,8 @@ single-façade runner (bridge/runner.sh rules_facade), and results pair with ear
 Clients start staggered; a client that dies or stalls is restarted for the games its slice still needs (--retries).
 The shards' results are merged into $BENCH/<agent>_vs_b_<name>_k<k>.jsonl (the runner's name, so
 `python -m bridge.sweep_report` reads it): one row per (pair, swap), sorted. Environment switches (RARECANDY_MODEL_TEAM, RARECANDY_OPP_TEAM_SET,
-RARECANDY_BELIEF_LOG, ...) pass through to the servers.
+RARECANDY_BELIEF_LOG, RARECANDY_DECISION_LOG, RARECANDY_RULE_SET, ...) pass through to the servers; --rule-set and
+--decision-log set the last two.
 """
 from __future__ import annotations
 
@@ -138,19 +139,6 @@ def wait_ready(sh: Shard, timeout: float = 180) -> bool:
     return False
 
 
-def start_client(sh: Shard, a, games: int) -> None:
-    user = f"{a.agent}S{sh.i}"[:18]
-    cmd = [sys.executable, str(ROOT / "scripts" / "metamon_client.py"), "--port", str(sh.port), "--",
-           "--agent", a.agent, "--eval_type", "challenge", "--role", "challenger", "--username", user,
-           "--opponent_username", a.house, "--gens", "3", "--formats", "ou", "--total_battles", str(games),
-           "--team_set", "competitive_rc"]
-    with open(sh.clog, "a") as f:
-        f.write(f"\n===== start {time.strftime('%H:%M:%S')}: {games} games\n")
-    sh.client = subprocess.Popen(cmd, cwd=ROOT, stdout=open(sh.clog, "a"), stderr=subprocess.STDOUT,
-                                 start_new_session=True)
-    sh.last_change = time.time()
-
-
 def stop(proc) -> None:
     if proc is None or proc.poll() is not None:
         return
@@ -170,6 +158,9 @@ def main(argv=None) -> int:
     ap.add_argument("--name", required=True, help="run name: results <agent>_vs_b_<name>_k<k>.jsonl")
     ap.add_argument("--k", default="0", help="rules changed: 0 (Gen 3 OU), 1, 2, 4 or all")
     ap.add_argument("--pairs", type=int, default=200)
+    ap.add_argument("--start", type=int, default=0,
+                    help="first pair: the run covers pairs START .. START + PAIRS - 1, with the same rules, teams and seeds "
+                         "as those pairs of a longer run (a confirmation on the half of a base the screens did not use)")
     ap.add_argument("--shards", default="auto", help="number of shards, or 'auto' (memory and cores allow)")
     ap.add_argument("--gb-per-shard", type=float, default=3.5, help="memory one shard needs (server + client)")
     ap.add_argument("--client-threads", type=int, default=2, help="BLAS/OpenMP threads per Metamon client")
@@ -184,7 +175,15 @@ def main(argv=None) -> int:
     ap.add_argument("--stall-minutes", type=float, default=15.0, help="restart a client with no new game this long")
     ap.add_argument("--bench", default=os.environ.get("BENCH", str(Path.home() / "bench")))
     ap.add_argument("--force", action="store_true", help="run even if the merged results file is complete")
+    ap.add_argument("--rule-set", choices=("v1", "v2"), default=None,
+                    help="random-rules list: v1 (default, the original block) or v2 (also R1-R8); sets RARECANDY_RULE_SET")
+    ap.add_argument("--decision-log", default=None,
+                    help="directory for the L7 decision logs (RARECANDY_DECISION_LOG; one shard file per server process)")
     a = ap.parse_args(argv)
+    if a.rule_set:
+        os.environ["RARECANDY_RULE_SET"] = a.rule_set
+    if a.decision_log:
+        os.environ["RARECANDY_DECISION_LOG"] = os.path.expanduser(a.decision_log)
     avail = mem_available_gb()
     fit = max(1, int(avail // a.gb_per_shard))
     cores = max(1, (os.cpu_count() or 4) // 2)
@@ -206,7 +205,7 @@ def main(argv=None) -> int:
         return 0
     tmp = bench / ".shards" / f"{a.agent.lower()}_{a.name}_k{a.k}"
     tmp.mkdir(parents=True, exist_ok=True)
-    plan = slices(a.pairs, a.shards)
+    plan = [(off + a.start, n) for off, n in slices(a.pairs, a.shards)]
     shards = [Shard(i, off, n, a.port_base + i, tmp) for i, (off, n) in enumerate(plan)]
     busy = [sh.port for sh in shards if port_open(sh.port)]
     if busy:

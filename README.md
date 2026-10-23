@@ -756,20 +756,41 @@ python -m battle_bot.team_eval --model checkpoints/team_v1.pt --our-policy searc
 
 ### Gap to Kakuna (Metamon)
 
-Metamon's pretrained Kakuna beats Greedy about 83% of the time, yet the bot beats Kakuna only about 24% under fixed Gen 3 OU
-rules (k0). The bridge that runs Kakuna in our engine, and the full Kakuna results, are in
-[`bridge/README.md`](bridge/README.md). Current targets and the next steps are in [`plan.md`](plan.md).
+Metamon's pretrained Kakuna beats Greedy about 83% of the time. The current bot (the adaptive bot with the learned
+opponent model, `checkpoints/opp_v2.pt`) beats Kakuna about 32% of mirrored games under fixed Gen 3 OU rules (k0) and
+45.8% under the random-rules block. The bridge that runs Kakuna in our engine, and the full Kakuna results, are in
+[`bridge/README.md`](bridge/README.md). Current targets, the frozen bot's spec and the next steps are in
+[`RESEARCH_PLAN.md`](RESEARCH_PLAN.md).
 
-| Target (fixed rules, k0) | Best measured | Status |
+| Target | Best measured | Status |
 |---|---|---|
-| ≥ 40% vs Kakuna | 30.0% (C1 student opponent model, 200 pairs; fresh block 27.9%) | not reached |
-| ≥ 75% vs Greedy | 88.5% (`sharp` + V100k, engine, 400 games) | reached, but C1 drops to 63.0% |
-| ≥ 75% vs MaxDamage | 83.2% (C1, engine, 400 games); 69.2% for `sharp` + V100k | reached by C1 only |
+| ≥ 40% vs Kakuna, fixed rules (k0) | about 32% (31.5-32.1) | not reached |
+| ≥ 50% vs Kakuna, random rules (v1 block) | 45.8% | not reached |
+| ≥ 75% vs Greedy | 81.8-85.4% | reached |
+| ≥ 75% vs MaxDamage | 84.5-91.8% | reached |
 
 Tested and not adopted: wider candidate sets (`candidates=10`), an ε-Greedy opponent model (`opp_eps=0.25`), and the
-student-network opponent model (C1), which gains against Kakuna and MaxDamage but loses 25.5 points against Greedy. Calibration
-of the opponent-type signal against real Kakuna games is still running.
+student-network opponent model (C1), which gains against Kakuna and MaxDamage but loses 25.5 points against Greedy.
 
+### Phase 1 search levers (off by default)
+
+`battle_bot/search.py` has three opt-in levers; with all of them off the search is exactly the one described above
+(tests: `tests/test_phase1_search.py`, and the golden tests `tests/test_rules_v1_golden.py`, `tests/test_battle_golden.py`).
+They are set in the search spec, e.g. `sharp@rollout_switches=forced,own_top=2,reply_k=2,endgame=2`:
+
+| Option | Lever | Effect |
+|---|---|---|
+| `own_top=K` (`own_model=PATH`) | L2 | the learned model's K most likely moves for our own side join Greedy's candidates (the adaptive bot uses its `model=` as `own_model`) |
+| `reply_k=K` | L3 | a learned-model world plays the model's top K replies, weighted by probability, instead of one sampled reply |
+| `endgame=N` (`endgame_cap=60`) | L4 | rollouts continue past `depth` while both sides have at most N Pokémon left |
+
+**Decision log (L7).** Set `RARECANDY_DECISION_LOG=DIR` (or `--decision-log DIR` on `scripts/kakuna_shards.py`) and the
+adaptive bot appends one record per decision to `DIR/decisions.<pid>.rec` (encoded state, legal-move mask, chosen and
+Greedy's move, search value, belief weights, game id and `(k, pair, swap)`); it never changes a decision.
+`python scripts/l7_join.py --decisions DIR --results RESULTS.jsonl --out joined.npz` labels every decision with the
+game's outcome, the training data for the value network of Phase 2. The Kakuna runs of Phase 1 are driven by
+`scripts/phase1_kakuna.sh`. `RARECANDY_RULE_SET=v1|v2` (or `--rule-set`) selects the random-rules list: v1 (default) is the
+original block, v2 also draws the later-generation rules R1-R8 (RESEARCH_PLAN.md section 5, track T2).
 ### Plan
 
 * **Phase E: the product.** The team selector is done. Remaining: rewriting `battle_bot/README.md` and

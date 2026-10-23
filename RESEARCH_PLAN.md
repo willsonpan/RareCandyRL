@@ -26,8 +26,16 @@ benchmarks. New rules (Phase 1, T2) create a **separate** benchmark (v2) and nev
 ## 2. The frozen bot (current best)
 
 ```
-adaptive@model=/home/huyic/probe/models/opp_v2.pt:sharp@rollout_switches=forced:checkpoints/vq100k.pt
+adaptive@model=checkpoints/opp_v2.pt:sharp@rollout_switches=forced:checkpoints/vq100k.pt
 ```
+
+Every file the spec names is **in the repository** (`checkpoints/opp_v2.pt` is byte-identical to the
+`~/probe/models/opp_v2.pt` used in all earlier runs), and the paths are repo-relative, so a checkout of tag
+`phase1-base` plus this spec reproduces the bot. The Phase 1 code keeps that bot's behaviour with every lever off
+(tests: `test_explicit_off_is_the_old_search`, `test_logging_does_not_change_what_is_played`, and the golden tests
+`tests/test_rules_v1_golden.py` and `tests/test_battle_golden.py`, which pin the v1 rule draws and seeded battles to
+the tag's values), so the base runs may come from the Phase 1 working tree with the L7 logger on; the tag stays as the
+reference for anyone who wants to rerun from the pre-lever code.
 
 1. Track the opponent's type (Greedy, MaxDamage, human-style) from its moves (4 belief worlds).
 2. Draw 8 guessed worlds, split between the types by belief weight.
@@ -45,11 +53,19 @@ adaptive@model=/home/huyic/probe/models/opp_v2.pt:sharp@rollout_switches=forced:
 2. **Kakuna noise is large.** Two identical 200-pair runs differed by 6.5 points (2c 35.8% vs rerun 29.2%).
    - A single 200-pair run can only detect effects of about 6 points or more.
    - Bases use **400 pairs** (or two pooled 200-pair runs).
-   - Confirmations of adopted changes use 400 pairs.
-3. **Decision rule for a screen:**
-   - clearly positive → adopt
-   - positive point estimate within noise → "maybe": combine and confirm at 400 pairs
-   - negative → drop
+   - Five levers are screened at once, so the best-looking one is partly luck (the winner's curse): a screen
+     never adopts anything by itself.
+3. **Decision rule.** A screen uses **pairs 0–199** of the base (paired against the same pairs); a confirmation uses
+   the **unseen pairs 200–399** (`--start 200 --pairs 200`), paired against the base's games on those pairs, so it
+   costs no new base run.
+   - screen estimate ≤ −3 points → **drop**
+   - screen estimate ≥ +3 points → **"maybe"**: run the confirmation; anything in between is dropped unless it is
+     nearly free (cheaper or equal time)
+   - **adopt** only when the confirmation's own estimate is positive **and** the screen and confirmation pooled
+     (400 pairs) have a 95% interval above 0 (`paired_compare` prints it); otherwise the lever stays "maybe" and goes
+     into the combination only if it is free
+   - a lever that costs more than 1.5× the thinking time must also show a pooled estimate ≥ +3
+   - combinations of adopted levers are confirmed at 400 fresh pairs (Phase 2, step 2A.2)
 4. **Development seeds:** rules 7,770,000; battles 7,790,000.
 5. **Final-evaluation seeds** (never used for tuning): rules 9,100,000; battles 9,200,000; house 9,250,000.
 6. **Memory:** about 3.5 GB per façade shard; `--shards auto` (3 on this machine). Never run engine jobs with many
@@ -120,7 +136,7 @@ done: **R1–R8**. Paper writing is postponed until results settle.
 | Step | What | Details |
 |---|---|---|
 | 1.1 | Freeze the base spec | the spec in section 2 |
-| 1.2 | **Base runs** | mirrored, **400 pairs**, fixed rules (k0) and random rules (kall), shards |
+| 1.2 | **Base runs** | mirrored, **400 pairs**, fixed rules (k0) and random rules (kall), shards, **with L7 on** (the logs of the base are the first V2 data) |
 | 1.3 | **L7: outcome logging** | `RuleSweep.build` attaches the pair/swap/k assignment to the battle; the bot logs every decision (full state from our side, belief weights, agreement flags, assignment) to per-process files; a join script attaches each game's result from the run's merged results. Switched on in every later run: data for V2. |
 | 1.4 | **L2: learned candidates for our side** | add the learned model's top 2–3 moves *for our own side* to Greedy's top 6 (search options `own_model=PATH`, `own_top=K`) |
 | 1.5 | **L3: weighted opponent replies** | each world plays the learned model's top-k replies (k = 2–3) weighted by probability instead of one sampled reply (`reply_k=K`); cost ≈ k× rollouts, paid for by S1 |
@@ -128,8 +144,24 @@ done: **R1–R8**. Paper writing is postponed until results settle.
 | 1.7 | **L5: lower `min_gap`** | spec only: `min_gap=0.01` |
 | 1.8 | **L1: set inference on mirrored teams** | spec only: `infer_path=checkpoints/infer_v1.pt` (mirrored teams come from the generator the model was trained on) |
 | 1.9 | Tests | unit tests per lever: defaults unchanged, legal actions, logging format, the join |
-| 1.10 | **Screens** | each lever alone, fixed rules, 200 pairs, paired against 1.2 |
-| 1.11 | Random-rules check | positive levers rerun on kall, 200 pairs, against the kall base |
+| 1.10 | **Screens** | each lever alone, fixed rules, **pairs 0–199** of the base (decision rule in section 3) |
+| 1.11 | Confirmation and random-rules check | "maybe" levers: pairs 200–399 on k0; positive levers: kall, 200 pairs, against the kall base |
+
+**T1 status (code and tests done; the Kakuna runs are the user's, commands in `scripts/phase1_kakuna.sh`):**
+
+| Lever | Spec fragment (added to the base's `sharp@rollout_switches=forced`) | Notes |
+|---|---|---|
+| L2 | `,own_top=2` (or 3) | the adaptive bot's `model=` is used as `own_model`; the default move stays Greedy's |
+| L3 | `,reply_k=2` (or 3) | learned-model worlds only; weights are the model's probabilities, renormalised over the top k |
+| L4 | `,endgame=2` (`endgame_cap=60`) | rollouts continue past `depth` while both sides have ≤ 2 Pokémon |
+| L5 | `,min_gap=0.01` | |
+| L1 | `,infer_path=checkpoints/infer_v1.pt` | set inference for revealed Pokémon; mirrored teams come from its training generator |
+| L7 | `--decision-log DIR` on `kakuna_shards.py` (or `RARECANDY_DECISION_LOG`) | on in **every** run from the base on; `scripts/l7_join.py` joins with the run's results |
+
+L7 writes one record per decision (zlib-compressed pickle, one file per server process): encoded state from our side,
+legal-move mask, chosen and Greedy's slot, search value, belief weights, last-12 opponent agreement flags, and the
+game's `(k, pair, swap)`. Logging never changes a decision (tested) and never stops a game (errors are swallowed and
+printed three times).
 
 ### Track T2: rule expansion R1–R8 (later-generation mechanics as Gen 3 rules)
 
@@ -169,13 +201,24 @@ done: **R1–R8**. Paper writing is postponed until results settle.
 
 | When | Work |
 |---|---|
-| Day 1 | code T1 (1.3–1.9) and T2 (2.1–2.6), run all tests |
-| Night 1 | 1.2 base runs (400 pairs k0 + kall, about 2 h), then 1.10 screens (5 × 200 pairs, about 3 h) |
-| Day 2 | 2.7 engine sanity; fixes |
-| Night 2 | 1.11 random-rules checks of the positive levers; first v2 benchmark runs (Phase 2 T2, step 1) |
+Measured throughput (the first v2 Kakuna runs, 3 shards, 12 cores): the adaptive bot plays about **12 games per minute**
+(a 200-pair run, 400 games, takes about 32 minutes), Greedy about 30 games per minute, and the original bot
+(`search:sharp:checkpoints/vq100k.pt`) about 5 games per minute (83 minutes for 200 pairs).
 
-**Exit criteria:** the screens are read, the winners chosen, R1–R8 pass their tests and sanity checks, and the outcome
-logs are being written.
+| When | Work | Time (adaptive bot) |
+|---|---|---|
+| Done | code T1 (1.3–1.9) and T2 (2.1–2.6); unit and golden tests; engine sanity 2.7; façade v2 smoke 2.8 | |
+| Session 1 | base k0 (400 pairs, L7 on) and base kall (400 pairs, L7 on) | about 2 hours |
+| Session 2 | five screens on k0, pairs 0–199 (L2, L3, L4, L5, L1) | about 3 hours |
+| Session 3 | confirmations of the "maybe" levers (pairs 200–399 on k0) and the kall checks of the positive ones | about 2–3 hours |
+| Any time | **Step 4.0c** head-to-head fidelity (section 8), needed before Phase 4 | about 3 hours (estimate; script not written yet) |
+
+Phase 1's Kakuna work is therefore about **9 hours of machine time** (two or three sessions), not 7–10 nights.
+The earlier estimate of 800 games per night was wrong and is corrected here. The workshop paper still waits for
+Phase 2 (decided); the Phase 3 time gate needs revisiting, since compute no longer blocks it.
+
+**Exit criteria:** the screens are read (section 3's decision rule), the winners chosen, R1–R8 pass their tests and
+engine sanity checks, and the outcome logs (L7) of every run are on disk.
 
 ---
 
@@ -218,18 +261,24 @@ logs are being written.
 |---|---|
 | T-C ≥ 40% and T-D ≥ 50% on 400-pair confirmations | freeze the bot → Phase 4 |
 | Not met | **L9:** distil a non-Kakuna Metamon agent's critic into V2 (probe its value per decision through the façade, join to engine states via the decision logs). **L10:** a policy prior distilled from the search (AlphaZero-style). Each screened as in Phase 1. |
-| Time gate | freeze by **about Nov 10** if the workshop deadline (about Nov 20) is to be met; otherwise continue toward the January version |
+| Time gate | compute is no longer the constraint (Phase 1's Kakuna work is about 9 hours, RESEARCH_PLAN section 5); the freeze date is a decision to revisit, not a consequence of the schedule. The workshop paper still waits for Phase 2 (decided) |
 
 ---
 
 ## 8. Phase 4: final evaluation (fresh seeds, shards)
 
-**Step 4.0, prerequisite: façade fidelity.** Confirm and record the real-Showdown vs façade comparison in
+**Step 4.0 (4.0a, 4.0b), prerequisite: façade fidelity.** Confirm and record the real-Showdown vs façade comparison in
 `runs/metamon/calibration/` with `python -m bridge.calib_compare` (each format passes if p > 0.01 in the
 win/loss/tie chi-square test), including the Kakuna run. This is the paper's evidence that the façade doesn't
 handicap Metamon's agents. It needs no shard time and can be done any time before Phase 4. (The older
 Kakuna-vs-heuristics probe, `scripts/kakuna_calibration.sh` / `~/calib`, is superseded by step 3's data and is
 closed.)
+
+**Step 4.0c, head-to-head fidelity of Kakuna itself.** The heuristic baselines in 4.0 are too weak to show a subtle
+handicap (a ceiling effect). 4.0c plays Kakuna against the *same* opponent (the stand-in bot and Greedy, mirrored
+teams) on the real Showdown server and on the façade, about **1,000 games each** (about 2,000 Kakuna games in all),
+and compares the win/loss/tie counts with the same chi-square test (p > 0.01). It needs a few nights of Kakuna time
+and must be done before the paper's Phase 4 numbers are quoted.
 
 Seeds: rules 9,100,000; battles 9,200,000; house 9,250,000. Nothing tuned on these.
 
@@ -294,8 +343,8 @@ Seeds: rules 9,100,000; battles 9,200,000; house 9,250,000. Nothing tuned on the
 ## 12. Reference
 
 **Checkpoints:**
-- `~/probe/models/opp_v2.pt` (opponent model in use)
-- `opp_v4.pt`, `opp_v5.pt` (not used)
+- `checkpoints/opp_v2.pt` (opponent model in use; the same file as `~/probe/models/opp_v2.pt`)
+- `opp_v4.pt`, `opp_v5.pt` (not used; `~/probe/models/`)
 - `checkpoints/vq100k.pt`, `team_v1.pt`, `infer_v1.pt`
 
 **Data:**

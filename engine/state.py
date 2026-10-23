@@ -98,6 +98,8 @@ class Pokemon:
         self.happiness = pset.happiness           # 0-255 (normalize_set)
         # Hidden Power's type and power come from the IVs (DVs under the gen 1-2 stat formula)
         self.hp_type, self.hp_power = hidden_power(pset.ivs, self.rules["stat_formula"] == "dv_statexp")
+        if self.rules["hidden_power_power"] == "fixed60":
+            self.hp_power = 60                    # gen 6+: Hidden Power is always 60 (the type still comes from the IVs)
 
         self.base_ability = (pset.ability or "") if self.rules["abilities"] and self.species.abilities else ""
         self.ability = self.base_ability

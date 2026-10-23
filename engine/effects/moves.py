@@ -66,6 +66,8 @@ def _counter_like(b: "Battle", user: "Pokemon", target: "Pokemon", special: bool
     def qualifies(d):
         if b.dex.gen == 1:                      # gen 1 Counter: Normal- and Fighting-type moves only
             return d.get("type") in ("Normal", "Fighting")
+        if b.rules["category_rule"] == "by_move":   # gen 4+: the recorded category decides, Hidden Power included
+            return d["category"] == ("Special" if special else "Physical")
         if special:
             return d["category"] == "Special" and d["base_id"] != "hiddenpower"
         return d["category"] == "Physical" or d["base_id"] == "hiddenpower"
@@ -275,7 +277,8 @@ def _beatup_modify(b: "Battle", user: "Pokemon", move: "ActiveMove") -> None:
     (Protect, accuracy, Substitute per hit, crits, Light Screen); Battle.get_damage swaps in that
     member's base Attack against the target's base Defense."""
     move.type = "???"
-    move.category = "Special"
+    if b.rules["category_rule"] != "by_move":
+        move.category = "Special"       # by_move: the per-move category (Physical) already set on the ActiveMove
     move.beatup_allies = [m for m in user.side.slot_order if not m.fainted and not m.status]
     move.multihit = len(move.beatup_allies)
 
@@ -300,7 +303,10 @@ def _hiddenpower_modify(b, user, move: "ActiveMove") -> None:
     # variants alike; gen 1-3 then take the category from the type
     move.type = user.hp_type
     move.base_power = user.hp_power
-    move.category = "Physical" if move.type in PHYSICAL_TYPES else "Special"
+    if b.rules["category_rule"] == "by_move":
+        move.category = "Special"       # gen 4+: Hidden Power is always special
+    else:
+        move.category = "Physical" if move.type in PHYSICAL_TYPES else "Special"
 
 
 def _thunder_modify(b: "Battle", user, move: "ActiveMove") -> None:
@@ -527,6 +533,12 @@ def _brickbreak_try_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move):
     return None
 
 
+def _knockoff_on_base_power(b: "Battle", user: "Pokemon", st, bp: int, move: "ActiveMove", target) -> None:
+    # knock_off_rule = modern (gen 6+): x1.5 against a target that still holds an item (the 65 power is move_numbers' job)
+    if b.rules["knock_off_rule"] == "modern" and target is not None and target.item:
+        b.chain_modify(1.5)
+
+
 def _knockoff_after_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move, hit_sub: bool):
     if hit_sub or not target.item:
         return
@@ -613,7 +625,7 @@ MOVES: dict[str, dict[str, Any]] = {
     "encore": {"on_try_hit": _encore_try_hit},
     "leechseed": {"on_try_immunity": _leechseed_try_immunity, "on_try_hit": _leechseed_try_hit},
     "brickbreak": {"on_try_hit": _brickbreak_try_hit},
-    "knockoff": {"on_after_hit": _knockoff_after_hit},
+    "knockoff": {"on_after_hit": _knockoff_after_hit, "on_base_power": _knockoff_on_base_power},
     "thief": {"on_after_hit": _thief_after_hit},
     "rapidspin": {"on_after_hit": _rapidspin_after_hit},
     "haze": {"on_hit_field": _haze_field},

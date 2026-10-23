@@ -20,7 +20,7 @@ import numpy as np
 
 from engine import Battle, Dex, observe
 from engine.actions import Action
-from engine.dex import PHYSICAL_TYPES
+from engine.dex import PHYSICAL_TYPES, move_category, move_numbers
 from engine.rules import Rules
 
 from .mech import MECH_DIM, mechanics_block
@@ -108,10 +108,12 @@ def _move_block(dex: Dex, p, slot, foe, out: np.ndarray, off: int) -> None:
     mv = dex.moves.get(slot.id)
     if mv is None:
         return
-    mtype, power, cat = mv.type, mv.base_power, mv.category
+    rules = p.rules                                       # category_rule / move_numbers / knock_off_rule
+    mtype, cat = mv.type, move_category(mv, rules)
+    power, acc = move_numbers(mv, rules)
     if mv.base_id == "hiddenpower":                       # type and power from the IVs
         mtype, power = p.hp_type, p.hp_power
-        cat = "Physical" if mtype in PHYSICAL_TYPES else "Special"
+        cat = "Special" if rules["category_rule"] == "by_move" else ("Physical" if mtype in PHYSICAL_TYPES else "Special")
     out[off] = 1.0
     out[off + 1] = slot.pp / slot.maxpp if slot.maxpp else 0.0
     if mtype in _TYPE_I:
@@ -120,7 +122,7 @@ def _move_block(dex: Dex, p, slot, foe, out: np.ndarray, off: int) -> None:
     out[c + _CAT_I.get(cat, 2)] = 1.0
     r = c + len(CATEGORIES)
     out[r] = power / 150.0
-    out[r + 1] = 1.0 if mv.accuracy is True else float(mv.accuracy) / 100.0
+    out[r + 1] = 1.0 if acc is True else float(acc) / 100.0
     out[r + 2] = mv.priority / 5.0
     if foe is not None and cat != "Status":
         if dex.type_immune(mtype, foe.types):

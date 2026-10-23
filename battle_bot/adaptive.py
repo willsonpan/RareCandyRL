@@ -21,6 +21,15 @@ Spec (battle_bot.h2h.make_bot):  adaptive[@key=value,...]:<search spec>
     adaptive@model=PATH.pt:sharp:checkpoints/vq100k.pt                       + the step 5 human type (learned model)
 
 Logging: with RARECANDY_BELIEF_LOG=<path> set, every belief update is appended to <path>.<pid>.
+
+L7 decision log: with RARECANDY_DECISION_LOG=<dir> set, every decision is appended to <dir>/decisions.<pid>.rec (rowlog.py):
+the full-information state from our side (state_features.encode_state: both teams, field and the rule vector), the legal
+slots, the belief (type weights, agreement flags), the searched action, its value, and the game context the host gave
+the bot with ``set_context`` (room, pair, swap, k: the sweep's assignment). The game's result is attached afterwards by
+scripts/l7_join.py. Logging never changes a decision (it reads the battle and consumes no randomness).
+
+L2 (own_top=K in the search options): the bot's own opponent model also proposes our K most likely moves; the options'
+``own_model`` defaults to ``adaptive@model``.
 """
 from __future__ import annotations
 
@@ -42,6 +51,9 @@ from .spec_split import split_spec
 
 SEED_MOD = 2_147_483_647
 LOG_ENV = "RARECANDY_BELIEF_LOG"
+DECISION_ENV = "RARECANDY_DECISION_LOG"      # L7: directory of the decision log shards
+DECISION_LOG = "decisions"                   # shard name: <dir>/decisions.<pid>.rec
+DECISION_VERSION = 1
 FLAG_K = 12                                  # = opp_model.FLAG_K (not imported: opp_record imports this module)
 
 
@@ -114,7 +126,14 @@ class AdaptiveBot:
     """policy(battle, side, step) -> Action | None, one per game (it resets itself when the battle changes)."""
 
     def __init__(self, acfg: AdaptiveConfig, scfg: SearchConfig, seed: int):
+        if scfg.own_top > 0 and not scfg.own_model:           # L2 uses the bot's own opponent model by default
+            if not acfg.model:
+                raise ValueError("own_top > 0 needs own_model=PATH or adaptive@model=PATH")
+            scfg = replace(scfg, own_model=acfg.model)
         self.acfg, self.scfg, self.seed = acfg, scfg, int(seed)
+        self.context: dict = {}                                # set_context: the host's record of this game
+        self.decision_dir = os.environ.get(DECISION_ENV, "")
+        self._decision_path = ""
         self.types = ["greedy", "maxdamage"] + (["human"] if (acfg.model or acfg.student) else [])
         base = replace(scfg, opp_eps=0.0, opp_top=0, opp_model="", opp_learned="", opp_learned_all=False,
                        opp_flags=())
@@ -181,9 +200,42 @@ class AdaptiveBot:
         if self.flags_on and "human" in self.types:
             cfgs = dict(self.opp_cfgs)
             cfgs["human"] = replace(cfgs["human"], opp_flags=tuple(self.opp_flags[-FLAG_K:]))
-        action, _ = search_action(battle, side, self.scfg if use_v else self.hp_cfg, seed=s,
-                                  opp_cfgs=self.world_cfgs(w, s, cfgs))
+        action, res = search_action(battle, side, self.scfg if use_v else self.hp_cfg, seed=s,
+                                    opp_cfgs=self.world_cfgs(w, s, cfgs))
+        if self.decision_dir:
+            self._log_decision(battle, side, step, req, w, use_v, action, res)
         return action
+
+    def set_context(self, context: dict) -> None:
+        """The host's record of the game being played (room, pair, swap, k ...), written into every decision row."""
+        self.context = dict(context or {})
+
+    def _log_decision(self, battle, side: int, step: int, req, w: list[float], use_v: bool, action, res) -> None:
+        """L7: one row per decision (see the module docstring). Never raises: logging must not stop or change a game."""
+        try:
+            import numpy as np
+
+            from . import rowlog
+            from .state_features import action_slot, encode_state, legal_mask
+            if not self._decision_path:
+                self._decision_path = rowlog.shard_path(self.decision_dir, DECISION_LOG)
+            num, ids, glob_ = encode_state(battle, side)
+            slot = action_slot(action) if action is not None else None
+            dslot = action_slot(res.default) if res is not None and res.default is not None else None
+            rowlog.write_row(self._decision_path, {
+                "v": DECISION_VERSION, "game": self.game, "step": int(step), "turn": int(battle.turn), "side": int(side),
+                "kind": req.kind, "num": num.astype(np.float16), "ids": ids.astype(np.int32),
+                "glob": glob_.astype(np.float32), "mask": legal_mask(battle, side),
+                "types": list(self.types), "w": [float(x) for x in w],
+                "flags": [tuple(float(x) for x in f) for f in self.opp_flags[-FLAG_K:]],
+                "use_v": bool(use_v), "chosen": slot, "default": dslot,
+                "value": float(res.value) if res is not None else None,
+                "searched": res is not None and not res.skipped, "ctx": dict(self.context)})
+        except Exception as exc:
+            self._log_errors = getattr(self, "_log_errors", 0) + 1
+            if self._log_errors <= 3:
+                import sys
+                print(f"[decision log] {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
 
     def _update(self, battle, side: int, step: int) -> None:
         snap, self.snap = self.snap, None
