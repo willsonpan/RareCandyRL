@@ -760,7 +760,7 @@ Metamon's pretrained Kakuna beats Greedy about 83% of the time. The current bot 
 opponent model, `checkpoints/opp_v2.pt`) beats Kakuna about 32% of mirrored games under fixed Gen 3 OU rules (k0) and
 45.8% under the random-rules block. The bridge that runs Kakuna in our engine, and the full Kakuna results, are in
 [`bridge/README.md`](bridge/README.md). Current targets, the frozen bot's spec and the next steps are in
-[`RESEARCH_PLAN.md`](RESEARCH_PLAN.md).
+the [Research history](#research-history) section below.
 
 | Target | Best measured | Status |
 |---|---|---|
@@ -774,7 +774,7 @@ student-network opponent model (C1), which gains against Kakuna and MaxDamage bu
 
 ### Phase 1 search levers (off by default)
 
-`battle_bot/search.py` has three opt-in levers; with all of them off the search is exactly the one described above
+`battle_bot/search.py` has five opt-in levers (L1 to L5); with all of them off the search is exactly the one described above
 (tests: `tests/test_phase1_search.py`, and the golden tests `tests/test_rules_v1_golden.py`, `tests/test_battle_golden.py`).
 They are set in the search spec, e.g. `sharp@rollout_switches=forced,own_top=2,reply_k=2,endgame=2`:
 
@@ -783,6 +783,8 @@ They are set in the search spec, e.g. `sharp@rollout_switches=forced,own_top=2,r
 | `own_top=K` (`own_model=PATH`) | L2 | the learned model's K most likely moves for our own side join Greedy's candidates (the adaptive bot uses its `model=` as `own_model`) |
 | `reply_k=K` | L3 | a learned-model world plays the model's top K replies, weighted by probability, instead of one sampled reply |
 | `endgame=N` (`endgame_cap=60`) | L4 | rollouts continue past `depth` while both sides have at most N Pokémon left |
+| `min_gap=G` (default 0.03) | L5 | Greedy's move is kept unless another candidate beats it by at least G |
+| `infer_path=PATH` | L1 | set inference (`infer_net.py`): the revealed opposing Pokémon's unknown moves and item are guessed in each world (fair search only) |
 
 **Decision log (L7).** Set `RARECANDY_DECISION_LOG=DIR` (or `--decision-log DIR` on `scripts/kakuna_shards.py`) and the
 adaptive bot appends one record per decision to `DIR/decisions.<pid>.rec` (encoded state, legal-move mask, chosen and
@@ -790,7 +792,7 @@ Greedy's move, search value, belief weights, game id and `(k, pair, swap)`); it 
 `python scripts/l7_join.py --decisions DIR --results RESULTS.jsonl --out joined.npz` labels every decision with the
 game's outcome, the training data for the value network of Phase 2. The Kakuna runs of Phase 1 are driven by
 `scripts/phase1_kakuna.sh`. `RARECANDY_RULE_SET=v1|v2` (or `--rule-set`) selects the random-rules list: v1 (default) is the
-original block, v2 also draws the later-generation rules R1-R8 (RESEARCH_PLAN.md section 5, track T2).
+original block, v2 also draws the later-generation rules R1-R8 (see [Research history](#research-history), section 4).
 ### Plan
 
 * **Phase E: the product.** The team selector is done. Remaining: rewriting `battle_bot/README.md` and
@@ -802,6 +804,239 @@ original block, v2 also draws the later-generation rules R1-R8 (RESEARCH_PLAN.md
 * **Open options.** A search-imitation policy for our side inside rollouts (the continuation mismatch); a second
   speed step (Greedy's evaluation is now the largest search cost); opponent-set inference trained on human team
   data; the metagame slot (J) from the team model (usage among selected teams under each ruleset).
+
+## Research history
+
+This section is the project's record of every experiment: what was tried, what it showed, and whether it was kept.
+It replaces the working plan `RESEARCH_PLAN.md`, which is temporary and will be deleted. Last updated Oct 25, 2026.
+
+**How to read the numbers.** Scores are RareCandy (our bot) against Kakuna, Metamon's strongest public agent, on
+mirrored pairs (the same two teams, with sides swapped). A game scores 1 for a win, 0.5 for a tie and 0 for a loss.
+Differences are in points with a 95% interval, and "screen" and "confirm" follow the rules below. Result files are
+`runs/bench/kakuna_vs_b_<name>_k<k>.jsonl`; compare two of them with `scripts/paired_compare.py`.
+
+### Status (Oct 25, 2026)
+
+| Target | Goal | Current (recomputed) | Status |
+|---|---|---|---|
+| T-C: Kakuna, fixed Gen 3 OU, mirrored | ≥ 40% | 29.8% (400 pairs, k0). Recorded earlier as 31.5–32.1% | not met, about 10 points short |
+| T-D: Kakuna, random rules (v1 block), mirrored | ≥ 50% | 46.1% (400 pairs, kall) | not met, about 4 points short |
+| T-A / T-B: Greedy and MaxDamage | ≥ 75% | 81.8–91.8% | met |
+
+The frozen bot (kept) is `adaptive@model=checkpoints/opp_v2.pt:sharp@rollout_switches=forced:checkpoints/vq100k.pt`.
+Its own-team variant (`RARECANDY_MODEL_TEAM=1`, team model `checkpoints/team_v1.pt`) scores 71.8%. On the v2 random-rules
+block, pairs 0–199, it scores 44.0%.
+
+**Bottom line.** No change has beaten the frozen bot against Kakuna by a significant margin. Every tested change to
+search, the leaf scorer, rules, root aggregation or hidden information is within noise, and most are negative. The two
+results that looked best did not hold up: the split leaf scorer (+7.1 ± 6.4 against whole V2 on pairs 200–399, but about
++1 across the fresh blocks) and the hidden-information ceiling (+3.0 ± 3.5 on 585 pairs). No planned confirmation is pending.
+
+### Methodology (kept)
+
+- **Pairs.** Compare variants on identical pairs and seeds. Noise is large: two identical 200-pair runs differed by
+  6.5 points. A 200-pair run detects only effects of about 6 points or more, so baselines use 400 pairs.
+- **Screen and confirm.** A screen uses pairs 0–199. An estimate of −3 or lower is dropped, and +3 or higher goes to a
+  confirmation on pairs 200–399. Anything in between is dropped. A change is adopted only if its confirmation is
+  positive and the pooled 400-pair interval is above zero. A change that costs more than 1.5× the thinking time needs a
+  pooled estimate of +3 or more. A screen never adopts anything by itself, and the best of several screens is partly luck.
+- **Pair blocks used.** 0–199 screens; 200–399 confirmations; 400–1399 V2 training data; 1400–2399 reserved for expert
+  iteration round 2 (now closed); 2400–2799 and 2800–3199 fresh blocks for the split and hidden-information tests.
+- **Seeds.** Kakuna runs use rules seed 7,770,000 and battle and house seed bases 7,800,000 and 7,850,000 (the defaults of
+  `scripts/kakuna_shards.py`). The final-evaluation seeds (rules 9,100,000, battles 9,200,000, house 9,250,000) are
+  reserved and unused.
+- **Ports.** Each concurrent shard run needs its own `RC_PORT_BASE` (or `--port-base`). Ports used so far: 8100
+  (default), 8200 to 8900 (one block per experiment), 9000 (forced-rule screen on PACE).
+- **Machine.** About 3.5 GB per façade shard. `--shards auto` picks the count (3 on the Mac, 4 on an 8-core PACE node).
+- **Divergence from earlier plans.** The code default for `v_at` is 0.8; an earlier plan said 0.6. The code is
+  authoritative.
+
+### 1. Original plan (steps 1–8)
+
+| Step | Result | Decision |
+|---|---|---|
+| 1. Opponent modelling | An exact opponent model is worth +22.6 against MaxDamage (69.2% to 91.9%) | Kept (principle of the bot) |
+| 2. Adaptive type-tracker bot | Recognises the opponent's type in about 2–5 moves; 92.6% vs MaxDamage | Kept (in the frozen bot) |
+| 3. Opponent data | 230,863 decisions from heuristics, 200 styles and 6 Metamon agents | Kept (training data) |
+| 4. Learned opponent model v2 | 52% top-move accuracy on Kakuna (Greedy's move matches 38%) | Kept (`opp_v2.pt`, in the frozen bot) |
+| 5. Learned model in the bot | Kakuna, mirrored: fixed 23.8% to 32.1%, random 32.2% to 45.8% (recorded values) | Kept |
+| 6. Opponent-aware value network V2 | Not better than V100k (section 5) | Not adopted; code kept |
+| 7. Retune the search (width, depth, more worlds) | No gain against the stand-in | Dropped |
+| 8. Final evaluation | Not run | Pending (Phase 4) |
+
+### 2. Earlier rounds (before Oct 23)
+
+Details are in the sections above and in `bridge/README.md`.
+
+| Experiment | Result | Decision |
+|---|---|---|
+| Policy network (behaviour cloning and PPO) | 44–49% vs Greedy; PPO stalled in three configurations | Code kept, not used |
+| Distilling search into the network; learned judge (`value.py`) | Never beat the cloned network | Removed (commit `a587d41`) |
+| Opponent-model temperature (T ≈ 1.2) | Worse against Kakuna | Dropped |
+| Opponent model v5 with agreement flags (C1 in the plan) | About 0 against Kakuna | Dropped |
+| Student-network opponent model (`C1` in the README) | Gains against Kakuna and MaxDamage but loses 25.5 points to Greedy | Not adopted |
+| B1 set inference against Kakuna's own teams | About −5 | Dropped (retested as L1) |
+| C4a team chosen against a metagame sample | About −1 | Dropped |
+| S1 `rollout_switches=forced` (cheaper rollouts) | About 0, and 33% faster | Kept (in the frozen bot) |
+| Team model (own-team mode) | +15 to +18 against Kakuna's teams. Full system: fixed about 32.5%, random 51.9% (as-is teams 45.9%) | Kept (lobby Trained Search Bot) |
+| Rule-blind repair of Kakuna's teams | Implemented; 0 fallbacks | Kept |
+| Deeper search (`sharp_deep`, `sharp_d3`), more rollouts | No measurable gain | Presets kept; not default |
+| Opponent filter (`particles.py`) | Hidden-move recall +1–3 points, QBench none | Shelved |
+| Phase D: RL on the bot's own games | TD gain is real offline but too small to change play | Not adopted; tooling kept |
+| Parallel façade shards (`kakuna_shards.py`) | 8–13 games per minute (was 3) | Kept (infrastructure) |
+
+### 3. Phase 1 search levers (L1–L5, Oct 23–24)
+
+Screens on Kakuna, fixed rules, pairs 0–199. The base is 30.8% on these pairs (29.8% over 400 pairs).
+
+| Lever | Setting | Result (lever vs base) | Decision |
+|---|---|---|---|
+| L2: learned candidates for our side | `own_top=2` | −1.0 ± 5.2 | Dropped (no screen reached +3) |
+| L3: weighted opponent replies | `reply_k=2` | +1.2 ± 5.4 | Dropped |
+| L4: endgame deepening | `endgame=2` | −1.5 ± 5.1 | Dropped |
+| L5: lower `min_gap` | `min_gap=0.01` | +0.1 ± 5.5 | Dropped |
+| L1: set inference on mirrored teams | `infer_path=checkpoints/infer_v1.pt` | −2.2 ± 5.3 | Dropped |
+
+The code stays in `battle_bot/search.py` as opt-in levers, off by default (see "Phase 1 search levers" above).
+
+### 4. Rules: forced-rule tests and the v2 rule block
+
+The v2 block adds later-generation rules R1–R8 as Gen 3 rules. All of them default to Gen 3 behaviour, and the v1 block
+is unchanged. The rules stay in the code; the v2 random-rules block is the benchmark that uses them.
+
+**Fixed rules (Kakuna, 400 pairs; control 31.4%):**
+
+| Forced rule | Score | Difference ± 95% | Decision |
+|---|---|---|---|
+| R1 `category_rule=by_move` (Gen 4 split) | 35.1% | +3.7 ± 4.2 | Not adopted. No confirmation run is recorded (see open items) |
+| R3 `status_immunities=modern` | 30.4% | −0.9 ± 4.0 | Not adopted |
+| `protect_rule=gen2` (v1 rule) | 30.8% | −0.6 ± 3.8 | Not adopted |
+
+**Random rules, v2 block (Kakuna, forced one at a time, pairs 0–199; frozen bot 44.0%, Oct 25):**
+
+| Forced rule | Score | Difference ± 95% | Decision |
+|---|---|---|---|
+| R2 `move_numbers=modern` (Gen 6+ move table) | 46.0% | +2.0 ± 5.8 | Dropped |
+| R4 `sand_spdef_boost=true` | 44.8% | +0.8 ± 5.6 | Dropped |
+| R5 `hidden_power_power=fixed60` | 45.8% | +1.8 ± 5.6 | Dropped |
+| R6 `knock_off_rule=modern` | 45.5% | +1.5 ± 5.4 | Dropped |
+| R7 `ability_weather_turns=five` | 45.9% | +1.9 ± 5.7 | Dropped |
+| R8 `spikes_damage=type_scaled` | 41.8% | −2.2 ± 5.6 | Dropped |
+
+No forced rule clears the +3 screen threshold on the random-rules block. The first attempt at this screen (job
+14406693) was invalid because of the search-file bug described in section 8, and was rerun.
+
+**Other rule results.** R6 (Knock Off) was tested only in a targeted set: 36 of 120 games changed, and the win rate
+changed by −3.3 ± 8.0 against Greedy (not significant). Knock Off is on a team in only about 2.5% of pairs.
+
+### 5. Phase 2: value network V2 and the split leaf scorer (Oct 24–25)
+
+**V2 as the leaf scorer (whole V2 vs V100k, Kakuna):** pairs 0–199: 43.0% vs 44.0% (−1.0 ± 5.8). Confirmation, pairs
+200–399: 43.4% vs 46.6% (−3.2 ± 5.5). Own-team: 70.8% vs 71.8% (−1.0 ± 5.1). Independent test log-loss improved (0.512 vs
+0.539), but this did not turn into more games won. **Decision: not adopted.** Code kept (`battle_bot/value2.py`,
+`battle_bot/v2_train.py`, `runs/phase2/v2_best.pt`).
+
+**Split leaf scorer (`adaptive@v2_path=…`: V100k for Greedy-heavy beliefs, V2 for the others):**
+
+| Test | Pairs | Result | Note |
+|---|---|---|---|
+| Screen vs whole V2 | 0–199 | 48.0% vs 43.0%: +5.0 ± 6.7 | Not significant alone |
+| Confirmation vs whole V2 | 200–399 | 50.5% vs 43.4%: +7.1 ± 6.4 | Positive, but the interval is wide |
+| Block 2 vs frozen bot | 2400–2799 | 47.1% vs 43.8%: +3.4 ± 4.5 | Fresh pairs |
+| Block 3 vs frozen bot (fresh) | 2800–3199 | 46.8% vs 46.4%: +0.4 ± 4.3 | Fresh pairs |
+| Unselected pairs vs frozen bot | 200–399, 2400–2799, 2800–3199 (1000 pairs) | +2.3 ± 2.8 (lower bound −0.5) | No clear difference |
+
+The split's advantage shrank as fresh blocks were added, and the unselected estimate's lower bound is below zero.
+**Decision: not adopted.** The split is still available as opt-in code. Expert iteration round 2 (P2.2) depended on the
+split, so it was closed without running.
+
+### 6. New levers (N1–N7)
+
+| ID | Lever | Result | Decision |
+|---|---|---|---|
+| N1 | Root combination rule: `vote`, `median` or `lcb` instead of the mean (`SearchConfig.root_agg`) | Against the mean (pairs 0–199, base 45.0%): vote +0.6 ± 5.5, median −0.1 ± 5.7, lcb +0.6 ± 5.9. Rerunning an identical spec moved the estimate by about 1 point | Dropped. Code kept, default `mean` |
+| N2 | Differential test of the search model against Showdown (Gen 3 OU and Gen 2 OU battles) | 2,000 Gen 3 OU battles (1,428 to the end, 572 to the cutoff) and 500 Gen 2 battles: 0 mismatches over about 205,000 transitions. Showdown has no R1–R8, so these rules are not covered | Kept as a check (runs on the Mac: `tests/showdown_differential/`) |
+| N3 | Loss mining of 2,000 Phase 2 games (`scripts/loss_mining.py`) | Win rate 44.2% ± 2.2%. Win rate falls with how far the bot departs from Greedy (54.3%, 48.1%, 40.4%, 33.8% by quartile). Correlational: longer games have more decisions, and lost games are longer | Kept as analysis. No controlled test run |
+| N4 | Damage-based inference of the opponent's spread (`battle_bot/damage_infer.py`) | Slice 1 built: Gen 3 damage ranges and spread fitting, 6 tests. Slice 2 (use the spreads in determinization) not built | Stopped after the hidden-information test (section 7). Slice 1 kept as code |
+| N5 | Learned rollout policy (distilled opponent model) | Not started | Open |
+| N6 | Outcome-trained team selection (deferred C4b) | Not started | Deferred |
+| N7 | Information gathering in the search objective | Not started | Open |
+
+### 7. Ceiling diagnostics (Oct 25)
+
+Each diagnostic asks what the bot could gain from one change, using an oracle or a control.
+
+| Diagnostic | Setting | Result | Decision |
+|---|---|---|---|
+| Perfect hidden information (`sharp+priv`, true hidden sets) | Pairs 0–199 | +6.2 ± 6.0 (50.2% vs 44.0%) | Early signal only |
+| Same, fresh block | Pairs 2800–3199 (385 complete pairs) | +1.4 ± 4.3 | Did not replicate |
+| Same, combined | 585 pairs (0–199 and 2800–3199) | +3.0 ± 3.5 (lower bound −0.5) | Stop N4. The pre-set rule says a lower bound near zero means stop |
+| Rule-blind opponent model (`#blind`: opponent model without the rule vector) | Pairs 0–199 | −0.1 ± 5.8 | Closed |
+| Learned model at every rollout step (`model_all=1`) | Pairs 0–99 | −4.5 ± 8.3, about 2.2× slower | Not pursued |
+| Control variate (pre-game team-strength gap, `paired_compare.py --cv`) | All pair blocks | Explained 0.0–1.5% of pair variance | Null. Kept as an analysis option. The design mirrors teams, so team strength cancels within each pair |
+
+The hidden-information ceiling is modest. Even perfect information is worth about +3 on fresh pairs, which is not enough
+to justify N4 slice 2.
+
+### 8. Engineering incidents that affected results (Oct 25)
+
+- **Broken search file.** A half-applied edit to `battle_bot/search.py` (for N1) caused an `IndentationError` at
+  `root_top`, and removed the `bar` line and the `return model` line in `learned_model`. Every battle on PACE failed while
+  the bot loaded. The first forced-rule screen (job 14406693) and the first priv run (job 14405747, which also hit its
+  1-hour limit) were invalid. The file was restored and checked (tests passed; checksum `7d20506536ee3567ff2d95fa91d18e84`),
+  and the forced screen was rerun cleanly (job 14411124).
+- **Priv block 3 stall.** The rerun (job 14409562, four tasks) stalled at about 101 of 200 games per task after about 50
+  minutes. Its shard logs show no `IndentationError`, and the processes were using almost no CPU. Four tasks gave up
+  on some games, so 385 of 400 fresh pairs are complete. The decision used those 385 pairs. The cause is unknown. A
+  local reproduction could not run to completion.
+- **Timeouts.** A 1-hour time limit killed the first priv run before it wrote any output. A timed-out job writes no
+  results, because results are merged only at the end. Use time limits of at least 2 to 4 hours.
+- **Port collisions.** Two runs on the same port base cannot share a node. The shard script checks for busy ports before it
+  writes anything, so a second run on the same ports should exit without overwriting the first (read from the code;
+  this was not observed in a run).
+
+### 9. Open items
+
+- **Priv stall.** Find the cause before running more PACE batches. Options: reproduce it with the same seeds, or add a
+  watchdog that restarts a stalled server, not only a client.
+- **Equilibrium root (idea I5, RESEARCH_PLAN section 7.1).** `root_game=nash` was screened on pairs 0–199 v2 kall
+  (`pace/n5_nash_screen.slurm`). Results: `nash2` (reply_k=2 with the game) 47.8% vs the frozen base 45.0% (+2.8 ± 5.7)
+  and vs its control `ctl` 44.2% (+3.5 ± 5.8); `nash1` 46.4% (+1.4 ± 5.9); `ctl` 44.2% (−0.8 ± 5.7). No clear
+  difference from any reference. Confirmed on pairs 200–399 (`pace/n5_confirm.slurm`): `nash2` vs `ctl` −1.4 ± 6.0.
+  Pooled 400 pairs: `nash2` vs `ctl` +1.1 ± 4.2; `nash2` vs frozen base +0.8 ± 4.1. **Not adopted.** Code kept behind
+  `root_game` (default `none`).
+- **Kakuna critic probe (idea I2, RESEARCH_PLAN section 7.1).** PACE run done (`pace/critic_probe_v`, 400 games, 19,126
+  decisions, joined to the V network on the same decisions). AUC: critic 0.824 [0.792, 0.855], HP rule 0.791 [0.753, 0.827],
+  V network (vq100k, full engine state) 0.842 [0.814, 0.872]. Critic minus HP +0.034 [+0.008, +0.058] (excludes 0); V
+  network minus critic +0.018 [−0.008, +0.046] (includes 0). Out-of-fold gains: critic over HP +0.042, V network over HP
+  +0.061, V network over critic +0.036, critic over V network +0.016 (all excluding 0). The V network sees hidden
+  information, so this is an upper bound for its leaf use; the critic sees only Kakuna's view. The critic's state value
+  and the chosen action's Q coincide (correlation 0.9999) because Kakuna's policy is near-deterministic (median chosen
+  probability 0.97). The earlier 200-game run without the V network (AUC difference +0.042 [−0.003, +0.086]) is superseded.
+  **Decided Oct 26: no critic leaf oracle.** The critic is not clearly better than the V network already in use, and the
+  oracle would need a state conversion and recurrent state on every rollout path. Next idea: I1 (move prior). Implemented Oct 26 (`SearchConfig.prior`, `prior_top`, `prior_rollout`; default off); screened Oct 26 on pairs 0–199 against the frozen base: candidates only −2.6 ± 5.5 points, rollouts −6.5 ± 5.9, both −5.5 ± 5.5. The learnability gate passed narrowly (top-move gain +2.5 points, CI +0.6 to +4.6), but the prior gave no search gain, so it is not adopted (see `RESEARCH_PLAN.md` section 7.1).
+- **R1 confirmation.** R1 `category_rule=by_move` scored +3.7 ± 4.2 on fixed rules, and no confirmation run is recorded.
+  It is the only fixed-rule result above +3 that was not followed up.
+- **Hidden information.** Stopped (section 7).
+- **Phase 4 fidelity** (`calib_compare`, `scripts/fidelity_4_0c.sh`): not smoke-tested. The façade lacks several species that
+  Metamon's paper teams use, so `paper_replays` teams fail. Step 4.0c (about 1,000 head-to-head games per format on the real
+  server and the façade) has not been run.
+- **Final evaluation and paper.** Phase 4 has not run. The workshop deadline is about Nov 20, 2026. The results so far
+  support a negative-results paper on methodology and on the gap to Kakuna.
+- **Gap to Kakuna.** The gap is 10 points on fixed rules and 4 points on random rules. Not a single tested lever closed
+  it, and the remaining untested ideas (N5, N7) are speculative.
+
+### 10. Known inconsistencies
+
+| Item | Detail |
+|---|---|
+| T-C and T-D | Recorded values (31.5–32.1%, 45.8%) come from earlier runs. Recomputed values are 29.8% (400 pairs, k0) and 46.1% (400 pairs, kall). Use the recomputed values |
+| `bridge/README.md` | Its mirrored result (21.7%, own teams 23.9%) and its Elo table come from an earlier configuration. Do not compare them with the current bot |
+| `v_at` | Earlier plan: 0.6. Code default and frozen bot: 0.8 |
+| Shared test pairs | Pairs 0–199 were used for the V2 log-loss test and for the screens. V2 was not selected on them, but the evaluation is not fully independent |
+| `p2v1_*` comparators | Their rule block was not verified against the v2 block. Do not pair them with the v2 bot |
+| Seeds in old plans | Earlier plans listed development seeds (rules 7,770,000, battles 7,790,000) that differ from the code defaults. Trust the code |
+| `team_bt.pt`, `team_v1.prev.pt`, `runs/archive/` | Purpose not recorded. Check before use |
 
 ## Sources
 
