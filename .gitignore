@@ -39,6 +39,9 @@ checkpoints/*
 # the two lobby checkpoints are committed: the Trained Search Bot (V) and the Model analyzer (inference)
 !checkpoints/vq100k.pt
 !checkpoints/infer_v1.pt
+# the frozen bot (RESEARCH_PLAN section 2, Phase 2 split): its opponent model and its V2 leaf checkpoint
+!checkpoints/opp_v2.pt
+!checkpoints/v2_p2.pt
 
 # experiment runs and exported lobby files
 runs/
@@ -49,3 +52,9 @@ data/qbench/
 # Pinned external metamon checkout (see vendor/metamon/VENDORED_COMMIT.txt) and the local model/team cache (~3.5 GB)
 vendor/
 metamon_cache/
+
+# Opponent-model data (probe): .rec logs and dataset.npz; regenerate with scripts/collect_opp_engine.py
+data/probe/
+
+# PACE-only job files and their logs (not committed)
+pace/

@@ -15,7 +15,8 @@ Opponent history (v5 models). For each observed opponent decision the bot also r
 MaxDamage's choice (majority over the belief worlds); a v5 learned model (config "flags") receives this history.
 
 Search. The guessed worlds are split between the types in proportion to the weights (systematic sampling), and each
-world's opponent plays its type. The leaf scorer follows the belief: V only when the Greedy weight is at least v_at.
+world's opponent plays its type. The leaf scorer follows the belief: V100k only when the Greedy weight is at least v_at;
+otherwise the V2 network of ``v2_path`` (Phase 2, step 2B.4) if the spec sets one, else the HP rule (see leaf_for).
 
 Spec (battle_bot.h2h.make_bot):  adaptive[@key=value,...]:<search spec>
     adaptive@model=PATH.pt:sharp:checkpoints/vq100k.pt                       + the step 5 human type (learned model)
@@ -68,6 +69,7 @@ class AdaptiveConfig:
     decay: float = 0.95
     v_at: float = 0.8
     belief_worlds: int = 4
+    v2_path: str = ""      # Phase 2 2B.4: a V2 checkpoint scores the leaves of the beliefs below v_at ("" = the HP rule there)
 
     def __post_init__(self) -> None:
         if not 0.0 < self.eps < 1.0:
@@ -98,7 +100,7 @@ def parse_spec(spec: str) -> tuple[AdaptiveConfig, SearchConfig]:
         if not eq or key not in known:
             raise ValueError(f"{spec!r}: bad option {part!r}; options: {sorted(known)}")
         over[key] = type(getattr(defaults, key))(val.strip())
-    for key in ("student", "model"):
+    for key in ("student", "model", "v2_path"):
         if over.get(key):
             over[key] = os.path.expanduser(over[key])
     return AdaptiveConfig(**over), config_from_spec(rest)
@@ -145,6 +147,8 @@ class AdaptiveBot:
                          "human": human}
         self.flags_on = bool(acfg.model) and bool(learned_model(acfg.model).net.config.get("flags", False))
         self.hp_cfg = replace(scfg, vq_path="")
+        self.v2_cfg = replace(scfg, vq_path=acfg.v2_path) if acfg.v2_path else self.hp_cfg
+        self.v2_decisions = 0
         self.log_path = os.environ.get(LOG_ENV, "")
         if self.log_path:
             os.makedirs(os.path.dirname(os.path.abspath(self.log_path)), exist_ok=True)
@@ -192,25 +196,38 @@ class AdaptiveBot:
         if req.kind in ("wait", "end") or not req.actions:
             return None
         w = self.weights()
-        use_v = bool(self.scfg.vq_path) and w[0] >= self.acfg.v_at
+        cfg, leaf = self.leaf_for(w)
+        use_v = leaf == "v100k"
         self.decisions += 1
         self.v_decisions += int(use_v)
+        self.v2_decisions += int(leaf == "v2")
         s = (self.seed * 7919 + step) % SEED_MOD
         cfgs = self.opp_cfgs
         if self.flags_on and "human" in self.types:
             cfgs = dict(self.opp_cfgs)
             cfgs["human"] = replace(cfgs["human"], opp_flags=tuple(self.opp_flags[-FLAG_K:]))
-        action, res = search_action(battle, side, self.scfg if use_v else self.hp_cfg, seed=s,
-                                    opp_cfgs=self.world_cfgs(w, s, cfgs))
+        action, res = search_action(battle, side, cfg, seed=s, opp_cfgs=self.world_cfgs(w, s, cfgs))
         if self.decision_dir:
-            self._log_decision(battle, side, step, req, w, use_v, action, res)
+            self._log_decision(battle, side, step, req, w, use_v, action, res, leaf)
         return action
+
+    def leaf_for(self, w: list[float]) -> tuple:
+        """(search config, leaf name) of one decision, from the belief ``w`` (w[0] = the Greedy weight):
+        "v100k" when the Greedy weight is at least v_at and the spec has a V network (the V100k behaviour);
+        "v2" for the other beliefs when ``v2_path`` is set (Phase 2 step 2B.4: the same leaf value convention, so the two
+        networks' values are comparable); "hp" otherwise (the HP rule, as before)."""
+        if self.scfg.vq_path and w[0] >= self.acfg.v_at:
+            return self.scfg, "v100k"
+        if self.acfg.v2_path:
+            return self.v2_cfg, "v2"
+        return self.hp_cfg, "hp"
 
     def set_context(self, context: dict) -> None:
         """The host's record of the game being played (room, pair, swap, k ...), written into every decision row."""
         self.context = dict(context or {})
 
-    def _log_decision(self, battle, side: int, step: int, req, w: list[float], use_v: bool, action, res) -> None:
+    def _log_decision(self, battle, side: int, step: int, req, w: list[float], use_v: bool, action, res,
+                      leaf: str = "hp") -> None:
         """L7: one row per decision (see the module docstring). Never raises: logging must not stop or change a game."""
         try:
             import numpy as np
@@ -228,7 +245,7 @@ class AdaptiveBot:
                 "glob": glob_.astype(np.float32), "mask": legal_mask(battle, side),
                 "types": list(self.types), "w": [float(x) for x in w],
                 "flags": [tuple(float(x) for x in f) for f in self.opp_flags[-FLAG_K:]],
-                "use_v": bool(use_v), "chosen": slot, "default": dslot,
+                "use_v": bool(use_v), "leaf": leaf, "chosen": slot, "default": dslot,
                 "value": float(res.value) if res is not None else None,
                 "searched": res is not None and not res.skipped, "ctx": dict(self.context)})
         except Exception as exc:
