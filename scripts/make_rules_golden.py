@@ -5,6 +5,9 @@
 Contents: ``Rules.sample`` values for seeds 0-99, the rule-vector length and the Gen 3 OU vector, and the sweep's draws
 (changed rules and both teams) of pairs 0-199 for 1 flip, 2 flips and ``all`` at the development seed. Run it only on a
 tree whose draws are the reference (the frozen v1 behaviour); ``tests/test_rules_v1_golden.py`` compares against it.
+
+The team lists are re-recorded when the team generator changes on purpose (Oct 31: the Showdown learnset check, see
+engine/team.py). The rule draws (sample, vector, changed rules) are the guarded part and must not change.
 """
 from __future__ import annotations
 

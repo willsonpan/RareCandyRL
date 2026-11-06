@@ -3,8 +3,8 @@
 import pytest
 
 from conftest import Action, make_battle, mk, turn
-from engine import Battle, PRESETS, Rules, random_team, validate_team
-from engine.rules import FIELD_MAP, FIELDS, schema
+from engine import PRESETS, Rules, random_team, validate_team
+from engine.rules import FIELD_MAP, schema
 from engine.team import TeamValidationError
 
 NOOP = "zapcannon"

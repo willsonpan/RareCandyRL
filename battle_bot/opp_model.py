@@ -33,8 +33,27 @@ from torch import nn
 
 from .opp_record import HIST, heuristic_slot, public_features, public_history, read_dir
 from .spec_split import split_spec
-from .state_features import (ACTIVE_COL, GLOB_DIM, MON_DIM, MOVE_DIM, MOVE_OFF, N_SLOTS, PRESENT_COL, action_slot,
-                             legal_mask, vocab, vocab_sizes)
+from .state_features import (ACTIVE_COL, GLOB_DIM, MON_DIM, MOVE_DIM, MOVE_OFF, N_SLOTS, PRESENT_COL, RULES_DIM,
+                             action_slot, legal_mask, vocab, vocab_sizes)
+
+# Rule-blind variant (ceiling diagnostic): a checkpoint path ending in BLIND_SUFFIX is loaded with its rule-vector input
+# replaced by the Gen 3 OU rule vector, so the model behaves as if the rules were Gen 3 OU. Only the rule slice of the
+# glob is blinded; the mechanics block (damage, KO and speed numbers) is still computed under the true rules.
+BLIND_SUFFIX = "#blind"
+
+
+def split_blind(path: str) -> tuple[str, bool]:
+    """'PATH#blind' -> (PATH, True); 'PATH' -> (PATH, False)."""
+    if path.endswith(BLIND_SUFFIX):
+        return path[: -len(BLIND_SUFFIX)], True
+    return path, False
+
+
+def blind_rules(glob: np.ndarray, blind_vec: np.ndarray) -> np.ndarray:
+    """A copy of ``glob`` whose last ``len(blind_vec)`` entries (the rule vector) are ``blind_vec``."""
+    out = np.array(glob, dtype=np.float32, copy=True)
+    out[..., -len(blind_vec):] = blind_vec
+    return out
 
 _HEURISTIC = re.compile(r"greedy|maxdamage|random|eps\d+|greedy_r\d+")
 HINT_MODES = ("greedy", "maxdamage")
@@ -338,12 +357,16 @@ class OpponentModel:
     ``flags``: that player's earlier decisions this game (v5 models), the same for every item. A calibrated checkpoint
     stores info["temperature"]: probabilities are softmax(logits / temperature)."""
 
-    def __init__(self, path: str):
+    def __init__(self, path: str, rule_blind: bool = False):
         self.net = load_net(path)
         ck = torch.load(path, map_location="cpu", weights_only=False)
         self.temperature = float((ck.get("info") or {}).get("temperature", 1.0))
         self.hints = self.net.uses_hints
         self.flags = self.net.uses_flags
+        self.rule_blind = rule_blind
+        from engine.rules import Rules
+        self._blind_vec = np.asarray(Rules().vector(), dtype=np.float32)
+        assert len(self._blind_vec) == RULES_DIM, "Gen 3 OU rule vector does not match RULES_DIM"
         self.feature_seconds = self.forward_seconds = 0.0
 
     def distributions(self, items, rng, flags=None) -> list[dict]:
@@ -363,6 +386,8 @@ class OpponentModel:
                 out[k] = {a: 1.0 / len(req.actions) for a in req.actions}
                 continue
             num, ids, glob = public_features(battle, side, rng)
+            if self.rule_blind:
+                glob = blind_rules(glob, self._blind_vec)
             hint = np.zeros((N_SLOTS, 2), dtype=np.float32)
             if self.hints:
                 for c, mode in enumerate(HINT_MODES):

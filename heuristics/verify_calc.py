@@ -11,7 +11,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from itertools import product
-from typing import Any
 
 from engine import Battle, PokemonSet, Rules
 from engine.battle import ActiveMove, CRIT_CHANCE

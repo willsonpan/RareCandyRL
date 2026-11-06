@@ -11,11 +11,11 @@ import pytest
 
 from conftest import NoLuckRNG, make_battle, mk, turn
 from helpers import decisions
-from engine import Action, Dex, Rules, observe
+from engine import Action, Rules, observe
 from engine.battle import ActiveMove, move_hooks
 from engine.dex import move_category, move_numbers, move_patch
 from engine.effects import MOVES
-from engine.rules import FIELD_MAP, FIELDS, PRESETS, V2_FIELD_KEYS
+from engine.rules import FIELD_MAP, PRESETS, V2_FIELD_KEYS
 from engine.stats import apply_modifier, modifier_4096, modify
 from heuristics import score as S
 

@@ -11,17 +11,17 @@ def test_games_finish_with_valid_scores():
 def test_identical_bots_mirror_exactly():
     # bot seeds follow the seat, so swapping two identical bots replays the same game
     for seed in range(4):
-        r = _pair_job(("gen3_ou", 1.0, 100 + seed, "greedy", "greedy"))
+        r = _pair_job(("gen3_ou", 1.0, 100 + seed, "greedy", "greedy", False))
         assert r["a_seat0"] + r["a_seat1"] == 1.0, r
 
 
 def test_identical_search_bots_mirror_exactly():
-    r = _pair_job(("gen3_ou", 1.0, 300, "search:fast", "search:fast"))
+    r = _pair_job(("gen3_ou", 1.0, 300, "search:fast", "search:fast", False))
     assert r["a_seat0"] + r["a_seat1"] == 1.0, r
 
 
 def test_search_bot_runs_against_greedy():
-    r = _pair_job(("gen3_ou", 1.0, 301, "search:fast", "greedy"))
+    r = _pair_job(("gen3_ou", 1.0, 301, "search:fast", "greedy", False))
     assert r["a_seat0"] in (0.0, 0.5, 1.0) and r["a_seat1"] in (0.0, 0.5, 1.0) and r["unfinished"] == 0
 
 

@@ -129,7 +129,7 @@ def main(argv: list[str] | None = None) -> None:
     net = BattleNet.load(args.init, map_location="cpu")
     if net.config["obs_dim"] != OBS_DIM:
         raise SystemExit(f"{args.init} was trained with {net.config['obs_dim']} observation numbers but features.py "
-                         f"now gives {OBS_DIM}; collect the teacher data and clone again (command.md, section 5)")
+                         f"now gives {OBS_DIM}; collect the teacher data and clone again (see the Reproduce section of README.md)")
     indexer = _indexer_for(net, dex, args.init)
     pool = OpponentPool(max_size=args.pool_size, current_prob=args.current_prob,
                         heuristic_prob=args.heuristic_prob, rng=random.Random(args.seed),

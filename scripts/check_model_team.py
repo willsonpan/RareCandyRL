@@ -1,6 +1,6 @@
 """Which seat got which team in a RARECANDY_MODEL_TEAM / RARECANDY_OPP_TEAM_SET run?
 
-    python scripts/check_model_team.py ~/bench/kakuna_vs_b_step5o_kall.jsonl
+    python scripts/check_model_team.py runs/bench/kakuna_vs_b_step5o_kall.jsonl
 
 Compares the recorded teams (assignment.model_team, assignment.opp_team_species) with the species each seat brought
 (the row's "species" field: [p1's, p2's]) and counts the team-set draws (as-is, repaired by kind, sweep-fallback).

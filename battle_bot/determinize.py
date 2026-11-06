@@ -12,8 +12,9 @@ information is re-drawn from the same usage-based generator that builds random t
 A guess is drawn (``draw_hidden``) and written into a copy (``apply_hidden``) separately, so one guess can also be written into earlier positions of the same game. ``determinize`` = draw + apply, with exactly
 the random draws of the former single function (same rng, same world).
 
-Still taken from the real battle (minor, not in the observation): hidden counters such as sleep / confusion turns left
-and the opponent's remaining PP. No PyTorch needed.
+Hidden timers (sleep and confusion turns left, on both sides: Showdown tells neither player) are re-drawn given the
+turns already elapsed, a used Hidden Power's type is drawn from its species' usage (Showdown never names it), and a
+Choice lock follows the guessed item. Still taken from the real battle: the opponent's remaining PP. No PyTorch needed.
 
 ``keep`` is a diagnostic that cheats (it measures where hidden information matters) by leaving part of the real battle
 un-guessed. Measured with ``sharp`` on gen 3 OU (400 paired games): perfect information +10.5% +- 4.3%, the revealed
@@ -26,8 +27,12 @@ import random
 from dataclasses import dataclass
 
 from engine import Battle, observe
+from engine.battle import CONFUSION_TURNS, SLEEP_TURNS
+from engine.hidden_power import hidden_power, hp_ivs_for
 from engine.state import MoveSlot, Pokemon, PokemonSet
-from engine.team import random_set, random_team
+from engine.team import _completes_combo, illegal_learnset_combos, random_set, random_team
+
+from .hit_log import consistent
 
 
 @dataclass
@@ -41,6 +46,8 @@ class Guess:
     item: str | None = None
     ability: str | None = None    # "seen": the guessed ability (None = keep)
     spread: bool = True           # "seen": re-draw the stat spread (and exact HP) from ``pset``
+    hp_type: str | None = None    # "seen", Hidden Power used: its guessed type (None = the type of ``pset``'s spread)
+    keep_moves: bool = False      # "seen" under keep="seen_moves" (diagnostic): the real move slots stay as they are
 
 
 def _slot(battle: Battle, move_id: str) -> MoveSlot:
@@ -83,7 +90,8 @@ def _belief_item(dex, probs: dict, rules, rng: random.Random):
     picks = _weighted_picks(rng, cand, 1)
     return picks[0] if picks else None
 
-def draw_hidden(battle: Battle, me: int, rng: random.Random, keep: str = "none", beliefs: dict | None = None) -> list:
+def draw_hidden(battle: Battle, me: int, rng: random.Random, keep: str = "none", beliefs: dict | None = None,
+                hits: dict | None = None, hit_tries: int = 30) -> list:
     """One guess of everything ``me`` has not seen about the opponent: one ``Guess`` (or None = keep the real Pokemon)
     per opposing team position. ``beliefs`` (search.infer_beliefs: {position: {"moves": {id: p}, "items": {id: p}}}):
     a revealed Pokemon's unknown moves and item are drawn from the inference model instead of its species' usage
@@ -114,15 +122,30 @@ def draw_hidden(battle: Battle, me: int, rng: random.Random, keep: str = "none",
         if keep == "seen":
             out.append(None)                                 # diagnostic: its true set and stats stay
             continue
+        known = set(p.revealed_moves)
+        kept = {m.id for m in p.moves if m.id in known}
+        kept_hp = any(dex.moves[m].base_id == "hiddenpower" for m in kept)
+        n_unknown = sum(1 for ms in p.moves if ms.id not in known)
+        learn = illegal_learnset_combos(dex, p.set.species) if not show_moves and keep != "seen_moves" else ()
+
+        def new_moves(s: PokemonSet) -> list[str]:
+            return [m for m in s.moves if m not in kept
+                    and not (kept_hp and dex.moves[m].base_id == "hiddenpower")]    # one Hidden Power per set
+
         sample = random_set(dex, p.set.species, rng, rules)  # drawn whatever is kept, so the guesses stay paired
-        g = Guess("seen", sample, spread=keep != "seen_stats")
+        recs = hits.get(p.position, ()) if hits else ()
+        for _ in range(hit_tries - 1):
+            # N4 slice 2: a guess must explain the damage it dealt; and with the moves already seen it must still be
+            # a set Showdown accepts (the sample alone always is)
+            if all(consistent(dex, sample, r) for r in recs) and \
+                    not _completes_combo(list(kept) + new_moves(sample)[:n_unknown], learn):
+                break
+            sample = random_set(dex, p.set.species, rng, rules)
+        g = Guess("seen", sample, spread=keep != "seen_stats", keep_moves=keep == "seen_moves")
         b = beliefs.get(p.position) if beliefs else None
         if not show_moves and keep != "seen_moves":
-            known = set(p.revealed_moves)
-            kept = {m.id for m in p.moves if m.id in known}
-            pool = [m for m in sample.moves if m not in kept]
+            pool = new_moves(sample)
             if b and b.get("moves"):
-                n_unknown = sum(1 for ms in p.moves if ms.id not in known)
                 picks = _belief_moves(dex, p, b["moves"], kept, rules, rng, n_unknown)
                 pool = picks + [m for m in pool if m not in picks]
             g.moves = [None if (ms.id in known or not pool) else pool.pop(0) for ms in p.moves]
@@ -134,8 +157,48 @@ def draw_hidden(battle: Battle, me: int, rng: random.Random, keep: str = "none",
                 g.item_set, g.item = True, item
             if rules["abilities"] and p.species.abilities and not (show_abilities or p.revealed_ability):
                 g.ability = sample.ability or None
+        if g.spread and any(dex.moves[m].base_id == "hiddenpower" for m in p.revealed_moves if m in dex.moves):
+            g.hp_type = _hp_type_guess(dex, p.species, sample, rng)
         out.append(g)
+    if rules["held_items"] and rules["item_clause"]:
+        _item_clause(dex, rules, side, out, rng)
     return out
+
+
+def _item_clause(dex, rules, side, guesses: list, rng: random.Random) -> None:
+    """Item Clause across the guessed team: the items already known (held or consumed) are taken, and a guessed item
+    that repeats one is re-drawn from its species' usage among the free ones. Draws only on a clash."""
+    taken = {p.item_consumed or p.item for p, g in zip(side.team, guesses)
+             if (g is None or g.kind == "seen" and not g.item_set) and (p.item_consumed or p.item)}
+    for p, g in zip(side.team, guesses):
+        if g is None or (g.kind == "seen" and not g.item_set):
+            continue
+        species = g.pset.species
+        item = g.item if g.kind == "seen" else g.pset.item
+        if item and item in taken:
+            item = random_set(dex, species, rng, rules, avoid_items=taken).item
+            if g.kind == "seen":
+                g.item = item
+            else:
+                g.pset.item = item
+        if item:
+            taken.add(item)
+
+
+def _hp_type_guess(dex, species, sample: PokemonSet, rng: random.Random) -> str | None:
+    """The type of a used Hidden Power: the sample's own typed Hidden Power if it has one, else drawn from the species'
+    usage of typed Hidden Powers (None: no usage data, the sample's spread decides)."""
+    for m in sample.moves:
+        mv = dex.moves.get(m)
+        if mv is not None and mv.base_id == "hiddenpower" and m != "hiddenpower":
+            return mv.type
+    weights: dict = {}
+    for m, w in ((species.usage or {}).get("moves") or {}).items():
+        mv = dex.moves.get(m)
+        if mv is not None and mv.base_id == "hiddenpower" and m != "hiddenpower":
+            weights[mv.type] = weights.get(mv.type, 0.0) + w
+    picks = _weighted_picks(rng, weights, 1)
+    return picks[0] if picks else None
 
 def apply_hidden(c: Battle, me: int, hidden: list) -> Battle:
     """Write a guess into ``c`` (a copy: changed in place and returned). Also valid for an earlier position of the same
@@ -159,10 +222,80 @@ def apply_hidden(c: Battle, me: int, hidden: list) -> Battle:
                     p.moves[j] = _slot(c, g.moves[j])
         if g.item_set:
             p.item = g.item
+            _sync_choice_lock(p)
         if g.ability is not None:
             p.base_ability = p.ability = g.ability
         if g.spread:
-            _redraw_spread(p, g.pset, seen_pct.get(p.position))
+            quarter = max(1, p.maxhp // 4)
+            _redraw_spread(p, g.pset, seen_pct.get(p.position), g.hp_type)
+            sub = p.volatiles.get("substitute")
+            if sub and sub.get("hp"):                # its HP is a share of the (now guessed) max HP, as the foe sees it
+                sub["hp"] = max(1, round(sub["hp"] * max(1, p.maxhp // 4) / quarter))
+        _fix_hidden_power_slot(c, p, g)
+    return c
+
+
+def _fix_hidden_power_slot(c: Battle, p: Pokemon, g: Guess) -> None:
+    """A Hidden Power slot is named for the world's type (a typed id must not carry the real one), and so is every
+    reference to it on this Pokemon (revealed moves, Choice lock, Encore, Disable, last move)."""
+    if g.kind != "seen" or not g.spread or g.keep_moves:
+        return
+    dex = c.dex
+    typed = f"hiddenpower{p.hp_type.lower()}"
+    new_id = typed if typed in dex.moves else "hiddenpower"
+    old = {ms.id for ms in p.moves if dex.moves[ms.id].base_id == "hiddenpower" and ms.id != new_id}
+    if not old:
+        return
+    p.moves = [MoveSlot(id=new_id, pp=ms.pp, maxpp=ms.maxpp) if ms.id in old else ms for ms in p.moves]
+    p.revealed_moves = {new_id if m in old else m for m in p.revealed_moves}
+    for vid in ("choicelock", "encore", "disable"):
+        st = p.volatiles.get(vid)
+        if st and st.get("move") in old:
+            st["move"] = new_id
+    if p.last_move in old:
+        p.last_move = new_id
+
+
+def _sync_choice_lock(p: Pokemon) -> None:
+    """Showdown never names a Choice item, so a lock must follow the guessed item: none without a Choice item, and with
+    one, a lock on the move it used since coming in."""
+    item = p.dex.items.get(p.item) if p.item else None
+    if item is None or not item.is_choice:
+        p.volatiles.pop("choicelock", None)
+    elif ("choicelock" not in p.volatiles and p.is_active and p.active_move_actions > 0 and p.last_move
+          and p.last_move != "struggle" and p.last_move in p.revealed_moves and p.has_move(p.last_move)):
+        p.volatiles["choicelock"] = {"move": p.last_move}
+
+
+def _redraw_timer(st: dict, lo: int, hi: int, rng: random.Random, key: str = "time") -> None:
+    """A hidden countdown ``st[key]`` drawn from random(lo, hi), re-drawn given the turns already elapsed
+    (``start`` - ``st[key]``): uniform over the lengths that would still be running."""
+    if "start" not in st or key not in st:
+        return
+    elapsed = st["start"] - st[key]
+    lengths = [t for t in range(lo, hi) if t - elapsed >= 1]
+    if lengths:
+        st["start"] = rng.choice(lengths)
+        st[key] = st["start"] - elapsed
+
+
+def redraw_timers(c: Battle, rng: random.Random) -> Battle:
+    """Re-draw every hidden timer in ``c`` on both sides: sleep (Rest's fixed sleep is public and kept), confusion,
+    Encore and a partial trap's turns left (same bounds as engine/effects/conditions.py)."""
+    rule = c.rules["sleep_rule"]
+    trap = (3, 6) if c.rules["end_of_turn_order"] == "gen2" else (3, 7)
+    for side in c.sides:
+        for p in side.team:
+            if p.fainted:
+                continue
+            if p.status == "slp" and not p.status_state.get("rest"):
+                _redraw_timer(p.status_state, *SLEEP_TURNS.get(rule, SLEEP_TURNS["gen3"]), rng)
+            if "confusion" in p.volatiles:
+                _redraw_timer(p.volatiles["confusion"], *CONFUSION_TURNS, rng)
+            if "encore" in p.volatiles:
+                _redraw_timer(p.volatiles["encore"], 3, 7, rng, key="duration")
+            if "partiallytrapped" in p.volatiles:
+                _redraw_timer(p.volatiles["partiallytrapped"], *trap, rng, key="duration")
     return c
 
 
@@ -176,25 +309,33 @@ def _complete(p: Pokemon, g: Guess) -> PokemonSet:
                       ivs=dict(spread.ivs), level=p.set.level, gender=p.set.gender, nickname=p.set.nickname)
 
 
-def determinize(battle: Battle, me: int, rng: random.Random, keep: str = "none", beliefs: dict | None = None) -> Battle:
+def determinize(battle: Battle, me: int, rng: random.Random, keep: str = "none", beliefs: dict | None = None,
+                hits: dict | None = None, hit_tries: int = 30) -> Battle:
     """A copy of ``battle`` with the opponent's hidden information re-drawn from ``me``'s point of view.
 
     ``keep`` (diagnostic, cheats) leaves part of the real battle un-guessed: "seen" keeps the true moves, item,
     ability and stats of the Pokemon already revealed - or only one part of that: "seen_moves", "seen_item" (item and
     ability), "seen_stats" (stats and exact HP); "bench" keeps the true unseen Pokemon. "none" guesses everything.
-    ``beliefs``: draw revealed Pokemon's unknown moves and item from the inference model (draw_hidden)."""
-    return apply_hidden(battle.clone(), me, draw_hidden(battle, me, rng, keep, beliefs))
+    ``beliefs``: draw revealed Pokemon's unknown moves and item from the inference model (draw_hidden). The hidden
+    timers are re-drawn last (``redraw_timers``), except under "seen", so the draws before them are unchanged."""
+    c = apply_hidden(battle.clone(), me, draw_hidden(battle, me, rng, keep, beliefs, hits, hit_tries))
+    return c if keep == "seen" else redraw_timers(c, rng)
 
-def _redraw_spread(p: Pokemon, sample, hp_pct: float | None) -> None:
-    """Stats from a re-drawn EV / IV / nature spread; HP from the observed percentage; live state kept."""
+def _redraw_spread(p: Pokemon, sample, hp_pct: float | None, hp_type: str | None = None) -> None:
+    """Stats from a re-drawn EV / IV / nature spread; HP from the observed percentage; live state kept. ``hp_type``:
+    the guessed type of a used Hidden Power (its power is that type's standard power)."""
     tmp = Pokemon(sample, p.dex, p.side, p.position, p.rules)
     old = dict(p.stats)
     p.stats = dict(tmp.stats)
     p.maxhp = tmp.maxhp
     for k in list(getattr(p, "mod_stats", {}) or {}):                # gen 1: keep any modification, rescaled
         p.mod_stats[k] = max(1, round(p.mod_stats[k] * p.stats[k] / max(1, old.get(k, 1))))
-    if not any(m.startswith("hiddenpower") for m in p.revealed_moves):   # a used Hidden Power showed its type
-        p.hp_type, p.hp_power = tmp.hp_type, tmp.hp_power
+    p.hp_type, p.hp_power = tmp.hp_type, tmp.hp_power
+    if hp_type is not None and hp_type != tmp.hp_type:
+        dv_rules = p.rules["stat_formula"] == "dv_statexp"
+        p.hp_type, p.hp_power = hidden_power(hp_ivs_for(hp_type, dv_rules), dv_rules)
+        if p.rules["hidden_power_power"] == "fixed60":
+            p.hp_power = 60
     if p.fainted or p.hp <= 0:
         return
     frac = (hp_pct / 100.0) if hp_pct is not None else 1.0

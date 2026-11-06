@@ -8,7 +8,7 @@ special-defence dummy (its physical Defense is paper).
 
 import pytest
 
-from conftest import Action, make_battle, mk, move_action, turn
+from conftest import Action, make_battle, mk, turn
 
 NOOP = "zapcannon"
 

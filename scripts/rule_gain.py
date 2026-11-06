@@ -1,6 +1,6 @@
 """Which rule changes help or hurt each bot: a regression of the game score on the rules changed (random-rules runs).
 
-    python scripts/rule_gain.py --run step5a=~/bench/kakuna_vs_b_step5a_kall.jsonl \\
+    python scripts/rule_gain.py --run step5a=runs/bench/kakuna_vs_b_step5a_kall.jsonl \\
         baseline=runs/metamon/rules/kakuna_vs_rarecandy_kall.jsonl --compare step5a baseline
 
 Score: seat p2's (win 1, tie 0.5, loss 0); every row of a random-rules run lists its changed rules

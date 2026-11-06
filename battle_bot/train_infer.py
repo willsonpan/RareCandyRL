@@ -225,7 +225,7 @@ def main(argv: list[str] | None = None) -> None:
             opt.zero_grad()
             loss.backward()
             opt.step()
-            tot, steps = tot + float(loss), steps + 1
+            tot, steps = tot + loss.item(), steps + 1
         vl = val_loss(net, val_all, device)
         hist.append({"epoch": epoch, "train_loss": tot / max(1, steps), "val_loss": vl})
         print(f"  epoch {epoch}: train {tot / max(1, steps):.4f} | held-out {vl:.4f} | {time.time() - t0:.0f}s",

@@ -46,6 +46,8 @@ def build(seeds: int = SEEDS) -> dict:
 
 
 def main() -> None:
+    # The golden pins engine behaviour, so it keeps the legacy team draw (no learnset filter); see engine/team.py.
+    os.environ["RARECANDY_SHOWDOWN_LEARNSETS"] = "0"
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", default=os.path.join("tests", "fixtures", "battle_golden.json"))
     ap.add_argument("--seeds", type=int, default=SEEDS)

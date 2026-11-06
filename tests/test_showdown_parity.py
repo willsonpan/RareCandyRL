@@ -13,7 +13,7 @@ from conftest import NoLuckRNG, make_battle, mk, turn
 from engine import Action, Dex, Rules, validate_team
 from engine.battle import ActiveMove
 from engine.stats import apply_modifier, chain_modifiers, modifier_4096
-from engine.team import TeamValidationError, lowers_accuracy_surely
+from engine.team import lowers_accuracy_surely
 
 NOOP = "zapcannon"   # 50% accuracy: never hits under NoLuckRNG
 

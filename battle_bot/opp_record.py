@@ -33,6 +33,7 @@ from typing import Iterator
 import numpy as np
 
 from engine import observe
+from engine.observe import public_move_id
 from heuristics.score import score_legal_actions
 
 from .adaptive import match_action
@@ -90,7 +91,7 @@ def public_history(battle, side: int, k: int = HIST) -> list[tuple]:
             except (IndexError, AttributeError, TypeError):
                 name = str(e[3])
         else:
-            name = str(e[3])
+            name = public_move_id(battle.dex, str(e[3]))      # a typed Hidden Power shows as the generic move
         out.append((who, e[0], name, int(e[1])))
     return out[-k:]
 

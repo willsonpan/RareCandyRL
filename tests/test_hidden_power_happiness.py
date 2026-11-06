@@ -8,7 +8,7 @@ clamped to 255 (Return 102 power, 35 damage to Regirock).
 import pytest
 
 from conftest import make_battle, mk
-from engine import Action, Dex, PokemonSet, Rules, validate_team
+from engine import Dex, Rules, validate_team
 from engine.battle import ActiveMove
 from engine.effects import MOVES
 from engine.hidden_power import hidden_power, hp_ivs_for, HP_IVS

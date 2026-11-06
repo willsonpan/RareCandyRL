@@ -44,9 +44,11 @@ from itertools import accumulate
 
 from engine import observe
 from engine.actions import Action
+from engine.observe import public_move_id
 from heuristics.score import score_legal_actions
 
 from .determinize import determinize
+from .hit_log import hit_from_turn
 from .search import SearchConfig, config_from_spec, learned_model, search_action, student_model
 from .spec_split import split_spec
 
@@ -55,6 +57,10 @@ LOG_ENV = "RARECANDY_BELIEF_LOG"
 DECISION_ENV = "RARECANDY_DECISION_LOG"      # L7: directory of the decision log shards
 DECISION_LOG = "decisions"                   # shard name: <dir>/decisions.<pid>.rec
 DECISION_VERSION = 1
+PRIOR_ENV = "RARECANDY_PRIOR_LOG"           # L10: directory of the search-distillation shards
+PRIOR_LOG = "prior"                          # shard name: <dir>/prior.<pid>.rec
+N5_ENV = "RARECANDY_N5_LOG"                  # N5: directory of the rollout-policy shards
+N5_LOG = "n5"                                # shard name: <dir>/n5.<pid>.rec
 FLAG_K = 12                                  # = opp_model.FLAG_K (not imported: opp_record imports this module)
 
 
@@ -117,8 +123,9 @@ def match_action(battle, side: int, entry: tuple) -> Action | None:
     active = battle.sides[side].active
     if active is None:
         return None
+    want = public_move_id(battle.dex, what)        # a guessed world names Hidden Power for its own guessed type
     for j, m in enumerate(active.moves):
-        if m.id == what:
+        if m.id == what or public_move_id(battle.dex, m.id) == want == "hiddenpower":
             a = Action.move(j, m.id)
             return a if a in req.actions else None
     return None
@@ -136,6 +143,12 @@ class AdaptiveBot:
         self.context: dict = {}                                # set_context: the host's record of this game
         self.decision_dir = os.environ.get(DECISION_ENV, "")
         self._decision_path = ""
+        self.prior_dir = os.environ.get(PRIOR_ENV, "")         # L10: one row per searched decision (never read back)
+        self._prior_path = ""
+        self._prior_errors = 0
+        self.n5_dir = os.environ.get(N5_ENV, "")               # N5: rows for the learned rollout policy (never read back)
+        self._n5_path = ""
+        self._n5_errors = 0
         self.types = ["greedy", "maxdamage"] + (["human"] if (acfg.model or acfg.student) else [])
         base = replace(scfg, opp_eps=0.0, opp_top=0, opp_model="", opp_learned="", opp_learned_all=False,
                        opp_flags=())
@@ -158,6 +171,7 @@ class AdaptiveBot:
     def reset(self) -> None:
         self.logw = [0.0] * len(self.types)
         self.snap, self.snap_log, self.last_turn = None, 0, -1
+        self.hits: dict[int, list] = {}                  # N4 slice 2: opponent team position -> its HitRecords
         self.game = uuid.uuid4().hex[:12]
         self.updates = self.decisions = self.v_decisions = 0
         self.opp_flags: list[tuple[float, float]] = []
@@ -190,7 +204,9 @@ class AdaptiveBot:
         self.last_turn = battle.turn
         self._update(battle, side, step)
         oreq = battle.request(1 - side)
-        self.snap = battle.clone() if oreq.kind not in ("wait", "end") and len(oreq.actions) > 1 else None
+        # whether the foe has a decision is public; how many legal actions it really has is not (_likelihoods checks
+        # that in each guessed world)
+        self.snap = battle.clone() if oreq.kind not in ("wait", "end") and oreq.actions else None
         self.snap_log = len(battle.action_log)
         req = battle.request(side)
         if req.kind in ("wait", "end") or not req.actions:
@@ -206,10 +222,76 @@ class AdaptiveBot:
         if self.flags_on and "human" in self.types:
             cfgs = dict(self.opp_cfgs)
             cfgs["human"] = replace(cfgs["human"], opp_flags=tuple(self.opp_flags[-FLAG_K:]))
-        action, res = search_action(battle, side, cfg, seed=s, opp_cfgs=self.world_cfgs(w, s, cfgs))
+        action, res = search_action(battle, side, cfg, seed=s, opp_cfgs=self.world_cfgs(w, s, cfgs),
+                                    hits=self.hits if cfg.hit_filter else None)
         if self.decision_dir:
             self._log_decision(battle, side, step, req, w, use_v, action, res, leaf)
+        if self.prior_dir and res is not None and not res.skipped:
+            self._log_prior(battle, side, action)
+        if self.n5_dir and res is not None and not res.skipped and self.acfg.model:
+            self._log_n5(battle, side)
         return action
+
+    def _log_n5(self, battle, me: int) -> None:
+        """N5: rows for the learned rollout policy (battle_bot/n5_distill.py). For each side of this position (ours and
+        the opponent's, since the rollouts play both): the engine features StudentPolicy reads, the options legal then, and
+        the opponent model's distribution over those options (its target). The opponent model runs on its own rng, so
+        no decision changes. Never raises."""
+        try:
+            import numpy as np
+
+            from . import rowlog
+            from .search import learned_model
+            from .student_policy import N_OPTIONS, option_actions, raw_state
+            model = learned_model(self.acfg.model)
+            for s in (me, 1 - me):
+                req = battle.request(s)
+                if req.kind not in ("move", "switch") or len(req.actions) < 2:
+                    continue
+                options = option_actions(battle, s)
+                if not options:
+                    continue
+                dist = model.distributions([(battle, s)], random.Random(0))[0]
+                target = np.zeros(N_OPTIONS, dtype=np.float32)
+                for k, a in options.items():
+                    target[k] = float(dist.get(a, 0.0))
+                mass = float(target.sum())
+                if mass <= 0:
+                    continue
+                target /= mass
+                if not self._n5_path:
+                    self._n5_path = rowlog.shard_path(self.n5_dir, N5_LOG)
+                rowlog.write_row(self._n5_path, {
+                    "v": 1, "game": self.game, "turn": int(battle.turn), "side": int(s),
+                    "raw": raw_state(battle, s).astype(np.float32), "legal": sorted(options), "target": target})
+        except Exception as exc:
+            self._n5_errors += 1
+            if self._n5_errors <= 3:
+                import sys
+                print(f"[n5 log] {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
+
+    def _log_prior(self, battle, side: int, action) -> None:
+        """L10: one row per searched decision of ours, for the search-distilled prior (battle_bot/l10_prior.py): the
+        engine features StudentPolicy reads (raw_state, float32), the options that are legal now, and the option the
+        search chose, in StudentPolicy's numbering (-1 if the chosen action is not one of the options). Reads the
+        battle only, so it never changes a decision. Never raises: logging must not stop or change a game."""
+        try:
+            import numpy as np
+
+            from . import rowlog
+            from .student_policy import option_actions, raw_state
+            options = option_actions(battle, side)
+            option = next((k for k, a in options.items() if a == action), -1)
+            if not self._prior_path:
+                self._prior_path = rowlog.shard_path(self.prior_dir, PRIOR_LOG)
+            rowlog.write_row(self._prior_path, {
+                "v": 1, "game": self.game, "turn": int(battle.turn), "side": int(side),
+                "raw": raw_state(battle, side).astype(np.float32), "legal": sorted(options), "option": int(option)})
+        except Exception as exc:
+            self._prior_errors += 1
+            if self._prior_errors <= 3:
+                import sys
+                print(f"[prior log] {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
 
     def leaf_for(self, w: list[float]) -> tuple:
         """(search config, leaf name) of one decision, from the belief ``w`` (w[0] = the Greedy weight):
@@ -263,6 +345,10 @@ class AdaptiveBot:
                       if len(e) >= 4 and e[0] in ("move", "switch") and e[2] == opp), None)
         if entry is None:
             return
+        if self.scfg.hit_filter:                            # N4 slice 2: keep the damage the opponent dealt us
+            rec = hit_from_turn(snap, battle, side, battle.action_log[self.snap_log:])
+            if rec is not None:
+                self.hits.setdefault(rec.pos, []).append(rec)
         liks = self._likelihoods(snap, side, entry, step)
         if liks is None:
             return

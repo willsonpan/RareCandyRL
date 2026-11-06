@@ -18,11 +18,14 @@ def _priority(n: int):
 
 
 def _type_boost(type_: str, stat_event: str):
+    """Gen 3 (Showdown gen 3 items.ts): x1.1 on the attacking stat of a move of ``type_``. Both attacking stats are
+    hooked: only the one the move uses is asked for, so under category_rule=by_type this is ``stat_event`` alone, and
+    under by_move a move whose category flipped keeps its boost."""
     @_priority(1)
     def modify(b: "Battle", p: "Pokemon", st, value: int, move: "ActiveMove", other) -> None:
         if move is not None and move.type == type_:
-            b.chain_modify(1.1)        # gen 3: boosts the attacking stat (Showdown gen 3 items.ts)
-    return {stat_event: modify}
+            b.chain_modify(1.1)
+    return {"on_modify_atk": modify, "on_modify_spa": modify}
 
 
 @_priority(1)
@@ -34,6 +37,7 @@ def _choiceband_modify_move(b: "Battle", p: "Pokemon", st, move: "ActiveMove") -
     # Showdown: the lock starts in ModifyMove, so a move that then fails (Focus Punch, no target) still locks
     if "choicelock" not in p.volatiles and move.id != "struggle":
         p.volatiles["choicelock"] = {"move": move.id}
+        move.fresh_choice_lock = True            # gen 3 Sleep Talk: a lock made by this very move does not stop it
 
 
 def _choice_after_move(b: "Battle", p: "Pokemon", st, move) -> None:

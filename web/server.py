@@ -288,7 +288,7 @@ class Room:
         }
         if b is None:
             return out
-        me, opp = b.sides[side], b.sides[1 - side]
+        me = b.sides[side]
         req = b.request(side)
         waiting = [self.slots[i].name for i in (0, 1) if b.request(i).kind not in ("wait", "end") and self.slots[i].pending is None and i != side]
         obs = observe(b, side)

@@ -29,7 +29,6 @@ from __future__ import annotations
 
 import math
 import random
-from typing import Any
 
 import importlib.util
 import os
@@ -37,7 +36,8 @@ from pathlib import Path
 
 from engine.dex import STATS, Dex
 from engine.state import PokemonSet
-from engine.team import TeamValidationError, legal_spread, random_team, validate_set, validate_team
+from engine.team import (TeamValidationError, _completes_combo, illegal_learnset_combos, legal_spread, random_team,
+                         validate_set, validate_team)
 
 # Team-level weights. Usage is down-weighted automatically on tiny / custom
 # pools where Smogon stats are a poor match for the rules in force.
@@ -188,6 +188,7 @@ def heuristic_set(dex: Dex, species_id: str, rules=None, rng: random.Random | No
     legal = _legal_moves(dex, sp, rules, bl)
     move_usage = {m: w for m, w in (usage.get("moves") or {}).items() if m in legal}
     combos = [tuple(c) for c in bl["combos"]]
+    learn_combos = illegal_learnset_combos(dex, species_id)
     chosen: list[str] = []
 
     def acceptable(mid: str) -> bool:
@@ -197,6 +198,8 @@ def heuristic_set(dex: Dex, species_id: str, rules=None, rng: random.Random | No
         if mv.base_id == "hiddenpower" and any(dex.moves[m].base_id == "hiddenpower" for m in chosen):
             return False
         if any(all(c in chosen + [mid, species_id] for c in combo) for combo in combos):
+            return False
+        if _completes_combo(chosen + [mid], learn_combos):
             return False
         if "batonpass" in chosen + [mid] and (rules["speed_pass_clause"] or rules["baton_pass_stat_clause"]):
             from engine.team import _boosting_moves, _speed_boosting

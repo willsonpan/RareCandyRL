@@ -193,7 +193,7 @@ CONDITIONS: dict[str, dict[str, Any]] = {
     "confusion": {},                                   # "time" counter handled in Battle._before_move
     "partiallytrapped": {"duration": _partialtrap_duration, "on_residual": _partialtrap_residual},
     "partialtrappinglock": {"no_copy": True},          # gen 1: {"move", "duration", "total", "damage", "locked"}
-    "nightmare": {"on_residual": _nightmare_residual},
+    "nightmare": {"on_residual": _nightmare_residual, "no_copy": True},   # Showdown noCopy: not Baton-Passed
     "residualdmg": {},                                 # gen 1-2 Toxic counter (Battle._old_status_tick); Baton-Passable
     "reflect": {"on_modify_def": _gen1_reflect},       # gen 1 volatile form (gen 2+ Reflect is a side condition)
     "lightscreen": {"on_modify_spd": _gen1_lightscreen},

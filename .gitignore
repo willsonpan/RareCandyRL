@@ -36,15 +36,25 @@ data/bc/
 data/search/
 data/value/
 checkpoints/*
-# the two lobby checkpoints are committed: the Trained Search Bot (V) and the Model analyzer (inference)
+# committed checkpoints: the frozen bot (opponent model, value-network leaf, team model for own-team mode) and the
+# Model analyzer (inference). Every other checkpoint is a dropped lever or a superseded model (see archive/).
 !checkpoints/vq100k.pt
-!checkpoints/infer_v1.pt
-# the frozen bot (RESEARCH_PLAN section 2, Phase 2 split): its opponent model and its V2 leaf checkpoint
 !checkpoints/opp_v2.pt
-!checkpoints/v2_p2.pt
+!checkpoints/team_v1.pt
+!checkpoints/infer_v1.pt
 
-# experiment runs and exported lobby files
+# generated team-matchup games (battle_bot/team_data.py, ~25 MB; regenerate, do not commit)
+data/team/
+
+# experiment runs, logs and results: kept on disk, not in git (keep your own copy of anything you rely on)
 runs/
+logs/
+*.log
+*.log.gz
+slurm-*.out
+*.jsonl
+*.jsonl.gz
+*.rec
 checkpoints/best/
 data/rl/
 data/qbench/
@@ -56,5 +66,22 @@ metamon_cache/
 # Opponent-model data (probe): .rec logs and dataset.npz; regenerate with scripts/collect_opp_engine.py
 data/probe/
 
-# PACE-only job files and their logs (not committed)
+# PACE-only job files and their logs (not needed for the implementation; not committed)
 pace/
+requirements-pace.txt
+
+# Generated set-inference training data (regenerate with battle_bot/infer_data.py; not committed)
+data/inf/
+
+# Archive: superseded runs, logs, scripts, old plan and checkpoints kept on disk for reference, not in git
+# (cleanup_2026-11-06/ holds the Nov 6 moves: finished one-off scripts, the dropped split leaf, dropped team models)
+archive/
+
+# Temporary working plan (research round notes; not committed)
+TEMP_RESEARCH_PLAN.md
+
+# Human replay pipeline (battle_bot/replays.py): raw logs and parsed decisions, re-created by the replay CLI
+data/replays/
+
+# Metamon raw-replay dataset (Parquet shards, downloaded for the replay prior) and its per-format extracts
+data/replays/hf/

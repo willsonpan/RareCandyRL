@@ -166,3 +166,24 @@ def test_gen1_preset_selects_the_gen1_calculations():
         ("gen1", "gen1", "gen1", "gen1", "gen1")
     r2 = Rules(preset="gen2_ou")
     assert (r2["substitute_rule"], r2["protect_rule"], r2["phazing_last_only"]) == ("gen2", "gen2", True)
+
+
+class LuckyRNG(NoLuckRNG):
+    """Every chance succeeds: moves hit, and every secondary effect triggers."""
+
+    def chance(self, numerator, denominator=1):
+        return True
+
+
+@pytest.mark.parametrize("gen, preset, boosted", [(2, "gen2_ou", False), (3, "gen3_ou", True)])
+def test_self_boost_secondary_needs_a_live_target_before_gen3(gen, preset, boosted):
+    """Showdown gen 2 moveHit: 'Secondary effects don't happen if the target faints', not even Ancient Power's
+    self boost. From gen 3 the boost still applies after a KO (differential case gen2ou 147, seed 31102026)."""
+    dex = Dex.load(gen)
+    b = make_battle(dex, [mk(dex, "marowak", ["ancientpower"])],
+                    [mk(dex, "jynx", ["thunderwave"]), mk(dex, "jynx", ["thunderwave"])], rules=Rules(preset=preset))
+    b.rng = LuckyRNG(0)
+    b.sides[1].active.hp = 1
+    turn(b, "ancientpower", "thunderwave")       # Thunder Wave cannot touch Marowak (Ground)
+    assert b.sides[1].team[0].fainted
+    assert (b.sides[0].active.boosts["atk"] == 1) is boosted

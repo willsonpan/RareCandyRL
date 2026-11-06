@@ -1,7 +1,7 @@
 """Step 3 data check: per source, how many opponent decisions were recorded and what they look like.
 
-    python scripts/report_opp_data.py ~/probe/step3/rec          # generated styles summed into one line
-    python scripts/report_opp_data.py ~/probe/step3/rec --all    # every style on its own line
+    python scripts/report_opp_data.py data/probe/step3/rec          # generated styles summed into one line
+    python scripts/report_opp_data.py data/probe/step3/rec --all    # every style on its own line
 
 Columns: games and decisions, decisions per game, share of switches, how often the opponent chose what Greedy /
 MaxDamage would have chosen (a Greedy opponent should be near 100% =Greedy), and label errors (must be 0).

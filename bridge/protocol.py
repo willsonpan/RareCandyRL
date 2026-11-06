@@ -279,6 +279,15 @@ class SideProtocol:
             if not new["fainted"] and new["status"] != entry_status:
                 out.append(f"|-status|{ident}|{new['status']}" if new["status"]
                            else f"|-curestatus|{ident}|{entry_status}")
+            # a Pokemon that switched in starts with no boosts, so any boost it has now came in this step (Intimidate
+            # on entry, say); Showdown announces them, and a client that is not told cannot see them
+            if new["active"] and not new["fainted"]:
+                for stat in sorted(new["boosts"]):
+                    d = new["boosts"][stat]
+                    if d:
+                        out.append(f"|{'-boost' if d > 0 else '-unboost'}|{ident}|{stat}|{abs(d)}")
+                # volatiles it gained after entering in this step (the foe's Leech Seed right after our switch, say)
+                out += self._volatile_lines(ident, p, {}, new["vols"])
         elif old is not None:
             if new["hp"].split(" ")[0] != base["hp"].split(" ")[0]:
                 kind = "-damage" if _hp_value(new["hp"]) < _hp_value(base["hp"]) else "-heal"

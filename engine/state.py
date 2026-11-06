@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from .dex import BOOSTABLE, STATS, Dex, Move, Species
+from .dex import BOOSTABLE, STATS, Dex, Species
 from .stats import apply_stage, calc_hp, calc_stat, calc_stat_dv
 
 if TYPE_CHECKING:
@@ -98,6 +98,8 @@ class Pokemon:
         self.happiness = pset.happiness           # 0-255 (normalize_set)
         # Hidden Power's type and power come from the IVs (DVs under the gen 1-2 stat formula)
         self.hp_type, self.hp_power = hidden_power(pset.ivs, self.rules["stat_formula"] == "dv_statexp")
+        if dex.typechart and self.hp_type not in dex.typechart:
+            self.hp_type = "Normal"               # a chart without the type (gen 1: no Dark / Steel): typeless-like
         if self.rules["hidden_power_power"] == "fixed60":
             self.hp_power = 60                    # gen 6+: Hidden Power is always 60 (the type still comes from the IVs)
 
@@ -135,6 +137,7 @@ class Pokemon:
         self.stalled_last_turn = False
         # public information (what the opponent has seen) -- used by interfaces / observation encoders
         self.revealed = False                   # sent out at least once
+        self.reveal_rank: int | None = None     # 0 for the lead, 1 for the next one sent out, ... (send-out order)
         self.revealed_moves: set[str] = set()
         self.revealed_ability = False           # switch-in ability (or Trace) announced itself
         self.revealed_item = False              # item named in the log (Leftovers, berry, Knock Off, ...)

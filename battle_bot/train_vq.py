@@ -375,6 +375,11 @@ def fit(net, train: dict, val: dict, a: argparse.Namespace, device: str, slope: 
     n_problems = len(as_train["pos_start"]) if as_train is not None else 0
     n_onp = len(onp_train["z"]) if onp_train is not None else 0
     best, best_state, best_epoch, stale, hist = float("inf"), None, None, 0, []
+    if getattr(a, "init", None):                         # fine-tuning: an epoch must beat the loaded network to be kept
+        net.to(device)
+        best = _criterion(a.select, val_parts(net, val, device, w)[0],
+                          evaluate(net, val, device, slope, as_val, onp_val, onp_slope))
+        best_state, best_epoch = {k: v.detach().clone() for k, v in net.state_dict().items()}, 0
     for epoch in range(1, a.epochs + 1):
         if n_onp and a.onp_target != "result" and a.td_refresh and epoch > 1:
             onp_train["target"] = onp_targets(onp_train, predict(net, onp_train, device)[0], a.onp_target,

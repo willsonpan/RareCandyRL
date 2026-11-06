@@ -75,6 +75,14 @@ def main() -> None:
     import metamon.env.wrappers as wrappers
     wrappers.LocalhostServerConfiguration = server_config(a.port)
     _patch_missing_player()
+    seed = os.environ.get("RC_TORCH_SEED")
+    if seed:                                   # kakuna_shards.py sets RC_TORCH_SEED: Kakuna samples its actions
+        import random
+        import numpy
+        import torch
+        random.seed(int(seed))
+        numpy.random.seed(int(seed))
+        torch.manual_seed(int(seed))
     print(f"metamon_client: façade port {a.port}", flush=True)
     sys.argv = ["metamon.rl.evaluate"] + argv[cut + 1:]
     runpy.run_module("metamon.rl.evaluate", run_name="__main__", alter_sys=True)

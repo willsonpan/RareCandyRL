@@ -9,10 +9,17 @@ import sys
 
 import pytest
 
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 from make_battle_golden import play                                  # noqa: E402
 
 GOLDEN_PATH = os.path.join(os.path.dirname(__file__), "fixtures", "battle_golden.json")
+
+
+@pytest.fixture(autouse=True)
+def legacy_team_draw(monkeypatch):
+    """The golden pins engine behaviour, not team draws: keep the pre-learnset teams it was recorded with."""
+    monkeypatch.setenv("RARECANDY_SHOWDOWN_LEARNSETS", "0")
 
 
 def test_seeded_battles_unchanged():

@@ -42,7 +42,6 @@ import os
 from pathlib import Path
 
 from .score import (
-    _accuracy_mult,
     _combat_foe_hp,
     _combat_foe_stat,
     _hit,
@@ -50,7 +49,6 @@ from .score import (
     _move_info,
     _roll_ko_frac,
     _rule,
-    _types,
     IMMUNE,
     active,
     our_staged_stat,

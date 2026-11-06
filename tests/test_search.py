@@ -4,6 +4,7 @@ import random
 from dataclasses import replace
 
 from engine import Battle, Dex, Rules, observe, random_team
+from engine.observe import public_move_id
 
 from battle_bot.determinize import determinize
 from battle_bot.search import SearchConfig, leaf_value, rollout, search, search_action, softmax
@@ -126,8 +127,9 @@ def test_determinized_world_looks_the_same_from_our_side_and_leaves_the_real_one
     assert any(_team(w, 1) != real for w in worlds)                       # hidden parts were re-drawn
     for w in worlds:                                                       # what was seen is kept
         for p, q in zip(b.sides[1].team, w.sides[1].team):
-            if p.revealed:
-                assert q.set.species == p.set.species and set(p.revealed_moves) <= {m.id for m in q.moves}
+            if p.revealed:                                     # moves as we saw them (Hidden Power without its type)
+                seen = {public_move_id(b.dex, m) for m in p.revealed_moves}
+                assert q.set.species == p.set.species and seen <= {public_move_id(w.dex, m.id) for m in q.moves}
                 assert q.status == p.status and (q.hp == 0) == (p.hp == 0)
     revealed = [i for i, p in enumerate(b.sides[1].team) if p.revealed]
     assert any(w.sides[1].team[i].stats != b.sides[1].team[i].stats for w in worlds for i in revealed)  # spreads too

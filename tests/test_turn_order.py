@@ -173,7 +173,7 @@ def test_gen2_status_damage_lands_after_the_pokemons_own_move_and_switch_in(dex)
     r = Rules(preset="gen2_ou")
     b = make_battle(dex, [mk(dex, "snorlax", ["bodyslam", NOOP], ability="thickfat"), mk(dex, "blissey", [NOOP])],
                     [mk(dex, "zapdos", ["thunderwave", NOOP])], rules=r)
-    lax, zap = b.sides[0].active, b.sides[1].active
+    zap = b.sides[1].active
     zap.status = "brn"
     zap.hp = zap.maxhp
     turn(b, "bodyslam", "thunderwave")            # Zapdos is faster: it moves, then burns, before Snorlax attacks

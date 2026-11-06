@@ -294,7 +294,8 @@ def test_raw_choices_and_forfeit():
         end = await a.until(_has("|win|rawa"))
         assert "|-message|rawb forfeited." in end
         await a.until(lambda f: f == '|updatesearch|{"searching":[],"games":null}')
-        assert server.results[-1]["winner"] == "rawa"
+        assert server.results[-1]["winner"] == "rawa" and server.results[-1]["forfeit"] == "rawb"
+        assert server.results[-1]["error"] is False
 
     _serve(scenario)
 
@@ -346,7 +347,9 @@ def test_raw_disconnect_forfeits():
         await _start(a, b)
         await b.ws.close()
         assert "|-message|disb forfeited." in await a.until(_has("|win|disa"))
-        assert server.results[-1]["winner"] == "disa"
+        row = server.results[-1]
+        assert row["winner"] == "disa" and row["forfeit"] == "disb"
+        assert row["error"] is True              # a dropped client is not a game result: every loader skips it
 
     _serve(scenario)
 

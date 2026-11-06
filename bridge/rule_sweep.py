@@ -246,6 +246,52 @@ def flips_label(flips) -> str:
     return "all" if k is None else str(k)
 
 
+def parse_forced(text: str | None) -> dict:
+    """Forced rule values from "key=value,key=value" ($RARECANDY_FORCE_RULE). '' gives {}.
+
+    Keys are engine rule fields that the sweep does not fix; values are enum options, true/false, or integers. The
+    forced set must make a valid rule configuration on its own. Raises ValueError with the reason otherwise."""
+    from engine.rules import FIELD_MAP, Rules
+    text = (text or "").strip()
+    if not text:
+        return {}
+    forced = {}
+    for part in text.split(","):
+        key, sep, raw = part.partition("=")
+        key, raw = key.strip(), raw.strip()
+        if not sep or not key or not raw:
+            raise ValueError(f"{FORCE_RULE_ENV}: expected key=value, got {part.strip()!r}")
+        f = FIELD_MAP.get(key)
+        if f is None or not f.engine:
+            raise ValueError(f"{FORCE_RULE_ENV}: {key!r} is not an engine rule field")
+        if key in FIXED:
+            raise ValueError(f"{FORCE_RULE_ENV}: {key!r} is fixed in the sweep and cannot be forced")
+        if f.type == "bool":
+            if raw.lower() not in ("true", "false", "1", "0", "on", "off", "yes", "no"):
+                raise ValueError(f"{FORCE_RULE_ENV}: {key} takes true or false, not {raw!r}")
+            value = raw.lower() in ("true", "1", "on", "yes")
+        elif f.type == "int":
+            value = int(raw)
+        else:                                       # enum: the option key itself; Rules() checks it
+            value = raw
+        forced[key] = value
+    try:
+        Rules(values=dict(forced), preset=PRESET)
+    except ValueError as exc:
+        raise ValueError(f"{FORCE_RULE_ENV}={text!r} is not a valid rule set: {exc}") from exc
+    return forced
+
+
+def force_rules(rules, forced: dict, preset: str = PRESET):
+    """The rules with the forced values set, everything else as drawn: (Rules, keys that differ from the preset)."""
+    from engine.rules import PRESETS, Rules
+    values = dict(rules.values)
+    values.update(forced)
+    out = Rules(values=values, preset=preset)
+    base = PRESETS[preset]
+    return out, sorted(key for key in base if out.values.get(key) != base[key])
+
+
 def _other_value(f, current, rng: random.Random):
     """A random legal value of rule field f other than `current`, or None if there is none."""
     if f.type == "enum":
@@ -265,6 +311,7 @@ def _other_value(f, current, rng: random.Random):
 
 RULE_SET_ENV = "RARECANDY_RULE_SET"        # "v1" (default): the original random-rules block; "v2": also R1-R8
 RULE_SETS = ("v1", "v2")
+FORCE_RULE_ENV = "RARECANDY_FORCE_RULE"    # "key=value,key=value": these rules are set in every draw (a paired test)
 
 
 def rule_set_name(name: str | None = None) -> str:
@@ -340,6 +387,7 @@ class RuleSweep:
         self.label = flips_label(flips)
         self.seed, self.preset, self.max_turns = seed, preset, max_turns
         self.rule_set = rule_set_name()                  # v1 (default) or v2; read once, when the sweep is made
+        self.forced = parse_forced(os.environ.get(FORCE_RULE_ENV, ""))   # {} unless a forced test is running
         self.count = 0
         self.offset = int(os.environ.get(PAIR_OFFSET_ENV, "0") or 0)   # a shard serves pairs offset, offset + 1, ...
 
@@ -362,6 +410,8 @@ class RuleSweep:
         rng = random.Random(f"{self.seed}-{self.label}-{pair}" + ("-v2" if self.rule_set == "v2" else ""))
         for _ in range(MAX_ATTEMPTS):
             rules, changed = sample_rules(self.k, rng, self.preset, self.rule_set)
+            if self.forced:                       # no rng draws here: the teams stay the same as the unforced sweep
+                rules, changed = force_rules(rules, self.forced, self.preset)
             dex = Dex.load(rules.gen, rules.chart)
             try:
                 team_a = random_team(dex, rng=rng, rules=rules)
@@ -410,6 +460,8 @@ class RuleSweep:
         battle.start()
         if self.rule_set != "v1":
             extra["rule_set"] = self.rule_set                # v1 assignments stay exactly as they were
+        if self.forced:
+            extra["forced"] = dict(self.forced)              # which rules this run forced on (a paired test)
         return battle, {"pair": pair, "swap": swap, "k": self.label,
                         "changed": {key: rules.values[key] for key in changed}, **extra}
 

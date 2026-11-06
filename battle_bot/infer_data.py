@@ -30,6 +30,7 @@ from typing import Any
 import numpy as np
 
 from engine.dex import STATS
+from engine.observe import public_hp_pct, public_move_id
 
 from .records import read_shard, replay, shard_paths
 from .rl_dataset import _number
@@ -99,16 +100,22 @@ def examples_at(battle, me: int, voc: dict, nats: list[str], rules_vec: np.ndarr
         if p.fainted:
             continue
         ps = p.set
-        num = [p.hp / max(1, p.maxhp), float(p.is_active), float(p.revealed_ability), float(p.revealed_item),
+        # what observe() shows the other side (infer_analyzer reads it at play): open sheets count, a consumed item is
+        # known but gone, and the current ability / item are shown, not the set's
+        reveals = getattr(rules, "reveals", lambda _k: False)
+        abil_known = bool(reveals("abilities") or p.revealed_ability)
+        item_known = bool(reveals("items") or p.revealed_item or p.item_consumed)
+        num = [public_hp_pct(p) / 100.0, float(p.is_active), float(abil_known), float(item_known),
                len(p.revealed_moves) / 4.0, min(battle.turn, 100) / 50.0, float(spread_on), float(items_on),
                float(abil_on)]
         num += [float(p.status == s) for s in STATUS]
         num += [b / 6.0 for b in p.boosts.values()]
         out.append({
             "species": voc["species"].get(ps.species, 0),
-            "rmoves": _pad(sorted(voc["moves"].get(m, 0) for m in p.revealed_moves), N_REV),
-            "ritem": voc["items"].get(ps.item, 0) if (p.revealed_item and ps.item) else 0,
-            "rability": voc["abilities"].get(ps.ability, 0) if (p.revealed_ability and ps.ability) else 0,
+            # the moves as observe() shows them (a typed Hidden Power is the generic move to the other side)
+            "rmoves": _pad(sorted({voc["moves"].get(public_move_id(battle.dex, m), 0) for m in p.revealed_moves}), N_REV),
+            "ritem": voc["items"].get(p.item, 0) if (item_known and p.item) else 0,
+            "rability": voc["abilities"].get(p.ability, 0) if (abil_known and p.ability) else 0,
             "mates": _pad([voc["species"].get(q.set.species, 0) for q in seen if q is not p], N_MATES),
             "num": np.concatenate([np.asarray(num, np.float32), rules_vec]),
             "y_moves": _pad([voc["moves"].get(m, 0) for m in ps.moves], 4),
@@ -116,7 +123,7 @@ def examples_at(battle, me: int, voc: dict, nats: list[str], rules_vec: np.ndarr
             "y_ability": voc["abilities"].get(ps.ability, 0) if abil_on else -1,
             "y_nature": nats.index(ps.nature) if spread_on and ps.nature in nats else -1,
             "y_ev": [ev_bin(ps.evs.get(s, 0)) for s in STATS] if spread_on else [-1] * 6,
-            "rev_item": int(bool(p.revealed_item)), "rev_ability": int(bool(p.revealed_ability)),
+            "rev_item": int(item_known), "rev_ability": int(abil_known),
             "gen": int(rules.gen), "game": game,
         })
     return out

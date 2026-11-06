@@ -6,7 +6,6 @@ Runs without PyTorch (the neural bot's feature tests are in tests/test_features.
 import copy
 import math
 
-import pytest
 
 from engine import observe
 from heuristics.score import tactical_view

@@ -26,7 +26,6 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from torch import nn
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from battle_bot.student_policy import Student  # noqa: E402  (one definition, shared with the player)
@@ -156,6 +155,8 @@ def main() -> None:
     n_games = {k: len(np.unique(data["G"][m])) for k, m in [("fit", fit), ("validation", val), ("held-out", test)]}
     print(f"rows {n}: fit {fit.sum()} ({n_games['fit']} games), validation {val.sum()} "
           f"({n_games['validation']} games), held-out {test.sum()} ({n_games['held-out']} games)")
+    if n_games["fit"] == 0 or n_games["validation"] == 0:
+        raise SystemExit(f"no training games: {n_games}. Need more games (the split is by game: fit, validation, held-out)")
     if n_games["fit"] < MIN_FIT_GAMES or n_games["held-out"] < MIN_TEST_GAMES:
         print(f"warning: need >= {MIN_FIT_GAMES} fit games and >= {MIN_TEST_GAMES} held-out games for a verdict; "
               "treat this as a pipeline check")

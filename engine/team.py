@@ -2,10 +2,43 @@
 
 from __future__ import annotations
 
+import functools
+import json
+import os
 import random
 
-from .dex import STATS, Dex
+from .dex import DATA_DIR, STATS, Dex
 from .state import PokemonSet
+
+SHOWDOWN_LEARNSETS_ENV = "RARECANDY_SHOWDOWN_LEARNSETS"
+
+
+def showdown_learnsets() -> bool:
+    """Whether sets must also pass Showdown's learnset check (egg-move chains, event-only moves, incompatible pairs).
+
+    On by default, so every set this engine validates or draws is one Showdown accepts. RARECANDY_SHOWDOWN_LEARNSETS=0
+    restores the legacy draw; only the engine golden test uses it (it pins engine behaviour, not team draws)."""
+    return os.environ.get(SHOWDOWN_LEARNSETS_ENV, "1") != "0"
+
+
+@functools.lru_cache(maxsize=None)
+def _learnset_combos(gen: int) -> dict[str, tuple[tuple[str, ...], ...]]:
+    path = DATA_DIR / f"gen{gen}" / "illegal_move_combos.json"          # scripts/build_learnset_combos.py
+    if not path.exists():
+        return {}
+    combos = json.loads(path.read_text(encoding="utf-8"))["combos"]
+    return {sid: tuple(tuple(c) for c in cs) for sid, cs in combos.items()}
+
+
+def illegal_learnset_combos(dex: Dex, species_id: str) -> tuple[tuple[str, ...], ...]:
+    """Move combinations Showdown rejects for *species_id* (empty unless :func:`showdown_learnsets`)."""
+    if not showdown_learnsets():
+        return ()
+    return _learnset_combos(dex.gen).get(species_id, ())
+
+
+def _completes_combo(moves, combos) -> bool:
+    return any(all(m in moves for m in combo) for combo in combos)
 
 
 class TeamValidationError(ValueError):
@@ -124,6 +157,9 @@ def validate_set(dex: Dex, pset: PokemonSet, rules=None) -> list[str]:
     for combo in bl["combos"]:
         if all(c in ids for c in combo):
             problems.append(f"{name}: banned combination {' + '.join(combo)}")
+    for combo in illegal_learnset_combos(dex, pset.species):
+        if all(m in pset.moves for m in combo):
+            problems.append(f"{name}: cannot learn {' + '.join(combo)} together (Showdown learnset check)")
     if rules["accuracy_trap_clause"] and accuracy_trap_violation(dex, pset.moves, pset.ability if rules["abilities"] else ""):
         problems.append(f"{name}: Accuracy Trap Clause bans a trapping move/ability together with a move that always lowers accuracy")
     if "batonpass" in pset.moves and rules["baton_pass_stat_clause"] and (_boosting_moves(dex, pset) or pset.item in BOOST_ITEMS):
@@ -248,6 +284,7 @@ def random_set(dex: Dex, species_id: str, rng: random.Random | None = None, rule
     legal_moves = set(dex.moves) if sp.can_sketch else sp.learnset_pool
     move_weights = {m: w for m, w in usage.get("moves", {}).items() if m in legal_moves and m not in banned
                     and not (rules["sleep_moves_clause"] and dex.moves[m].status == SLEEP_MOVES_STATUS)}
+    learn_combos = illegal_learnset_combos(dex, species_id)
     moves: list[str] = []
     exclude: set[str] = set()
     while len(moves) < 4:
@@ -259,7 +296,7 @@ def random_set(dex: Dex, species_id: str, rng: random.Random | None = None, rule
             exclude.add(m)
             continue
         trial_ids = set(moves + [m, species_id]) | ({item} if item else set()) | ({ability} if ability else set())
-        if any(all(c in trial_ids for c in combo) for combo in combos):
+        if any(all(c in trial_ids for c in combo) for combo in combos) or _completes_combo(moves + [m], learn_combos):
             exclude.add(m)
             continue
         if rules["accuracy_trap_clause"] and accuracy_trap_violation(dex, moves + [m], ability if rules["abilities"] else ""):
@@ -287,6 +324,8 @@ def random_set(dex: Dex, species_id: str, rng: random.Random | None = None, rule
             cands = sorted(m for m in legal_moves if m not in banned and _damaging(m))
         if cands:
             drop = min(moves, key=lambda m: move_weights.get(m, 0.0))
+            rest = [m for m in moves if m != drop]
+            cands = [c for c in cands if not _completes_combo(rest + [c], learn_combos)] or cands
             moves[moves.index(drop)] = cands[0]
 
     spreads = usage.get("spreads") or []

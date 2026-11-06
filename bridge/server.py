@@ -246,6 +246,20 @@ class Room:
             u.send(self.frame(head + self.backend.updates(side)))
         self.send_requests()
 
+    def log_state(self, side: int, user) -> None:
+        """Ground truth for the bot client check (off unless --state-log is given): the engine's observe() view of
+        this side at the moment of a request. The client's rebuilt view is compared with it."""
+        if not self.server.state_log_path:
+            return
+        battle = getattr(self.backend, "battle", None)
+        if battle is None:
+            return
+        from engine import observe
+        row = {"room": self.id, "turn": battle.turn, "side": side, "user": user.name,
+               "observe": observe(battle, side)}
+        with open(self.server.state_log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(row, default=str) + "\n")
+
     def send_requests(self, only: Optional[int] = None, update: bool = False) -> None:
         for side, user in enumerate(self.players):
             if only is not None and side != only:
@@ -254,6 +268,8 @@ class Room:
             self.requests[side] = req
             if req is None:
                 continue
+            if not update and not req.get("wait"):      # only the requests the client answers (see bridge/bot_check.py)
+                self.log_state(side, user)
             req = dict(req)
             if "side" in req:
                 req["side"] = {**req["side"], "name": user.name}
@@ -329,6 +345,7 @@ class Room:
         side = self.side_of(user)
         if side is None or self.ended:
             return
+        self.forfeited = user.name
         lines = ["|", f"|t:|{int(time.time())}", f"|-message|{user.name} forfeited.",
                  "|", f"|win|{self.players[1 - side].name}"]
         for u in self.players:
@@ -352,12 +369,14 @@ class Server:
     def __init__(self, factory: Factory, formats=("gen1ou", "gen2ou", "gen3ou"), *,
                  assign: Optional[Assigner] = None, seed: int = 7_700_000,
                  turn_limit: int = TURN_LIMIT, validate=None, results_path=None, fail_fast: bool = True,
-                 decision_log_path=None, decision_user=None):
+                 decision_log_path=None, decision_user=None, decision_value=None, state_log_path=None):
         self.factory, self.assign, self.seed, self.turn_limit = factory, assign, seed, turn_limit
         self.formats = {f: FORMATS[f] for f in formats}
         self.validate = validate or basic_validate
         self.results_path = results_path
         self.decision_log_path, self.decision_user = decision_log_path, decision_user
+        self.state_log_path = state_log_path      # ground truth for the real-Showdown bot client (see bridge/bot_client.py)
+        self.decision_value = decision_value      # (battle, side) -> float, or None: I2's value-net column
         self.users: dict[str, User] = {}
         self.queues: dict[str, list[User]] = {f: [] for f in self.formats}
         self.rooms: dict[str, Room] = {}
@@ -379,13 +398,21 @@ class Server:
 
         One JSON line per accepted choice of --decision-user: the room and turn, the choice
         string as received, the request the choice answered, and the engine state encoded
-        with battle_bot.state_features.encode_state (None when the backend has no engine)."""
+        with battle_bot.state_features.encode_state (None when the backend has no engine).
+        With decision_value set (--decision-value), the row carries "v" instead: the value of the
+        state for this side, from the engine state, and no features (the probe's join needs neither)."""
         if not self.decision_log_path or to_id(user.name) != to_id(self.decision_user or ""):
             return
         row = {"t": time.time(), "room": room.id, "turn": room.turn, "user": user.name,
                "side": side, "arg": choice, "request": req, "features": None}
         battle = getattr(room.backend, "battle", None)
-        if battle is not None:
+        if battle is not None and self.decision_value is not None:
+            try:
+                row["v"] = float(self.decision_value(battle, side))
+            except Exception as exc:                      # recorded, never silent
+                row["v_error"] = repr(exc)
+                self.stats["v_errors"] += 1
+        elif battle is not None:
             try:
                 import numpy as np
                 from battle_bot.state_features import encode_state
@@ -484,6 +511,7 @@ class Server:
         for rid in list(user.rooms):
             room = self.rooms.get(rid)
             if room and not room.ended:
+                room.error = True                   # a dropped (or stall-killed) client is not a game result
                 room.forfeit(user)
         if user.named and self.users.get(user.id) is user:
             del self.users[user.id]
@@ -623,7 +651,7 @@ class Server:
         row = {"room": room.id, "format": room.fmt.id, "p1": room.players[0].name,
                "p2": room.players[1].name, "winner": winner, "turns": room.turn,
                "warnings": room.warnings, "error": room.error, "species": room.species,
-               "assignment": getattr(room, "assignment", None),}
+               "assignment": getattr(room, "assignment", None), "forfeit": getattr(room, "forfeited", None)}
         for u in room.players:
             if u.id in self.houses:
                 row.update(self.houses[u.id].room_stats(room.id))
@@ -675,6 +703,10 @@ def main(argv=None) -> None:
     ap.add_argument("--results", help="append one JSON line per finished game to this file")
     ap.add_argument("--decision-log", help="Phase 2 probe: append one JSON line per accepted choice of --decision-user")
     ap.add_argument("--decision-user", help="user name whose choices --decision-log records (e.g. KakunaProbe)")
+    ap.add_argument("--decision-value", help="with --decision-log: write each decision's value under this V network "
+                                             "(battle_bot.vq_net checkpoint) instead of the engine features")
+    ap.add_argument("--state-log", help="append each side's engine observe() view at every request (engine backend "
+                    "only): the ground truth for bridge/bot_client.py's fidelity check")
     ap.add_argument("--toy-stall", action="store_true", help="toy backend: games never end (turn-limit tests)")
     ap.add_argument("--keep-going", action="store_true",
                     help="log battles that cannot start and keep serving, instead of stopping")
@@ -708,10 +740,19 @@ def main(argv=None) -> None:
         log.info("mirror mode: team pairs from %s (seed %d)", args.team_set, args.mirror_seed)
     if args.backend == "random-rules":
         log.info("random rules: %s rules changed per pair (rules seed %d)", args.flips, args.rules_seed)
+    decision_value = None
+    if args.decision_value:
+        if not args.decision_log:
+            ap.error("--decision-value needs --decision-log")
+        from battle_bot.vq_net import VQEvaluator
+        evaluator = VQEvaluator(args.decision_value, threads=1)
+        decision_value = lambda battle, side: float(evaluator.values([(battle, side)])[0])
+        log.info("decision log: values from %s", args.decision_value)
     server = Server(make_factory(args.backend, args.toy_stall, args.flips, args.rules_seed),
                     args.formats.split(","), assign=assign, seed=args.seed, results_path=args.results,
                     fail_fast=not args.keep_going, decision_log_path=args.decision_log,
-                    decision_user=args.decision_user)
+                    decision_user=args.decision_user, decision_value=decision_value,
+                    state_log_path=args.state_log)
     if args.house:
         from bridge.house import HousePlayer
         house = HousePlayer(args.house, args.house_spec, args.house_team, args.house_workers, seed=args.house_seed)

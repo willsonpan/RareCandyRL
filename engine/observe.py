@@ -23,6 +23,9 @@ PUBLIC_VOLATILES = {
     "trapped", "destinybond", "focuspunch", "twoturnmove", "mustrecharge", "flashfire",
     "confusion", "partiallytrapped", "partialtrappinglock",
 }
+# also shown, but kept out of PUBLIC_VOLATILES: trained encoders size their inputs from that set
+# (gen 1: the screens are volatiles of the Pokemon, and Showdown announces them)
+SHOWN_VOLATILES = PUBLIC_VOLATILES | {"reflect", "lightscreen"}
 
 
 def observe(battle: "Battle", side: int) -> dict[str, Any]:
@@ -85,7 +88,7 @@ def _own_pokemon(battle: "Battle", p: "Pokemon") -> dict[str, Any]:
         "stats": dict(p.stats), "level": p.level,
         "moves": [_move_view(battle, ms, pp=True, owner=p) for ms in p.moves],
         "boosts": {k: v for k, v in p.boosts.items() if v} if p.is_active else {},
-        "volatiles": _volatiles(p) if p.is_active else [],
+        "volatiles": _volatiles(p, own=True) if p.is_active else [],
     })
     return d
 
@@ -100,18 +103,18 @@ def _foe_pokemon(battle: "Battle", p: "Pokemon") -> dict[str, Any]:
     d = _pokemon_identity(p)
     d.update({
         "revealed": True,
-        "hpPct": round(100 * p.hp / p.maxhp, 1) if p.maxhp else 0.0,
+        "hpPct": public_hp_pct(p),
         "boosts": {k: v for k, v in p.boosts.items() if v} if p.is_active else {},
         "volatiles": _volatiles(p) if p.is_active else [],
     })
-    known_moves = set(p.revealed_moves)
+    known_moves = {public_move_id(dex, m) for m in p.revealed_moves}
     if rules.reveals("moves"):
-        known_moves.update(ms.id for ms in p.moves)
-    d["revealedMoves"] = [dex.moves[m].name if m in dex.moves else m for m in sorted(known_moves)]
+        known_moves.update(public_move_id(dex, ms.id) for ms in p.moves)
+    d["revealedMoves"] = [move_name(dex, m) for m in sorted(known_moves)]
     # the subset actually used in this battle (revealedMoves also holds moves shown by an open team sheet)
-    d["usedMoves"] = [dex.moves[m].name if m in dex.moves else m for m in sorted(p.revealed_moves)]
+    d["usedMoves"] = [move_name(dex, m) for m in sorted({public_move_id(dex, m) for m in p.revealed_moves})]
     if rules.reveals("moves"):
-        d["moves"] = [_move_view(battle, ms, pp=False) for ms in p.moves]
+        d["moves"] = [_move_view(battle, ms, pp=False, public=True) for ms in p.moves]
     ability_known = rules.reveals("abilities") or p.revealed_ability
     if ability_known:
         d["ability"] = p.ability
@@ -126,17 +129,42 @@ def _foe_pokemon(battle: "Battle", p: "Pokemon") -> dict[str, Any]:
     return d
 
 
+def public_hp_pct(p: "Pokemon") -> float:
+    """A foe's HP as Showdown shows it (``x/100``): the percentage rounded up, 99 while not full, 0 only when fainted."""
+    if not p.maxhp or p.hp <= 0:
+        return 0.0
+    pct = -(-100 * p.hp // p.maxhp)
+    return float(99 if pct == 100 and p.hp < p.maxhp else pct)
+
+
+def public_move_id(dex, mid: str) -> str:
+    """A move id as the other side sees it. A typed Hidden Power (``hiddenpowerice``) shows as the generic Hidden
+    Power: Showdown never says a Hidden Power's type to the opponent (its name is all that is shown)."""
+    m = dex.moves.get(mid)
+    return "hiddenpower" if m is not None and m.base_id == "hiddenpower" else mid
+
+
+def move_name(dex, mid: str) -> str:
+    pid = public_move_id(dex, mid)
+    return dex.moves[pid].name if pid in dex.moves else pid
+
+
 def _pokemon_identity(p: "Pokemon") -> dict[str, Any]:
     return {
         "name": p.name, "species": p.species.id, "speciesName": p.species.name, "types": list(p.types),
-        "status": p.status, "fainted": p.fainted, "position": p.position, "isActive": p.is_active and not p.fainted,
+        # Showdown clears a status when the Pokemon faints; the engine keeps it on the fainted Pokemon
+        "status": None if p.fainted else p.status, "fainted": p.fainted, "position": p.position,
+        "isActive": p.is_active and not p.fainted,
+        # a sleep it gave itself (Rest) is public, and Sleep Clause ignores it
+        "sleepSelf": bool(not p.fainted and p.status == "slp" and p.status_state.get("self_inflicted")),
     }
 
 
-def _move_view(battle: "Battle", ms, *, pp: bool, owner=None) -> dict[str, Any]:
-    m = battle.dex.moves[ms.id]
+def _move_view(battle: "Battle", ms, *, pp: bool, owner=None, public: bool = False) -> dict[str, Any]:
+    mid = public_move_id(battle.dex, ms.id) if public else ms.id
+    m = battle.dex.moves[mid]
     bp, acc = move_numbers(m, battle.rules)           # the move_numbers / knock_off_rule patches
-    d = {"id": ms.id, "name": m.name, "type": m.type, "category": move_category(m, battle.rules),
+    d = {"id": mid, "name": m.name, "type": m.type, "category": move_category(m, battle.rules),
          "basePower": bp, "accuracy": acc}
     if m.base_id == "hiddenpower" and battle.rules["hidden_power_power"] == "fixed60":
         d["basePower"] = 60                           # gen 6+: the same for everybody
@@ -155,18 +183,18 @@ def _conditions(side: "Side") -> dict[str, Any]:
     return {k: {kk: vv for kk, vv in v.items() if kk in ("layers", "duration")} for k, v in side.conditions.items()}
 
 
-def _volatiles(p: "Pokemon") -> list[dict]:
+def _volatiles(p: "Pokemon", own: bool = False) -> list[dict]:
     out = []
     for k, st in p.volatiles.items():
-        if k not in PUBLIC_VOLATILES:
+        if k not in SHOWN_VOLATILES:
             continue
         d: dict[str, Any] = {"id": k}
-        # These trap counters are random and hidden. Publish only the current
-        # restriction, never the source object or the number of turns left.
-        if "duration" in st and k not in ("partiallytrapped", "partialtrappinglock"):
+        # These counters are random and hidden (Encore too: Showdown shows neither player its turns left). Publish
+        # only the current restriction, never the source object or the number of turns left.
+        if "duration" in st and k not in ("partiallytrapped", "partialtrappinglock", "encore"):
             d["turns"] = st["duration"]
-        if k == "substitute":
-            d["hp"] = st.get("hp")
+        if k == "substitute" and own:
+            d["hp"] = st.get("hp")            # a foe's Substitute HP (max HP / 4) would give away its HP stat
         elif k == "partiallytrapped" and p.rules["partial_trap"] == "gen1_skip":
             d["blocksMove"] = True            # gen 1: the volatile itself stops every move while it lasts
         elif k == "partialtrappinglock":

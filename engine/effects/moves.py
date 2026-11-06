@@ -64,8 +64,8 @@ def _pursuit_base_power(b: "Battle", user: "Pokemon", target: "Pokemon", move: "
 # ------------------------------------------------------------------ fixed / variable damage
 def _counter_like(b: "Battle", user: "Pokemon", target: "Pokemon", special: bool):
     def qualifies(d):
-        if b.dex.gen == 1:                      # gen 1 Counter: Normal- and Fighting-type moves only
-            return d.get("type") in ("Normal", "Fighting")
+        # (gen 1 Counter, Normal and Fighting moves only, is counter_rule=gen1's own path; this is the gen 2-3 rule
+        # whatever the pool)
         if b.rules["category_rule"] == "by_move":   # gen 4+: the recorded category decides, Hidden Power included
             return d["category"] == ("Special" if special else "Physical")
         if special:
@@ -135,6 +135,8 @@ def _bellydrum_hit(b: "Battle", user: "Pokemon", target, move):
         return _fail(b, "But it failed!")
     b.direct_damage(user, user.maxhp // 2)
     user.boosts["atk"] = 6
+    if b.gen1_mod_stats():                   # gen 1 damage reads the stored modified stat: it must follow the stage
+        user.mod_stats["atk"] = min(999, user.stats["atk"] * 4)
     b.log(f"{user.name} cut its own HP and maximized its Attack!")
     return None
 
@@ -361,13 +363,18 @@ def _rest_hit(b: "Battle", user: "Pokemon", target, move):
 def _sleeptalk_try(b: "Battle", user: "Pokemon", target, move: "ActiveMove"):
     if user.status != "slp":
         return _fail(b, "But it failed!")
+    # gen 3 inherits gen 4's onTryHit: no Sleep Talk under Encore, or under a Choice lock from an earlier move
+    if b.rules["sleep_rule"] == "gen3" and (
+            "encore" in user.volatiles
+            or ("choicelock" in user.volatiles and not getattr(move, "fresh_choice_lock", False))):
+        return _fail(b, "But it failed!")
     options = [ms for ms in user.moves
                if ms.id != "sleeptalk" and not b.dex.move(ms.id).has_flag("nosleeptalk")
                and not b.dex.move(ms.id).has_flag("charge")]
     if not options:
         return _fail(b, "But it failed!")
     choice = b.rng.sample(options)
-    if choice.pp <= 0:
+    if choice.pp <= 0 and b.rules["sleep_rule"] != "gen2":     # gen 2 Sleep Talk calls a move with no PP left
         return _fail(b, f"{user.name} has no PP left for {b.dex.move(choice.id).name}!")
     # Showdown: Pressure against the called move is charged to Sleep Talk (the calling move)
     b.use_move(user, b.dex.move(choice.id), source_effect="sleeptalk", pressure_slot=user.get_move_slot("sleeptalk"))
@@ -382,7 +389,7 @@ def _refresh_hit(b: "Battle", user: "Pokemon", target, move):
 
 
 def _team_cure_hit(b: "Battle", user: "Pokemon", target, move: "ActiveMove"):
-    b.log(f"A bell chimed!" if move.id == "healbell" else "A soothing aroma wafted through the area!")
+    b.log("A bell chimed!" if move.id == "healbell" else "A soothing aroma wafted through the area!")
     for m in user.side.team:
         if not m.fainted and m.status:
             b.cure_status(m)
@@ -459,6 +466,8 @@ def _batonpass_hit(b: "Battle", user: "Pokemon", target, move):
 
 def _psychup_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move):
     user.boosts = dict(target.boosts)
+    if b.gen1_mod_stats():
+        b.recompute_mod_stats(user, status_drop=False)
     b.log(f"{user.name} copied {target.name}'s stat changes!")
     return None
 
@@ -578,6 +587,8 @@ def _haze_field(b: "Battle", user: "Pokemon", move):
         p = side.active
         if p and not p.fainted:
             p.boosts = {k: 0 for k in p.boosts}
+            if b.gen1_mod_stats():
+                b.recompute_mod_stats(p, status_drop=False)    # Showdown gen 1 clearBoosts: stored stats reset
     b.log("All stat changes were eliminated!")
     return None
 

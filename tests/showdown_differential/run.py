@@ -35,7 +35,7 @@ ROOT = HERE.parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from engine import Action, Battle, Dex, Rules, random_team  # noqa: E402
+from engine import Battle, Dex, Rules, random_team  # noqa: E402
 from engine.rng import BattleRNG  # noqa: E402
 
 FORMAT = "gen3ou"

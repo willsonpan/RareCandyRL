@@ -6,6 +6,7 @@ import random
 import pytest
 
 from engine import Battle, Dex, Rules, random_team
+from engine.observe import public_move_id
 
 from battle_bot.determinize import determinize
 from battle_bot.search import SearchConfig, add_search_arguments, base_action, config_from_args, search
@@ -78,7 +79,8 @@ def test_reveal_parts_keep_one_attribute_and_guess_the_rest_exactly_as_the_fair_
     seen = [i for i, p in enumerate(b.sides[1].team) if p.revealed]
     real = b.sides[1].team
     fair = determinize(b, 0, random.Random(4)).sides[1].team
-    attrs = {"moves": lambda p: [m.id for m in p.moves], "item": lambda p: (p.item, p.ability),
+    # a Hidden Power slot is named for the world's type, which follows the stats: moves compare as the foe sees them
+    attrs = {"moves": lambda p: [public_move_id(b.dex, m.id) for m in p.moves], "item": lambda p: (p.item, p.ability),
              "stats": lambda p: (p.stats, p.hp)}
     for part in attrs:
         team = determinize(b, 0, random.Random(4), keep=f"seen_{part}").sides[1].team

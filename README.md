@@ -1,5 +1,7 @@
 # pokemon_battle
 
+> Battle bot research (what we adapted and dropped, results, how to reproduce): see [Battle bot: research history and results](#battle-bot-research-history-and-results).
+
 Gen 3 (Ruby/Sapphire/Emerald) competitive Pokémon battle project: a rule-exact
 simulator for training, RL battle agents, a team-completion model, an
 opponent-inference model, and a game engine / interface for human play.
@@ -227,11 +229,10 @@ pokemon_battle/
   scripts/cc_rank_shift.py   kill switch analysis: does the continuation policy change how actions compare
   scripts/onp_calibration.py ranking-only (cross-fitted recalibrated) log loss of V on on-policy games, with
                              paired intervals: the filter before any gate
-  command.md               every command: tests, UI, Showdown check, heuristic tuning, RL training steps
   battle_bot/              learned battle bot (model slot A) and the learned helpers (B, C). Original plan, kept for
                            comparison: features (with a damage / KO / speed mechanics block), model, rollout,
                            data / collect_bc, clone, ppo, pool, agent, eval / compare; rationale in
-                           battle_bot/README.md, commands in command.md.
+                           battle_bot/README.md, commands in the Reproduce section below.
                            Current bot: rollout search with a learned position value (see "Battle bot")
     features.py            observation / rules / legal actions -> tensors; ActionIndexer
     mech.py                mechanics-block numbers from heuristics' tactical_view (bench switch-ins optional)
@@ -242,11 +243,8 @@ pokemon_battle/
     ppo.py, train_ppo.py   self-play PPO
     agent.py               LearnedBot (bot protocol)
     eval.py, train_eval.py win rates vs Greedy / Max Damage / Random
-    value.py, train_value.py  value models for rollout ends; the first learned judge (Monte Carlo value from
-                           game results) is superseded by V (vq_net.py)
     search.py              rollout search: presets, search specs, learned value at rollout ends, cost counters
     determinize.py         guessed worlds: re-draw everything the searching side has not seen
-    particles.py           opponent filter: weight guesses by the opponent's past choices (shelved)
     costs.py               deterministic cost counters (Greedy evaluations, engine steps, worlds, encodings)
     search_eval.py         search vs an opponent over many games (win rate, per-game JSON)
     paired.py              paired comparison of two runs on the same seeds (runs may be merged seed blocks)
@@ -258,7 +256,6 @@ pokemon_battle/
     oracle.py              per-action values: the action, then Greedy for both sides to the end
     rl_dataset.py          encode game records into training rows (one side, both, or the on-policy player)
     afterstates.py         ranking problems: positions a few steps after each candidate action, oracle-labelled
-    search_afterstates.py  ranking problems labelled with the bot's own search values (Phase D change 1)
     state_features.py      position encoder for the value network (mechanics block: full / nobench / none)
     vq_net.py, train_vq.py position value V and action values Q; training, data curve, ablations, fine-tuning
                            with on-policy targets (result, TD, lambda-return) and search afterstates
@@ -321,6 +318,13 @@ Regenerate with (Python 3.10+, standard library only):
 ```
 python scripts/fetch_raw.py --month 2026-08
 python scripts/build_data.py --clean
+python scripts/build_learnset_combos.py      # Showdown-illegal move combinations (needs the Showdown checkout and Node)
+python scripts/check_team_legality.py       # every team builder's output, checked by Showdown's validator (needs Node)
+python -m battle_bot.replays index --format gen3ou --pages 300 --min-rating 1400 --out data/replays/gen3ou/index.json
+python -m battle_bot.replays fetch --index data/replays/gen3ou/index.json --out data/replays/gen3ou/logs   # needs network; resumable
+python -m battle_bot.replays parse --logs data/replays/gen3ou/logs --out data/replays/gen3ou/decisions.jsonl.gz
+python -m battle_bot.replays stats --decisions data/replays/gen3ou/decisions.jsonl.gz --gen 3
+python -m battle_bot.replays states --logs data/replays/gen3ou/logs --out data/replays/gen3ou/states.jsonl.gz
 ```
 
 `build_data.py --gen 1 2 3` selects generations; `--with-reference` additionally writes
@@ -516,94 +520,138 @@ calling move, and Pursuit's interception passes its source effect. No known mech
 pools cannot reach (Bide, Transform, Metronome, Mirror Move, Haze, Thrash / Petal Dance, Dig / Fly) are not
 implemented, as those moves are excluded from the pools.
 
-## Battle bot
+## Battle bot: research history and results
 
-### At a glance
+This section is the full record of the battle bot research, from the original proposal to the final frozen bot: what was
+tried, what the measurements showed, what was kept and what was dropped, and the results. It replaces the working plan
+`RESEARCH_PLAN.md` (archived in `archive/docs/`). Status as of **Oct 31, 2026**.
 
-| Bot | vs Greedy, random rules | vs Greedy, [Gen 3] OU | Status |
+### Summary
+
+**Goal.** A bot that plays well under any rules (Gen 1–3, with later-generation mechanics added as Gen 3 rules), and that
+beats Kakuna, Metamon's strongest public agent (a learned policy trained on human replays). Greedy and MaxDamage are
+sanity checks.
+
+**Final frozen bot (working spec, not yet frozen by decision):**
+
+```
+adaptive@model=checkpoints/opp_v2.pt:sharp@rollout_switches=forced:checkpoints/vq100k.pt
+```
+
+A rollout search over guessed hidden information, with an adaptive belief over the opponent's type, the learned
+value network V100k at the leaves, and forced rollout switches. In own-team mode, a team model builds our team.
+
+**What worked, in order of effect:**
+
+1. Modelling the opponent: the type belief and the learned opponent model (Kakuna, mirrored: fixed 23.8% to 32.1%,
+   random 32.2% to 45.8%).
+2. Search over guessed worlds, instead of a learned policy (the original policy network never beat Greedy).
+3. The team model for own-team mode (+15 to +18 points against a random-team control).
+4. The learned value network V100k at the leaves (+3.3 and +6.5 points over the HP rule in the early team-variant comparisons).
+5. Engine and protocol fixes that changed what the bot sees, and an engine check against Showdown (0 mismatches).
+
+**What did not work.** The policy network (behaviour cloning, PPO, self-play), search distillation, RL on the bot's own
+games, deeper search and more rollouts, set inference, metagame team selection, the V2 value network, the split leaf
+scorer (adopted, then dropped), later-generation rules R1–R8, damage-based spread inference, a learned rollout policy,
+a Nash root, a Kakuna-taught move prior, and distilled critic and policy priors. Details and numbers are in the sections below.
+
+**Results against Kakuna (Phase 4, post-fix, 400 pairs; the split spec was used, see caveats):**
+
+| Condition | Final bot | Baseline | Difference |
 |---|---|---|---|
-| Policy network (behaviour cloning + PPO, the original plan) | 44-49% | — | Never beat Greedy; code kept |
-| `sharp` search, HP rule, random team (lobby: Search Bot) | 70.4% | 80.3% | Kept |
-| `sharp` search + V100k, random team | 73.7% | 86.8% | Adopted; about 55% head-to-head vs `sharp` |
-| **`sharp` + V100k with the team model's team (lobby: Trained Search Bot)** | **92.1%** on a half-OU, half-random-rules mix (82.5% with random teams on the same seeds) | — | **Adopted** (+9.6 ± 3.5 points) |
-| `sharp` + V fine-tuned on its own games (Phase D) | +0.9 ± 1.3 points vs V100k (pooled, not significant) | -0.9 ± 2.0 | Not adopted |
-| Trained Search Bot vs Search Bot, both as in the lobby | 74.1% (half OU, half random rules) | — | +17.0 ± 4.8 points from the team model |
+| Mirrored, fixed Gen 3 OU (T-C) | 35.7% | 25.3% | +10.4 ± 4.0 |
+| Mirrored, v1 random rules (T-D) | 46.6% | 35.9% | +10.8 ± 4.5 |
+| Mirrored, v2 random rules | 46.4% | 36.9% | +9.5 ± 4.0 |
+| Own teams, fixed rules | 30.4% | 17.8% (random-team control) | +12.6 ± 4.1 |
+| Own teams, v1 random rules | 49.4% | 31.5% (random-team control) | +17.9 ± 4.6 |
 
-Paired games, 1,600 per rule set for the first rows (two blocks of 800 at seeds 7,600,000 and 7,600,400), 400 paired
-seeds played from both seats for the team model. Larger fresh samples from the on-policy collections: `sharp` + V100k
-with random teams scored 74.3% ± 0.7% against Greedy (15,035 games) and 53.5% ± 1.4% against `sharp` (5,115 games).
+**Targets and freeze gate.** The freeze goal (T-C ≥ 40% and T-D ≥ 50%) is **not met**: 35.7% and 46.6%. Whether to
+freeze the bot is a decision for the user. Greedy and MaxDamage targets (≥ 75%) are met on fixed rules, but not on the
+random-rules blocks after the observe fix (68–73%).
 
-### The original plan, and why the bot changed
+### How to read the numbers
 
-The original plan for model slot A was a policy network trained in two stages: clone Greedy's choices
-(behaviour cloning), then improve the clone with self-play PPO against a pool of past checkpoints and
-heuristic bots (`features.py`, `model.py`, `clone.py`, `train_bc.py`, `ppo.py`, `train_ppo.py`, `pool.py`,
-`agent.py`). It is fully implemented and kept, and the change log records every repair (feature reworks that
-raised agreement with Greedy from 28% to 64.7%, a value head, cautious PPO settings, KL anchoring, larger
-batches). It never beat Greedy: the network reached 44-49% against Greedy, and PPO against Greedy stayed flat in
-three configurations (it gained ~4 points against Max Damage). The reason is the signal: one noisy win or loss
-per game, shared by about 25 decisions, is too little to learn to beat a strong opponent. A rollout search on
-copies of the battle beat Greedy by about 20 points without any training, so the bot became a search, and
-learning was applied where the search is weakest: judging where a line of play ends up.
+- **Score.** Our bot's win rate against the opponent, with a tie counted as half a win.
+- **Pairs.** Each pair is the same two teams played twice with sides swapped. Comparisons are paired: both arms use the same pairs.
+- **Noise.** A 200-pair comparison has a 95% interval of about ±5.7 points; 400 pairs about ±4. Two identical 200-pair runs
+  differed by up to 6.5 points. Effects of 2–3 points are not detectable at these sizes.
+- **Screen and confirmation.** A screen uses pairs 0–199. An estimate of −3 or lower is dropped; +3 or higher goes to a
+  confirmation on pairs 200–399; anything in between is dropped. A change is adopted only if its own confirmation is positive
+  and the pooled 400 pairs have an interval above zero. "Not adopted" means "not detected", not "no effect".
+- **Pre-fix and post-fix.** The `observe()` fix (Oct 30) changed what the policies see. Results measured before it are labelled
+  "pre-fix". Phase 4 and the Oct 31 decision tests are post-fix.
+- **Seeds.** Development seeds (rules 7,770,000; battles 7,790,000 and the defaults of `scripts/kakuna_shards.py`).
+  Final-evaluation seeds: rules 9,100,000; battles 9,200,000; house 9,250,000. Nothing was tuned on the final seeds.
 
-A first attempt to combine the two, distilling the search's choices back into the network and running the
-network inside the search (with a Monte Carlo "learned judge", `value.py`), never beat the cloned network; that
-pipeline was removed and remains in commit `a587d41`.
+### 1. The original proposal: a policy network (behaviour cloning, then PPO and self-play)
 
-### How the search decides
+The first plan for the bot was a policy network trained in two stages: clone Greedy's choices by behaviour cloning, then
+improve the clone with self-play PPO against a pool of past checkpoints and heuristic bots. The code is in
+`battle_bot/` (`features.py`, `model.py`, `clone.py`, `train_bc.py`, `ppo.py`, `train_ppo.py`, `pool.py`, `agent.py`, and
+the collection and evaluation scripts). It is fully implemented and kept.
 
-At each decision `battle_bot/search.py`:
+What was done to make it work: feature reworks (agreement with Greedy's choices rose from 28% to 64.7%), a value head,
+cautious PPO settings, KL anchoring to the clone, larger batches, and a mechanics block of 67 numbers (observation
+dimension 4,263 to 4,330, which required regenerating all teacher data and checkpoints).
 
-1. guesses the opponent's hidden information: everything the searching side has not seen (unrevealed
-   Pokémon, moves, abilities, items, stat spreads, exact HP) is re-drawn for each guessed world from the same
-   usage-based generator that builds random teams (`determinize.py`), so the decision never depends on a
-   hidden set;
+**Result: it never beat Greedy.** The network reached 44–49% against Greedy. PPO stayed flat against Greedy in three
+configurations (it gained about 4 points against MaxDamage). The reason we identified is the signal: one noisy win or loss
+per game, shared by about 25 decisions, is too little to learn to beat a strong opponent.
+
+**A second attempt also failed.** Distilling the search's choices back into the network, and running the network inside the
+search with a Monte Carlo "learned judge" (`value.py`), never beat the cloned network. That pipeline was removed; it remains
+in commit `a587d41`.
+
+**Decision.** The policy network stays in the code and is not used. The bot became a search, and learning was applied where
+the search is weakest: judging where a line of play ends up (sections 2 and 3). A rollout search on copies of the battle
+beat Greedy by about 20 points without any training.
+
+### 2. The search: a rollout search over guessed worlds
+
+At each decision, `battle_bot/search.py`:
+
+1. guesses the opponent's hidden information (unrevealed Pokémon, moves, abilities, items, stat spreads, exact HP), by
+   re-drawing it for each guessed world from the same usage-based generator that builds random teams (`determinize.py`);
 2. takes Greedy's best few actions as candidates (6 in `sharp`);
-3. plays each candidate a few steps ahead in every guessed world, with Greedy choosing for both sides
-   afterwards and the same random numbers for every candidate;
-4. scores where each line ends with the learned position value V (`vq_net.py`), or with the HP rule when
-   no checkpoint is given;
+3. plays each candidate a few steps ahead in every guessed world, with Greedy choosing for both sides afterwards, using the
+   same random numbers for every candidate;
+4. scores where each line ends with the learned position value V (`vq_net.py`), or with the HP rule when no checkpoint is given;
 5. keeps Greedy's move unless another candidate is clearly better (`min_gap`).
 
 | Preset | Rollouts per candidate | Steps after the move | Candidates | Use |
 |---|---|---|---|---|
 | `fast` | 4 | 2 | 3 | data collection, tests |
-| `sharp` | 8 | 2 | 6 | both lobby search bots and every reported result |
+| `sharp` | 8 | 2 | 6 | every reported result |
 | `sharp_d1`, `sharp_d3` | 8 | 1, 3 | 6 | depth controls |
-| `sharp_deep` | 16 | 2 | 6 | twice the rollouts: no measurable gain (+1.4 ± 3.0 points against Greedy; 51.5% ± 3.5% head-to-head with V) |
+| `sharp_deep` | 16 | 2 | 6 | no measurable gain (+1.4 ± 3.0 against Greedy; 51.5% ± 3.5% head-to-head with V) |
 | `long` | 16 | 6 | 3 | a longer look-ahead |
 
-Depth counts the steps **after** the searched move, so `sharp` makes 3 engine steps per rollout. Any search is
-named by a spec, `<preset>[+priv][@field=value,...][:checkpoint]`: for example `sharp:checkpoints/vq100k.pt`,
-`sharp_d1@min_gap=0.01:checkpoints/vq100k.pt`, or `sharp+priv`. The last one is a privileged search that sees
-the real hidden sets; it is used only to measure the cost of hidden information, and the lobby refuses it.
-`@reveal=seen_moves / seen_item / seen_stats / seen / bench` are diagnostics that keep one part of the truth.
-The bots' guesses use the usage generator, not the Model analyzer (see below for why).
+A search is named by a spec, `<preset>[+priv][@field=value,...][:checkpoint]`. `sharp+priv` sees the real hidden sets; it is
+used only to measure the cost of hidden information, and the web lobby refuses it.
 
-### The learned position value V
+**Early results (pre-fix, before Oct 23).** The HP-rule search beat Greedy with random teams by 70.4% (80.3% in Gen 3 OU). With V100k
+at the leaves: 73.7% (86.8%), about 55% head-to-head against the HP-rule search. Deeper search and more rollouts gave no
+measurable gain (`sharp_deep`, and the search budget tests in section 10).
 
-V is trained by supervised learning on rollout values.
+### 3. The learned position value V (V100k)
 
-1. **Games** (`collect_rl.py`): 100,000 games between a mix of behaviour policies (`behavior.py`: Greedy 25%,
-   Greedy with randomised choices 30%, ε-Greedy 15%, fast search 15%, Max Damage 10%, random 5%), 22.6 steps
-   per game, stored as replayable records (`records.py`). Two positions per game are labelled with **oracle
-   action values** (`oracle.py`): each legal action followed by Greedy for both sides to the end. 200,000
-   labelled positions, 157 core-hours, 0 replay mismatches.
-2. **Rows** (`rl_dataset.py`): about 2.1 million training positions from 90,000 training games (10,000 held
-   out), encoded by `state_features.py`. The mechanics block skips the bench switch-in numbers
-   (`--mech nobench`): as accurate as the full block and about 40% cheaper to encode.
-3. **Ranking problems** (`afterstates.py`): for each labelled position, the positions 2 and 3 steps after
-   every candidate action (2 seeds), labelled with the oracle values; 400,000 problems. Ranking siblings is
-   what the search asks of V, and this was the step that made V useful.
-4. **Training** (`train_vq.py`): V fits game results, oracle values and the afterstate rankings; a Q head
-   fits the oracle values (only V is used in play).
+V is trained by supervised learning on rollout values (`battle_bot/collect_rl.py`, `afterstates.py`, `train_vq.py`):
 
-On held-out data V100k ranks afterstates better than the HP rule (regret 0.1576 vs 0.1719), predicts oracle
-values much better (MSE 0.244 vs 0.434), and its Q head beats Greedy offline (Q regret 0.1927 vs 0.2021). The
-data curve was still improving at 100k games, with diminishing returns. The same network trained on 18,000 games
-with afterstates at depths 1-2 (V18k) improved QBench but not games (+0.4 ± 2.4).
+1. **Games.** 100,000 games between a mix of behaviour policies (Greedy 25%, Greedy with randomised choices 30%, ε-Greedy 15%,
+   fast search 15%, MaxDamage 10%, random 5%), 22.6 steps per game, stored as replayable records. Two positions per game are
+   labelled with oracle action values (each legal action, then Greedy for both sides to the end): 200,000 labelled positions,
+   157 core-hours, 0 replay mismatches.
+2. **Rows.** About 2.1 million training positions from 90,000 games (10,000 held out). The mechanics block skips the bench
+   switch-in numbers (`--mech nobench`): as accurate as the full block and about 40% cheaper to encode.
+3. **Ranking problems.** For each labelled position, the positions 2 and 3 steps after every candidate action, labelled with
+   oracle values: 400,000 problems. This was the step that made V useful to the search.
+4. **Training.** V fits game results, oracle values and the afterstate rankings; a Q head fits the oracle values (only V is used in play).
 
-QBench regret on 3,000 fixed positions (`qbench.py`; lower is better):
+On held-out data, V100k ranks afterstates better than the HP rule (regret 0.1576 vs 0.1719), predicts oracle values much better
+(MSE 0.244 vs 0.434), and its Q head beats Greedy offline (regret 0.1927 vs 0.2021). The data curve was still improving at
+100k games. An 18,000-game version (V18k) improved the offline benchmark but not games (+0.4 ± 2.4).
+
+QBench regret on 3,000 fixed positions (`battle_bot/qbench.py`; lower is better):
 
 | Procedure | Regret | Procedure | Regret |
 |---|---|---|---|
@@ -612,431 +660,512 @@ QBench regret on 3,000 fixed positions (`qbench.py`; lower is better):
 | `sharp_d1` | 0.1350 | `sharp+priv` (sees hidden sets) | 0.1095 |
 | `sharp` | 0.1231 | `sharp` + opponent filter (32 particles) | 0.1247 |
 
-### What the measurements showed
+**What the measurements showed.**
 
-* **QBench overstates gains from the leaf scorer about 3x.** Its oracle, like V's labels, assumes Greedy plays
-  after the move, while in a game the search keeps playing. The kill switch (`continuation_check.py`,
-  `scripts/cc_rank_shift.py`) measured it: with a search continuation the noise-corrected correlation of how
-  actions compare is 0.83 [0.75, 0.89] (Greedy noise floor 1.04). For search settings with a fixed leaf (and for
-  changes to the guessed worlds), QBench and games agree.
-* **Hidden information is the largest gap** (`sharp+priv` with V100k: -0.0154 regret), and it splits into the
-  seen Pokémon's moves (-0.0063), the unseen bench (-0.0071), stat spreads (-0.0016, not significant) and items
-  (~0). In OU games with `sharp`, perfect information was worth +10.5 ± 4.3 points.
-* **Neither part is learnable for generator teams.** The usage-based generator picks bench species and moves
-  independently, so the current guesses already follow the true distribution for benchmark teams. The opponent
-  filter (`particles.py`, weighting guesses by how well they explain the opponent's Greedy choices) moved
-  hidden-move recall only 1-3 points and QBench not at all: shelved.
-* **Extra depth or rollouts help little** (`sharp_d3` - `sharp`: -0.0037 ± 0.0050; `sharp_deep` above), and
-  `min_gap` between 0 and 0.03 makes no measurable difference.
-* **The team matters more than any search change:** the team model added +9.6 points for the Trained Search Bot,
-  against +3.3 / +6.5 for V100k over the HP rule.
+- **QBench overstates the gain from the leaf scorer about 3x.** Its oracle assumes Greedy plays after the move, while the search
+  keeps playing. The kill switch (`continuation_check.py`, `scripts/cc_rank_shift.py`) measured a noise-corrected correlation of
+  0.83 [0.75, 0.89] between the two rankings. QBench is valid for search settings with a fixed leaf and for changes to the guessed
+  worlds; games decide every change to the leaf scorer.
+- **Hidden information is the largest gap** (`sharp+priv` with V100k: −0.0154 regret), split into seen moves (−0.0063), the unseen
+  bench (−0.0071), stat spreads (−0.0016, not significant) and items (about 0). In OU games, perfect information was worth +10.5 ± 4.3 points.
+- **Neither part is learnable for generator teams.** The generator picks bench species and moves independently, so the guesses
+  already follow the true distribution for benchmark teams. The opponent filter (`particles.py`) moved hidden-move recall only 1–3
+  points and QBench not at all: shelved.
+- **Extra depth or rollouts help little** (`sharp_d3` − `sharp`: −0.0037 ± 0.0050), and `min_gap` between 0 and 0.03 makes no difference.
 
-### Phase D: reinforcement learning on the bot's own games
+### 4. Phase D: reinforcement learning on the bot's own games
 
-The kill switch says V should learn values for the search's own continuation. Labelling positions with search
-continuations costs ~31x more than Greedy labels, so Phase D learned from games the bot itself plays
-(`collect_rl.py --player`, `rl_dataset.py --sides player`, `train_vq.py --init --onpolicy`), judged by a
-ranking-only filter (`scripts/onp_calibration.py`: held-out log loss after a 2-parameter rescaling cross-fitted
-on held-out games, so calibration cannot count) and by games (`gate.py`, then a confirmation on fresh seeds).
+The kill switch suggested V should learn values for the search's own continuation. Labelling positions with search
+continuations costs about 31 times more than Greedy labels, so Phase D learned from games the bot played itself
+(`collect_rl.py --player`, `rl_dataset.py --sides player`, `train_vq.py --init --onpolicy`). Each candidate was judged by
+an offline ranking filter (`scripts/onp_calibration.py`, cross-fitted, so calibration cannot count) and then by games (`gate.py`).
 
-| Round | Signal | Offline ranking change vs V100k | Games | Verdict |
-|---|---|---|---|---|
-| 1: game results (Monte Carlo), 20,150 games | One result per game | -0.0109 [-0.0235, +0.0016] (mostly a level shift: V100k underrated its own chances by ~10 points) | +1.5 ± 1.9, -1.0 ± 2.1, 51.3% ± 2.6% head-to-head | Rejected |
-| TD-4 / TD(λ = 0.8) | V four moves later in the same game | **-0.0102 [-0.0181, -0.0026]** | Gate: +2.0 ± 1.9, -0.9 ± 2.0, 50.8% ± 2.5% (passed barely); **fresh seeds -0.2 ± 1.8**, pooled +0.9 ± 1.3 | Not confirmed |
-| Change 1: the search's own candidate values, 6,000 games | Sibling comparisons from real decisions | No gain over TD-4 (+0.0022 [-0.0032, +0.0078]) | — | Not gated |
+| Round | Offline ranking change vs V100k | Games | Verdict |
+|---|---|---|---|
+| 1: game results (Monte Carlo), 20,150 games | −0.0109 [−0.0235, +0.0016], mostly a level shift | +1.5 ± 1.9, −1.0 ± 2.1 | Rejected |
+| TD-4 / TD(λ = 0.8) | **−0.0102 [−0.0181, −0.0026]** | gate +2.0 ± 1.9, but fresh seeds −0.2 ± 1.8; pooled +0.9 ± 1.3 | Not confirmed |
+| Change 1: the search's own candidate values, 6,000 games | no gain over TD-4 (+0.0022 [−0.0032, +0.0078]) | not gated | Not gated |
 
-The conclusion: RL on the bot's own games improves V offline (TD's gain is real), but at this scale not enough to
-change play; a ranking gain about a tenth of V100k's is worth roughly half a point. The bottleneck is information
-per game: results are noisy, and the search's own comparisons repeat what V already knows. The same reason
-explains why PPO stalled, and why outcome learning works for the team (one decision per game, below). Phase D's
-tooling stays (on-policy collection, TD targets, the filter, the gate).
+**Conclusion.** RL on the bot's own games improves V offline, but not enough to change play: a ranking gain about a tenth of
+V100k's is worth about half a point. The bottleneck is information per game (noisy results, and the search's comparisons repeat
+what V already knows). The same reason explains why PPO stalled. Phase D's tooling stays in the code.
 
-### Opponent-set inference (the Model analyzer)
+### 5. Opponent modelling and set inference
 
-`infer_data.py` turns game records into examples (one opponent Pokémon, from what one side has seen: species,
-used moves, revealed item / ability, HP, status, boosts, other seen Pokémon, turn, rules) with the true set as
-labels. `infer_net.py` is an MLP with embeddings and five heads; the loss is binary cross-entropy on the moves
-and cross-entropy on item, ability, nature and EV bins. Trained on 1.6 million examples from the 100,000
-random-rules games and 50,000 cheap Greedy-family OU games (`train_infer.py`):
+**The original steps.**
+
+| Step | Result | Decision |
+|---|---|---|
+| 1. An exact opponent model | +22.6 against MaxDamage (69.2% to 91.9%) | Principle of the bot |
+| 2. Adaptive type tracker | Recognises the opponent's type in about 2–5 moves; 92.6% vs MaxDamage | In the frozen bot |
+| 3. Opponent data | 230,863 decisions from heuristics, 200 styles and 6 Metamon agents | Training data |
+| 4. Learned opponent model v2 | 52% top-move accuracy on Kakuna (Greedy's move matches 38%) | `opp_v2.pt`, in the frozen bot. v4 generalised best; v3 and v5 gave no gain |
+| 5. Learned model in the bot | Kakuna, mirrored: fixed 23.8% to 32.1%, random 32.2% to 45.8% | Kept |
+
+**Variants tested and not adopted:** a temperature of about 1.2 on the opponent model (worse against Kakuna); opponent model v5
+with agreement flags (about 0); a student-network opponent model (gains against Kakuna and MaxDamage, but loses 25.5 points to
+Greedy); an ε-Greedy opponent model (`opp_eps=0.25`); and wider candidate sets (`candidates=10`).
+
+**Set inference and the Model analyzer.** `infer_data.py` turns game records into examples (one opponent Pokémon, from what one
+side has seen, with the true set as labels); `infer_net.py` is an MLP with five heads, trained on 1.6 million examples. Held-out:
 
 | Held-out games | Hidden moves found | Item | Nature | EV bins |
 |---|---|---|---|---|
 | Random rules: usage frequency / model | 66.2% / 68.0% | 70.0% / **85.0%** | 87.6% / 87.5% | 90.4% / 90.3% |
 | OU: usage frequency / model | 55.7% / 57.4% | 74.3% / **84.4%** | 64.0% / 64.0% | 72.6% / 72.7% |
 
-Graded on 300 fresh games against the heuristic analyzer's actual output (`scripts/eval_analyzers.py`), the Model
-analyzer names the hidden item 85.9% of the time vs 77.1%, and finds 62.7% of hidden moves vs 59.6%.
+Items are where the model learns, but items are worth almost nothing to the search, and the parts that matter (moves, bench)
+are drawn independently by the generator. So the model does not go into the search. It powers the **Model analyzer** in the
+product (`infer_analyzer.py`), where human teams are far more structured than generator teams.
 
-Items are where the model learns (Item Clause makes teammates informative), but items are worth almost nothing to
-the search, and the parts that matter (moves, bench) are drawn independently by the generator. So the model does
-not go into the search; it powers the lobby's **Model analyzer** (`infer_analyzer.py`), where human teams are
-far more structured than generator teams.
+**Phase 1 set inference (L1) and B1.** Set inference on mirrored teams (L1) was −2.2 ± 5.3 against Kakuna (pre-fix), and B1
+(against Kakuna's own teams) about −5. Both dropped.
 
-### Team selection (the Model selector)
+### 6. Team selection (the team model)
 
-Choosing a team is one decision per game with one result, which makes it a contextual bandit (context: the rules;
-action: a team; reward: winning) and the cleanest fit for learning from outcomes. Random generator teams act as the
-exploration policy, a supervised model learns the reward, and the selector acts greedily on it.
+Choosing a team is one decision per game with one result, so it is a contextual bandit (context: the rules; action: a team;
+reward: winning). Random generator teams are the exploration policy, a supervised model learns the reward, and the selector
+acts greedily on it.
 
-* **Data** (`team_data.py`): 200,000 games of two random usage-based teams under the same rules (half OU, half
-  random rules), Greedy on both sides, so only the teams differ. 6.6 core-hours.
-* **Model** (`team_net.py`, 0.18M parameters): each member set (species, moves, item, ability, nature, EVs, lead flag,
-  rules) is embedded by a shared MLP; a team is the masked mean and max of its members mixed with the rules. The win
-  logit is antisymmetric by construction: logit(A, B) = [s(A) - s(B)] + [g(A, B) - g(B, A)] + mean(A)ᵀ(K - Kᵀ)mean(B),
-  so P(A beats B) + P(B beats A) = 1.
-* **Training** (`train_team.py`): binary cross-entropy on the result (ties 0.5), AdamW, early stopping on 10% held-out
-  games. Held-out log loss 0.6161 against a coin flip's 0.6931 (11.1% skill, 65.4% accuracy); a strength-only
-  ablation (one number per team) reaches 0.6426, so matchups matter.
-* **Selection** (`team_select.py`): 128 legal candidates from the generator are scored by mean predicted win
-  probability against 48 random opponent teams; the best is refined over 10 rounds of 16 swaps, then the best lead is
-  chosen. 0.6 s per team.
+- **Data** (`team_data.py`): 200,000 games of two random usage-based teams under the same rules, with Greedy on both sides.
+- **Model** (`team_net.py`, 0.18 million parameters): each member is embedded by a shared MLP; the team is the masked mean and max
+  of its members, mixed with the rules. The win logit is antisymmetric by construction, so P(A beats B) + P(B beats A) = 1.
+- **Training** (`train_team.py`): binary cross-entropy on results. Held-out log loss 0.6161 against a coin flip's 0.6931 (65.4%
+  accuracy). A strength-only ablation (one number per team) reaches 0.6426, so matchups matter.
+- **Selection** (`team_select.py`): 128 legal candidates are scored by mean predicted win probability against 48 random opponent
+  teams, then refined by swaps and the best lead is chosen. 0.6 s per team.
 
 | Pilot, 400 paired seeds | Model's team | Heuristic team | Random team |
 |---|---|---|---|
 | Greedy, vs Greedy with a random team | **78.9%** | 67.8% | 50.9% |
 | Trained Search Bot, vs Greedy with a random team | **92.1%** | — | 82.5% |
 
-Model teams also beat heuristic teams directly 60.2% of the time (400 games, Greedy on both sides). The selected teams
-vary (209 different teams in 270 gen 3 selections) around a core of ADV OU staples (Aerodactyl, Swampert, Jirachi,
-Starmie, Suicune). Gen 1 is the weakest case (8% skill; -4.4 ± 9.9 points with search piloting, not significant).
-The model optimises against random opponent teams under Greedy play; its value against human-built teams is not
-measured yet.
+Model teams beat heuristic teams directly 60.2% of the time. Gen 1 is the weakest case. The model optimises against random
+opponent teams under Greedy play; its value against human-built teams is not measured. The team model is the largest single
+gain in the bot (+9.6 points on the Trained Search Bot when it was added; +17.0 ± 4.8 in the later lobby comparison).
 
-### Measuring changes
+**Own-team mode in Phase 4 (post-fix).** Against Kakuna's own teams: fixed rules 30.4% vs 17.8% for the random-team control
+(+12.6 ± 4.1), v1 random rules 49.4% vs 31.5% (+17.9 ± 4.6). Held-out Metamon agents (200 pairs): MediumIL 54.1% fixed and
+77.4% v1; Alakazam 40.4% fixed and 56.2% v1.
 
-* Games decide every change to the leaf scorer or the team; QBench is valid for search settings and for changes to
-  the guessed worlds.
-* Compare bots on the same seed blocks with `paired.py` (`paired a_b1.json,a_b2.json b_b1.json,b_b2.json`) and
-  with a mirrored head-to-head (`h2h.py`; two identical bots score exactly 50.0% ± 0.0%, which also confirms the
-  engine and search are deterministic). `team_eval.py` compares team sources on the same seeds with any pilots.
-* `gate.py` adopts a candidate if one of random rules, OU or head-to-head is clearly better and none is clearly
-  worse. With three chances, a borderline pass must be confirmed on fresh seeds (blocks 7,602,000 and 7,602,800)
-  before adoption.
-* Seed spans never overlap: training games 20,000,000+ (OU inference games 21,000,000+, team games 22,000,000+),
-  QBench 30,000,000+, on-policy games 40,000,000+ (round 1), 40,100,000+ (change 1), 40,900,000+ (smoke);
-  evaluation blocks 7,600,000 / 7,600,400 / 7,602,000 / 7,602,800; head-to-heads, profiles, team and analyzer
-  evaluations 7,690,000-7,699,999 (team evaluations 7,698,000+, analyzer evaluation 7,699,000+, lobby
-  head-to-head 7,699,500+); earlier evaluations 500,000-7,599,999.
+**Strong-pilot team data (idea 4, closed Nov 2).** The next step was team games piloted by strong, varied players instead of
+Greedy. `team_data.py --pilots mix` drew each side's pilot from the search bot (25%), `search_fast` (15%), Greedy at ratings
+1800 and 1600 (35%), Max Damage (15%) and Greedy (10%); 60,000 such games (`team_v2`). A third model, `team_v3`, trained on those
+plus the 200,000 Greedy-pilot games. The loader and the training report keep the two sources apart (`pace/team_v2_*.slurm`,
+`pace/team_v3_*.slurm`, `scripts/compare_team_evals.py`).
 
-### Reproduce
-
-```
-# V100k: data (see data/rl/v1/meta.json for the collection settings), rows, afterstates, training (GPU ~70 min)
-python -m battle_bot.collect_rl --summary data/rl/v1
-python -m battle_bot.rl_dataset --records data/rl/v1 --out data/rl/v1_enc --workers 10
-python -m battle_bot.afterstates --records data/rl/v1 --out data/rl/v1_aft23 --depths 2,3 --workers 10
-python -m battle_bot.train_vq --data data/rl/v1_enc --afterstates data/rl/v1_aft23 --select as_regret --label-batch 32 --lr 3e-4 --dropout 0.3 --weight-decay 0.01 --id-dropout 0.3 --w-z 0.3 --mech nobench --curve 0.25,0.5,1 --out checkpoints/vq100k.pt --json runs/3_value/data_100k/train_v100k.json
-
-# games against Greedy, paired with the baseline (repeat with --seed 7600400; leave out --random-rules-share for OU)
-python -m battle_bot.search_eval --search-preset sharp --vq checkpoints/vq100k.pt --random-rules-share 1.0 --games 800 --workers 10 --seed 7600000 --json runs/3_value/games/rr_v100_b1.json
-python -m battle_bot.paired runs/3_value/games/rr_v100_b1.json,runs/3_value/games/rr_v100_b2.json runs/2_search/rr_sharp.json,runs/2_search/rr_sharp_b2.json --a-name sharp+V100k --b-name sharp
-python -m battle_bot.h2h --a "search:sharp:checkpoints/vq100k.pt" --b "search:sharp" --pairs 400 --random-rules-share 1.0 --workers 10 --seed 7691000 --json runs/3_value/games/h2h_rr.json
-
-# Phase D: on-policy games, TD fine-tuning, the filter, the gate
-python -m battle_bot.collect_rl --player "search:sharp:checkpoints/vq100k.pt" --opponents "greedy=75,search:sharp=25" --games 20000 --workers 10 --out data/rl/onp_r1
-python -m battle_bot.rl_dataset --records data/rl/onp_r1 --out data/rl/onp_r1_enc --sides player --workers 10
-python -m battle_bot.train_vq --data data/rl/v1_enc --afterstates data/rl/v1_aft23 --init checkpoints/vq100k.pt --onpolicy data/rl/onp_r1_enc --onp-target td --td-n 4 --onp-batch 256 --label-batch 32 --w-z 0.3 --weight-decay 0.01 --lr 1e-4 --epochs 6 --patience 2 --select onp_recal --out checkpoints/vq_td_n4.pt
-python scripts/onp_calibration.py --onpolicy data/rl/onp_r1_enc checkpoints/vq100k.pt checkpoints/vq_td_n4.pt
-python -m battle_bot.gate --candidate checkpoints/vq_td_n4.pt --current checkpoints/vq100k.pt --out runs/4_rl/td_n4 --workers 10
-
-# opponent-set inference and the analyzer comparison
-python -m battle_bot.collect_rl --games 50000 --workers 10 --seed 21000000 --random-rules-share 0 --mix "greedy=40,greedy_r=40,eps=10,maxdamage=10" --labels-per-game 0 --out data/rl/ou_inf
-python -m battle_bot.infer_data --records data/rl/v1 --out data/inf/v1 --workers 10
-python -m battle_bot.infer_data --records data/rl/ou_inf --out data/inf/ou --workers 10
-python -m battle_bot.train_infer --data data/inf/v1 data/inf/ou --out checkpoints/infer_v1.pt --json runs/5_inference/infer_v1.json
-python scripts/eval_analyzers.py --games 300 --json runs/5_inference/analyzers.json
-
-# team model: games, training, games with the selected teams, the two lobby bots as they appear in the lobby
-python -m battle_bot.team_data --games 200000 --workers 10 --out data/team/v1
-python -m battle_bot.train_team --data data/team/v1 --out checkpoints/team_v1.pt --json runs/team/train_v1.json
-python -m battle_bot.team_eval --model checkpoints/team_v1.pt --arms model,heuristic,random --games 400 --workers 10 --json runs/team/eval_heur.json
-python -m battle_bot.team_eval --model checkpoints/team_v1.pt --our-policy search:sharp:checkpoints/vq100k.pt --arms model,random --games 400 --workers 10 --json runs/team/eval_search.json
-python -m battle_bot.team_eval --model checkpoints/team_v1.pt --our-policy search:sharp:checkpoints/vq100k.pt --opp-policy search:sharp --arms model,random --games 400 --workers 10 --seed 7699500 --json runs/team/lobby_h2h.json
-```
-
-### Gap to Kakuna (Metamon)
-
-Metamon's pretrained Kakuna beats Greedy about 83% of the time. The current bot (the adaptive bot with the learned
-opponent model, `checkpoints/opp_v2.pt`) beats Kakuna about 32% of mirrored games under fixed Gen 3 OU rules (k0) and
-45.8% under the random-rules block. The bridge that runs Kakuna in our engine, and the full Kakuna results, are in
-[`bridge/README.md`](bridge/README.md). Current targets, the frozen bot's spec and the next steps are in
-the [Research history](#research-history) section below.
-
-| Target | Best measured | Status |
-|---|---|---|
-| ≥ 40% vs Kakuna, fixed rules (k0) | about 32% (31.5-32.1) | not reached |
-| ≥ 50% vs Kakuna, random rules (v1 block) | 45.8% | not reached |
-| ≥ 75% vs Greedy | 81.8-85.4% | reached |
-| ≥ 75% vs MaxDamage | 84.5-91.8% | reached |
-
-Tested and not adopted: wider candidate sets (`candidates=10`), an ε-Greedy opponent model (`opp_eps=0.25`), and the
-student-network opponent model (C1), which gains against Kakuna and MaxDamage but loses 25.5 points against Greedy.
-
-### Phase 1 search levers (off by default)
-
-`battle_bot/search.py` has five opt-in levers (L1 to L5); with all of them off the search is exactly the one described above
-(tests: `tests/test_phase1_search.py`, and the golden tests `tests/test_rules_v1_golden.py`, `tests/test_battle_golden.py`).
-They are set in the search spec, e.g. `sharp@rollout_switches=forced,own_top=2,reply_k=2,endgame=2`:
-
-| Option | Lever | Effect |
-|---|---|---|
-| `own_top=K` (`own_model=PATH`) | L2 | the learned model's K most likely moves for our own side join Greedy's candidates (the adaptive bot uses its `model=` as `own_model`) |
-| `reply_k=K` | L3 | a learned-model world plays the model's top K replies, weighted by probability, instead of one sampled reply |
-| `endgame=N` (`endgame_cap=60`) | L4 | rollouts continue past `depth` while both sides have at most N Pokémon left |
-| `min_gap=G` (default 0.03) | L5 | Greedy's move is kept unless another candidate beats it by at least G |
-| `infer_path=PATH` | L1 | set inference (`infer_net.py`): the revealed opposing Pokémon's unknown moves and item are guessed in each world (fair search only) |
-
-**Decision log (L7).** Set `RARECANDY_DECISION_LOG=DIR` (or `--decision-log DIR` on `scripts/kakuna_shards.py`) and the
-adaptive bot appends one record per decision to `DIR/decisions.<pid>.rec` (encoded state, legal-move mask, chosen and
-Greedy's move, search value, belief weights, game id and `(k, pair, swap)`); it never changes a decision.
-`python scripts/l7_join.py --decisions DIR --results RESULTS.jsonl --out joined.npz` labels every decision with the
-game's outcome, the training data for the value network of Phase 2. The Kakuna runs of Phase 1 are driven by
-`scripts/phase1_kakuna.sh`. `RARECANDY_RULE_SET=v1|v2` (or `--rule-set`) selects the random-rules list: v1 (default) is the
-original block, v2 also draws the later-generation rules R1-R8 (see [Research history](#research-history), section 4).
-### Plan
-
-* **Phase E: the product.** The team selector is done. Remaining: rewriting `battle_bot/README.md` and
-  `command.md` (they still describe the removed distillation pipeline) and confirming the lobby bots against human
-  play.
-* **Team model follow-ups.** More games (held-out loss bottomed at 200,000), games piloted by the search bot, stronger
-  opponents than random teams (a second bandit round with selected teams on both sides), a gen 1 check, and set
-  completion (keep the user's chosen members, search over the rest).
-* **Open options.** A search-imitation policy for our side inside rollouts (the continuation mismatch); a second
-  speed step (Greedy's evaluation is now the largest search cost); opponent-set inference trained on human team
-  data; the metagame slot (J) from the team model (usage among selected teams under each ruleset).
-
-## Research history
-
-This section is the project's record of every experiment: what was tried, what it showed, and whether it was kept.
-It replaces the working plan `RESEARCH_PLAN.md`, which is temporary and will be deleted. Last updated Oct 25, 2026.
-
-**How to read the numbers.** Scores are RareCandy (our bot) against Kakuna, Metamon's strongest public agent, on
-mirrored pairs (the same two teams, with sides swapped). A game scores 1 for a win, 0.5 for a tie and 0 for a loss.
-Differences are in points with a 95% interval, and "screen" and "confirm" follow the rules below. Result files are
-`runs/bench/kakuna_vs_b_<name>_k<k>.jsonl`; compare two of them with `scripts/paired_compare.py`.
-
-### Status (Oct 25, 2026)
-
-| Target | Goal | Current (recomputed) | Status |
+| Held-out skill (log loss vs coin flip) | v1 (Greedy games) | v2 (strong pilots only) | v3 (both) |
 |---|---|---|---|
-| T-C: Kakuna, fixed Gen 3 OU, mirrored | ≥ 40% | 29.8% (400 pairs, k0). Recorded earlier as 31.5–32.1% | not met, about 10 points short |
-| T-D: Kakuna, random rules (v1 block), mirrored | ≥ 50% | 46.1% (400 pairs, kall) | not met, about 4 points short |
-| T-A / T-B: Greedy and MaxDamage | ≥ 75% | 81.8–91.8% | met |
+| All held-out games | 11.0% | 3.7% | 10.1% |
+| Greedy-pilot games | 11.0% | — | 11.2% |
+| Strong-pilot games | — | 3.7% | 6.3% |
 
-The frozen bot (kept) is `adaptive@model=checkpoints/opp_v2.pt:sharp@rollout_switches=forced:checkpoints/vq100k.pt`.
-Its own-team variant (`RARECANDY_MODEL_TEAM=1`, team model `checkpoints/team_v1.pt`) scores 71.8%. On the v2 random-rules
-block, pairs 0–199, it scores 44.0%.
+Own-team evaluation on the same 400 seeds (screen seeds 0–199, confirmation 200–399), each model against v1 with the same
+seeds and pilots. Positive means the new model's team won more often:
 
-**Bottom line.** No change has beaten the frozen bot against Kakuna by a significant margin. Every tested change to
-search, the leaf scorer, rules, root aggregation or hidden information is within noise, and most are negative. The two
-results that looked best did not hold up: the split leaf scorer (+7.1 ± 6.4 against whole V2 on pairs 200–399, but about
-+1 across the fresh blocks) and the hidden-information ceiling (+3.0 ± 3.5 on 585 pairs). No planned confirmation is pending.
-
-### Methodology (kept)
-
-- **Pairs.** Compare variants on identical pairs and seeds. Noise is large: two identical 200-pair runs differed by
-  6.5 points. A 200-pair run detects only effects of about 6 points or more, so baselines use 400 pairs.
-- **Screen and confirm.** A screen uses pairs 0–199. An estimate of −3 or lower is dropped, and +3 or higher goes to a
-  confirmation on pairs 200–399. Anything in between is dropped. A change is adopted only if its confirmation is
-  positive and the pooled 400-pair interval is above zero. A change that costs more than 1.5× the thinking time needs a
-  pooled estimate of +3 or more. A screen never adopts anything by itself, and the best of several screens is partly luck.
-- **Pair blocks used.** 0–199 screens; 200–399 confirmations; 400–1399 V2 training data; 1400–2399 reserved for expert
-  iteration round 2 (now closed); 2400–2799 and 2800–3199 fresh blocks for the split and hidden-information tests.
-- **Seeds.** Kakuna runs use rules seed 7,770,000 and battle and house seed bases 7,800,000 and 7,850,000 (the defaults of
-  `scripts/kakuna_shards.py`). The final-evaluation seeds (rules 9,100,000, battles 9,200,000, house 9,250,000) are
-  reserved and unused.
-- **Ports.** Each concurrent shard run needs its own `RC_PORT_BASE` (or `--port-base`). Ports used so far: 8100
-  (default), 8200 to 8900 (one block per experiment), 9000 (forced-rule screen on PACE).
-- **Machine.** About 3.5 GB per façade shard. `--shards auto` picks the count (3 on the Mac, 4 on an 8-core PACE node).
-- **Divergence from earlier plans.** The code default for `v_at` is 0.8; an earlier plan said 0.6. The code is
-  authoritative.
-
-### 1. Original plan (steps 1–8)
-
-| Step | Result | Decision |
+| Pilots (ours vs theirs) | v2 minus v1 (pooled) | v3 minus v1 (pooled) |
 |---|---|---|
-| 1. Opponent modelling | An exact opponent model is worth +22.6 against MaxDamage (69.2% to 91.9%) | Kept (principle of the bot) |
-| 2. Adaptive type-tracker bot | Recognises the opponent's type in about 2–5 moves; 92.6% vs MaxDamage | Kept (in the frozen bot) |
-| 3. Opponent data | 230,863 decisions from heuristics, 200 styles and 6 Metamon agents | Kept (training data) |
-| 4. Learned opponent model v2 | 52% top-move accuracy on Kakuna (Greedy's move matches 38%) | Kept (`opp_v2.pt`, in the frozen bot) |
-| 5. Learned model in the bot | Kakuna, mirrored: fixed 23.8% to 32.1%, random 32.2% to 45.8% (recorded values) | Kept |
-| 6. Opponent-aware value network V2 | Not better than V100k (section 5) | Not adopted; code kept |
-| 7. Retune the search (width, depth, more worlds) | No gain against the stand-in | Dropped |
-| 8. Final evaluation | Not run | Pending (Phase 4) |
+| Trained search bot vs Greedy | −0.3 ± 2.6 | +0.5 ± 2.4 |
+| search_fast vs Max Damage | −1.8 ± 3.1 | +0.6 ± 2.6 |
+| Greedy 1800 vs trained search bot | +0.4 ± 5.0 | −0.4 ± 4.5 |
 
-### 2. Earlier rounds (before Oct 23)
+No configuration passes the decision rule (screen at +3 points, confirmation positive, pooled interval above zero). The
+main configuration's upper bound is about +3 points, so a larger gain from strong-pilot data is unlikely at this data size.
+**Decision: idea 4 closed; `team_v1` stays the team model.** Strong-pilot games are harder to predict (6.3% skill), and adding
+them leaves the Greedy-pilot games unchanged. Further team gains would need a different signal, not more of the same games.
 
-Details are in the sections above and in `bridge/README.md`.
+**Team-model follow-ups not built.** Training against stronger teams than random ones and team training on game outcomes (N6)
+remain open; more games and search-piloted games are now tested (above).
 
-| Experiment | Result | Decision |
-|---|---|---|
-| Policy network (behaviour cloning and PPO) | 44–49% vs Greedy; PPO stalled in three configurations | Code kept, not used |
-| Distilling search into the network; learned judge (`value.py`) | Never beat the cloned network | Removed (commit `a587d41`) |
-| Opponent-model temperature (T ≈ 1.2) | Worse against Kakuna | Dropped |
-| Opponent model v5 with agreement flags (C1 in the plan) | About 0 against Kakuna | Dropped |
-| Student-network opponent model (`C1` in the README) | Gains against Kakuna and MaxDamage but loses 25.5 points to Greedy | Not adopted |
-| B1 set inference against Kakuna's own teams | About −5 | Dropped (retested as L1) |
-| C4a team chosen against a metagame sample | About −1 | Dropped |
-| S1 `rollout_switches=forced` (cheaper rollouts) | About 0, and 33% faster | Kept (in the frozen bot) |
-| Team model (own-team mode) | +15 to +18 against Kakuna's teams. Full system: fixed about 32.5%, random 51.9% (as-is teams 45.9%) | Kept (lobby Trained Search Bot) |
-| Rule-blind repair of Kakuna's teams | Implemented; 0 fallbacks | Kept |
-| Deeper search (`sharp_deep`, `sharp_d3`), more rollouts | No measurable gain | Presets kept; not default |
-| Opponent filter (`particles.py`) | Hidden-move recall +1–3 points, QBench none | Shelved |
-| Phase D: RL on the bot's own games | TD gain is real offline but too small to change play | Not adopted; tooling kept |
-| Parallel façade shards (`kakuna_shards.py`) | 8–13 games per minute (was 3) | Kept (infrastructure) |
+### 7. Rules: the later-generation mechanics (R1–R8) and the v2 block
 
-### 3. Phase 1 search levers (L1–L5, Oct 23–24)
+The v2 block adds later-generation mechanics as Gen 3 rules (R1–R8). Every new rule defaults to Gen 3 behaviour, the v1 block
+is unchanged, and the rule vector keeps its length, so existing checkpoints keep working. The v2 random-rules block is the
+benchmark that uses them.
 
-Screens on Kakuna, fixed rules, pairs 0–199. The base is 30.8% on these pairs (29.8% over 400 pairs).
+**Forced-rule tests, fixed rules (Kakuna, 400 pairs; control 31.4%, pre-fix):**
 
-| Lever | Setting | Result (lever vs base) | Decision |
+| Forced rule | Score | Difference ± 95% | Decision |
 |---|---|---|---|
-| L2: learned candidates for our side | `own_top=2` | −1.0 ± 5.2 | Dropped (no screen reached +3) |
+| R1 `category_rule=by_move` (Gen 4 physical/special split) | 35.1% | +3.7 ± 4.2 | Not adopted (no confirmation run) |
+| R3 `status_immunities=modern` | 30.4% | −0.9 ± 4.0 | Not adopted |
+| `protect_rule=gen2` (v1 rule) | 30.8% | −0.6 ± 3.8 | Not adopted |
+
+**Screens on the v2 random-rules block (pairs 0–199, pre-fix; frozen bot 44.0%):**
+
+| Rule | Difference | Decision |
+|---|---|---|
+| R2 `move_numbers=modern` (Gen 6+ move table) | +2.0 ± 5.8 | Not adopted |
+| R4 `sand_spdef_boost` | +0.8 ± 5.6 | Not adopted |
+| R5 `hidden_power_power=fixed60` | +1.8 ± 5.6 | Not adopted |
+| R6 `knock_off_rule=modern` | +1.5 ± 5.4 | Not adopted |
+| R7 `ability_weather_turns=five` | +1.9 ± 5.7 | Not adopted |
+| R8 `spikes_damage=type_scaled` | −2.2 ± 5.6 | Not adopted |
+
+No rule cleared the +3 screen threshold. R6 was also tested in a targeted set (36 of 120 games changed; −3.3 ± 8.0 against
+Greedy, not significant). Per-rule effects on the v2 block compared with the v1 block were not clear of zero (`scripts/rule_gain.py`;
+every interval about ±13 points), so these are null results at this size.
+
+### 8. Phase 1 search levers (L1–L5, Oct 23–24, pre-fix)
+
+`battle_bot/search.py` has five opt-in levers, all off by default. They are set in the search spec, for example
+`sharp@rollout_switches=forced,own_top=2,reply_k=2,endgame=2`.
+
+| Lever | Setting | Result (lever vs base, Kakuna, pairs 0–199) | Decision |
+|---|---|---|---|
+| L2: learned candidates for our side | `own_top=2` | −1.0 ± 5.2 | Dropped |
 | L3: weighted opponent replies | `reply_k=2` | +1.2 ± 5.4 | Dropped |
 | L4: endgame deepening | `endgame=2` | −1.5 ± 5.1 | Dropped |
 | L5: lower `min_gap` | `min_gap=0.01` | +0.1 ± 5.5 | Dropped |
 | L1: set inference on mirrored teams | `infer_path=checkpoints/infer_v1.pt` | −2.2 ± 5.3 | Dropped |
 
-The code stays in `battle_bot/search.py` as opt-in levers, off by default (see "Phase 1 search levers" above).
+The base was 30.8% on these pairs (29.8% over 400 pairs). No lever reached +3, so none went to confirmation. The code stays
+behind the opt-in switches. The decision log (`RARECANDY_DECISION_LOG`, `scripts/l7_join.py`) recorded every decision and its
+game's outcome for these runs.
 
-### 4. Rules: forced-rule tests and the v2 rule block
+Other early results from the same period: S1, forced rollout switches, was about 0 in strength and 33% faster, and was kept in
+the frozen bot. Temperature calibration, C4a (team choice against a metagame sample, about −1) and C1 were dropped.
 
-The v2 block adds later-generation rules R1–R8 as Gen 3 rules. All of them default to Gen 3 behaviour, and the v1 block
-is unchanged. The rules stay in the code; the v2 random-rules block is the benchmark that uses them.
+### 9. Phase 2: the value network V2 and the split leaf scorer (Oct 24–26, pre-fix)
 
-**Fixed rules (Kakuna, 400 pairs; control 31.4%):**
+**V2 as the leaf scorer (whole V2 vs V100k).** Pairs 0–199: 43.0% vs 44.0% (−1.0 ± 5.8). Confirmation, pairs 200–399: 43.4% vs
+46.6% (−3.2 ± 5.5). Own teams: 70.8% vs 71.8% (−1.0 ± 5.1). Its test log loss improved (0.512 vs 0.539), but that did not turn
+into more games won. **Not adopted.** Code kept (`battle_bot/value2.py`, `battle_bot/v2_train.py`).
 
-| Forced rule | Score | Difference ± 95% | Decision |
-|---|---|---|---|
-| R1 `category_rule=by_move` (Gen 4 split) | 35.1% | +3.7 ± 4.2 | Not adopted. No confirmation run is recorded (see open items) |
-| R3 `status_immunities=modern` | 30.4% | −0.9 ± 4.0 | Not adopted |
-| `protect_rule=gen2` (v1 rule) | 30.8% | −0.6 ± 3.8 | Not adopted |
+**The split leaf scorer** (`adaptive@v2_path=…`): V100k for Greedy-heavy beliefs, V2 for the others.
 
-**Random rules, v2 block (Kakuna, forced one at a time, pairs 0–199; frozen bot 44.0%, Oct 25):**
+| Test | Pairs | Result |
+|---|---|---|
+| Screen vs whole V2 | 0–199 | 48.0% vs 43.0%: +5.0 ± 6.7 |
+| Confirmation vs whole V2 | 200–399 | +7.1 ± 6.4 |
+| Fresh block vs frozen bot | 2400–2799 | +3.4 ± 4.5 |
+| Fresh block vs frozen bot | 2800–3199 | +0.4 ± 4.3 |
+| Unselected pairs vs frozen bot (1000 pairs) | 200–399, 2400–2799, 2800–3199 | +2.3 ± 2.8 (lower bound −0.5) |
+| Pooled 400 pairs vs whole V2 (P2.1, Oct 24) | 0–399 | +6.1 ± 4.6 |
 
-| Forced rule | Score | Difference ± 95% | Decision |
-|---|---|---|---|
-| R2 `move_numbers=modern` (Gen 6+ move table) | 46.0% | +2.0 ± 5.8 | Dropped |
-| R4 `sand_spdef_boost=true` | 44.8% | +0.8 ± 5.6 | Dropped |
-| R5 `hidden_power_power=fixed60` | 45.8% | +1.8 ± 5.6 | Dropped |
-| R6 `knock_off_rule=modern` | 45.5% | +1.5 ± 5.4 | Dropped |
-| R7 `ability_weather_turns=five` | 45.9% | +1.9 ± 5.7 | Dropped |
-| R8 `spikes_damage=type_scaled` | 41.8% | −2.2 ± 5.6 | Dropped |
+**The decision history is inconsistent.** The Oct 25 README recorded the split as "not adopted" (the fresh blocks shrank its
+advantage). The Oct 26 plan recorded it as **adopted** on the pooled 400-pair rule and made it the frozen bot (checkpoint
+`checkpoints/v2_p2.pt`). It was dropped on Oct 31, after the observe fix, when its post-fix pooled estimate was +0.4 ± 4.1 against
+whole V2 and 0.0 ± 4.1 against V100k alone. The Phase 4 numbers in this README were measured with the split spec, which is why they
+need a rerun for the current frozen bot.
 
-No forced rule clears the +3 screen threshold on the random-rules block. The first attempt at this screen (job
-14406693) was invalid because of the search-file bug described in section 8, and was rerun.
+**Expert iteration, round 2 (P2.2, Oct 26–27).** Data from the split bot, retrained on rounds 1 and 2, rescreened on pairs 0–199:
+49.5% vs 48.0% for round 1 (+1.5 ± 6.3). Below the screen bar, so no confirmation. Round 1 stayed frozen.
 
-**Other rule results.** R6 (Knock Off) was tested only in a targeted set: 36 of 120 games changed, and the win rate
-changed by −3.3 ± 8.0 against Greedy (not significant). Knock Off is on a team in only about 2.5% of pairs.
-
-### 5. Phase 2: value network V2 and the split leaf scorer (Oct 24–25)
-
-**V2 as the leaf scorer (whole V2 vs V100k, Kakuna):** pairs 0–199: 43.0% vs 44.0% (−1.0 ± 5.8). Confirmation, pairs
-200–399: 43.4% vs 46.6% (−3.2 ± 5.5). Own-team: 70.8% vs 71.8% (−1.0 ± 5.1). Independent test log-loss improved (0.512 vs
-0.539), but this did not turn into more games won. **Decision: not adopted.** Code kept (`battle_bot/value2.py`,
-`battle_bot/v2_train.py`, `runs/phase2/v2_best.pt`).
-
-**Split leaf scorer (`adaptive@v2_path=…`: V100k for Greedy-heavy beliefs, V2 for the others):**
-
-| Test | Pairs | Result | Note |
-|---|---|---|---|
-| Screen vs whole V2 | 0–199 | 48.0% vs 43.0%: +5.0 ± 6.7 | Not significant alone |
-| Confirmation vs whole V2 | 200–399 | 50.5% vs 43.4%: +7.1 ± 6.4 | Positive, but the interval is wide |
-| Block 2 vs frozen bot | 2400–2799 | 47.1% vs 43.8%: +3.4 ± 4.5 | Fresh pairs |
-| Block 3 vs frozen bot (fresh) | 2800–3199 | 46.8% vs 46.4%: +0.4 ± 4.3 | Fresh pairs |
-| Unselected pairs vs frozen bot | 200–399, 2400–2799, 2800–3199 (1000 pairs) | +2.3 ± 2.8 (lower bound −0.5) | No clear difference |
-
-The split's advantage shrank as fresh blocks were added, and the unselected estimate's lower bound is below zero.
-**Decision: not adopted.** The split is still available as opt-in code. Expert iteration round 2 (P2.2) depended on the
-split, so it was closed without running.
-
-### 6. New levers (N1–N7)
+### 10. New levers (N1–N7) and the ideas list (I1–I7)
 
 | ID | Lever | Result | Decision |
 |---|---|---|---|
-| N1 | Root combination rule: `vote`, `median` or `lcb` instead of the mean (`SearchConfig.root_agg`) | Against the mean (pairs 0–199, base 45.0%): vote +0.6 ± 5.5, median −0.1 ± 5.7, lcb +0.6 ± 5.9. Rerunning an identical spec moved the estimate by about 1 point | Dropped. Code kept, default `mean` |
-| N2 | Differential test of the search model against Showdown (Gen 3 OU and Gen 2 OU battles) | 2,000 Gen 3 OU battles (1,428 to the end, 572 to the cutoff) and 500 Gen 2 battles: 0 mismatches over about 205,000 transitions. Showdown has no R1–R8, so these rules are not covered | Kept as a check (runs on the Mac: `tests/showdown_differential/`) |
-| N3 | Loss mining of 2,000 Phase 2 games (`scripts/loss_mining.py`) | Win rate 44.2% ± 2.2%. Win rate falls with how far the bot departs from Greedy (54.3%, 48.1%, 40.4%, 33.8% by quartile). Correlational: longer games have more decisions, and lost games are longer | Kept as analysis. No controlled test run |
-| N4 | Damage-based inference of the opponent's spread (`battle_bot/damage_infer.py`) | Slice 1 built: Gen 3 damage ranges and spread fitting, 6 tests. Slice 2 (use the spreads in determinization) not built | Stopped after the hidden-information test (section 7). Slice 1 kept as code |
-| N5 | Learned rollout policy (distilled opponent model) | Not started | Open |
-| N6 | Outcome-trained team selection (deferred C4b) | Not started | Deferred |
-| N7 | Information gathering in the search objective | Not started | Open |
+| N1 | Root combination rule: `vote`, `median`, `lcb` instead of the mean | Screen (pre-fix): vote +0.6 ± 5.5, median −0.1 ± 5.7, lcb +0.6 ± 5.9. Post-fix decision test, median: pooled +1.6 ± 4.2, confirmation −0.5 ± 5.9 | Not adopted (Oct 31) |
+| N2 | Differential test of the search model against Showdown (Gen 3 and Gen 2 OU) | 2,000 Gen 3 battles and 500 Gen 2 battles: 0 mismatches over about 205,000 transitions. Showdown has no R1–R8 | Kept as a check |
+| N3 | Loss mining of 2,000 Phase 2 games | Win rate falls with departures from Greedy (54.3%, 48.1%, 40.4%, 33.8% by quartile). Correlational. A controlled test (search off in turns 20–39) scored −6.1 ± 5.5 | Midgame search helps; not a lever |
+| N4 | Damage-based inference of the opponent's spread and item (`damage_infer.py`, `hit_log.py`) | Screen (pairs 0–199, vs split): −4.1 ± 5.9 | Not adopted; code kept, off |
+| N5 | Learned rollout policy (distilled opponent model; `rollout_student.py`) | −3.6 ± 6.6; slower (0.57 s vs 0.35 s per decision) | Not adopted; code kept, off |
+| N6 | Outcome-trained team selection (the deferred C4b) | Not built | Deferred |
+| N7 | Information gathering in the search objective | Not built. The ceiling (below) puts the whole hidden-information gain near +3 | Not built |
+| I1 | Kakuna-taught move prior (`student_policy.py`) | Candidates −2.6 ± 5.5, rollouts −6.5 ± 5.9, both −5.5 ± 5.5 | Dropped |
+| I2 | Kakuna's critic as a leaf oracle (AUC: critic 0.824, V network 0.842, HP rule 0.791) | Not better than the V network already in use | Dropped (Oct 26) |
+| I3 | AlphaZero-style loop (search visit counts as training targets) | Not started | Needs a stable teacher first |
+| I4 | Faster search | Rollouts 4: −8.2 ± 6.0; rollouts 16: +0.0 ± 6.2 (vs 8). More search adds nothing | Not worth building for strength |
+| I5 | Equilibrium root (Nash over replies; `root_game=nash`) | Screen nash2 +2.8 ± 5.7 vs base; confirmation (pairs 200–399) −1.4 ± 6.0; pooled +0.8 ± 4.1 vs base | Not adopted; code kept, off |
+| I6 | Exploiter agents | Not started | Open |
+| I7 | Team builder on search-piloted games | Not started; depends on N6 | Open |
+| L9 | Kakuna's critic distilled into V2 (`l9_distill.py`) | −2.2 ± 6.3 vs split | Not adopted |
+| L10 | Policy prior distilled from the search (`l10_prior.py`) | −1.1 ± 5.6 vs split | Not adopted |
 
-### 7. Ceiling diagnostics (Oct 25)
+**Ceiling diagnostics (Oct 25).** Each asks what one change could gain, using an oracle or a control.
 
-Each diagnostic asks what the bot could gain from one change, using an oracle or a control.
+| Diagnostic | Result | Reading |
+|---|---|---|
+| Perfect hidden information, pairs 0–199 | +6.2 ± 6.0 | Early signal |
+| Same, fresh pairs 2800–3199 (385 complete pairs) | +1.4 ± 4.3 | Did not replicate |
+| Same, combined (585 pairs) | +3.0 ± 3.5 (lower bound −0.5) | The ceiling is modest |
+| Rule-blind opponent model (no rule vector) | −0.1 ± 5.8 | Closed |
+| Learned model at every rollout step | −4.5 ± 8.3, about 2.2 times slower | Not pursued |
+| Control variate (pre-game team-strength gap) | Explained 0.0–1.5% of pair variance | Null; kept as an analysis option |
 
-| Diagnostic | Setting | Result | Decision |
+Because even perfect information is worth about +3 on fresh pairs, the hidden-information ideas (N4, N7) were stopped.
+
+### 11. Phase 3: the freeze gate and the Oct 31 decision tests
+
+The Phase 3 rule: freeze the bot only if T-C ≥ 40% and T-D ≥ 50% on 400-pair confirmations. Phase 4 measured T-C 35.7% and
+T-D 46.6% (split spec), so the gate is not met, and the freeze is a decision for the user.
+
+On Oct 31, two candidate changes to the frozen bot were tested on the v2 random-rules block, pairs 0–399, against the V100k-only
+frozen spec (baseline 43.0% ± 3.4 over 798 games):
+
+| Candidate | Screen (0–199) | Confirmation (200–399) | Pooled 400 pairs | Decision |
+|---|---|---|---|---|
+| Drop forced rollout switches (`rollout_switches=all`) | +4.0 ± 5.9 | −3.5 ± 6.2 | +0.2 ± 4.3 | Not adopted; forced kept |
+| Median root aggregation (`root_agg=median`) | +3.6 ± 5.9 | −0.5 ± 5.9 | +1.6 ± 4.2 | Not adopted |
+
+The seeded Kakuna sampler gave 20 of 20 identical games on a repeat run, so these tests are reproducible.
+
+### 12. Phase 4: the final evaluation (post-fix)
+
+Phase 4 ran on PACE after the fixes (report Oct 31). It used the split spec, because `FINAL_SPEC` in
+`scripts/phase4_final.sh` was still set to it. Paired differences, 400 pairs unless noted, with pre-fix values in brackets:
+
+| Condition | Final bot | Baseline | Difference | Pre-fix |
+|---|---|---|---|---|
+| Kakuna, mirrored, fixed | 35.7% | 25.3% | +10.4 ± 4.0 | +10.1 |
+| Kakuna, mirrored, v1 | 46.6% | 35.9% | +10.8 ± 4.5 | +13.8 |
+| Kakuna, mirrored, v2 | 46.4% | 36.9% | +9.5 ± 4.0 | +15.8 |
+| Own teams, fixed (random-team control) | 30.4% | 17.8% | +12.6 ± 4.1 | +13.6 |
+| Own teams, v1 (random-team control) | 49.4% | 31.5% | +17.9 ± 4.6 | +16.1 |
+| Held-out MediumIL, own teams, fixed / v1 (200 pairs) | 54.1% / 77.4% | — | — | 57.6% / 81.5% |
+| Held-out Alakazam, own teams, fixed / v1 (200 pairs) | 40.4% / 56.2% | — | — | 38.6% / 56.4% |
+
+**Engine, against heuristics (200 pairs; original bot → final bot):**
+
+| Opponent | Fixed | v1 random | v2 random |
 |---|---|---|---|
-| Perfect hidden information (`sharp+priv`, true hidden sets) | Pairs 0–199 | +6.2 ± 6.0 (50.2% vs 44.0%) | Early signal only |
-| Same, fresh block | Pairs 2800–3199 (385 complete pairs) | +1.4 ± 4.3 | Did not replicate |
-| Same, combined | 585 pairs (0–199 and 2800–3199) | +3.0 ± 3.5 (lower bound −0.5) | Stop N4. The pre-set rule says a lower bound near zero means stop |
-| Rule-blind opponent model (`#blind`: opponent model without the rule vector) | Pairs 0–199 | −0.1 ± 5.8 | Closed |
-| Learned model at every rollout step (`model_all=1`) | Pairs 0–99 | −4.5 ± 8.3, about 2.2× slower | Not pursued |
-| Control variate (pre-game team-strength gap, `paired_compare.py --cv`) | All pair blocks | Explained 0.0–1.5% of pair variance | Null. Kept as an analysis option. The design mirrors teams, so team strength cancels within each pair |
+| Greedy | 88.6% → 82.1% (−6.5) | 71.4% → 67.9% (−3.5) | 73.2% → 68.4% (−4.9) |
+| MaxDamage | 68.9% → 90.6% (+21.7) | 60.6% → 73.4% (+12.8) | 60.0% → 73.4% (+13.4) |
 
-The hidden-information ceiling is modest. Even perfect information is worth about +3 on fresh pairs, which is not enough
-to justify N4 slice 2.
+The v2 Greedy difference is −4.9 from the unrounded values (68.38% vs 73.25%); the rounded table gives −4.8.
 
-### 8. Engineering incidents that affected results (Oct 25)
+**Caveats.**
 
-- **Broken search file.** A half-applied edit to `battle_bot/search.py` (for N1) caused an `IndentationError` at
-  `root_top`, and removed the `bar` line and the `return model` line in `learned_model`. Every battle on PACE failed while
-  the bot loaded. The first forced-rule screen (job 14406693) and the first priv run (job 14405747, which also hit its
-  1-hour limit) were invalid. The file was restored and checked (tests passed; checksum `7d20506536ee3567ff2d95fa91d18e84`),
-  and the forced screen was rerun cleanly (job 14411124).
-- **Priv block 3 stall.** The rerun (job 14409562, four tasks) stalled at about 101 of 200 games per task after about 50
-  minutes. Its shard logs show no `IndentationError`, and the processes were using almost no CPU. Four tasks gave up
-  on some games, so 385 of 400 fresh pairs are complete. The decision used those 385 pairs. The cause is unknown. A
-  local reproduction could not run to completion.
-- **Timeouts.** A 1-hour time limit killed the first priv run before it wrote any output. A timed-out job writes no
-  results, because results are merged only at the end. Use time limits of at least 2 to 4 hours.
-- **Port collisions.** Two runs on the same port base cannot share a node. The shard script checks for busy ports before it
-  writes anything, so a second run on the same ports should exit without overwriting the first (read from the code;
-  this was not observed in a run).
+- **Greedy regression.** Against Greedy, the final bot is 3.5 to 6.5 points below the original. The intermediate steps of the
+  ablation ladder (forced, belief, human; `pace/greedy_ablation.slurm`) are not in the repository, so the ladder cannot be
+  completed locally. Which change causes the drop is not established.
+- **Façade fidelity.** Step 4.0c, GymLeader vs Grunt, 200 battles (1,000 games per side), after the fixes: real Showdown
+  46.0 / 51.3 / 2.7% vs the façade 45.0 / 51.9 / 3.1%; chi-square p = 0.81. So the façade does not handicap Metamon's agents
+  detectably in this comparison.
+- **Phase 4 used the split spec.** The V100k-only frozen spec has not been through Phase 4. The Oct 31 test shows they are the same
+  within noise (0.0 ± 4.1), but the numbers should be rerun before they are quoted for the frozen bot.
 
-### 9. Open items
+### 13. Engineering incidents, and the fixes that changed results
 
-- **Priv stall.** Find the cause before running more PACE batches. Options: reproduce it with the same seeds, or add a
-  watchdog that restarts a stalled server, not only a client.
-- **Equilibrium root (idea I5, RESEARCH_PLAN section 7.1).** `root_game=nash` was screened on pairs 0–199 v2 kall
-  (`pace/n5_nash_screen.slurm`). Results: `nash2` (reply_k=2 with the game) 47.8% vs the frozen base 45.0% (+2.8 ± 5.7)
-  and vs its control `ctl` 44.2% (+3.5 ± 5.8); `nash1` 46.4% (+1.4 ± 5.9); `ctl` 44.2% (−0.8 ± 5.7). No clear
-  difference from any reference. Confirmed on pairs 200–399 (`pace/n5_confirm.slurm`): `nash2` vs `ctl` −1.4 ± 6.0.
-  Pooled 400 pairs: `nash2` vs `ctl` +1.1 ± 4.2; `nash2` vs frozen base +0.8 ± 4.1. **Not adopted.** Code kept behind
-  `root_game` (default `none`).
-- **Kakuna critic probe (idea I2, RESEARCH_PLAN section 7.1).** PACE run done (`pace/critic_probe_v`, 400 games, 19,126
-  decisions, joined to the V network on the same decisions). AUC: critic 0.824 [0.792, 0.855], HP rule 0.791 [0.753, 0.827],
-  V network (vq100k, full engine state) 0.842 [0.814, 0.872]. Critic minus HP +0.034 [+0.008, +0.058] (excludes 0); V
-  network minus critic +0.018 [−0.008, +0.046] (includes 0). Out-of-fold gains: critic over HP +0.042, V network over HP
-  +0.061, V network over critic +0.036, critic over V network +0.016 (all excluding 0). The V network sees hidden
-  information, so this is an upper bound for its leaf use; the critic sees only Kakuna's view. The critic's state value
-  and the chosen action's Q coincide (correlation 0.9999) because Kakuna's policy is near-deterministic (median chosen
-  probability 0.97). The earlier 200-game run without the V network (AUC difference +0.042 [−0.003, +0.086]) is superseded.
-  **Decided Oct 26: no critic leaf oracle.** The critic is not clearly better than the V network already in use, and the
-  oracle would need a state conversion and recurrent state on every rollout path. Next idea: I1 (move prior). Implemented Oct 26 (`SearchConfig.prior`, `prior_top`, `prior_rollout`; default off); screened Oct 26 on pairs 0–199 against the frozen base: candidates only −2.6 ± 5.5 points, rollouts −6.5 ± 5.9, both −5.5 ± 5.5. The learnability gate passed narrowly (top-move gain +2.5 points, CI +0.6 to +4.6), but the prior gave no search gain, so it is not adopted (see `RESEARCH_PLAN.md` section 7.1).
-- **R1 confirmation.** R1 `category_rule=by_move` scored +3.7 ± 4.2 on fixed rules, and no confirmation run is recorded.
-  It is the only fixed-rule result above +3 that was not followed up.
-- **Hidden information.** Stopped (section 7).
-- **Phase 4 fidelity** (`calib_compare`, `scripts/fidelity_4_0c.sh`): not smoke-tested. The façade lacks several species that
-  Metamon's paper teams use, so `paper_replays` teams fail. Step 4.0c (about 1,000 head-to-head games per format on the real
-  server and the façade) has not been run.
-- **Final evaluation and paper.** Phase 4 has not run. The workshop deadline is about Nov 20, 2026. The results so far
-  support a negative-results paper on methodology and on the gap to Kakuna.
-- **Gap to Kakuna.** The gap is 10 points on fixed rules and 4 points on random rules. Not a single tested lever closed
-  it, and the remaining untested ideas (N5, N7) are speculative.
+- **Broken search file (Oct 25).** A half-applied edit to `battle_bot/search.py` caused an `IndentationError` and removed two
+  lines in `learned_model`. Every battle on PACE failed while the bot loaded. The first forced-rule screen and the first priv run
+  were invalid. The file was restored and tested, and the screens were rerun.
+- **Priv stall (Oct 25).** A rerun of the hidden-information test stalled at about half its games for about 50 minutes, with almost no
+  CPU in use. Four tasks gave up on some games, so 385 of 400 fresh pairs are complete. The cause is unknown.
+- **Time limits.** A 1-hour limit killed the first priv run before it wrote output, because results are merged only at the end.
+  Use time limits of 2 to 4 hours.
+- **Non-reproducible Kakuna runs (Oct 31).** Identical settings gave 12 of 20 identical games on the Mac. The fix was a seeded
+  sampler (`client_seed` in `scripts/kakuna_shards.py`, and seeding in `scripts/metamon_client.py`): 20 of 20 identical, on the Mac
+  and in a PACE repeat. Phase 1–4 Kakuna runs predate the fix: their noise estimates are valid, but the runs cannot be repeated exactly.
+- **`observe()` leak (Oct 30).** The engine's public view showed a foe's typed Hidden Power and the status of a fainted Pokémon.
+  Fixed (decided by the user, "fix both"); the golden fixture was regenerated (10 of 80 seeded games changed). Greedy's type estimates
+  had used the leak, so every result built on the old observe changed. All PACE and fidelity numbers were rerun.
+- **Protocol and bot-client fixes (Oct 30).** The façade's protocol lacked boosts from Intimidate on switch-in and volatiles gained
+  after a switch (Leech Seed right after a switch was never announced). The real-Showdown bot client had a Choice-lock bug, a forced
+  switch bug, a fainted-active slot bug and a PP bug. After the fixes, 10 battles (283 decisions) match the façade exactly.
+- **PACE reruns reproduced old numbers.** The Phase 4 driver skips any run whose output exists, so the first rerun after the fixes
+  reproduced pre-fix numbers. The old outputs were moved aside before the real rerun.
+- **Array dependency.** A dependency on a whole job array waits for every task, so training would have waited for the slowest baseline
+  task. Training now depends on the first task only.
+- **Rounding.** The v2 Greedy ablation difference was recorded as −4.8 from rounded values; the unrounded value is −4.9.
+- **Engine check against Showdown (Oct 31).** A fresh differential run (3,000 Gen 3, 1,000 Gen 2 and 1,000 Gen 1 battles,
+  seed 31,102,026; about 416,000 transitions) found one engine difference: in Gen 1–2, a move's secondary effect, including
+  Ancient Power's self boost, must not apply once the target has fainted. Fixed in `engine/battle.py` (the roll is still made,
+  so seeded benchmark games are unchanged); regression test in `tests/test_showdown_parity_gen12.py`. After the fix, the only
+  differences left are speed ties, which the two simulators shuffle differently.
+- **Illegal random sets (Oct 31).** Showdown's validator rejected 16% of our Gen 3 team pairs and 30% of Gen 2 pairs (rejected
+  draws over all draws): the generator could draw move combinations no real Pokémon can have (egg-move chains, event-only moves,
+  incompatible pairs, Sketch bans; for example Tyranitar with Dragon Dance and Pursuit). The engine plays them without error, but a
+  real server refuses them. Fix: `data/gen<N>/illegal_move_combos.json`, built from Showdown's own validator by
+  `scripts/build_learnset_combos.py`, now covers every pair of each species' whole learnset pool plus sets with two or more egg or
+  event moves. Random sets, the Heuristic builder, the metagame sampler and the team model's candidates all respect it, and the
+  check is on by default (`RARECANDY_SHOWDOWN_LEARNSETS=0` restores the legacy draw; only the engine golden test uses that).
+  Verification (`scripts/check_team_legality.py`, Oct 31): 300 teams from each builder in gens 1–3 (plus 30 from the team model)
+  were all accepted by Showdown; 60,000 random move sets drawn straight from the learnset pools found no gap between our table
+  and Showdown; the Showdown differential shows 0 rejected team pairs in 2,000 Gen 3, 1,000 Gen 2 and 1,000 Gen 1 battles.
 
-### 10. Known inconsistencies
+### 14. Inventory: adopted, dropped, and not built
+
+**Kept in the frozen bot:** opponent-type belief with the learned model `opp_v2.pt`; the `sharp` search over guessed worlds with
+Greedy's top 6 candidates; forced rollout switches (S1); the V100k leaf scorer above `v_at = 0.8`, with the HP rule below it;
+the team model and rule-blind repair for own-team mode; rule-aware features and the rule vector; the engine and protocol fixes;
+parallel façade shards and the seeded Kakuna sampler.
+
+**Adopted, then dropped:** the split leaf scorer (V2 for non-Greedy beliefs; Oct 26 to Oct 31).
+
+**Tried, not adopted (see sections 1–10 for numbers):** the policy network and PPO; search distillation and the learned judge;
+Phase D RL on the bot's own games; the V2 value network as a leaf; round-2 expert iteration; the L1–L5 search levers; set inference
+(L1, B1); metagame team selection (C4a); opponent-model variants (temperature, v5, student, ε-Greedy); wider candidate sets; R1–R8
+later-generation rules; `protect_rule`; root aggregation (N1, including the Oct 31 median test); dropping forced switches (Oct 31);
+damage-based spread inference (N4); a learned rollout policy (N5); the Nash root (I5); the Kakuna-taught move prior (I1); the Kakuna
+critic as a leaf (I2); the distilled critic (L9); the policy prior (L10); the search budget (I4, more rollouts or fewer).
+
+**Not built:** N6 (outcome-trained team selection), N7 (information gathering), I3 (AlphaZero-style loop), I6 (exploiter agents),
+I7 (team builder on search-piloted games; tested as idea 4 and closed, see section 6), more later-generation rules (2C.5), Gen 4 support, R9 (Terastallization-like types) and
+R10 (new moves or items), set inference retrained on real teams, the team model retrained on outcomes (idea 4 closed without a gain), and real-Showdown matchups
+for our bot against Kakuna or Greedy (the bot client has been checked only against RandomPlayer, 19 of 20 wins).
+
+**Human replay data for a learned prior (idea 1, Nov 2).** Stage 1 (`battle_bot/replays.py`) indexes gen 3 OU replays on
+Pokémon Showdown by rating, downloads their logs, and extracts every decision: each side's move, voluntary switch, or forced
+switch (after a faint), with the active Pokémon on both sides. A drag (Roar or Whirlwind) changes the field but is not a
+choice, so it is not a decision. Games rated 1400 or higher (about one in five gen 3 OU games on the site; the median rated
+game is 1252) give 1,001 games downloaded, 994 parsed (seven logs have no turns), 991 with a winner, and about 70 decisions a
+game. Move and species names were checked against the engine's gen 3 data.
+
+Stage 2 (`battle_bot/replay_state.py`) rebuilds the public state before each decision, for both sides, using the public-only
+choice (option A): HP percent, status, boosts, volatile statuses, revealed moves, ability and item, the side conditions, the
+weather and the team size. Anything the log does not show stays unknown, for the human's side as for the other. The shape
+follows the foe view in `engine/observe.py`. A single walker produces both the decisions and the states, and a test confirms
+the two passes agree on all 994 games. Replays have no team list (no `|poke|` lines in any of the 1,001 logs), so the
+human's own team is as hidden in the replay as the opponent's; option A treats the two sides the same way.
+
+Masking (decided Nov 2). The prior sees both sides exactly as a player sees them in a replay, at training and at play time.
+`battle_bot/public_view.py` builds that view from an engine `Battle`: only the Pokémon that have been sent out, their HP percent,
+status and (for the active one) boosts and volatiles, the moves used so far, and the ability and item once revealed. Benched
+boosts, unused moves and unrevealed items are absent. Search still runs on the full battle; only the prior's input is masked.
+The layout and the names match the replay states (Showdown ids), and a test checks the two have the same keys at each level.
+
+Bugs found by the replay cross-check and fixed: (1) a voluntary switch followed by a faint-induced replacement in the same turn
+lost its first switch, because the parser kept only one switch per side per turn; every switch event is now its own decision.
+(2) A Roar or Whirlwind drag was counted as the target's choice; it changes the field but is not a decision, so it is excluded.
+After the fix the parser and the state pass agree on all 994 games, every mover is alive, and no HP is out of range.
+
+Coverage: our engine's gen 3 pool has 73 species and 113 moves, so 75% of the games are fully playable (every species and move
+in them is in the pool), and 99.3% of the move decisions are. Not done yet: training the prior on these states, and deciding
+how the bot uses it at play time (its own team is fully known to it, unlike the human's in the replay).
+
+**Idea 1, the learned prior and value from human replays (Nov 2).** One network, two heads, trained on human gen 3 OU games
+and used inside the search: the policy (`checkpoints/replay_prior_v1.pt`) ranks our candidate actions and plays our side in the
+rollouts, and the value replaces the V100k leaf. Modules: `replays.py` (acquire and parse), `replay_state.py` (public state per
+decision), `public_view.py` (the masked view, the only input the prior sees, at training and at play), `replay_prior.py` (the
+network, the play-time classes `ReplayPrior` and `ReplayValue`) and `train_replay_prior.py`. The search dispatches on the
+checkpoint's kind, so `search:...@prior=<ckpt>:<ckpt>` is the only change to a spec.
+
+Data. The replay site lists only about 3,500 rated gen 3 OU games, so the data is the Metamon raw-replay dataset (Hugging Face
+`jakegrigsby/metamon-raw-replays`, the same protocol logs). It holds 246,287 gen 3 OU replays; 78,944 are rated 1200 or
+higher. Parsed and masked: 79,938 games; 48,519 (61%) use only species and moves in our engine's pool, and those give
+3,121,035 decisions (2.48M training, 0.32M validation, 0.33M test; split by game id). An earlier run on 1,001 games (rated
+1400+) had no signal: the policy was below the frequency baseline and the value was at chance on test games. Size was the
+limit, not the features.
+
+Held-out test games (`runs/replay/train_v1.json`):
+
+| | Replay prior | Baseline |
+|---|---|---|
+| Action top-1 (most frequent action for the active species) | 42.8% | 21.8% |
+| Action log loss | 1.92 | 3.03 |
+| Result accuracy (value head) | 65.1% | 50% |
+| Result skill over a coin flip (temperature 1.5, fitted on validation) | +11.5% | — |
+
+Training uses the same masked view as play; a test checks that hidden information (unsent Pokémon, unused moves, unrevealed
+items) cannot change the prior's input. Smoke test: the candidate plays Kakuna in the harness with no engine errors.
+
+Round 1 decision (Nov 3, Kakuna, kall, v2 rules, same pairs and seeds as the frozen bot): the candidate bundled all three uses of
+the network (the prior's top 6 actions as extra candidates, the prior playing our side in the rollouts, and the replay value as
+the leaf in place of V100k). Screen (pairs 0-199) -3.4 +- 6.1 points, confirmation (200-399) -4.9 +- 5.7, pooled -4.1 +- 4.2
+over 400 pairs: **not adopted**. The frozen bot scored 43.4% on the screen (its earlier baseline: 43.0%), no engine errors in
+either arm. No code bug was found (the prior plays only our side, Greedy stays the default, the value is on the search's scale).
+The loss is in how the network was used: (1) the prior's most likely action imitates people and ignores damage, so it is a
+weaker rollout continuation than Greedy (a learned rollout policy, N5, already lost 3.6 points); (2) the replay value sees only
+the masked view, so it cannot count either side's unrevealed bench, and it was trained on human positions, not rollout ends,
+while V100k sees the whole guessed world; (3) six extra candidates add chances to leave Greedy's move on noise (wider candidate
+sets were not adopted). Round 2 tests the parts one at a time (`pace/replay_prior_ablation.slurm`): the prior's top 2 or top 6 as
+candidates only, with Greedy rollouts and the V100k leaf, and the replay value as the leaf alone.
+
+Round 2 result (Kakuna, screen pairs 0-199, against the frozen bot's round 1 screen run): A (prior's top 2 as candidates)
++1.4 ± 5.8 points; B (top 6) -1.8 ± 6.0; C (replay value as the leaf only) +2.1 ± 5.9. No arm reached the +3 screen bar, so
+none went to confirmation. **Decision (Nov 3): idea 1 dropped as a search component.** The prior and value stay in the repo
+behind the `@prior=` spec option, default off, like the other dropped levers. The screen intervals are about ±6 points, so a
+small real gain under +3 cannot be excluded; the rule asks for +3 on the screen, and none of the three arms showed it.
+
+**Idea 3, the joint search over our next move (Nov 3).** `joint_k=k` (opt-in, off by default; the frozen bot is unchanged,
+its tests pass) searches depth 3 as expectiminimax: for each root action and each opponent reply, our k best next moves are
+scored, each against a sampled opponent reply, and the best is kept. The earlier joint variants were one step deep (L3's
+weighted replies; I5's Nash root over replies). Cost: about 4x per decision (0.78 s against 0.20 s on this machine). Smoke test:
+no engine errors. Decision run against the frozen bot (same pairs and seeds as round 1, `pace/joint_search_eval.slurm`):
+screen (pairs 0-199) -5.9 ± 6.2 points, confirmation (200-399) -4.5 ± 6.0, pooled -5.2 ± 4.3 over 400 pairs: **not adopted**
+(the pooled interval lies entirely below zero). **Decision (Nov 3): idea 3 dropped.** The code stays behind `joint_k`, default
+off. Looking further ahead in the search gave no gain; with I4 (more rollouts add nothing) the search's own budget is not the
+limit.
+
+Dropped levers keep their code behind opt-in switches (default off), so their tests still run. Removing that code is a separate change
+to `search.py` and `adaptive.py`.
+
+### 15. Final status of the four ideas (Nov 3)
+
+The four ideas planned after the Phase 4 freeze (Nov 1–3) are all dropped. The frozen bot is unchanged; each new mechanism
+stays in the code behind an opt-in switch, default off.
+
+| Idea | What was tested | Result | Decision |
+|---|---|---|---|
+| 1. Learned prior and value from human replays | Trained on 79,938 gen 3 OU games (3.1M decisions, Metamon raw-replay dataset). Test imitation: top-1 42.8% (baseline 21.8%); value skill +11.5% | Bundled in the search: -4.1 ± 4.2 pooled. Parts one at a time (screen vs frozen): top-2 candidates +1.4 ± 5.8; top-6 -1.8 ± 6.0; replay value as leaf +2.1 ± 5.9. None reached +3 | Dropped (Nov 3) |
+| 2. AlphaZero-style self-play with search-visit targets | Not built. Needs a stable teacher, and was planned to start from idea 1's network | Idea 1's network did not help the search; the earlier policy and PPO networks stayed at 44–49% against Greedy | Dropped before building (Nov 3) |
+| 3. Joint-action search (depth 3) | Expectiminimax over our next move: `joint_k=3` | Screen -5.9 ± 6.2, confirmation -4.5 ± 6.0, pooled -5.2 ± 4.3; about 4 times slower | Dropped (Nov 3) |
+| 4. Team selection on strong-pilot games | Team games with search, Heuristic, and Greedy-family pilots (60,000 games); a model trained on both data sets (v3) | v2 vs v1 -0.3 ± 2.6; v3 vs v1 +0.5 ± 2.4 (main configuration) | Dropped (Nov 2) |
+
+**Data and model size.** More replay data improved the prior's imitation (1,001 games: no signal; 79,938 games: top-1 42.8%),
+but none of the search tests improved, so imitation is not what the search needs. The value head overfits after about three
+epochs, and the policy's validation loss flattens by about epoch 27, so the network is not capacity-limited. A bigger model is
+not expected to help.
+
+**Ceiling.** Perfect hidden information was worth +3.0 ± 3.5 on 585 pairs (lower bound -0.5), so the bot is near the ceiling of
+its current design against this benchmark.
+
+### Reproduce
+
+Commands are run from the repo root. Outputs go under `runs/` (kept results) and `checkpoints/` (kept models).
+
+```
+# Mac environment (one shard); PACE uses scripts/env.sh
+source scripts/env_mac.sh
+
+# unit tests (the Showdown differential harness needs its own checkout)
+python -m pytest -q --ignore=tests/showdown_differential
+
+# Phase 4: final evaluation, resumable; print the tables
+bash scripts/phase4_final.sh
+bash scripts/phase4_final.sh report
+
+# decision tests (PACE job, then the report)
+sbatch pace/decision_tests.slurm
+python scripts/decision_report.py
+
+# V100k: data, rows, afterstates, training (GPU ~70 min)
+python -m battle_bot.collect_rl --summary data/rl/v1
+python -m battle_bot.rl_dataset --records data/rl/v1 --out data/rl/v1_enc --workers 10
+python -m battle_bot.afterstates --records data/rl/v1 --out data/rl/v1_aft23 --depths 2,3 --workers 10
+python -m battle_bot.train_vq --data data/rl/v1_enc --afterstates data/rl/v1_aft23 --select as_regret --label-batch 32 --lr 3e-4 --dropout 0.3 --weight-decay 0.01 --id-dropout 0.3 --w-z 0.3 --mech nobench --curve 0.25,0.5,1 --out checkpoints/vq100k.pt
+
+# head-to-head of the frozen spec against the original bot (same spec strings as scripts/phase4_final.sh)
+python -m battle_bot.h2h --a "adaptive@model=checkpoints/opp_v2.pt:sharp@rollout_switches=forced:checkpoints/vq100k.pt" --b "search:sharp:checkpoints/vq100k.pt" --pairs 400 --rule-set v2 --workers 10 --seed 7691000 --json runs/h2h_frozen.json
+
+# opponent-set inference and the analyzer comparison
+python -m battle_bot.infer_data --records data/rl/v1 --out data/inf/v1 --workers 10
+python -m battle_bot.train_infer --data data/inf/v1 data/inf/ou --out checkpoints/infer_v1.pt --json runs/5_inference/infer_v1.json
+
+# team model: data, training, evaluation
+python -m battle_bot.team_data --games 200000 --workers 10 --out data/team/v1
+python -m battle_bot.train_team --data data/team/v1 --out checkpoints/team_v1.pt --json runs/team/train_v1.json
+python -m battle_bot.team_eval --model checkpoints/team_v1.pt --arms model,heuristic,random --games 400 --workers 10 --json runs/team/eval_heur.json
+```
+
+### Known issues
 
 | Item | Detail |
 |---|---|
-| T-C and T-D | Recorded values (31.5–32.1%, 45.8%) come from earlier runs. Recomputed values are 29.8% (400 pairs, k0) and 46.1% (400 pairs, kall). Use the recomputed values |
-| `bridge/README.md` | Its mirrored result (21.7%, own teams 23.9%) and its Elo table come from an earlier configuration. Do not compare them with the current bot |
-| `v_at` | Earlier plan: 0.6. Code default and frozen bot: 0.8 |
-| Shared test pairs | Pairs 0–199 were used for the V2 log-loss test and for the screens. V2 was not selected on them, but the evaluation is not fully independent |
-| `p2v1_*` comparators | Their rule block was not verified against the v2 block. Do not pair them with the v2 bot |
-| Seeds in old plans | Earlier plans listed development seeds (rules 7,770,000, battles 7,790,000) that differ from the code defaults. Trust the code |
-| `team_bt.pt`, `team_v1.prev.pt`, `runs/archive/` | Purpose not recorded. Check before use |
+| Phase 4 spec | The numbers above used the split spec. Rerun for the V100k-only spec before quoting them. `FINAL_SPEC` in `scripts/phase4_final.sh` still points at the split (kept so the numbers reproduce). |
+| Greedy ablation | Intermediate steps (forced, belief, human) are not in `runs/phase4/`; only the original and final rungs are available. |
+| `checkpoints/infer_v1.pt` vs `infer_v1_rerun.pt` | The Oct 30 rerun (after the fixes) is `checkpoints/infer_v1_rerun.pt`; the tracked `infer_v1.pt` is from Oct 23. The set-inference model is not in the frozen bot. Confirm which file is wanted before deleting either. |
+| `v_at` | An earlier plan said 0.6; the code default is 0.8, and the frozen spec does not set it. This README uses 0.8. |
+| T-C and T-D recorded values | The 31.5–32.1% and 45.8% figures come from earlier runs. Recomputed: 29.8% (400 pairs, k0) and 46.1% (400 pairs, kall). Use the recomputed values for new comparisons. |
+| Earlier "targets met" | The Oct 25 README marked Greedy and MaxDamage targets as met (81.8–91.8%). After the observe fix, the random-rules scores are 68–73%. |
+| Split decision history | Recorded as "not adopted" (Oct 25) and "adopted" (Oct 26); dropped Oct 31. See section 9. |
+| Shared test pairs | Pairs 0–199 were used for the V2 log-loss test and for the screens. V2 was not selected on them, but the evaluation is not fully independent. |
+| Showdown-legal sets | Resolved Oct 31: the learnset check is on by default, so every team draw and every validated set is one Showdown accepts. Benchmarks run before this used the legacy draw (about 16% of Gen 3 team pairs had a refused set), so their numbers are not directly comparable with new ones. The engine golden test still pins the legacy draw (`RARECANDY_SHOWDOWN_LEARNSETS=0`), because it checks engine behaviour, not team draws. |
+| PACE Showdown | Never opens port 8000 on PACE (works on the Mac). Shard runs do not need Showdown. |
+| `bridge/README.md` numbers | The mirrored Gen 3 OU result (21.7%) and the Elo table come from an earlier configuration. Do not pair them with the current bot. |
+| Kakuna under random rules | Kakuna wins about 54% of random-rules games against the frozen bot (46% for us). |
+
+### Where things are
+
+- `runs/`: kept results. `runs/phase4/` (final evaluation), `runs/bench/` (per-game Kakuna results, `kakuna_vs_b_*.jsonl`),
+  `runs/post_observe/` (post-fix decision tests), `runs/phase2/` (V2 configurations and loss-mining summaries), `runs/fidelity/` and
+  `runs/metamon/` (façade fidelity), `runs/team/`, `runs/botcheck/`, `runs/round2/`, `runs/phase1/`.
+- `archive/` (gitignored): the old research plan (`archive/docs/RESEARCH_PLAN.md`), the README from before the cleanup
+  (`archive/docs/README_pre_cleanup.md`), superseded run folders (decision logs, scratch shards, and the earlier stage folders),
+  finished PACE job files and logs, one-off scripts, and an old checkpoint.
+- `pace/` (gitignored): the PACE job files for the current runs (Phase 4, decision tests, Greedy ablation, Phase 2 baseline).
 
 ## Sources
 
@@ -1131,7 +1260,7 @@ neutral against Fire. Both carry status/weather immunities (`psn`, `tox`, `sands
 * Major statuses, volatile statuses and side conditions referenced by `status`,
   `volatileStatus`, `sideCondition`, `condition`.
 * Priority brackets and `target` semantics (singles only).
-* Smogon [Gen 3] OU clauses (`format_gen3ou.json`): Species, Sleep, Evasion, OHKO,
+* Smogon [Gen 3] OU clauses (`data/gen3/format.json`): Species, Sleep, Evasion, OHKO,
   Freeze, One Boost Passer, Speed Pass, Accuracy Trap; bans on Sand Veil, Soundproof,
   Quick Claw, Assist, Swagger and the Baton Pass trapping combos. No Team Preview.
 
@@ -1292,7 +1421,7 @@ Training-pipeline repair (the PPO runs after the first fixes still did not impro
   whole batch, k3 KL estimate for early stopping, anchor 0.02, 5-update value warm-up, 200-game evaluations with
   confidence intervals every 10 updates, `best.pt` saved on the best evaluation, probability and pairing checks.
 - `clone.py`: cosine learning-rate decay during behaviour cloning. `collect_bc --maxdamage-share` is used by default
-  in `command.md`.
+  in the Reproduce section above (`command.md` no longer exists).
 - Removed: the old checkpoints and teacher data (incompatible), `__pycache__` folders, and the PPOConfig-has-no-device
   compatibility branch in `train_ppo`.
 

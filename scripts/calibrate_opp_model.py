@@ -1,7 +1,7 @@
 """Temperature calibration of the learned opponent model (battle_bot/opp_model.py).
 
-    python scripts/calibrate_opp_model.py --ckpt runs/step4/opp_v2/opp_model.pt --cache ~/probe/step3/dataset.npz \\
-        --out ~/probe/models/opp_v2_cal.pt
+    python scripts/calibrate_opp_model.py --ckpt runs/step4/opp_v2/opp_model.pt --cache data/probe/step3/dataset.npz \\
+        --out data/probe/models/opp_v2_cal.pt
 
 Fits one temperature T (probabilities softmax(logits / T)) by minimising log-loss on the held-out agents' decisions
 (--fit-groups; neither model ever trained on them), then reports log-loss at T = 1 and at T for every group's test

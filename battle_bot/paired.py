@@ -39,8 +39,14 @@ def compare(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any] | None:
     d = [sa[k] - sb[k] for k in keys]
     n = len(d)
     mean = sum(d) / n
-    var = sum((x - mean) ** 2 for x in d) / (n - 1) if n > 1 else 0.0
-    ci = 1.96 * math.sqrt(var / n)
+    # the two sides of one seed share its teams, so the seed (not the game) is the independent unit
+    by_seed: dict[int, list[float]] = {}
+    for k, x in zip(keys, d):
+        by_seed.setdefault(k[0], []).append(x)
+    u = [sum(v) / len(v) for v in by_seed.values()]
+    m, ns = sum(u) / len(u), len(u)
+    var = sum((x - m) ** 2 for x in u) / (ns - 1) if ns > 1 else 0.0
+    ci = 1.96 * math.sqrt(var / ns)
     pa = sum(sa[k] for k in keys) / n
     pb = sum(sb[k] for k in keys) / n
     unpaired = 1.96 * math.sqrt((pa * (1 - pa) + pb * (1 - pb)) / n)

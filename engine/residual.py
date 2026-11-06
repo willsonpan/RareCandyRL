@@ -38,7 +38,6 @@ from .effects.conditions import STATUSES
 
 if TYPE_CHECKING:
     from .battle import Battle
-    from .state import Pokemon, Side
 
 LAST = 1 << 32          # Showdown: a missing order sorts after every explicit order
 

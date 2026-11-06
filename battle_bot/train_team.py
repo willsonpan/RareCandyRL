@@ -25,6 +25,7 @@ from .team_data import INT_KEYS, TEAM_KEYS, load
 from .team_net import TeamNet
 
 LN2 = math.log(2.0)
+STRONG_SEED_FROM = 23_000_000        # team_data.py: v2 strong-pilot games use seeds 23,000,000+; v1 uses 22,000,000+
 
 
 def held_out_mask(seeds: np.ndarray, frac: float) -> np.ndarray:
@@ -88,16 +89,19 @@ def main(argv=None) -> None:
     a = ap.parse_args(argv)
 
     data = load(a.data)
-    held = held_out_mask(data["seed"], a.holdout)
+    out = held_out_mask(data["seed"], a.holdout)
+    val = out & (data["seed"] % 2 == 0)          # early stopping picks the epoch here ...
+    held = out & ~val                            # ... and every reported number comes from these games only
     t = to_tensors(data, a.device)
-    tr = torch.as_tensor(np.flatnonzero(~held), device=a.device)
+    tr = torch.as_tensor(np.flatnonzero(~out), device=a.device)
+    va = torch.as_tensor(np.flatnonzero(val), device=a.device)
     te = torch.as_tensor(np.flatnonzero(held), device=a.device)
     sz = sizes()
     torch.manual_seed(a.seed)
     net = TeamNet(sz["species"], sz["moves"], sz["items"], sz["abilities"], len(natures()), data["rules"].shape[1],
                   emb=a.emb, hidden=a.hidden, dropout=a.dropout, terms=a.terms).to(a.device)
     opt = torch.optim.AdamW(net.parameters(), lr=a.lr, weight_decay=a.weight_decay)
-    print(f"{len(tr)} training / {len(te)} held-out games, device {a.device}, terms {a.terms}, "
+    print(f"{len(tr)} training / {len(va)} validation / {len(te)} held-out games, device {a.device}, terms {a.terms}, "
           f"{sum(p.numel() for p in net.parameters()) / 1e6:.2f}M parameters; coin flip log loss {LN2:.4f}")
     best, best_state, best_epoch, bad, log = float("inf"), None, 0, 0, []
     for ep in range(1, a.epochs + 1):
@@ -113,9 +117,9 @@ def main(argv=None) -> None:
             opt.step()
             run += float(loss) * len(j)
             cnt += len(j)
-        ev = evaluate(net, t, te)
+        ev = evaluate(net, t, va)
         log.append({"epoch": ep, "train": run / cnt, **ev})
-        print(f"  epoch {ep}: train {run / cnt:.4f} | held-out {ev['loss']:.4f} (skill {100 * ev['skill']:.2f}%, "
+        print(f"  epoch {ep}: train {run / cnt:.4f} | validation {ev['loss']:.4f} (skill {100 * ev['skill']:.2f}%, "
               f"accuracy {100 * ev['acc']:.1f}%) | {time.time() - t0:.0f}s", flush=True)
         if ev["loss"] < best - 1e-5:
             best, best_state, best_epoch, bad = ev["loss"], copy.deepcopy(net.state_dict()), ep, 0
@@ -136,13 +140,22 @@ def main(argv=None) -> None:
     for g, ev in per_gen.items():
         print(f"  gen {g} mechanics: {ev['n']} games, log loss {ev['loss']:.4f} (skill {100 * ev['skill']:.2f}%), "
               f"accuracy {100 * ev['acc']:.1f}%")
+    # held-out games by source: Greedy-pilot games (seeds below STRONG_SEED_FROM) and strong-pilot games (v2 data)
+    per_source = {}
+    for name, sel in (("greedy_pilots", data["seed"] < STRONG_SEED_FROM), ("strong_pilots", data["seed"] >= STRONG_SEED_FROM)):
+        idx = torch.as_tensor(np.flatnonzero(held & sel), device=a.device)
+        if len(idx):
+            per_source[name] = evaluate(net, t, idx)
+            ev = per_source[name]
+            print(f"  held-out {name}: {ev['n']} games, log loss {ev['loss']:.4f} (skill {100 * ev['skill']:.2f}%), "
+                  f"accuracy {100 * ev['acc']:.1f}%")
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     net.cpu().save(a.out)
     print(f"saved {a.out}")
     if a.json:
         Path(a.json).parent.mkdir(parents=True, exist_ok=True)
         Path(a.json).write_text(json.dumps({"args": vars(a), "best_epoch": best_epoch, "final": final,
-                                            "per_gen": per_gen, "log": log}, indent=1))
+                                            "per_gen": per_gen, "per_source": per_source, "log": log}, indent=1))
 
 
 if __name__ == "__main__":

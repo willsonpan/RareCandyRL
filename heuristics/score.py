@@ -54,6 +54,7 @@ W_SWITCH_WINNING = 15.0       # extra per turn of race margin our current active
 W_RECHARGE = 1.0       # how much of the lost recharge turn Hyper Beam pays for
 W_ITEM = 40.0       # bag-item heals / revives / cures (only when bag_items is on)
 RACE_CAP = 3.0       # race margin clamp (turns)
+WAKE_CHANCE = 0.35   # asleep: chance a move that needs us awake is used this turn (sleep turns left are hidden)
 IMMUNE = float("-inf")
 AVG_DAMAGE_ROLL = 0.925       # gen 3 roll is 85–100% (midpoint); gen 1-2's 217-255/255 averages 0.9255 too
 THREAT_STAB_BP = 95           # assumed unrevealed STAB (Surf / Thunderbolt / ...)
@@ -333,6 +334,7 @@ def _move_info(dex: Dex, move_view: dict[str, Any] | None, move_id: str | None,
         "multihit": mv.multihit,
         "recoil": mv.recoil,
         "drain": mv.drain,
+        "target": mv.target,
     }
 
 
@@ -364,10 +366,20 @@ def _roll_mean(base: int) -> float:
     return sum((base * (100 - r)) // 100 for r in range(16)) / 16.0
 
 
+class FixedBase(int):
+    """The base of a fixed-damage hit (Seismic Toss, Super Fang ...): no damage roll, so a KO is all or nothing."""
+
+
+# moves whose damage the engine sets in a hook (no damage roll)
+FIXED_DAMAGE_IDS = frozenset({"psywave", "superfang", "endeavor"})
+
+
 def _roll_ko_frac(base: int, hp: int) -> float:
-    """Fraction of gen 3 damage rolls (r=0..15) that deal at least ``hp``."""
+    """Fraction of gen 3 damage rolls (r=0..15) that deal at least ``hp`` (a FixedBase: 1 or 0)."""
     if base <= 0 or hp <= 0:
         return 0.0
+    if isinstance(base, FixedBase):
+        return 1.0 if base >= hp else 0.0
     hits = 0
     for r in range(16):
         if (base * (100 - r)) // 100 >= hp:
@@ -384,7 +396,7 @@ def _our_hp(mon: dict[str, Any] | None) -> int | None:
 
 
 def _attack_stat(attacker: dict[str, Any], physical: bool, attacker_is_foe: bool,
-                 dex: Dex, obs: dict[str, Any] | None = None) -> int | None:
+                 dex: Dex, obs: dict[str, Any] | None = None, mtype: str | None = None) -> int | None:
     key = "atk" if physical else "spa"
     if attacker_is_foe:
         atk = _combat_foe_stat(attacker, key, dex, obs)
@@ -399,8 +411,13 @@ def _attack_stat(attacker: dict[str, Any], physical: bool, attacker_is_foe: bool
         atk *= 2
     if physical and ab == "guts" and attacker.get("status"):
         atk = int(atk * 1.5)
-    if physical and _rule(obs, "held_items", True) and attacker.get("item") == "choiceband":
+    item = attacker.get("item") if _rule(obs, "held_items", True) else None
+    if physical and item == "choiceband":
         atk = int(atk * 1.5)
+    if physical and item == "thickclub" and attacker.get("species") in ("cubone", "marowak"):
+        atk *= 2
+    if item and mtype and _GEN3_TYPE_ITEMS.get(item) == mtype:
+        atk = int(atk * 1.1)          # engine items.py: x1.1 on whichever attacking stat the move uses
     return atk
 
 
@@ -453,6 +470,23 @@ def _ability_blocks_move(obs: dict[str, Any], defender: dict[str, Any], mtype: s
     return False
 
 
+def _hook_base_power(obs: dict[str, Any], attacker: dict[str, Any], info: dict[str, Any]) -> int:
+    """Base power of a move whose power the engine computes (0 in the data): 0 when the data's power stands."""
+    if int(info.get("basePower") or 0) > 0:
+        return 0
+    mid = info.get("id")
+    if mid == "return":
+        return 102                                           # happiness 255 (sets are normalised to it)
+    if mid in ("reversal", "flail"):
+        r = max(int(48 * _hp_frac(attacker)), 1)
+        return 200 if r < 2 else 150 if r < 5 else 100 if r < 10 else 80 if r < 17 else 40 if r < 33 else 20
+    if mid == "present":
+        return 52                                            # 40 / 80 / 120 at 40 / 30 / 10 %; the heal case is 0
+    if mid == "hiddenpower":
+        return 60 if _rule(obs, "hidden_power_power", "variable") == "fixed60" else 70
+    return 0
+
+
 def _pre_roll_damage(obs: dict[str, Any], attacker: dict[str, Any], defender: dict[str, Any],
                      info: dict[str, Any], dex: Dex, *, attacker_is_foe: bool) -> int | float:
     """Pre-roll damage (gen 3 skeleton). ``IMMUNE`` if the type cannot hit."""
@@ -475,6 +509,20 @@ def _pre_roll_damage(obs: dict[str, Any], attacker: dict[str, Any], defender: di
         return _level(obs, attacker)
     if isinstance(info.get("damage"), int) and info["damage"] > 0:
         return int(info["damage"])
+    # moves whose damage or power the engine sets in a hook (base power 0 in the data)
+    if mid in FIXED_DAMAGE_IDS:
+        def_hp = _our_hp(defender) if attacker_is_foe else _combat_foe_hp(defender, dex, obs)
+        if mid == "psywave":
+            return _level(obs, attacker)                     # mean of random(50, 151) / 100 x level
+        if mid == "superfang":
+            return max(1, (def_hp or 0) // 2)
+        atk_hp = _combat_foe_hp(attacker, dex, obs) if attacker_is_foe else _our_hp(attacker)
+        return max(0, (def_hp or 0) - (atk_hp or 0))       # Endeavor
+    hook_bp = _hook_base_power(obs, attacker, info)
+    if hook_bp:
+        info = {**info, "basePower": hook_bp}
+        if mid == "hiddenpower" and info.get("type") == "Normal":
+            mtype = "???"                                    # a foe's Hidden Power: its type is not shown
     bp = int(info.get("basePower") or 0)
     if bp <= 0:
         return 0
@@ -498,7 +546,7 @@ def _pre_roll_damage(obs: dict[str, Any], attacker: dict[str, Any], defender: di
             bp = int(bp * 1.5)
     if _ability(obs, defender, dex) == "thickfat" and mtype in ("Fire", "Ice"):
         bp = max(1, bp // 2)
-    attack = _attack_stat(attacker, physical, attacker_is_foe, dex, obs)
+    attack = _attack_stat(attacker, physical, attacker_is_foe, dex, obs, mtype)
     defense = _defense_stat(defender, physical, not attacker_is_foe, dex, obs)
     if attack is None or defense is None:
         return 0
@@ -515,7 +563,8 @@ def _pre_roll_damage(obs: dict[str, Any], attacker: dict[str, Any], defender: di
         base = base // 2
     screen = "reflect" if physical else "lightscreen"
     def_side = "me" if attacker_is_foe else "opp"
-    if screen in (obs.get(def_side) or {}).get("conditions") or {}:
+    vols = {v.get("id") for v in defender.get("volatiles") or [] if isinstance(v, dict)}
+    if screen in ((obs.get(def_side) or {}).get("conditions") or {}) or screen in vols:   # (gen 1 pool: a volatile)
         base = base // 2
     weather = obs.get("weather")
     if weather and _rule(obs, "weather", "moves_and_abilities") != "none":
@@ -544,6 +593,10 @@ def _pre_roll_damage(obs: dict[str, Any], attacker: dict[str, Any], defender: di
 
 
 _OLD_NEG = (100, 66, 50, 40, 33, 28, 25)          # gen 1-2 negative stat stages (x/100)
+# gen 3 type items in the engine (engine/effects/items.py _type_boost)
+_GEN3_TYPE_ITEMS = {"blackbelt": "Fighting", "blackglasses": "Dark", "hardstone": "Rock", "magnet": "Electric",
+                    "mysticwater": "Water", "nevermeltice": "Ice", "softsand": "Ground", "charcoal": "Fire",
+                    "miracleseed": "Grass"}
 _GEN2_TYPE_ITEMS = {"blackbelt": "Fighting", "blackglasses": "Dark", "charcoal": "Fire", "dragonscale": "Dragon",
                     "hardstone": "Rock", "magnet": "Electric", "metalcoat": "Steel", "miracleseed": "Grass",
                     "mysticwater": "Water", "nevermeltice": "Ice", "pinkbow": "Normal", "polkadotbow": "Normal",
@@ -583,9 +636,6 @@ def _old_formula_damage(obs: dict[str, Any], attacker: dict[str, Any], defender:
     defense = _old_stat(obs, defender, d_key, not attacker_is_foe, dex)
     if attack is None or defense is None:
         return 0
-    ab = _ability(obs, attacker, dex)
-    if physical and ab in ("hugepower", "purepower"):
-        attack *= 2
     if formula == "gen1":
         vols = {v.get("id") for v in defender.get("volatiles") or [] if isinstance(v, dict)}
         if ("reflect" if physical else "lightscreen") in vols:
@@ -671,8 +721,8 @@ def _hit(obs: dict[str, Any], attacker: dict[str, Any], defender: dict[str, Any]
         return IMMUNE, 0, 0.0
     acc = _accuracy_rule_mult(obs, info.get("accuracy", True))
     base = int(raw)
-    if info.get("damage") == "level" or (isinstance(info.get("damage"), int) and info["damage"] > 0):
-        return float(base) * acc, base, acc
+    if _is_fixed(info):
+        return float(base) * acc, FixedBase(base), acc
     expected = _roll_mean(base) * acc * _crit_multiplier(obs, attacker, info, dex)
     return expected, base, acc
 
@@ -941,18 +991,19 @@ def _spike_chip(obs: dict[str, Any], mon: dict[str, Any], dex: Dex, side_key: st
 
 
 def _foe_has_status(obs: dict[str, Any], status: str) -> bool:
+    """A foe has ``status`` (for the clauses: a sleep of its own, from Rest, does not count)."""
     for p in (obs.get("opp") or {}).get("team") or []:
-        if p.get("status") == status and not p.get("fainted"):
+        if p.get("status") == status and not p.get("fainted") and not (status == "slp" and p.get("sleepSelf")):
             return True
     return False
 
 
-def _leftovers_heal(obs: dict[str, Any], mon: dict[str, Any] | None) -> float:
+def _leftovers_heal(obs: dict[str, Any], mon: dict[str, Any] | None, maxhp: int | None = None) -> float:
     if not mon or not _rule(obs, "held_items", True):
         return 0.0
     if mon.get("item") != "leftovers":
         return 0.0
-    maxhp = int(mon.get("maxhp") or 0)
+    maxhp = int(maxhp or mon.get("maxhp") or 0)
     return maxhp / 16.0 if maxhp else 0.0
 
 
@@ -1018,13 +1069,19 @@ def _race_margin(our_hp: float, our_dmg: float, their_hp: float, their_dmg: floa
 
 
 def _net_chip(obs: dict[str, Any], mon: dict[str, Any], maxhp: int, dex: Dex) -> float:
-    return _status_chip(mon, maxhp, obs) + _sand_chip(mon, maxhp, obs, dex) - _leftovers_heal(obs, mon)
+    return _status_chip(mon, maxhp, obs) + _sand_chip(mon, maxhp, obs, dex) - _leftovers_heal(obs, mon, maxhp)
+
+
+def _is_fixed(info: dict[str, Any]) -> bool:
+    return info.get("damage") == "level" or (isinstance(info.get("damage"), int) and info["damage"] > 0) \
+        or info.get("id") in FIXED_DAMAGE_IDS
 
 
 def _p_ko(info: dict[str, Any], base: int, acc: float, hp: int | None) -> float:
+    """KO chance of a hit with pre-roll ``base`` (a FixedBase from _hit / _best_hit carries its own fixedness)."""
     if hp is None or base <= 0:
         return 0.0
-    if info.get("damage") == "level" or (isinstance(info.get("damage"), int) and info["damage"] > 0):
+    if _is_fixed(info) or isinstance(base, FixedBase):
         return acc if base >= hp else 0.0
     return acc * _roll_ko_frac(base, hp)
 
@@ -1036,6 +1093,9 @@ def _status_blocked(obs: dict[str, Any], foe: dict[str, Any], info: dict[str, An
     types = _types(foe, dex)
     if types and dex.status_immune_by_type(st, types):
         return True
+    if types and info.get("ignore_immunity") is False and info.get("type") and \
+            dex.type_immune(info["type"], types):
+        return True     # Thunder Wave on a Ground type, Glare on a Ghost: the move's own type cannot touch it
     if types and _rule(obs, "status_immunities", "gen3") == "modern" and (
             (st == "par" and "Electric" in types) or (info.get("powder") and "Grass" in types)):
         return True     # gen 6-7: Electric types cannot be paralysed; powder moves fail against Grass types
@@ -1044,7 +1104,7 @@ def _status_blocked(obs: dict[str, Any], foe: dict[str, Any], info: dict[str, An
     if st == "frz" and _rule(obs, "freeze_clause", True) and _foe_has_status(obs, "frz"):
         return True
     same = _rule(obs, "same_type_status", "none")
-    if info.get("type") in types and ((same == "par_brn_frz" and st in ("par", "brn", "frz"))
+    if info.get("category") != "Status" and info.get("type") in types and ((same == "par_brn_frz" and st in ("par", "brn", "frz"))
                                       or (same == "brn_frz" and st in ("brn", "frz"))):
         return True
     ab = _ability(obs, foe, dex)
@@ -1056,8 +1116,9 @@ def _status_blocked(obs: dict[str, Any], foe: dict[str, Any], info: dict[str, An
         return True
     if ab == "waterveil" and st == "brn":
         return True
-    if "substitute" in {v.get("id") for v in foe.get("volatiles") or []}:
-        return True
+    if "substitute" in {v.get("id") for v in foe.get("volatiles") or []} and (
+            _rule(obs, "substitute_rule", "gen3") != "gen1" or st in ("psn", "tox")):
+        return True     # a gen 1 Substitute only blocks poison
     return False
 
 
@@ -1076,13 +1137,24 @@ def _greedy_move_score(obs: dict[str, Any], me: dict[str, Any], foe: dict[str, A
         # Fails if we are hit before moving: only worth it when the foe likely cannot act.
         acc *= max(0.05, 1.0 - act)
         exp *= max(0.05, 1.0 - act)
+    # asleep: a move that needs us awake only happens if we wake; Sleep Talk calls one of our other moves
+    wake = 1.0
+    if me.get("status") == "slp":
+        mv = dex.moves.get(info.get("id") or "")
+        if info.get("id") == "sleeptalk":
+            exp, p_ko_talk = _sleep_talk_hit(obs, me, foe, dex, foe_hp)
+        elif mv is not None and not mv.sleep_usable:
+            wake = WAKE_CHANCE
+            exp *= wake
+            acc *= wake
     p_ko = _p_ko(info, base, acc, foe_hp)
+    if me.get("status") == "slp" and info.get("id") == "sleeptalk":
+        p_ko = p_ko_talk
     threat_exp, threat_base, threat_acc = _best_hit(obs, foe, me, dex, attacker_is_foe=True)
     threat_exp *= act
     threat_acc *= act
     p_die = threat_acc * _roll_ko_frac(threat_base, our_hp) if our_hp > 0 else 1.0
     pf = _first_prob(me, foe, dex, int(info.get("priority") or 0), obs)
-    first = pf > 0.5
 
     # Expected: if we go first they only act when not KOed; else we only act if we live.
     p_we_act = pf * 1.0 + (1.0 - pf) * (1.0 - p_die)
@@ -1097,12 +1169,14 @@ def _greedy_move_score(obs: dict[str, Any], me: dict[str, Any], foe: dict[str, A
     score -= W_DEATH * p_die * p_they_act
 
     # Recoil (Double-Edge ...) costs us HP; drain (Giga Drain) gives some back.
+    dealt = min(exp, float(foe_hp))                      # recoil and drain follow the damage actually dealt
     rec = info.get("recoil")
     if rec and isinstance(rec, (tuple, list)) and len(rec) == 2 and rec[1]:
-        score -= W_TAKEN * min(1.0, exp * rec[0] / rec[1] / our_max) * p_we_act
+        score -= W_TAKEN * min(1.0, dealt * rec[0] / rec[1] / our_max) * p_we_act
     drn = info.get("drain")
     if drn and isinstance(drn, (tuple, list)) and len(drn) == 2 and drn[1]:
-        score += 0.5 * W_TAKEN * min(1.0, exp * drn[0] / drn[1] / our_max) * p_we_act
+        heal = min(dealt * drn[0] / drn[1], max(0.0, our_max - our_hp))
+        score += 0.5 * W_TAKEN * min(1.0, heal / our_max) * p_we_act
 
     # Hyper Beam: the recharge turn is a free turn for the foe (unless the KO
     # skips it under the gen 1 rule). Charge the next turn's exchange.
@@ -1122,7 +1196,7 @@ def _greedy_move_score(obs: dict[str, Any], me: dict[str, Any], foe: dict[str, A
     margin = _race_margin(our_after, best_exp, foe_after, threat_exp, best_first,
                           _net_chip(obs, me, our_max, dex), _net_chip(obs, foe, foe_max, dex))
     score += W_RACE * margin
-    can_ko_now = _p_ko(info, *_best_base(obs, me, foe, dex), foe_hp) >= 0.5 if best_exp > 0 else False
+    can_ko_now = _p_ko({}, *_best_base(obs, me, foe, dex), foe_hp) >= 0.5 if best_exp > 0 else False
 
     mid = info.get("id")
     cat_status = info.get("category") == "Status"
@@ -1149,28 +1223,50 @@ def _greedy_move_score(obs: dict[str, Any], me: dict[str, Any], foe: dict[str, A
         if can_ko_now:
             mult *= 0.2
         if cat_status:
-            score += W_STATUS * acc_s * mult
+            score += W_STATUS * acc_s * mult * wake
         else:
-            score += 0.35 * W_STATUS * acc_s * mult    # secondary chance moves already score damage
+            score += 0.35 * W_STATUS * acc_s * mult * wake    # secondary chance moves already score damage
 
     if cat_status and not st:
         boosts = info.get("boosts") or {}
-        raises = [s for s in ("atk", "spa", "spe", "def", "spd") if int(boosts.get(s, 0) or 0) > 0]
+        raises = [s for s in ("atk", "spa", "spe", "def", "spd") if int(boosts.get(s, 0) or 0) > 0] \
+            if info.get("target") == "self" else []          # Swagger's +2 goes to the foe
         safe = p_die < 0.15 and taken_frac * 2.0 < (our_hp / our_max)
         if raises and safe and not can_ko_now:
             cur = max(int((me.get("boosts") or {}).get(s, 0)) for s in raises)
             useful = any(_boost_matters(obs, me, s, dex) for s in raises)
             if useful:
-                score += W_SETUP * max(0.0, 1.0 - 2.0 * taken_frac) * (0.4 if cur >= 2 else 1.0)
-        if (mid in HEAL_MOVES or info.get("heal")) and our_max:
+                score += W_SETUP * max(0.0, 1.0 - 2.0 * taken_frac) * (0.4 if cur >= 2 else 1.0) * wake
+        pending_wish = mid == "wish" and bool((obs.get("me") or {}).get("wish"))
+        if (mid in HEAL_MOVES or info.get("heal")) and our_max and not pending_wish:
             missing = 1.0 - our_hp / our_max
             if missing > 0.3 and p_die < 0.3 and taken_frac < 0.5:
                 gain = min(missing, 0.5 if mid != "rest" else missing)
                 penalty = 0.6 if mid == "rest" else 1.0
-                score += W_HEAL * gain * penalty * max(0.0, 1.0 - taken_frac / max(gain, 1e-6) * 0.5)
+                score += W_HEAL * gain * penalty * max(0.0, 1.0 - taken_frac / max(gain, 1e-6) * 0.5) * wake
 
     score += W_TYPE * matchup(_types(me, dex), _types(foe, dex), dex)
     return score
+
+
+def _sleep_talk_hit(obs: dict[str, Any], me: dict[str, Any], foe: dict[str, Any], dex: Dex,
+                    foe_hp: int) -> tuple[float, float]:
+    """(expected damage, KO chance) of Sleep Talk: one of our other callable moves, each equally likely."""
+    exps, kos = [], []
+    for view in me.get("moves") or []:
+        mid = view.get("id") if isinstance(view, dict) else view
+        mv = dex.moves.get(mid or "")
+        if mv is None or mid == "sleeptalk" or mv.has_flag("charge") or mv.has_flag("nosleeptalk"):
+            continue
+        info = _move_info(dex, view if isinstance(view, dict) else None, mid, obs)
+        exp, base, acc = _hit(obs, me, foe, info, dex, attacker_is_foe=False) if info else (0.0, 0, 0.0)
+        if exp == IMMUNE:
+            exp, base, acc = 0.0, 0, 0.0
+        exps.append(exp)
+        kos.append(_p_ko(info or {}, base, acc, foe_hp))
+    if not exps:
+        return 0.0, 0.0
+    return sum(exps) / len(exps), sum(kos) / len(kos)
 
 
 def _best_base(obs: dict[str, Any], me: dict[str, Any], foe: dict[str, Any], dex: Dex) -> tuple[int, float]:
@@ -1212,7 +1308,6 @@ def score_switch(obs: dict[str, Any], action: Action, request: Request,
     in_hp = _our_hp(incoming) or 0
     in_max = int(incoming.get("maxhp") or in_hp or 1)
     hp_frac = in_hp / in_max
-    our_types = _types(incoming, dex)
     revealed_foes = [p for p in (obs.get("opp") or {}).get("team") or []
                      if p.get("revealed") and not p.get("fainted")]
     foe = active(obs.get("opp") or {})

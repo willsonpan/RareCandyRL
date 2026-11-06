@@ -9,8 +9,8 @@ Sources:
     style0..N-1     generated styles for training                                     (--styles, --style-pairs)
     heldout_style*  styles 1000.. for testing only: never train on them               (--heldout-styles)
 
-    python scripts/collect_opp_engine.py --out-dir ~/probe/step3/rec --workers 10
-    python scripts/report_opp_data.py ~/probe/step3/rec
+    python scripts/collect_opp_engine.py --out-dir data/probe/step3/rec --workers 10
+    python scripts/report_opp_data.py data/probe/step3/rec
 """
 from __future__ import annotations
 
@@ -89,7 +89,7 @@ def _job(job: tuple) -> tuple:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out-dir", required=True, help="where the .rec files go (best on the Linux side, e.g. ~/probe)")
+    ap.add_argument("--out-dir", required=True, help="where the .rec files go (default: data/probe)")
     ap.add_argument("--heuristic-pairs", type=int, default=50)
     ap.add_argument("--styles", type=int, default=200)
     ap.add_argument("--style-pairs", type=int, default=4)

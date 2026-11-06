@@ -23,7 +23,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import os
 import random
 import sys
 import time
@@ -60,6 +59,35 @@ def make_rules(row: str, preset: str):
     if row == PLAIN:
         return Rules(preset=preset)
     return Rules(preset=preset, values={row: forced_value(row)})
+
+
+def _has_move(team, move_id: str) -> bool:
+    for mon in (team.pokemon if hasattr(team, "pokemon") else team):
+        for m in getattr(mon, "moves", []):
+            if getattr(m, "id", m) == move_id:
+                return True
+    return False
+
+
+def select_pairs(seed: int, n: int, move_id: str, preset: str, scan_limit: int = 50_000) -> list[int]:
+    """The first *n* pair indices whose teams (generated exactly as in ``pair_job``) include *move_id*.
+
+    For a rule that rarely shows up on random teams (Knock Off: 5 of 1,200 Pokemon), the plain pairs would
+    almost never reach its code. The same indices are used in every row, so the paired design still holds.
+    """
+    from engine import Dex, random_team
+    from engine.rules import Rules
+    rules = Rules(preset=preset)
+    dex = Dex.load(rules.gen, rules.chart)
+    picked: list[int] = []
+    for p in range(scan_limit):
+        rng = random.Random(f"{seed}-{p}-teams")
+        teams = [random_team(dex, rng=rng, rules=rules), random_team(dex, rng=rng, rules=rules)]
+        if any(_has_move(t, move_id) for t in teams):
+            picked.append(p)
+            if len(picked) == n:
+                return picked
+    raise SystemExit(f"only {len(picked)} of {n} pairs with {move_id} in {scan_limit} candidates")
 
 
 def play_game(spec_a: str, spec_b: str, rules, dex, teams, battle_seed: int, a_seat: int) -> dict:
@@ -182,6 +210,8 @@ def main(argv=None) -> None:
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--preset", default="gen3_ou")
     ap.add_argument("--seed", type=int, default=7692000, help="teams and battle seeds of pair p derive from seed and p")
+    ap.add_argument("--with-move", default="",
+                    help="only pairs whose teams include this move id (e.g. knockoff for R6); same pairs in every row")
     ap.add_argument("--out", default="runs/rule_sanity.json")
     args = ap.parse_args(argv)
 
@@ -197,8 +227,10 @@ def main(argv=None) -> None:
     rows = [PLAIN] + keys
     for k in keys:
         make_rules(k, args.preset)                               # fail early on a rule that is not valid in the preset
+    pairs = select_pairs(args.seed, args.pairs, args.with_move, args.preset) if args.with_move \
+        else list(range(args.pairs))
     jobs = [{"row": row, "opp": opp, "pair": p, "a": args.a, "preset": args.preset, "seed": args.seed}
-            for row in rows for opp in opponents for p in range(args.pairs)]
+            for row in rows for opp in opponents for p in pairs]
     print(f"rule sanity: A = {args.a}; opponents {opponents}; rows {rows}; {args.pairs} pairs each "
           f"({len(jobs)} pairs, {2 * len(jobs)} games), {args.workers} workers", flush=True)
 
@@ -229,7 +261,8 @@ def main(argv=None) -> None:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"a": args.a, "opponents": opponents, "preset": args.preset, "pairs": args.pairs,
-                               "seed": args.seed, "rows": rows, "summary": summary, "errors": errors + setup_errors,
+                               "seed": args.seed, "with_move": args.with_move, "pair_indices": pairs,
+                               "rows": rows, "summary": summary, "errors": errors + setup_errors,
                                "records": sorted(records, key=lambda r: (r["row"], r["opp"], r["pair"]))},
                               indent=1), encoding="utf-8")
     print(f"wrote {out}  ({(time.perf_counter() - t0) / 60:.1f} min)")

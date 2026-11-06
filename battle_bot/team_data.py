@@ -1,11 +1,17 @@
-"""Team-matchup games for the team model (team_net.py): two random usage-based teams under the same rules, both
-played by Greedy, so only the teams differ.
+"""Team-matchup games for the team model (team_net.py): two random usage-based teams under the same rules, so only the
+teams differ.
 
 Each game is one example: both teams encoded set by set (lead first), the rule vector, and the result for side 0
 (1 win, 0 loss, 0.5 tie or step cap). Rules and teams come from h2h.new_game, the same random rules and random teams
 as every other evaluation, so a game key fully determines the game. Seeds 22,000,000+ (training data).
 
+Pilots. By default both sides are piloted by Greedy (v1: the data is the team, nothing else). With ``--pilots mix``
+each side is piloted by a strong pilot drawn from PILOT_MIX (v2, Nov 1): the search bot, cheap search, strong
+Greedy rating tiers and Max Damage. The result then reflects how the teams play under strong, varied pilots, and
+the pilot of each side is recorded (``pilot_a`` / ``pilot_b``, indices into PILOT_KEYS).
+
     python -m battle_bot.team_data --games 200000 --workers 10 --out data/team/v1
+    python -m battle_bot.team_data --games 40000 --workers 16 --pilots mix --seed 23000000 --out data/team/v2
 """
 
 from __future__ import annotations
@@ -26,6 +32,19 @@ N_MEMBERS = 6
 EV_STATS = ("hp", "atk", "def", "spa", "spd", "spe")
 TEAM_KEYS = ("species", "moves", "item", "ability", "nature", "evs", "mask")
 INT_KEYS = ("species", "moves", "item", "ability", "nature")
+
+# Strong pilots for v2 team games (each side draws one independently). No random or eps pilots: those are weak, and
+# the point is the teams' strength under strong play. The search bot is the most expensive (about 10 s a game).
+PILOT_MIX: dict[str, float] = {
+    "search:sharp:checkpoints/vq100k.pt": 0.25,
+    "search_fast": 0.15,
+    "greedy_r1800": 0.20,
+    "greedy_r1600": 0.15,
+    "maxdamage": 0.15,
+    "greedy": 0.10,
+}
+PILOT_KEYS = tuple(sorted(PILOT_MIX))
+PILOT_FIELDS = ("pilot_a", "pilot_b")
 
 
 def encode_team(team, voc: dict, nats: list[str]) -> dict[str, np.ndarray]:
@@ -90,19 +109,45 @@ def play_game(key: int, rr_share: float, preset: str, max_steps: int = 500):
     return teams, battle.rules, side0_score(battle), steps
 
 
+def play_game_pilots(key: int, rr_share: float, preset: str, max_steps: int = 500, mix: dict[str, float] | None = None):
+    """One team game with each side piloted by a pilot drawn from ``mix`` (PILOT_MIX by default).
+
+    Returns (both teams, the rules, side 0's score, steps, the two pilot specs). The pilot draw is seeded by the game
+    key, so a game is reproducible; each side's policy is seeded separately."""
+    from .behavior import make_policy, pick_weighted
+    from .h2h import new_game
+    battle, _, _ = new_game(preset, rr_share, key)
+    teams = [[p.set for p in side.team] for side in battle.sides]
+    rng = random.Random(key * 1_000_003 + 31)
+    specs = [pick_weighted(rng, mix or PILOT_MIX) for _ in (0, 1)]
+    policies = [make_policy(specs[s], battle.dex, battle.rules, 2 * key + s + 1) for s in (0, 1)]
+    steps = 0
+    while not battle.ended and steps < max_steps:
+        battle.step({x: a for x in (0, 1) if (a := policies[x](battle, x)) is not None})
+        steps += 1
+    return teams, battle.rules, side0_score(battle), steps, specs
+
+
 def _shard(job) -> tuple[int, dict]:
-    k, start, n, rr, preset, out, max_steps = job
+    """One shard of games. ``mix``: None for Greedy-vs-Greedy (v1), else the pilot mix (v2)."""
+    k, start, n, rr, preset, out, max_steps, mix = job
+    Path(out).mkdir(parents=True, exist_ok=True)
     path = Path(out) / f"shard_{k:05d}.npz"
     if path.exists():
         return k, {"skipped": True}
     voc, nats = vocabs(), natures()
     rows: dict[str, list] = {f"{s}_{key}": [] for s in "ab" for key in TEAM_KEYS}
     rows.update(rules=[], y=[], seed=[], gen=[], steps=[])
+    if mix is not None:
+        rows.update(pilot_a=[], pilot_b=[])
     info = {"games": 0, "errors": 0, "wins0": 0, "wins1": 0, "ties": 0, "steps": 0, "seconds": 0.0}
     t0 = time.time()
     for g in range(start, start + n):
         try:
-            teams, rules, y, steps = play_game(g, rr, preset, max_steps)
+            if mix is None:
+                teams, rules, y, steps = play_game(g, rr, preset, max_steps)
+            else:
+                teams, rules, y, steps, specs = play_game_pilots(g, rr, preset, max_steps, mix)
         except Exception:
             info["errors"] += 1
             continue
@@ -110,6 +155,9 @@ def _shard(job) -> tuple[int, dict]:
             enc = encode_team(team, voc, nats)
             for key in TEAM_KEYS:
                 rows[f"{s}_{key}"].append(enc[key])
+        if mix is not None:
+            rows["pilot_a"].append(PILOT_KEYS.index(specs[0]) if specs[0] in PILOT_KEYS else -1)
+            rows["pilot_b"].append(PILOT_KEYS.index(specs[1]) if specs[1] in PILOT_KEYS else -1)
         rows["rules"].append(rules_vector(rules))
         rows["y"].append(y)
         rows["seed"].append(g)
@@ -152,7 +200,20 @@ def load(dirs) -> dict[str, np.ndarray]:
                 parts.append(part)
     if not parts:
         raise SystemExit(f"no team games in {dirs}")
-    return {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
+    # v1 shards have no pilot keys; v2 shards do. Missing pilot indices are -1 (unknown pilot), so both can be mixed.
+    keys = {k for p in parts for k in p}
+    out = {}
+    for k in sorted(keys):
+        pieces = []
+        for p in parts:
+            if k in p:
+                pieces.append(p[k])
+            elif k in PILOT_FIELDS:
+                pieces.append(np.full(p["y"].shape[0], -1, np.int64))
+            else:
+                raise SystemExit(f"shard data is missing {k!r} (mixed incompatible shard formats in {dirs})")
+        out[k] = np.concatenate(pieces)
+    return out
 
 
 def main(argv=None) -> None:
@@ -164,14 +225,19 @@ def main(argv=None) -> None:
     ap.add_argument("--preset", default="gen3_ou")
     ap.add_argument("--shard-size", type=int, default=500)
     ap.add_argument("--max-steps", type=int, default=500)
+    ap.add_argument("--pilots", choices=("greedy", "mix"), default="greedy",
+                    help="greedy: both sides Greedy (v1); mix: strong pilots drawn from PILOT_MIX (v2)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     n_shards = -(-a.games // a.shard_size)
+    mix = PILOT_MIX if a.pilots == "mix" else None
     jobs = [(k, a.seed + k * a.shard_size, min(a.shard_size, a.games - k * a.shard_size), a.random_rules_share,
-             a.preset, str(out), a.max_steps) for k in range(n_shards)]
-    (out / "meta.json").write_text(json.dumps({**vars(a), "n_shards": n_shards}, indent=1))
+             a.preset, str(out), a.max_steps, mix) for k in range(n_shards)]
+    (out / "meta.json").write_text(json.dumps({**vars(a), "n_shards": n_shards,
+                                               "pilot_keys": list(PILOT_KEYS) if mix else None,
+                                               "pilot_mix": mix}, indent=1))
     print(f"{a.games} team games in {n_shards} shards with {a.workers} workers -> {out}", flush=True)
     tot = {"games": 0, "errors": 0, "wins0": 0, "wins1": 0, "ties": 0, "steps": 0, "seconds": 0.0}
     t0, done = time.time(), 0

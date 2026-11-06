@@ -1,6 +1,6 @@
 # battle_bot - learned parts of the battle bot
 
-Results and reasoning: `README.md` (section "Battle bot"). Every command: `command.md` (section 5, one part per stage).
+Results and reasoning: `README.md` (section "Battle bot"). Every command: the Reproduce section of `README.md`.
 This file is the map from stages to modules and tests.
 
 ## Stages

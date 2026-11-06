@@ -55,12 +55,13 @@ def load_rows(path: Path) -> list[dict]:
     return rows
 
 
-def in_slice(rows: list[dict], lo: int, hi: int) -> dict:
-    """{(pair, swap): first error-free row} for pairs lo <= pair < hi."""
+def in_slice(rows: list[dict], lo: int, hi: int, errors: bool = False) -> dict:
+    """{(pair, swap): first error-free row} for pairs lo <= pair < hi. ``errors``: error rows count too (games played,
+    for progress: a game lost to a dropped client is not replayed, its pair just drops out of the comparison)."""
     out = {}
     for r in rows:
         a = r.get("assignment") or {}
-        if r.get("error") or "pair" not in a:
+        if (r.get("error") and not errors) or "pair" not in a:
             continue
         key = (int(a["pair"]), int(a.get("swap", 0)))
         if lo <= key[0] < hi and key not in out:
@@ -73,16 +74,111 @@ def port_open(port: int) -> bool:
         s.settimeout(0.5)
         return s.connect_ex(("127.0.0.1", port)) == 0
 
+UNKNOWN_GB = 1e9      # what a probe returns when the platform gives no answer (no memory limit assumed)
+SYSTEM_RESERVE_GB = 3.0  # kept free for macOS/Linux itself, the window server and the editor (measured: ~3.8 GB wired on an 8 GB Mac)
+
+
+def usable_cpus() -> int:
+    """CPUs this process may use. On a Slurm/Linux job that is the allocation (os.cpu_count() is the whole node)."""
+    try:
+        return len(os.sched_getaffinity(0))
+    except (AttributeError, OSError):
+        return os.cpu_count() or 4
+
+
+def _cgroup_dirs() -> list:
+    """Memory cgroup directories to try: this process's own cgroup (from /proc/self/cgroup), then the top level."""
+    dirs = []
+    try:
+        for line in open("/proc/self/cgroup"):
+            _, ctrl, path = line.rstrip("\n").split(":", 2)
+            if ctrl == "":                                   # cgroup v2 (unified hierarchy)
+                dirs.append(("/sys/fs/cgroup" + path, "v2"))
+            elif "memory" in ctrl.split(","):                 # cgroup v1 memory controller
+                dirs.append(("/sys/fs/cgroup/memory" + path, "v1"))
+    except (OSError, ValueError):
+        pass
+    return dirs + [("/sys/fs/cgroup", "v2"), ("/sys/fs/cgroup/memory", "v1")]
+
+
+def _cgroup_mem_gb() -> tuple[float, float] | None:
+    """(memory limit GB, memory in use GB) from a cgroup with a real limit; None if none is readable."""
+    for d, ver in _cgroup_dirs():
+        if ver == "v2":
+            limit_f, usage_f = f"{d}/memory.max", f"{d}/memory.current"
+        else:
+            limit_f, usage_f = f"{d}/memory.limit_in_bytes", f"{d}/memory.usage_in_bytes"
+        try:
+            raw = open(limit_f).read().strip()
+            used = int(open(usage_f).read().strip())
+        except (OSError, ValueError):
+            continue
+        if not raw.isdigit() or int(raw) >= 2 ** 60:      # "max", or v1's "no limit" value
+            continue
+        return int(raw) / 1024 ** 3, used / 1024 ** 3
+    return None
+
+
+def _job_mem_gb() -> tuple[float, float] | None:
+    """(memory limit GB, memory in use GB) for this job. Slurm's --mem (SLURM_MEM_PER_NODE, in MB) is the
+    authoritative limit when it is set; otherwise the cgroup limit; None if neither is known."""
+    cg = _cgroup_mem_gb()
+    slurm_mb = os.environ.get("SLURM_MEM_PER_NODE", "")
+    if slurm_mb.isdigit():
+        return int(slurm_mb) / 1024, (cg[1] if cg is not None else 0.0)
+    return cg
+
+
+def mem_total_gb() -> float:
+    """RAM in GB that this job may use: the cgroup limit if there is one (Slurm --mem), else physical RAM."""
+    try:
+        node = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") / 1024 ** 3
+    except (ValueError, OSError, AttributeError):
+        node = UNKNOWN_GB
+    cg = _job_mem_gb()
+    if cg is not None and cg[0] < node:
+        return cg[0]
+    return node
+
+
 def mem_available_gb() -> float:
-    """MemAvailable from /proc/meminfo, in GB (a large number if unknown)."""
+    """Memory that can be used without swapping, in GB.
+
+    Linux: MemAvailable from /proc/meminfo. macOS: free + inactive + speculative pages from vm_stat (the inactive pages
+    are reclaimable). Returns UNKNOWN_GB if neither can be read.
+    """
     try:
         with open("/proc/meminfo") as f:
             for line in f:
                 if line.startswith("MemAvailable:"):
-                    return int(line.split()[1]) / 1024 / 1024
+                    avail = int(line.split()[1]) / 1024 / 1024
+                    cg = _job_mem_gb()          # inside a Slurm job: what is left of --mem
+                    if cg is not None:
+                        avail = min(avail, cg[0] - cg[1])
+                    return avail
     except OSError:
         pass
-    return 1e9
+    try:
+        import re
+        import subprocess
+        out = subprocess.run(["vm_stat"], capture_output=True, text=True, timeout=10).stdout
+        page = int(re.search(r"page size of (\d+) bytes", out).group(1))
+        pages = 0
+        for label in ("Pages free", "Pages inactive", "Pages speculative"):
+            m = re.search(rf"{label}:\s+(\d+)", out)
+            pages += int(m.group(1)) if m else 0
+        if pages:
+            return pages * page / 1024 ** 3
+    except (OSError, subprocess.SubprocessError, AttributeError, ValueError):
+        pass
+    return UNKNOWN_GB
+
+
+def shards_that_fit(total_gb: float, per_shard_gb: float, reserve_gb: float = SYSTEM_RESERVE_GB) -> int:
+    """How many shards fit in RAM: (total - reserve) / per-shard, at least 1 (a run always has one shard)."""
+    if total_gb >= UNKNOWN_GB:
+        return 10 ** 6
+    return max(1, int((total_gb - reserve_gb) // per_shard_gb))
 
 
 THREAD_VARS = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS")
@@ -97,7 +193,7 @@ class Shard:
         self.last_games, self.last_change = 0, time.time()
 
     def games(self) -> int:
-        return len(in_slice(load_rows(self.results), self.lo, self.hi))
+        return len(in_slice(load_rows(self.results), self.lo, self.hi, errors=True))
 
     def target(self) -> int:
         return 2 * (self.hi - self.lo)
@@ -115,6 +211,11 @@ def start_server(sh: Shard, a, kidx: int) -> None:
                                  start_new_session=True)
 
 
+def client_seed(base: int, k, lo: int, retries: int) -> int:
+    """Seed of one Kakuna client process: distinct for every shard (offset lo), every k index and every restart."""
+    return base + 1000 * K_INDEX[str(k)] + 2 * lo + 100_000 * retries
+
+
 def start_client(sh: Shard, a, games: int) -> None:
     user = f"{a.agent}S{sh.i}"[:18]
     cmd = [sys.executable, str(ROOT / "scripts" / "metamon_client.py"), "--port", str(sh.port), "--",
@@ -122,6 +223,9 @@ def start_client(sh: Shard, a, games: int) -> None:
            "--opponent_username", a.house, "--gens", "3", "--formats", "ou", "--total_battles", str(games),
            "--team_set", "competitive_rc"]
     env = dict(os.environ, **{v: str(a.client_threads) for v in THREAD_VARS})
+    # Kakuna samples its actions (metamon custom_agent: sample=True), so its games are only reproducible with a seed.
+    # One seed per client process: shard offset, k index, and restart count (a restarted client must not replay draws).
+    env["RC_TORCH_SEED"] = str(client_seed(a.kakuna_seed_base, a.k, sh.lo, sh.retries))
     with open(sh.clog, "a") as f:
         f.write(f"\n===== start {time.strftime('%H:%M:%S')}: {games} games\n")
     sh.client = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=open(sh.clog, "a"), stderr=subprocess.STDOUT,
@@ -169,33 +273,45 @@ def main(argv=None) -> int:
     ap.add_argument("--rules-seed", type=int, default=7_770_000)
     ap.add_argument("--battle-seed-base", type=int, default=7_800_000)
     ap.add_argument("--house-seed-base", type=int, default=7_850_000)
-    ap.add_argument("--port-base", type=int, default=8100)
+    ap.add_argument("--kakuna-seed-base", type=int, default=7_900_000,
+                    help="seeds the Kakuna sampler (one seed per client process); same value = same games")
+    ap.add_argument("--port-base", type=int, default=int(os.environ.get("RC_PORT_BASE", "8100")))
     ap.add_argument("--stagger", type=float, default=8.0, help="seconds between client starts")
     ap.add_argument("--retries", type=int, default=4, help="restarts per shard")
     ap.add_argument("--stall-minutes", type=float, default=15.0, help="restart a client with no new game this long")
-    ap.add_argument("--bench", default=os.environ.get("BENCH", str(Path.home() / "bench")))
+    ap.add_argument("--bench", default=os.environ.get("BENCH", str(Path(__file__).resolve().parents[1] / "runs" / "bench")))
     ap.add_argument("--force", action="store_true", help="run even if the merged results file is complete")
     ap.add_argument("--rule-set", choices=("v1", "v2"), default=None,
                     help="random-rules list: v1 (default, the original block) or v2 (also R1-R8); sets RARECANDY_RULE_SET")
     ap.add_argument("--decision-log", default=None,
                     help="directory for the L7 decision logs (RARECANDY_DECISION_LOG; one shard file per server process)")
+    ap.add_argument("--force-rule", default="",
+                    help="rules set on in every draw, e.g. category_rule=by_move (a paired test; the control run has none); "
+                         "sets RARECANDY_FORCE_RULE")
     a = ap.parse_args(argv)
     if a.rule_set:
         os.environ["RARECANDY_RULE_SET"] = a.rule_set
+    if a.force_rule:
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from bridge.rule_sweep import parse_forced, FORCE_RULE_ENV
+        parse_forced(a.force_rule)                       # fail here, not in every shard server
+        os.environ[FORCE_RULE_ENV] = a.force_rule
     if a.decision_log:
         os.environ["RARECANDY_DECISION_LOG"] = os.path.expanduser(a.decision_log)
-    avail = mem_available_gb()
-    fit = max(1, int(avail // a.gb_per_shard))
-    cores = max(1, (os.cpu_count() or 4) // 2)
+    total, avail = mem_total_gb(), mem_available_gb()
+    fit = shards_that_fit(total, a.gb_per_shard)
+    cores = max(1, usable_cpus() // 2)     # each shard keeps about two cores busy (Kakuna client + façade)
+    mem_note = (f"{total:.1f} GB RAM, {avail:.1f} GB available now, {SYSTEM_RESERVE_GB} GB reserved, "
+                f"{a.gb_per_shard} GB per shard, room for {fit}")
     if str(a.shards) == "auto":
         a.shards = max(1, min(8, fit, cores))
-        print(f"auto shards: {a.shards} ({avail:.1f} GB available, {a.gb_per_shard} GB per shard, "
-              f"{os.cpu_count()} cores)", flush=True)
+        print(f"auto shards: {a.shards} ({mem_note}; {usable_cpus()} usable cores)", flush=True)
     else:
         a.shards = int(a.shards)
         if a.shards > fit:
-            print(f"warning: {a.shards} shards need about {a.shards * a.gb_per_shard:.0f} GB but only "
-                  f"{avail:.1f} GB is available: expect swapping (try --shards {fit})", flush=True)
+            print(f"warning: {a.shards} shards need about {a.shards * a.gb_per_shard:.0f} GB but RAM allows {fit} "
+                  f"({mem_note}): expect swapping (try --shards {fit})", flush=True)
     if a.k not in K_INDEX:
         raise SystemExit(f"--k must be one of {sorted(K_INDEX)}")
     bench = Path(os.path.expanduser(a.bench))

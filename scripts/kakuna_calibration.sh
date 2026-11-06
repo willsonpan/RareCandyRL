@@ -4,9 +4,11 @@
 # KakunaMM1 plays about 100 of them. Needs port 8000 free. Output: $VARIANT_DIR/calib.facade.jsonl.
 #   tr -d '\r' < scripts/kakuna_calibration.sh | bash -s
 set -u
-export PATH=/home/huyic/miniconda3/envs/metamon/bin:/usr/local/bin:/usr/bin:/bin
-export METAMON_CACHE_DIR=$HOME/metamon_cache
-cd "/mnt/c/Users/huyic/Desktop/Python Documents/GT research/RareCandyRL" || exit 1
+# Paths: RC_ROOT is the repo, RC_PY the Python of the rarecandy env (both set by scripts/env.sh).
+: "${RC_ROOT:?source scripts/env.sh first}"
+if [ -n "${RC_PY:-}" ]; then export PATH="$(dirname "$RC_PY"):$PATH"; fi
+export METAMON_CACHE_DIR="${METAMON_CACHE_DIR:-$HOME/metamon_cache}"
+cd "${RC_ROOT:?source scripts/env.sh first}" || exit 1
 source <(tr -d '\r' < bridge/runner.sh)
 DIR=$HOME/calib
 PAR=3

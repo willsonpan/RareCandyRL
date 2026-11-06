@@ -98,6 +98,7 @@ def _truant_before_move(b: "Battle", p: "Pokemon", st, move) -> bool | None:
     if "truant" in p.volatiles:
         p.volatiles.pop("truant")
         b.log(f"{p.name} is loafing around!")
+        _shown(p)
         return False
     return None
 
@@ -115,6 +116,11 @@ def _naturalcure_switch_out(b: "Battle", p: "Pokemon", st) -> None:
         b.cure_status(p, silent=True)
 
 
+def _shown(p: "Pokemon") -> None:
+    """Showdown names the ability when its effect shows ([from] ability: X): it is public from then on."""
+    p.revealed_ability = True
+
+
 # ---------------------------------------------------------------- immunities / absorbs
 def _voltabsorb_try_hit(b: "Battle", p: "Pokemon", st, move: "ActiveMove", source: "Pokemon"):
     if source is not p and move.type == "Electric" and move.id != "thunderwave":
@@ -122,6 +128,7 @@ def _voltabsorb_try_hit(b: "Battle", p: "Pokemon", st, move: "ActiveMove", sourc
             b.log(f"{p.name}'s Volt Absorb made it immune!")
         else:
             b.log(f"{p.name}'s Volt Absorb restored its HP!")
+        _shown(p)
         return "absorbed"
     return None
 
@@ -132,6 +139,7 @@ def _waterabsorb_try_hit(b: "Battle", p: "Pokemon", st, move: "ActiveMove", sour
             b.log(f"{p.name}'s Water Absorb made it immune!")
         else:
             b.log(f"{p.name}'s Water Absorb restored its HP!")
+        _shown(p)
         return "absorbed"
     return None
 
@@ -148,11 +156,13 @@ def _flashfire_try_hit(b: "Battle", p: "Pokemon", st, move: "ActiveMove", source
         b.log(f"{p.name}'s Flash Fire raised the power of its Fire-type moves!")
     else:
         b.log(f"{p.name}'s Flash Fire made it immune!")
+    _shown(p)
     return "absorbed"
 
 
 def _levitate_immunity(b, p, st, kind: str):
-    if kind == "Ground":
+    if kind == "Ground":                  # only asked when a Ground move hits it (Battle._try_hit)
+        _shown(p)
         return False
     return None
 
@@ -171,6 +181,8 @@ def _sandveil_accuracy(b: "Battle", p: "Pokemon", st, acc, source, move):
 def _status_block(*blocked: str):
     def on_set_status(b, p, st, status, source, effect):
         if status in blocked:
+            if getattr(effect, "category", None) == "Status":
+                _shown(p)                 # Showdown announces the block of a status move, not of a secondary
             return False
         return None
 
@@ -204,6 +216,7 @@ def _clearbody_try_boost(b: "Battle", p: "Pokemon", st, boosts: dict, source, ef
     out = {k: v for k, v in boosts.items() if v >= 0}
     if len(out) != len(boosts):
         b.log(f"{p.name}'s Clear Body prevents stat loss!")
+        _shown(p)
     return out
 
 
@@ -214,6 +227,7 @@ def _keeneye_try_boost(b: "Battle", p: "Pokemon", st, boosts: dict, source, effe
         out = dict(boosts)
         del out["accuracy"]
         b.log(f"{p.name}'s Keen Eye prevents accuracy loss!")
+        _shown(p)
         return out
     return None
 
@@ -222,14 +236,16 @@ def _keeneye_try_boost(b: "Battle", p: "Pokemon", st, boosts: dict, source, effe
 def _contact_status(status: str, num: int, den: int):
     def on_damaging_hit(b: "Battle", p: "Pokemon", st, damage: int, source: "Pokemon", move: "ActiveMove"):
         if damage and move.has_flag("contact") and b.rng.chance(num, den):
-            b.set_status(source, status, source=p, effect="ability")
+            if b.set_status(source, status, source=p, effect="ability"):
+                _shown(p)
     return {"on_damaging_hit": on_damaging_hit}
 
 
 def _effectspore_hit(b: "Battle", p: "Pokemon", st, damage: int, source: "Pokemon", move: "ActiveMove"):
     if damage and move.has_flag("contact") and b.rng.chance(1, 10):
         status = b.rng.sample(["slp", "par", "psn"])
-        b.set_status(source, status, source=p, effect="ability")
+        if b.set_status(source, status, source=p, effect="ability"):
+            _shown(p)
 
 
 def _synchronize_after_status(b: "Battle", p: "Pokemon", st, status: str, source, effect):
@@ -238,6 +254,7 @@ def _synchronize_after_status(b: "Battle", p: "Pokemon", st, status: str, source
     if status == "tox":
         status = "psn"   # gen 3-4: Synchronize passes regular poison
     b.log(f"{p.name}'s Synchronize activated!")
+    _shown(p)
     b.set_status(source, status, source=p, effect="ability")
 
 
@@ -251,18 +268,24 @@ def _raindish_residual(b: "Battle", p: "Pokemon", st):
     if b.field.weather == "raindance":
         if b.heal(p, p.maxhp // 16, effect="raindish"):
             b.log(f"{p.name}'s Rain Dish restored its HP")
+            _shown(p)
 
 
 def _damp_try_move(b: "Battle", p: "Pokemon", st, move: "ActiveMove", source: "Pokemon"):
     # attached to any active Pokemon; checked by the battle for both sides
     if move.id in ("explosion", "selfdestruct"):
         b.log(f"{p.name}'s Damp prevents {source.name} from using {move.name}!")
+        _shown(p)
         return False
     return None
 
 
 def _pressure_deduct(b, p, st, move, source):
     return 1
+
+
+def _pressure_start(b: "Battle", p: "Pokemon", st) -> None:
+    b.log(f"{p.name} is exerting its pressure!")      # Showdown announces it on entry (Battle._ability_start reveals it)
 
 
 def _serenegrace_modify_move(b: "Battle", p: "Pokemon", st, move: "ActiveMove"):
@@ -272,6 +295,7 @@ def _serenegrace_modify_move(b: "Battle", p: "Pokemon", st, move: "ActiveMove"):
 def _sturdy_try_hit(b: "Battle", p: "Pokemon", st, move: "ActiveMove", source: "Pokemon"):
     if move.ohko:
         b.log(f"{p.name}'s Sturdy blocks the OHKO move!")
+        _shown(p)
         return "absorbed"
     return None
 
@@ -307,7 +331,7 @@ ABILITIES: dict[str, dict[str, Any]] = {
     "magmaarmor": {"on_immunity": _magmaarmor_immunity, **_status_block("frz")},
     "marvelscale": {"on_modify_def": _marvelscale},
     "naturalcure": {"on_switch_out": _naturalcure_switch_out},
-    "pressure": {"on_deduct_pp": _pressure_deduct},
+    "pressure": {"on_deduct_pp": _pressure_deduct, "on_start": _pressure_start},
     "purepower": {"on_modify_atk": _purepower},
     "raindish": {"on_residual": _raindish_residual},
     "rockhead": {"on_damage": _rockhead_damage},

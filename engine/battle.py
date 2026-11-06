@@ -33,8 +33,7 @@ from .state import Field, Pokemon, PokemonSet, Side
 from .stats import ACC_TABLE, apply_modifier, chain_modifiers, modifier_4096, modify
 import random
 
-from .rng import BattleRNG
-from .state import Field, MoveSlot, Pokemon, PokemonSet, Side
+from .state import MoveSlot
 
 # What Battle.clone's fast path copies by hand: atomic values are shared, these classes are copied attribute by
 # attribute. The Dex / Rules are shared through the memo; anything else goes to copy.deepcopy with the same memo.
@@ -65,6 +64,10 @@ FOE_TARGETS = {"normal", "any", "allAdjacent", "allAdjacentFoes", "randomNormal"
 STATUS_NAMES = {"brn": "burned", "par": "paralyzed", "psn": "poisoned", "tox": "badly poisoned",
                 "slp": "fell asleep", "frz": "frozen solid"}
 SILENT_VOLATILES = {"flinch", "mustrecharge", "stall", "focuspunch", "choicelock", "twoturnmove", "protect", "endure"}
+# Showdown random(lo, hi) bounds of the drawn timers: gen 1 random(1, 8) with the waking turn lost, gen 2 random(2, 8),
+# gen 3 random(2, 6) acting on the waking turn (1-7 / 1-6 / 1-4 turns asleep); confusion random(2, 6) (1-4 turns)
+SLEEP_TURNS = {"gen1": (1, 8), "gen2": (2, 8), "gen3": (2, 6)}
+CONFUSION_TURNS = (2, 6)
 # move targets whose Pressure targets never include the foe (Showdown Pokemon.getMoveTargets)
 PRESSURE_EXEMPT_TARGETS = {"self", "allySide", "allyTeam", "allies", "adjacentAlly", "adjacentAllyOrSelf"}
 
@@ -582,6 +585,10 @@ class Battle:
         return False
 
     # ------------------------------------------------------------------ turn flow
+    def par_divisor(self) -> int:
+        """Paralysis Speed divisor of the gen 1-2 stat formulas: 4 (gen 1-6), or 2 under paralysis_speed=half."""
+        return 4 if self.rules["paralysis_speed"] == "quarter" else 2
+
     def action_speed(self, p: Pokemon) -> int:
         if self.rules["damage_formula"] != "gen3":
             # gen 1-2 getStat: x/100 stage table, paralysis floor(/4), capped at 999
@@ -608,7 +615,7 @@ class Battle:
             b = max(-6, min(6, p.boosts[stat]))
             v = v * (2 + b) // 2 if b >= 0 else v * OLD_STAGE_NEG[-b] // 100
         if stat == "spe" and p.status == "par" and self._status_penalty_applies(p):
-            v //= 4
+            v //= self.par_divisor()
         if stat == "atk" and p.status == "brn" and not noburn and self._status_penalty_applies(p) \
                 and not ABILITIES.get(p.ability, {}).get("ignores_burn"):
             v //= 2
@@ -947,6 +954,8 @@ class Battle:
         if self.rules["counter_rule"] == "gen1":
             side.last_selected_slot = 0                  # Showdown gen 1 runSwitch
         new.is_active = True
+        if new.reveal_rank is None:
+            new.reveal_rank = sum(1 for q in side.team if q.reveal_rank is not None)
         new.revealed = True
         side.active = new
         new.active_turns = 0
@@ -954,6 +963,8 @@ class Battle:
         self.log(f"{side.name} sent out {new.name}!")
         if passed_boosts is not None:
             new.boosts = passed_boosts
+            if self.gen1_mod_stats():
+                self.recompute_mod_stats(new)    # the stored modified stats follow the passed stages
             new.volatiles = passed_volatiles or {}
         return new
 
@@ -1073,7 +1084,7 @@ class Battle:
                                                   if p.side.last_selected_slot < len(p.moves) else None)
         # Encore applied earlier this turn overrides the chosen move
         enc = p.volatiles.get("encore")
-        if enc and move.id != enc["move"]:
+        if enc and move.id != enc["move"] and move.id != "struggle":     # Showdown never overrides Struggle
             enc_slot = p.get_move_slot(enc["move"])
             if enc_slot is not None and enc_slot.pp > 0:
                 slot, move = enc_slot, self.dex.move(enc_slot.id)
@@ -1152,7 +1163,9 @@ class Battle:
         rd = p.volatiles.get("residualdmg")
         sixteenth = max(1, p.maxhp // 16)
         if p.status == "tox":
-            counter = rd["counter"] if rd is not None else p.status_state.get("stage", 1)
+            # without a residualdmg counter (a gen 3 switch-in reset under after-move timing) the stage counts up
+            # itself, or a reset Toxic would deal 1/16 x 0 forever
+            counter = rd["counter"] if rd is not None else min(15, p.status_state.get("stage", 0) + 1)
             p.status_state["stage"] = counter
             self.damage(p, sixteenth * counter, effect="tox")
             return
@@ -1444,11 +1457,14 @@ class Battle:
                 elif e < 0:
                     acc *= GEN2_ACC_POS[-e]
                 acc = max(1, min(255, int(acc)))
+                # Showdown gen 2 tryMoveHit: ModifyAccuracy (Sand Veil, when abilities are on) after the stage table
+                acc = max(1, int(self.run_modify(target, "on_modify_accuracy", acc, user, move)))
                 hit = acc == 255 or self.rng.chance(acc, 256)     # gen 2: 255 never misses
             else:
                 acc = acc * GEN1_ACC_TABLE[a + 6] // 100
                 acc = acc * GEN1_ACC_TABLE[-e + 6] // 100
                 acc = max(1, min(255, acc))
+                acc = max(1, int(self.run_modify(target, "on_modify_accuracy", acc, user, move)))
                 hit = self.rng.chance(acc, 256)                   # gen 1: even 255/256 can miss
         else:
             hit = True
@@ -1705,6 +1721,9 @@ class Battle:
         """*target* is None when the hit landed on a Substitute: only the self part of a secondary applies."""
         acc_rule = self.rules["accuracy_rule"]
         same_type = self.rules["same_type_status"]
+        # gen 1-2: no secondary once the target fainted, not even a self boost. The roll is still made, so the
+        # random stream (and every seeded benchmark game) is unchanged where this case does not occur.
+        no_self_boost = target is not None and target.fainted and acc_rule in ("gen1", "gen2")
         for sec in move.secondaries:
             if target is not None and sec.get("status") and target.has_type(move.type) and (
                     (same_type == "par_brn_frz" and sec["status"] in ("par", "brn", "frz"))
@@ -1728,7 +1747,7 @@ class Battle:
             elif not self.rng.chance(raw * move.secondary_multiplier, 100):
                 continue
             if "self" in sec:
-                if sec["self"].get("boosts") and not user.fainted:
+                if sec["self"].get("boosts") and not user.fainted and not no_self_boost:
                     if self.boost(user, sec["self"]["boosts"], source=user, effect=move):
                         self._gen1_reapply_foe_drop(user)
                 continue
@@ -1906,8 +1925,9 @@ class Battle:
         allies = getattr(move, "beatup_allies", None) if move is not None else None
         if gen1:
             attack, defense = self.old_stat(user, atk_stat), self.old_stat(target, def_stat)
-            if (def_stat == "def" and "reflect" in target.volatiles) or (def_stat == "spd" and "lightscreen" in target.volatiles):
-                defense *= 2                                                      # gen 1 screens are volatiles
+            screen = "reflect" if def_stat == "def" else "lightscreen"
+            if screen in target.volatiles or screen in target.side.conditions:
+                defense *= 2          # gen 1 screens are volatiles; a gen 2+ pool's side condition counts the same
             if crit:
                 level *= 2
                 attack, defense = user.stats[atk_stat], target.stats[def_stat]   # unmodified stats
@@ -1917,8 +1937,8 @@ class Battle:
             attack = self.old_stat(user, atk_stat, unboosted, noburn=unboosted)
             defense = self.old_stat(target, def_stat, unboosted)
             screen = "reflect" if def_stat == "def" else "lightscreen"
-            if not unboosted and screen in target.side.conditions:
-                defense *= 2
+            if not unboosted and (screen in target.side.conditions or screen in target.volatiles):
+                defense *= 2                                                      # (a gen 1 pool's screen is a volatile)
             if def_stat == "spd" and self.sand_spdef_boosted(target):
                 defense = defense * 3 // 2          # sand_spdef_boost
         if allies:
@@ -2114,7 +2134,7 @@ class Battle:
         """Showdown gen 1 setSpecies: modified stats back to the stored stats, then the paralysis / burn drops."""
         p.mod_stats = {k: p.stats[k] for k in ("atk", "def", "spa", "spd", "spe")}
         if p.status == "par":
-            self._mod_stat(p, "spe", 0.25)
+            self._mod_stat(p, "spe", 1 / self.par_divisor())
         elif p.status == "brn":
             self._mod_stat(p, "atk", 0.5)
 
@@ -2123,7 +2143,7 @@ class Battle:
         re-applies the paralysis / burn drop of the move user's opponent, stacking it."""
         foe = user.foe
         if self.gen1_mod_stats() and foe is not None and not foe.fainted and foe.status in ("par", "brn"):
-            self._mod_stat(foe, "spe" if foe.status == "par" else "atk", 0.25 if foe.status == "par" else 0.5)
+            self._mod_stat(foe, "spe" if foe.status == "par" else "atk", 1 / self.par_divisor() if foe.status == "par" else 0.5)
 
     def recompute_mod_stats(self, p: Pokemon, status_drop: bool = True) -> None:
         """Modified stats rebuilt from the current stages and status (no glitch history): for positions set up by
@@ -2200,10 +2220,9 @@ class Battle:
         self_inflicted = source is not None and source.side is target.side
         if status == "slp":
             rule = self.rules["sleep_rule"]
-            # Showdown: gen 1 random(1, 8) with the waking turn lost (1-7 turns), gen 2 random(2, 8) and
-            # gen 3 random(2, 6), acting on the waking turn (1-6 / 1-4 turns asleep)
-            time = self.rng.range(1, 8) if rule == "gen1" else self.rng.range(2, 8) if rule == "gen2" else self.rng.range(2, 6)
-            target.status_state = {"time": time, "self_inflicted": self_inflicted, "skipped": 0}
+            time = self.rng.range(*SLEEP_TURNS.get(rule, SLEEP_TURNS["gen3"]))
+            # "start": the drawn length, so the turns already slept (public) can be told from the turns left (hidden)
+            target.status_state = {"time": time, "self_inflicted": self_inflicted, "skipped": 0, "start": time}
             target.volatiles.pop("nightmare", None)         # Showdown slp.onStart
             if rule == "gen1":
                 target.volatiles.pop("mustrecharge", None)   # gen 1: falling asleep cancels a pending recharge
@@ -2219,7 +2238,7 @@ class Battle:
         target.status_state["order"] = self._effect_order
         self.log(f"{target.name} {STATUS_NAMES[status]}!")
         if self.gen1_mod_stats() and status in ("par", "brn"):
-            self._mod_stat(target, "spe" if status == "par" else "atk", 0.25 if status == "par" else 0.5)
+            self._mod_stat(target, "spe" if status == "par" else "atk", 1 / self.par_divisor() if status == "par" else 0.5)
         self.run_each(target, "on_after_set_status", status, source, effect)   # Synchronize
         self.update(target)                                                      # Lum / Chesto
         return True
@@ -2254,8 +2273,10 @@ class Battle:
             dur = dur(self, target, source)
         if dur:
             st["duration"] = dur
+            if vid in ("encore", "partiallytrapped"):
+                st["start"] = dur            # drawn length: the turns elapsed are public, the turns left are not
         if vid == "confusion":
-            st["time"] = self.rng.range(2, 6)   # 1-4 turns of confusion (decremented before each move)
+            st["time"] = st["start"] = self.rng.range(*CONFUSION_TURNS)   # 1-4 turns (decremented before each move)
         target.volatiles[vid] = st
         if vid not in SILENT_VOLATILES:
             self.log(f"{target.name} is now affected by {vid}")

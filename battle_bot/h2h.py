@@ -55,8 +55,8 @@ def check_bot(spec: str) -> None:
             acfg, scfg = parse_spec(spec)
         except ValueError as exc:
             raise SystemExit(f"bot {spec!r}: {exc}")
-        for path in (acfg.student, acfg.model, scfg.vq_path, scfg.opp_learned, scfg.infer_path):
-            if path and not os.path.exists(path):
+        for path in (acfg.student, acfg.model, acfg.v2_path, scfg.vq_path, scfg.opp_learned, scfg.infer_path):
+            if path and not os.path.exists(path.partition("#blind")[0]):   # '#blind': rule-blind model (opp_model)
                 raise SystemExit(f"bot {spec!r}: checkpoint {path} not found")
         return
     if spec.startswith("record"):
@@ -83,14 +83,14 @@ def check_bot(spec: str) -> None:
     except ValueError as exc:
         raise SystemExit(f"bot {spec!r}: {exc}")
     for path in (cfg.vq_path, cfg.opp_model, cfg.opp_learned, cfg.infer_path):
-        if path and not os.path.exists(path):
+        if path and not os.path.exists(path.partition("#blind")[0]):
             raise SystemExit(f"bot {spec!r}: checkpoint {path} not found")
 
-def new_game(preset: str, share: float, seed: int):
-    """The started battle for one game seed, with its rules and dex."""
+def new_game(preset: str, share: float, seed: int, v2: bool = False):
+    """The started battle for one game seed, with its rules and dex. ``v2`` samples the v2 rule list (R1-R8)."""
     from engine.battle import Battle
     from battle_bot.rulesets import setup_game
-    rules, dex, teams = setup_game(preset, share, (seed * 1_000_003) % SEED_MOD, seed)
+    rules, dex, teams = setup_game(preset, share, (seed * 1_000_003) % SEED_MOD, seed, v2=v2)
     battle = Battle(dex, teams[0], teams[1], seed=seed, rules=rules, log=False)
     battle.start()
     return battle, rules, dex
@@ -104,9 +104,14 @@ def make_bot(spec: str, dex, rules, seed: int):
         return lambda battle, side, step: greedy(battle, side)
     if spec.startswith("student:"):
         # the Phase 2 student (battle_bot/student_policy.py); Greedy decides only what the student cannot
+        # it encodes the whole battle, so it plays on a guessed world: the foe's hidden sets must not reach it
+        import random as _random
+
+        from battle_bot.determinize import determinize
         from battle_bot.student_policy import StudentPolicy
         student = StudentPolicy(spec[len("student:"):], fallback=lambda battle, side: greedy(battle, side))
-        return lambda battle, side, step: student(battle, side, step)
+        return lambda battle, side, step: student(
+            determinize(battle, side, _random.Random((seed * 1_000_003 + (step or 0)) ^ 0x51ED)), side, step)
     if spec.startswith("learned"):
         # a player that plays by the learned opponent model (battle_bot/opp_model.py): the Kakuna-like stand-in
         from battle_bot.opp_model import LearnedPlayer, parse_learned_spec
@@ -139,9 +144,9 @@ def make_bot(spec: str, dex, rules, seed: int):
     return policy
 
 
-def play_game(preset: str, share: float, seed: int, bots: tuple[str, str]) -> dict:
+def play_game(preset: str, share: float, seed: int, bots: tuple[str, str], v2: bool = False) -> dict:
     """One game with bots[i] in seat i; returns seat 0's score (1 win, 0.5 tie, 0 loss)."""
-    battle, rules, dex = new_game(preset, share, seed)
+    battle, rules, dex = new_game(preset, share, seed, v2=v2)
     policies = [make_bot(bots[s], dex, rules, 2 * seed + s) for s in (0, 1)]
     step = 0
     while not battle.ended and step < MAX_STEPS:
@@ -163,10 +168,10 @@ def play_game(preset: str, share: float, seed: int, bots: tuple[str, str]) -> di
 
 def _pair_job(job: tuple) -> dict:
     """Both games of one seed: A in seat 0, then A in seat 1; scores are A's."""
-    preset, share, seed, a, b = job
+    preset, share, seed, a, b, v2 = job
     t0 = time.perf_counter()
-    g1 = play_game(preset, share, seed, (a, b))
-    g2 = play_game(preset, share, seed, (b, a))
+    g1 = play_game(preset, share, seed, (a, b), v2=v2)
+    g2 = play_game(preset, share, seed, (b, a), v2=v2)
     return {"seed": seed, "a_seat0": g1["score0"], "a_seat1": 1.0 - g2["score0"],
             "steps": [g1["steps"], g2["steps"]],
             "unfinished": int(not g1["ended"]) + int(not g2["ended"]),
@@ -207,8 +212,9 @@ def describe(a: str, b: str, s: dict) -> str:
             f"seat 1 {s['a_seat1']:.1%}; {s['unfinished']} unfinished -> {verdict}")
 
 
-def run(a: str, b: str, pairs: int, preset: str, share: float, seed: int, workers: int) -> list[dict]:
-    jobs = [(preset, share, seed + i, a, b) for i in range(pairs)]
+def run(a: str, b: str, pairs: int, preset: str, share: float, seed: int, workers: int,
+        v2: bool = False) -> list[dict]:
+    jobs = [(preset, share, seed + i, a, b, v2) for i in range(pairs)]
     out: list[dict] = []
     t0 = time.perf_counter()
     every = max(1, pairs // 20)
@@ -239,6 +245,8 @@ def main() -> None:
     ap.add_argument("--pairs", type=int, default=100, help="game seeds; each is played twice")
     ap.add_argument("--preset", default="gen3_ou")
     ap.add_argument("--random-rules-share", type=float, default=0.0)
+    ap.add_argument("--rule-set", choices=("v1", "v2"), default="v1",
+                    help="rule list of the random games: v1 (default, the original block) or v2 (also R1-R8)")
     ap.add_argument("--seed", type=int, default=7691000)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--json")
@@ -247,10 +255,10 @@ def main() -> None:
     check_bot(a.a)
     check_bot(a.b)
     print(f"mirrored head-to-head: A = {a.a}, B = {a.b}; {a.pairs} pairs ({2 * a.pairs} games), "
-          f"{a.random_rules_share:.0%} random rules / {a.preset}, seeds {a.seed}..{a.seed + a.pairs - 1}, "
+          f"{a.random_rules_share:.0%} random rules ({a.rule_set}) / {a.preset}, seeds {a.seed}..{a.seed + a.pairs - 1}, "
           f"{a.workers} workers", flush=True)
     t0 = time.perf_counter()
-    pairs = run(a.a, a.b, a.pairs, a.preset, a.random_rules_share, a.seed, a.workers)
+    pairs = run(a.a, a.b, a.pairs, a.preset, a.random_rules_share, a.seed, a.workers, v2=a.rule_set == "v2")
     s = summarize(pairs)
     print(describe(a.a, a.b, s))
     print(f"{s['steps_per_game']:.1f} steps per game, {(time.perf_counter() - t0) / 60:.1f} min")
@@ -258,7 +266,7 @@ def main() -> None:
         os.makedirs(os.path.dirname(a.json) or ".", exist_ok=True)
         with open(a.json, "w") as f:
             json.dump({"a": a.a, "b": a.b, "preset": a.preset, "random_rules_share": a.random_rules_share,
-                       "seed": a.seed, "summary": s, "pairs": pairs}, f, indent=1)
+                       "rule_set": a.rule_set, "seed": a.seed, "summary": s, "pairs": pairs}, f, indent=1)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 # Metamon bridge
 
+> **Note (Oct 31, 2026).** The Gen 3 OU scores, the Elo table and the 68%-to-32% split below come from an earlier configuration of the bot. They support the qualitative finding but are not current. For the current results, see the battle bot research summary in the top-level README.
+
 Compares RareCandy with [Metamon](https://github.com/UT-Austin-RPL/metamon)'s pretrained agents on equal terms by
 letting Metamon play **in our engine, unchanged**.
 
