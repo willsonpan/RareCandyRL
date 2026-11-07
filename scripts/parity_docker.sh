@@ -11,7 +11,9 @@
 # SHOWDOWN_COMMIT=<sha> selects another Showdown build (its own image tag); PARITY_IMAGE overrides the tag.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TAG="${SHOWDOWN_COMMIT:-pinned}"
+PIN="$(sed -n 's/^COMMIT="\${SHOWDOWN_COMMIT:-\([0-9a-f]*\)}"$/\1/p' "$ROOT/tests/showdown_differential/setup.sh")"
+COMMIT="${SHOWDOWN_COMMIT:-$PIN}"            # the pinned commit lives in setup.sh
+TAG="${COMMIT:0:12}"
 IMAGE="${PARITY_IMAGE:-rarecandy-parity:${TAG:0:12}}"
 OUT="$ROOT/runs/parity"
 
@@ -47,7 +49,7 @@ cmd="${1:-}"
 [ $# -gt 0 ] && shift
 case "$cmd" in
   build)
-    docker build ${SHOWDOWN_COMMIT:+--build-arg SHOWDOWN_COMMIT="$SHOWDOWN_COMMIT"} \
+    docker build --build-arg SHOWDOWN_COMMIT="$COMMIT" \
       -t "$IMAGE" "$ROOT/tests/showdown_differential" ;;
   test)
     if [ $# -eq 0 ]; then set -- "${PARITY_TESTS[@]}"; fi

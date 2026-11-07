@@ -1,7 +1,8 @@
 # Showdown parity tooling
 
-Checks that this engine plays gen 1-3 singles exactly like Pokémon Showdown (pinned commit `3661ce4`, the official
-simulator and team validator):
+Checks that this engine plays gen 1-3 singles exactly like Pokémon Showdown (the official simulator and team
+validator), pinned in `setup.sh` to Showdown master `567c1ce` (5 Nov 2026; the work before that used `3661ce4`, still
+buildable with `SHOWDOWN_COMMIT=3661ce40bf9001d185ce078b8920e12304204609`):
 
 | Tool | What it checks | Needs Node |
 |---|---|---|
@@ -114,7 +115,8 @@ out of the rule vector, `Rules.sample` and the random-rules sweep, so recorded d
 The observation fixes change what `observe()` reveals (fewer abilities in gen 3), so bot inputs on the same games
 change slightly.
 
-Results with the final code (pinned `3661ce4`, seed 20261003; "match" = every decision of every battle):
+Results against the earlier pin `3661ce4` (commit `954430c`; seed 20261003; "match" = every decision of every
+battle):
 
 | Pass | gen3ou | gen2ou | gen1ou | Ubers (gen 3 / 2 / 1) |
 |---|---|---|---|---|
@@ -124,11 +126,60 @@ Results with the final code (pinned `3661ce4`, seed 20261003; "match" = every de
 | long games (setup policy, to the turn-1000 tie), ids 1,200,000- | 150 / 150 | 149 / 150 ² | 150 / 150 | |
 
 ¹ after the last fixes (5 cases were a log-reader gap for `-activate|…|item: Focus Band`, 1 the double-replacement
-order). ² open: gen2ou cases 1100985 and 1200113 (an HP difference), not yet investigated.
+order). ² open at the time: gen2ou cases 1100985 and 1200113 (an HP difference); both match against master.
 
 Coverage-guided teams exercised every pool move, item, ability and species in every format. `data_diff.py`: 0
 differences in gens 1-3. `mc.py`: all 12 native-RNG scenarios agree (N = 10,000 per simulator, chi-square p 0.09-0.99).
 `tests/fixtures/showdown_traces/`: 289 recorded Showdown-verified battles (6 formats, 12 of them past turn 100).
+
+### Moving to Showdown master `567c1ce` (121 commits later)
+
+The new pin still matched the static data exactly, but two upstream changes moved gen 1-3 behaviour: "Overhaul
+'SwitchIn' event for Gens 3 and 4" (#11185) and "Gens 3-4: fix knocked off item implementation" (#12374). The engine
+follows them (regression tests updated or added, the pinned-era ones rewritten):
+
+| Upstream change | Engine now |
+|---|---|
+| gen 1-2 Toxic becomes poison at switch-out (was switch-in), silently | converts on switch-out; the opponent still sees "tox" until the next switch-in / damage line (`observe()`) |
+| gen 3 Sleep Talk turns are given back at switch-out (was switch-in) | same |
+| entry hazards act during the switch itself, before the next Pokémon switches in; gen 3 weather abilities start right after them (after turn 0) | `Battle._enter` |
+| the newcomers' entry effects run as one SwitchIn event, sorted by priority (weather on turn 0, Intimidate, Trace, the rest) then by a Speed order drawn once | `Battle._run_switch_in_effects`; the battle-start insertion order of the previous section is gone |
+| gen 3: a replacement that dies to Spikes cancels the other newcomers' entry effects; only its side chooses again while the other side's replacement stays queued | `Battle._queued_switches` |
+| Roar / Whirlwind run the dragged-in Pokémon's entry at once | no more deferred entries |
+| gen 2: a Pursuit KO is resolved without a win check, so the switch (and its entry burn damage) completes before the battle ends | the earlier gen 2 fix is reversed |
+| a Pursuit KO is resolved before SwitchOut: Natural Cure says nothing | no reveal |
+| gen 3: a knocked-off Pokémon can steal an item with Thief, and loses it (silently) on its next switch-in | same; `Pokemon.stale_item` keeps the opponent's view |
+| `getMoves`: in singles an Imprison seal (a hidden disable) counts as usable, so the request offers the sealed move; choosing it with nothing else usable becomes Struggle | same (`Battle._sealed_only`) |
+
+Found while checking against master, not upstream changes (each has a regression test with its case id):
+
+| Found by | Difference (engine before the fix) |
+|---|---|
+| wide | Imprison treats every typed Hidden Power as the one move `hiddenpower` (success check, sealing, failing) |
+| wide | gen 1 Wrap restarts the target's 2-turn trap on every hit, the last one included |
+| observe | a stat drop is capped before the TryBoost event: Intimidate on a Clear Body Pokémon already at -6 Attack is a 0 drop, so Clear Body stays silent (and unrevealed); Keen Eye, like Clear Body, says nothing against a move with secondaries |
+| wide | gen 2 Present's heal fails against a Substitute: the heal sets `infiltrates`, which the gen 2-4 Substitutes never check |
+| long | gen 2 has no Update after a single hit: a Miracle Berry stolen with Thief is eaten at the end of the action, after the after-move poison damage |
+
+Results against master `567c1ce` with the final engine (seed 20261003; "match" = every decision of every battle):
+
+| Pass | gen3ou | gen2ou | gen1ou | Ubers (gen 3 / 2 / 1) |
+|---|---|---|---|---|
+| quantile + strict, random policy, ids 0- | 3,000 / 3,000 ¹ | 1,500 / 1,500 | 2,000 / 2,000 ¹ | |
+| labeled + strict + observe, random policy, ids 0- | 3,000 / 3,000 | 1,500 / 1,500 | 2,000 / 2,000 ¹ | |
+| labeled + strict + observe, mixed policies, coverage 0.5, ids 1,700,000- | 2,000 / 2,000 | 1,500 / 1,500 | 1,500 / 1,500 ¹ | 500 / 500 each (gen 1 ¹) |
+| long games (setup policy, to the turn-1000 tie), ids 1,800,000- | 150 / 150 | 150 / 150 | 150 / 150 ¹ | |
+
+¹ run just before the last three fixes in the table above, which cannot change them: gen 1 has no items or abilities
+and its stat changes take their own path, and a gen 3 run without `--observe` does not compare ability reveals. The
+first master pass found exactly those three cases (gen3ou 1701359, gen2ou 1700620, long gen2ou 1800063); the other
+gen 2 / gen 3 rows were re-run after the fixes. The two cases left open against `3661ce4` (gen2ou 1100985 and 1200113)
+match against master.
+
+Coverage-guided teams again exercised every pool move, item, ability and species in every format. `data_diff.py`: 0
+differences in gens 1-3. `mc.py`: all 12 scenarios agree (N = 10,000 per simulator, chi-square p 0.003-0.77; the
+lowest, gen2_icebeam, gives p 0.09 at N = 40,000). `tests/fixtures/showdown_traces/`: 267 recorded Showdown-verified
+battles (6 formats, 12 of them past turn 100), recorded against master.
 
 Interface-only differences the harness normalises: gen 1 shows a single "Fight" button while asleep / frozen /
 partially trapped and hides a late Wrap lock ("maybeLocked"); the engine lists the actual choice. Showdown keeps

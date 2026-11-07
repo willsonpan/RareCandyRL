@@ -113,8 +113,10 @@ def _partialtrap_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move: "Act
         user.volatiles.pop("partialtrappinglock", None)
         return None
     if b.rules["partial_trap"] == "gen1_skip":
-        # Showdown gen 1: the user is locked in for 2-5 uses (residual timer) repeating the first damage; every use
-        # (re)starts a 2-turn partiallytrapped on the target, except the last one
+        # Showdown gen 1: the user is locked in for 2-5 uses (residual timer) repeating the first damage; every use,
+        # the last one included, (re)starts a 2-turn partiallytrapped on the target (the move's volatileStatus,
+        # partiallytrapped.onRestart; the turn-start cleanup ends it once the lock is gone: wide differential gen1ou
+        # case 1500721)
         lock = user.volatiles.get("partialtrappinglock")
         if lock is None:
             turns = b.rng.sample([2, 2, 2, 3, 3, 3, 4, 5])
@@ -122,9 +124,8 @@ def _partialtrap_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move: "Act
                 "move": move.id, "duration": turns, "total": turns, "damage": getattr(move, "last_damage", 0), "locked": target}
             target.volatiles["partiallytrapped"] = {"source": user, "move": move.name, "duration": 2}
             b.log(f"{target.name} was trapped by {move.name}!")
-        if lock.get("duration") != 1:
-            st = target.volatiles.setdefault("partiallytrapped", {"source": user, "move": move.name})
-            st["duration"], st["source"] = 2, user
+        st = target.volatiles.setdefault("partiallytrapped", {"source": user, "move": move.name})
+        st["duration"], st["source"] = 2, user
     else:
         st = target.volatiles.get("partiallytrapped")
         if st is not None:
@@ -207,15 +208,15 @@ def _nightmare_try_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move):
 
 
 def _present_modify(b: "Battle", user: "Pokemon", move: "ActiveMove") -> None:
-    # Showdown present.onModifyMove: random(10) < 2 heals the target 1/4 (through the normal hit checks, ignoring
-    # a Substitute), < 6 is 40 BP, < 9 is 80 BP, else 120 BP
+    # Showdown present.onModifyMove: random(10) < 2 heals the target 1/4 (through the normal hit checks), < 6 is
+    # 40 BP, < 9 is 80 BP, else 120 BP.  The heal sets move.infiltrates, which the gen 2 and gen 3-4 Substitutes do
+    # not check: against a Substitute it fails (Battle._hit_once; differential gen2ou case 1700620)
     roll = b.rng.range(0, 10)
     if roll < 2:
         move.category = "Status"
         move.ignore_immunity = False          # still a Normal-type hit for immunity (Ghost) purposes
         move.heal = (1, 4)
         move.base_power = 0
-        move.flags.add("bypasssub")
     else:
         move.base_power = 40 if roll < 6 else 80 if roll < 9 else 120
 
@@ -247,7 +248,7 @@ def _triattack_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move):
 def _imprison_try_hit(b: "Battle", user: "Pokemon", target, move):
     # Showdown gen 3-4: fails unless a foe knows at least one of the user's moves
     foe = user.foe
-    if foe is None or foe.fainted or not any(foe.has_move(m.id) for m in user.moves if m.id != "struggle"):
+    if foe is None or foe.fainted or not any(foe.shares_move(m.id) for m in user.moves if m.id != "struggle"):
         return _fail(b, "But it failed!")
     return None
 
@@ -580,7 +581,8 @@ def _knockoff_after_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move, h
         return
     item = target.item
     target.item_consumed = item
-    target.item_knocked_off = True      # gen 3-4: it can never hold an item again (Thief included)
+    # gen 3-4 (Showdown master): an item it obtains later (Thief) is lost again each time it switches in (Battle._place)
+    target.item_knocked_off = True
     target.revealed_item = True
     target.item = None
     b.log(f"{user.name} knocked off {target.name}'s {b.dex.items[item].name if item in b.dex.items else item}!")
@@ -601,9 +603,7 @@ def _thief_secondary_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move):
 def _thief_steal(b: "Battle", user: "Pokemon", target: "Pokemon"):
     if user.item or not target.item:
         return
-    if user.item_knocked_off or target.item_knocked_off:   # Showdown takeItem, gen <= 4
-        return
-    user.item = target.item
+    user.item, user.stale_item = target.item, None
     target.revealed_item = True
     user.revealed_item = True
     target.item = None

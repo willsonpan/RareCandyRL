@@ -232,7 +232,8 @@ def _keeneye_try_boost(b: "Battle", p: "Pokemon", st, boosts: dict, source, effe
         out = dict(boosts)
         del out["accuracy"]
         b.log(f"{p.name}'s Keen Eye prevents accuracy loss!")
-        _shown(p)
+        if not getattr(effect, "secondaries", None):
+            _shown(p)       # Showdown: no message (so no reveal) against a move with secondary effects
         return out
     return None
 

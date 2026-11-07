@@ -5,7 +5,7 @@
 # SHOWDOWN_COMMIT below is the single source of truth for the pinned version.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-COMMIT="${SHOWDOWN_COMMIT:-3661ce40bf9001d185ce078b8920e12304204609}"
+COMMIT="${SHOWDOWN_COMMIT:-567c1cedddeaa2f35576005d3bfd526cf4f8a13e}"
 DEST="${SHOWDOWN_DEST:-$HERE/pokemon-showdown}"
 WORK="$(dirname "$DEST")"
 if [ ! -d "$DEST/dist/sim" ]; then

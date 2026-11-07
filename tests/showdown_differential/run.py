@@ -105,7 +105,6 @@ def _contact_ability(frame, method, args):
 
 ENGINE_LABELS = {
     "speed_sort": "speed_tie",
-    "insert_order": "speed_tie",
     "force_switch": "phaze",
     "damage_roll": "damage_roll",
     "_old_damage": "damage_roll",

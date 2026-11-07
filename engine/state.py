@@ -108,7 +108,8 @@ class Pokemon:
         self.item: str | None = pset.item if self.rules["held_items"] else None
         self.status_penalty = True                # gen 1 stat-recalculation glitch bookkeeping
         self.item_consumed: str | None = None     # berry eaten / item knocked off (for record)
-        self.item_knocked_off = False             # gen 3-4: a knocked-off Pokemon can never obtain another item
+        self.item_knocked_off = False             # gen 3-4: a knocked-off Pokemon loses any later item on switch-in
+        self.stale_item: str | None = None        # an item it lost silently (that switch-in): what the opponent still sees
         self.moves: list[MoveSlot] = []
         for mid in pset.moves:
             mv = dex.move(mid)
@@ -165,6 +166,12 @@ class Pokemon:
 
     def has_move(self, move_id: str) -> bool:
         return any(m.id == move_id for m in self.moves)
+
+    def shares_move(self, move_id: str) -> bool:
+        """Knows *move_id* as Showdown compares moves: every typed Hidden Power is the one move ``hiddenpower``
+        (Imprison: differential gen3ou case 1501339)."""
+        base = self.dex.move(move_id).base_id
+        return any(self.dex.move(m.id).base_id == base for m in self.moves)
 
     def get_move_slot(self, move_id: str) -> MoveSlot | None:
         return next((m for m in self.moves if m.id == move_id), None)

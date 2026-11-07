@@ -1,4 +1,5 @@
-"""Regression tests for the gen 1 / gen 2 presets against Showdown's gen1 / gen2 mods (pinned 3661ce4).
+"""Regression tests for the gen 1 / gen 2 presets against Showdown's gen1 / gen2 mods (Showdown 3661ce4, then
+master 567c1ce).
 
 Found with ``tests/showdown_differential --format gen1ou / gen2ou``; each test pins one behaviour in a small,
 deterministic position (the tests do not use the full battle flow where a direct call is clearer).
@@ -318,9 +319,10 @@ def test_gen2_tri_attack_burn_roll_thaws_even_when_the_secondary_fails(dex2):
     assert lax.status is None
 
 
-def test_gen2_no_entry_effects_once_a_pursuit_faint_ended_the_battle(dex2):
-    """The Pursuer faints to its own after-move Toxic damage and the battle ends: Showdown never runs the newcomer's
-    runSwitch, so its gen 2 entry burn damage does not happen (labeled differential gen2ou case 919)."""
+def test_gen2_switch_completes_after_the_pursuer_faints(dex2):
+    """The Pursuer faints to its own after-move Toxic damage. Showdown master (2026 SwitchIn overhaul) processes that
+    faint without a win check in gen 2, finishes the switch (entry burn damage included) and only then ends the
+    battle (gen2ou case 919: the pinned 3661ce4 stopped before the entry damage)."""
     b = g2(dex2, [mk(dex2, "golem", ["earthquake"]), mk(dex2, "raikou", ["thunderbolt"])],
            [mk(dex2, "tyranitar", ["pursuit"])])
     ttar = b.sides[1].active
@@ -329,7 +331,7 @@ def test_gen2_no_entry_effects_once_a_pursuit_faint_ended_the_battle(dex2):
     raikou = b.sides[0].team[1]
     raikou.status = "brn"
     turn(b, Action.switch(1), "pursuit")
-    assert b.ended and b.winner == 0 and raikou.hp == raikou.maxhp
+    assert b.ended and b.winner == 0 and b.sides[0].active is raikou and raikou.hp == raikou.maxhp - raikou.maxhp // 8
 
 
 def test_gen1_multi_hit_stops_when_the_substitute_breaks(dex1):
@@ -402,3 +404,30 @@ def test_gen1_pp_underflows_to_63(dex1):
     slot.pp = 0
     b._deduct_pp(b.sides[0].active, slot)
     assert slot.pp == 63
+
+
+@pytest.mark.parametrize("sub", [True, False])
+def test_gen2_present_heal_fails_against_a_substitute(dex2, sub):
+    """Present's heal only sets move.infiltrates, which the gen 2 Substitute ignores: as a 0 BP physical hit it fails
+    silently on the doll (differential gen2ou case 1700620). Without a Substitute it heals."""
+    b = g2(dex2, [mk(dex2, "blissey", ["present"])], [mk(dex2, "snorlax", ["substitute"])])
+    lax = b.sides[1].active
+    lax.hp = 100
+    if sub:
+        lax.volatiles["substitute"] = {"hp": 90}
+    b.use_move(b.sides[0].active, dex2.move("present"))     # NoLuckRNG: random(10) == 0, the heal
+    if sub:
+        assert lax.hp == 100 and lax.volatiles["substitute"]["hp"] == 90
+    else:
+        assert lax.hp > 100
+
+
+def test_gen2_stolen_miracle_berry_waits_for_the_poison_tick(dex2):
+    """Showdown gen 2 runs no Update after a single hit: a badly poisoned Thief user that steals a Miracle Berry
+    takes its after-move poison damage first and eats the berry at the end of the action (long gen2ou case 1800063)."""
+    b = g2(dex2, [mk(dex2, "jynx", ["thief"])], [mk(dex2, "venusaur", ["rest"], item="miracleberry")])
+    jynx = b.sides[0].active
+    assert b.set_status(jynx, "tox", source=b.sides[1].active, effect=ActiveMove(dex2.move("toxic")))
+    turn(b, "thief", "rest")                     # Jynx is faster; Rest at full HP fails
+    assert jynx.status is None and jynx.item is None
+    assert jynx.hp == jynx.maxhp - jynx.maxhp // 16

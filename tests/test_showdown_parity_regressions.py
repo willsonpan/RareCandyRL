@@ -1,4 +1,4 @@
-"""Regression tests for the follow-up Showdown differential runs (pinned Showdown 3661ce4).
+"""Regression tests for the follow-up Showdown differential runs (Showdown 3661ce4, then master 567c1ce).
 
 Every case was found with ``tests/showdown_differential`` (case ids in the comments) and checked against the
 pinned Showdown source.  Gen 3 tests use the gen 3 pool; the gen 1 / gen 2 tests use those pools and presets.
@@ -115,20 +115,6 @@ def test_flash_fire_boosts_damage_not_the_attacking_stat(dex):
     b.sides[1].conditions["lightscreen"] = {"duration": 5}
     both = b.get_damage(hd, b.sides[1].active, ActiveMove(dex.move("overheat")))
     assert abs(both - boosted * 0.5) <= 2       # one chained x0.75 modifier
-
-
-def test_spikes_ko_in_a_double_replacement_cancels_the_slower_entry(dex):
-    # harness case 1835: gen 3 faintMessages cancels the queued runSwitch of every active Pokemon
-    b = make_battle(dex, [mk(dex, "snorlax", [NOOP], ability="thickfat"), mk(dex, "blissey", [NOOP])],
-                    [mk(dex, "skarmory", [NOOP]), mk(dex, "starmie", [NOOP])])
-    for side in b.sides:
-        side.conditions["spikes"] = {"layers": 3}
-    star, bliss = b.sides[1].team[1], b.sides[0].team[1]
-    star.hp = 1
-    b._place(b.sides[0], bliss)
-    b._place(b.sides[1], star)
-    b._run_switch_in_effects([bliss, star])
-    assert star.fainted and bliss.hp == bliss.maxhp
 
 
 def test_toxic_counter_resets_on_entry(dex):
@@ -307,11 +293,32 @@ def test_a_move_called_by_sleep_talk_becomes_known(dex):
     assert "Body Slam" in _foe_view(b, 1, "snorlax")["usedMoves"]
 
 
-def test_battle_start_ties_use_showdowns_insertion_order():
-    """The leads' runSwitch actions are queued by BattleQueue.insertChoice: with the same draw, a two-way tie comes
-    out reversed relative to speed_sort's shuffle (--observe pass, mirror Sand Stream)."""
-    from engine.rng import insert_order, speed_sort
-    items = [("p1", 100), ("p2", 100)]
-    key = lambda x: -x[1]
-    assert [x[0] for x in insert_order(items, key, FixedRNG(0.3))] == ["p2", "p1"]
-    assert [x[0] for x in speed_sort(items, key, FixedRNG(0.3))] == ["p1", "p2"]
+def test_gen3_spikes_ko_in_a_double_replacement_keeps_the_other_switch_queued(dex):
+    """Showdown master (2026 SwitchIn overhaul): each replacement meets the entry hazards during its own switch. When
+    one dies to Spikes in gen 3, only that side chooses again (checkFainted skips Pokemon with a switch still queued);
+    the other side's switch waits, then runs after the new choice (differential gen3ou cases 79 and 101)."""
+    b = make_battle(dex, [mk(dex, "snorlax", ["explosion"]), mk(dex, "skarmory", ["spikes"])],
+                    [mk(dex, "jolteon", ["thunderwave"]), mk(dex, "blissey", ["softboiled"]), mk(dex, "snorlax", ["curse"])])
+    b.sides[1].conditions["spikes"] = {"layers": 3}
+    b.sides[1].team[1].hp = 1
+    turn(b, "explosion", "thunderwave")          # both faint
+    assert b.phase == "switch" and sorted(b.awaiting) == [0, 1]
+    b.step({0: Action.switch(1), 1: Action.switch(1)})     # Jolteon (faster) is replaced first: Blissey dies to Spikes
+    assert b.sides[1].team[1].fainted and b.awaiting == [1]
+    assert b.sides[0].active is b.sides[0].team[0]          # Skarmory's switch is still queued
+    assert b.request(0).kind == "wait"
+    b.step({1: Action.switch(2)})
+    assert b.sides[1].active is b.sides[1].team[2] and b.sides[0].active is b.sides[0].team[1]
+
+
+@pytest.mark.parametrize("start, revealed", [(-6, False), (-5, True)])
+def test_clear_body_sees_the_capped_drop(dex, start, revealed):
+    """Showdown boost() caps the change before the TryBoost event: Intimidate on a Clear Body Pokemon already at -6
+    Attack is a 0 drop, so Clear Body neither blocks nor shows itself (observe pass, gen3ou case 1701359)."""
+    b = make_battle(dex, [mk(dex, "regirock", ["curse"], ability="clearbody")],
+                    [mk(dex, "salamence", [NOOP], ability="intimidate")])
+    rock, mence = b.sides[0].active, b.sides[1].active
+    rock.boosts["atk"] = start
+    rock.revealed_ability = False
+    b.boost(rock, {"atk": -1}, source=mence, effect="intimidate")
+    assert rock.boosts["atk"] == start and rock.revealed_ability is revealed
