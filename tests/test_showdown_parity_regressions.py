@@ -242,3 +242,30 @@ def test_extra_rules_are_reported_and_legacy_fields_translate():
     assert Rules(values={"team_preview": True, "open_info": ["pokemon"]}).extras() == []
     old = Rules(values={"miss_1_256": True, "same_type_status_immunity": True})
     assert old["accuracy_rule"] == "gen1" and old["same_type_status"] == "par_brn_frz"
+
+
+# ================================================================== speedSort (differential runs, Nov 2026)
+def test_speed_sort_is_showdowns_selection_sort():
+    """gen3ou case 1984 (seed 20261003): the end-of-turn handlers of two equal-Speed Swampert, as Showdown collected
+    them. Showdown's speedSort is a selection sort: moving Leftovers forward pushes p1's Toxic behind p2's before the
+    tied Toxic handlers are shuffled, so the pinned draw (q = 0.5) puts p1's Toxic first. A stable sort followed by a
+    shuffle permutes [p1, p2] instead and lets p2's Swampert faint first."""
+    from engine.residual import LAST
+    from engine.rng import speed_sort
+    handlers = [("sandstorm", 8, 0, 5), ("tox p1", 10, 156, 6), ("salacberry p1", 10, 156, 4), ("tox p2", 10, 156, 6),
+                ("stall p2", LAST, 156, 2), ("leftovers p2", 10, 156, 4)]
+    out = speed_sort(handlers, lambda h: (h[1], -h[2], h[3]), FixedRNG(0.5))
+    assert [h[0] for h in out] == ["sandstorm", "leftovers p2", "salacberry p1", "tox p1", "tox p2", "stall p2"]
+
+
+def test_failed_protect_roll_keeps_the_stall_counter(dex):
+    """Showdown gen 3-8 stall.onStallMove keeps the volatile on a failed roll (only gen 9 deletes it); it then
+    expires at the residual (gen3ou case 227, strict pass)."""
+    b = make_battle(dex, [mk(dex, "skarmory", ["protect"])], [mk(dex, "snorlax", ["rest"])])
+    sk = b.sides[0].active
+    b.queue = [object()]                          # Protect needs a later action this turn
+    assert b.use_move(sk, dex.move("protect")) is not False
+    assert sk.volatiles["stall"]["counter"] == 2
+    sk.volatiles.pop("protect", None)
+    assert b.use_move(sk, dex.move("protect")) is False      # 1/2 fails under NoLuckRNG
+    assert sk.volatiles["stall"]["counter"] == 2

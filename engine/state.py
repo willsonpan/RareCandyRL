@@ -130,7 +130,7 @@ class Pokemon:
         self.last_move_succeeded = False
         self.moved_this_turn = False
         self.hurt_this_turn = False               # took direct move damage this turn (Focus Punch)
-        self.damage_taken_this_turn: list[dict] = []   # {"source", "damage", "category", "move"} (Counter)
+        self.damage_taken_this_turn: list[dict] = []   # {"source", "damage", "category", "base_id", "type", "move"} (Counter)
         self.last_attacked_by: dict | None = None
         self.truant_turn = False
         self.stall_counter = 0                    # consecutive Protect/Endure uses

@@ -27,7 +27,7 @@ def move_hooks(move) -> dict:
     """Effect hooks of a move; typed Hidden Power variants share the ``hiddenpower`` hooks."""
     return MOVES.get(move.id) or MOVES.get(getattr(move, "base_id", move.id), {})
 from .residual import AFTER_MOVE_STATUSES, AFTER_MOVE_VOLATILES, run_residual
-from .rng import BattleRNG
+from .rng import BattleRNG, speed_sort
 from .rules import Rules
 from .state import Field, Pokemon, PokemonSet, Side
 from .stats import ACC_TABLE, apply_modifier, chain_modifiers, modifier_4096, modify
@@ -153,6 +153,12 @@ class ActiveMove:
         self.flags = set(move.flags)
         self.crit_ratio = move.crit_ratio
         self.secondaries: list[dict] = list(move.secondaries or ([move.secondary] if move.secondary else []))
+        if rules is not None and move.id == "thief":
+            # thief_secondary decides how Thief steals, whatever the pool's data says: as a 100% secondary with an
+            # onHit handler (Showdown gen 2 mod) or in the move's AfterHit (gen 3+)
+            self.secondaries = [s for s in self.secondaries if "onHit" not in (s.get("handlers") or [])]
+            if rules["thief_secondary"]:
+                self.secondaries.append({"chance": 100, "handlers": ["onHit"]})
         self.secondary_multiplier = 1
         self.volatile_state: dict = {}
         self.crit = False
@@ -345,22 +351,9 @@ class Battle:
             self._modifier_stack[-1] = chain_modifiers(self._modifier_stack[-1], modifier_4096(multiplier))
 
     def speed_sort(self, items: list, key) -> list:
-        """Showdown's ``speedSort``: order by *key*; runs of exact ties are shuffled with the battle RNG
-        (Fisher-Yates from the front, ``PRNG.shuffle``).  Items keep their insertion order (player 1 first)
-        before the shuffle, as in Showdown's queue."""
-        items = sorted(items, key=key)
-        out: list = []
-        i = 0
-        while i < len(items):
-            j = i + 1
-            while j < len(items) and key(items[j]) == key(items[i]):
-                j += 1
-            group = items[i:j]
-            if len(group) > 1:
-                self.rng.shuffle(group)
-            out.extend(group)
-            i = j
-        return out
+        """Showdown's ``speedSort`` (``engine.rng.speed_sort``): order by *key*; runs of exact ties are shuffled
+        with the battle RNG.  Items start in insertion order (player 1 first), as in Showdown's queue."""
+        return speed_sort(items, key, self.rng)
 
     def run_try(self, p: Pokemon, event: str, *args):
         """Returns False if any handler blocks, else the first non-None result or None."""
@@ -732,7 +725,12 @@ class Battle:
                 # each switch resolves completely (entry hazards, switch-in ability) before the next action, as in
                 # Showdown: a Pokemon that switches in first Intimidates the foe that is about to leave
                 placed = self._do_switch_action(item)
+                # Showdown queues the newcomer's entry effects as their own runSwitch action, after the faints of the
+                # switch action: once those faints end the battle (a Pursuer knocked out by its own after-move poison,
+                # gen 2), nothing else happens (labeled differential gen2ou case 919)
                 if placed is not None:
+                    self._check_end()
+                if placed is not None and not self.ended:
                     self._run_switch_in_effects([placed])
                     if not item.pokemon.fainted:          # voluntary switch (not a Pursuit KO): gen 1-2 status tick
                         self._after_switch_in_status_damage(placed)
@@ -809,10 +807,23 @@ class Battle:
         if self.awaiting:
             self.phase = "switch"
             return
+        if self.rules["freeze_rule"] == "permanent" and self._gen1_no_progress():
+            # Showdown's gen 1 Endless Battle Clause (Battle.maybeTriggerEndlessBattleClause, as the next turn opens)
+            self._end(None, "This battle cannot progress. Endless Battle Clause activated!")
+            return
         if self.turn >= self.max_turns:
             self._end(None, "turn limit reached")
             return
         self.phase = "move"
+
+    def _gen1_no_progress(self) -> bool:
+        """Every Pokemon left on both sides is frozen (no thaw in gen 1), or has no PP left while every foe is a Ghost
+        (Struggle cannot hurt it). Showdown's Transform-only case cannot arise: the engine has no Transform."""
+        def stuck(side: Side) -> bool:
+            foe_all_ghosts = all(q.fainted or q.has_type("Ghost") for q in side.foe.team)
+            return all(q.fainted or q.status == "frz" or (foe_all_ghosts and all(m.pp == 0 for m in q.moves))
+                       for q in side.team)
+        return all(stuck(s) for s in self.sides)
 
     def _check_end(self) -> None:
         if self.ended:
@@ -1044,6 +1055,13 @@ class Battle:
             self.log(f"{p.name} can't move!")
             self._after_move_status_damage(p)
             return
+        if item.action.kind == "recharge" and "mustrecharge" not in p.volatiles \
+                and self.rules["partial_trap"] == "gen1_skip" and p.side.last_selected_slot < len(p.moves):
+            # gen 1 (Showdown wrap.onTryMove, then runMove): a partial-trapping move cancelled the pending recharge
+            # earlier this turn, even on a miss. Nothing locks the Pokemon any more, so the queued action runs the last
+            # selected move slot (Hyper Beam) again and pays its PP (differential gen1ou case 179, labeled mode)
+            slot = p.side.last_selected_slot
+            item.action = Action.move(slot, p.moves[slot].id)
         if item.action.kind == "recharge":
             if not self.rules["hyper_beam_recharge_on_ko"]:
                 # gen 1: the recharge check (priority 7) comes after freeze, sleep, the partial trap and flinch,
@@ -1095,7 +1113,9 @@ class Battle:
             return
         if slot is not None and not locked:
             self._deduct_pp(p, slot, move)
-        p.last_move = move.id
+        # Showdown Pokemon.moveUsed: in gen 2 Sleep Talk leaves lastMove / lastMoveEncore empty (the move it calls
+        # does not set them either), so Encore and the gen 2 Counter fail against it
+        p.last_move = None if move.id == "sleeptalk" and self.rules["sleep_talk_no_last_move"] else move.id
         if slot is not None:
             p.revealed_moves.add(move.id)
         self.log(f"{p.name} used {move.name}!")
@@ -1753,6 +1773,10 @@ class Battle:
                 continue
             if target is None or target.fainted:
                 continue
+            if "onHit" in (sec.get("handlers") or []):
+                hook = MOVES.get(move.id, {}).get("on_secondary_hit")
+                if hook:
+                    hook(self, user, target, move)
             if sec.get("status"):
                 self.set_status(target, sec["status"], source=user, effect=move)
             if sec.get("volatileStatus"):
@@ -2026,7 +2050,7 @@ class Battle:
             if source is not None and source is not target:
                 target.hurt_this_turn = True
                 target.damage_taken_this_turn.append({"source": source, "damage": amount, "category": effect.category,
-                                                      "base_id": effect.base_id, "type": effect.type})
+                                                      "base_id": effect.base_id, "type": effect.type, "move": effect.id})
         else:
             self.log(f"{target.name} lost {amount} HP from {effect} ({target.hp}/{target.maxhp})")
         if target.hp <= 0:

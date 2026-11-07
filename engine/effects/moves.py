@@ -78,6 +78,10 @@ def _counter_like(b: "Battle", user: "Pokemon", target: "Pokemon", special: bool
     src = last["source"]
     if src is not target or src.fainted or not src.is_active:
         return False
+    if b.rules["counter_last_move"] and src.last_move != last["move"]:
+        # Showdown gen 2 counter / mirrorcoat damageCallback: the hit must come from the attacker's lastMove, so a
+        # move called by Sleep Talk (lastMove stays Sleep Talk) cannot be countered (differential gen2ou case 171)
+        return False
     return 2 * last["damage"]
 
 
@@ -217,12 +221,26 @@ def _present_modify(b: "Battle", user: "Pokemon", move: "ActiveMove") -> None:
 
 
 def _triattack_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move):
-    if not target.fainted and b.rng.chance(20, 100):
-        status = b.rng.sample(["par", "brn", "frz"])
-        if status == "brn" and target.status == "frz" and b.rules["freeze_rule"] != "thaw_20":
-            b.cure_status(target)   # gen 1-2: a burn roll thaws the target (Showdown gen 2 statusRoll)
+    # Showdown: gen 1 Tri Attack has no effect. The gen 2 mod samples statusRoll from (par, frz, brn) on the hit and
+    # applies it with the 20% secondary, i.e. floor(20 * 255 / 100) = 51/256; gen 3+ rolls 20%, then samples from
+    # (brn, par, frz). The list orders matter only for a pinned RNG (labeled differential mode, gen2ou)
+    rule = b.rules["accuracy_rule"]
+    if target.fainted or rule == "gen1":
+        return None
+    if rule == "gen2":
+        status = b.rng.sample(["par", "frz", "brn"])
+        if status == "brn" and target.status == "frz":
+            # gen 2 frz.onAfterMoveSecondary: a "brn" statusRoll thaws the target whether or not the secondary
+            # succeeds (differential gen2ou case 104, labeled mode)
+            b.cure_status(target)
             return None
-        b.set_status(target, status, source=user, effect=move)
+        if not b.rng.chance(51, 256):
+            return None
+    elif b.rng.chance(20, 100):
+        status = b.rng.sample(["brn", "par", "frz"])
+    else:
+        return None
+    b.set_status(target, status, source=user, effect=move)
     return None
 
 
@@ -441,7 +459,8 @@ def _stall_try_hit(b: "Battle", user: "Pokemon", target, move: "ActiveMove"):
         return None
     counter = st["counter"] if st else 1
     if not b.rng.chance(1, counter):
-        user.volatiles.pop("stall", None)
+        # Showdown gen 3-8 stall.onStallMove keeps the volatile on a failed roll (only gen 9 deletes it); it expires
+        # at this turn's residual either way
         return _fail(b, "But it failed!")
     user.volatiles["stall"] = {"counter": min(counter * 2, 8), "duration": 2}
     return None
@@ -560,7 +579,19 @@ def _knockoff_after_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move, h
 
 
 def _thief_after_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move, hit_sub: bool):
-    if hit_sub or user.item or not target.item:
+    if hit_sub or b.rules["thief_secondary"]:
+        return                  # thief_secondary: the steal is the move's secondary (_thief_secondary_hit)
+    _thief_steal(b, user, target)
+
+
+def _thief_secondary_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move):
+    # Showdown gen 2 mod: a 100% secondary's onHit. moveHit has already skipped a fainted target and made the
+    # effect-chance roll (255/256 under the gen 2 rule); differential gen2ou case 229
+    _thief_steal(b, user, target)
+
+
+def _thief_steal(b: "Battle", user: "Pokemon", target: "Pokemon"):
+    if user.item or not target.item:
         return
     if user.item_knocked_off or target.item_knocked_off:   # Showdown takeItem, gen <= 4
         return
@@ -637,7 +668,7 @@ MOVES: dict[str, dict[str, Any]] = {
     "leechseed": {"on_try_immunity": _leechseed_try_immunity, "on_try_hit": _leechseed_try_hit},
     "brickbreak": {"on_try_hit": _brickbreak_try_hit},
     "knockoff": {"on_after_hit": _knockoff_after_hit, "on_base_power": _knockoff_on_base_power},
-    "thief": {"on_after_hit": _thief_after_hit},
+    "thief": {"on_after_hit": _thief_after_hit, "on_secondary_hit": _thief_secondary_hit},
     "rapidspin": {"on_after_hit": _rapidspin_after_hit},
     "haze": {"on_hit_field": _haze_field},
     "imprison": {"on_try_hit": _imprison_try_hit},

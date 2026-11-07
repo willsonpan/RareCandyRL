@@ -3,9 +3,40 @@
 from __future__ import annotations
 
 import random
-from typing import Sequence, TypeVar
+from typing import Any, Callable, Sequence, TypeVar
 
 T = TypeVar("T")
+
+
+def speed_sort(items: Sequence[T], key: Callable[[T], Any], rng: "BattleRNG") -> list[T]:
+    """Pokemon Showdown's ``Battle.speedSort`` (sim/battle.ts): a selection sort by *key* (lowest first) that
+    shuffles each run of exact ties with *rng* (Fisher-Yates from the front, ``PRNG.shuffle``).
+
+    The algorithm, not only the distribution, is Showdown's: the selection sort's swaps move the unsorted items
+    around before each tied run is shuffled, so a stable sort followed by a shuffle permutes the same draw into a
+    different order (Showdown differential case gen3ou 1984: two equal-Speed Toxic handlers at the end of a turn).
+    With an unpinned RNG both give a uniformly random order of each tied run.
+    """
+    lst = list(items)
+    keys = [key(x) for x in lst]
+    done = 0
+    while done + 1 < len(lst):
+        nxt = [done]
+        for i in range(done + 1, len(lst)):
+            if keys[i] < keys[nxt[0]]:
+                nxt = [i]
+            elif keys[i] == keys[nxt[0]]:
+                nxt.append(i)
+        for k, idx in enumerate(nxt):           # increasing indexes: an earlier swap never disturbs a later one
+            if idx != done + k:
+                lst[done + k], lst[idx] = lst[idx], lst[done + k]
+                keys[done + k], keys[idx] = keys[idx], keys[done + k]
+        if len(nxt) > 1:
+            group = lst[done:done + len(nxt)]
+            rng.shuffle(group)
+            lst[done:done + len(nxt)] = group
+        done += len(nxt)
+    return lst
 
 
 class BattleRNG:

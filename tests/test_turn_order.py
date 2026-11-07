@@ -165,7 +165,9 @@ def test_speed_sort_groups_ties_and_shuffles_only_them():
     h = lambda order, speed, sub, name: Handler(order, sub, speed, "item", name, None, None, None, None)
     handlers = [h(10, 100, 4, "a"), h(10, 100, 4, "b"), h(8, 0, 5, "weather"), h(None, 50, 2, "last"), h(10, 50, 6, "c")]
     out = [x.key for x in speed_sort(B(), handlers)]
-    assert out == ["weather", "b", "a", "c", "last"]          # only the exact tie (a, b) was shuffled
+    # only the exact tie (a, b) was shuffled.  Showdown's selection sort first swaps "weather" to the front, which
+    # moves "a" behind "b"; the reversing RNG then turns [b, a] into [a, b] (a stable sort would have given b, a)
+    assert out == ["weather", "a", "b", "c", "last"]
 
 
 # ------------------------------------------------------------------ gen 1-2: after-move timing and switch order

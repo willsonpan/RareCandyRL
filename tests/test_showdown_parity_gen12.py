@@ -6,7 +6,7 @@ deterministic position (the tests do not use the full battle flow where a direct
 
 import pytest
 
-from conftest import NoLuckRNG, make_battle, mk, turn
+from conftest import Action, NoLuckRNG, make_battle, mk, turn
 from engine import Dex, Rules
 from engine.battle import ActiveMove
 from engine.effects import MOVES
@@ -187,3 +187,146 @@ def test_self_boost_secondary_needs_a_live_target_before_gen3(gen, preset, boost
     turn(b, "ancientpower", "thunderwave")       # Thunder Wave cannot touch Marowak (Ground)
     assert b.sides[1].team[0].fainted
     assert (b.sides[0].active.boosts["atk"] == 1) is boosted
+
+
+def _asleep(p):
+    p.status, p.status_state = "slp", {"time": 3, "skipped": 0, "start": 3}
+
+
+@pytest.mark.parametrize("sleep_talk", [True, False])
+def test_gen2_mirror_coat_fails_against_a_move_called_by_sleep_talk(dex2, sleep_talk):
+    """Showdown gen 2 counter / mirrorcoat: the hit must come from the attacker's lastMove. A Surf called by Sleep
+    Talk leaves lastMove = Sleep Talk, so Mirror Coat fails (gen2ou case 171, seed 20261003); a plain Surf is
+    reflected."""
+    b = g2(dex2, [mk(dex2, "suicune", ["sleeptalk", "surf"])], [mk(dex2, "suicune", ["mirrorcoat"])])
+    attacker = b.sides[0].active
+    if sleep_talk:
+        _asleep(attacker)
+    turn(b, "sleeptalk" if sleep_talk else "surf", "mirrorcoat")
+    assert b.sides[1].active.hp < b.sides[1].active.maxhp                  # Surf hit either way
+    assert (attacker.hp == attacker.maxhp) is sleep_talk
+
+
+def test_gen3_counter_rule_keeps_reflecting_moves_called_by_sleep_talk(dex):
+    b = make_battle(dex, [mk(dex, "snorlax", ["sleeptalk", "bodyslam"])], [mk(dex, "snorlax", ["counter"])])
+    attacker = b.sides[0].active
+    _asleep(attacker)
+    turn(b, "sleeptalk", "counter")
+    assert attacker.hp < attacker.maxhp
+
+
+@pytest.mark.parametrize("ko", [True, False])
+def test_gen2_thief_steals_as_a_secondary_effect(dex2, ko):
+    """Showdown gen 2 Thief is a 100% secondary: no steal when Thief knocks the target out (gen2ou case 229, seed
+    20261003), and the steal rides on the one 255/256 effect-chance roll."""
+    b = g2(dex2, [mk(dex2, "jynx", ["thief"])], [mk(dex2, "venusaur", ["rest"], item="leftovers"),
+                                                mk(dex2, "venusaur", ["rest"])])
+    rec = Recorder()
+    b.rng = rec
+    if ko:
+        b.sides[1].active.hp = 1
+    turn(b, "thief", "rest")                     # Jynx is faster; Rest at full HP fails
+    jynx = b.sides[0].active
+    assert jynx.item == (None if ko else "leftovers")
+    if not ko:
+        assert rec.calls.count((255, 256)) == 1
+
+
+def test_thief_secondary_rule_decides_whatever_the_pool_data(dex, dex2):
+    from engine.battle import ActiveMove
+    on_hit = lambda m: [s for s in m.secondaries if "onHit" in (s.get("handlers") or [])]
+    assert on_hit(ActiveMove(dex2.move("thief"), Rules(preset="gen2_ou")))
+    assert not on_hit(ActiveMove(dex2.move("thief"), Rules(preset="gen2_ou", values={"thief_secondary": False})))
+    assert on_hit(ActiveMove(dex.move("thief"), Rules(values={"thief_secondary": True})))
+    assert not on_hit(ActiveMove(dex.move("thief"), Rules()))
+
+
+def test_gen3_thief_rule_is_unchanged():
+    r3, r2, r1 = Rules(preset="gen3_ou"), Rules(preset="gen2_ou"), Rules(preset="gen1_ou")
+    assert (r3["thief_secondary"], r3["counter_last_move"]) == (False, False)
+    assert (r2["thief_secondary"], r2["counter_last_move"]) == (True, True)
+    assert (r1["thief_secondary"], r1["counter_last_move"]) == (False, False) and not r1.derived
+
+
+@pytest.mark.parametrize("gen, preset, locked", [(2, "gen2_ou", False), (3, "gen3_ou", True)])
+def test_encore_after_sleep_talk(gen, preset, locked):
+    """Showdown Pokemon.moveUsed: in gen 2 Sleep Talk leaves lastMove / lastMoveEncore empty, so Encore fails against
+    a Pokemon that last used it; in gen 3 Encore locks Sleep Talk (strict differential pass, Nov 2026)."""
+    dex = Dex.load(gen)
+    b = make_battle(dex, [mk(dex, "snorlax", ["sleeptalk", "rest"])], [mk(dex, "gengar", ["encore", "rest"])],
+                    rules=Rules(preset=preset))
+    lax = b.sides[0].active
+    lax.status, lax.status_state = "slp", {"time": 4, "skipped": 0, "start": 4}
+    turn(b, "sleeptalk", "rest")                 # Rest at full HP fails
+    turn(b, "sleeptalk", "encore")               # Gengar is faster: Encore reads the Sleep Talk turn
+    assert ("encore" in lax.volatiles) is locked
+
+
+def test_gen1_endless_battle_clause_when_everything_left_is_frozen(dex1):
+    """Showdown gen 1 Endless Battle Clause: frozen Pokemon never thaw, so when everything left on both sides is
+    frozen the battle is a tie as the next turn opens (labeled differential gen1ou case 1540)."""
+    b = g1(dex1, [mk(dex1, "snorlax", ["bodyslam"])], [mk(dex1, "chansey", ["softboiled"])])
+    for side in b.sides:
+        side.active.status = "frz"
+    turn(b, "bodyslam", "softboiled")
+    assert b.ended and b.winner is None
+    b2 = g1(dex1, [mk(dex1, "snorlax", ["bodyslam"])], [mk(dex1, "chansey", ["softboiled"])])
+    b2.sides[0].active.status = "frz"            # one side can still act: no clause
+    turn(b2, "bodyslam", "softboiled")
+    assert not b2.ended
+
+
+class OneMissRNG(NoLuckRNG):
+    """NoLuckRNG whose next `miss` chance rolls fail."""
+    miss = 0
+
+    def chance(self, numerator, denominator=1):
+        if self.miss:
+            self.miss -= 1
+            return False
+        return super().chance(numerator, denominator)
+
+
+def test_gen1_wrap_miss_cancels_the_recharge_and_hyper_beam_runs_again(dex1):
+    """Showdown gen 1 wrap.onTryMove removes a pending recharge even when Wrap misses; the queued recharge then runs
+    the last selected move slot, Hyper Beam, and pays its PP (labeled differential gen1ou case 179)."""
+    b = g1(dex1, [mk(dex1, "snorlax", ["hyperbeam"])], [mk(dex1, "cloyster", ["clamp", "blizzard"])])
+    rng = OneMissRNG(0)
+    b.rng = rng
+    lax, cloy = b.sides[0].active, b.sides[1].active
+    turn(b, "hyperbeam", "blizzard")
+    assert "mustrecharge" in lax.volatiles and lax.moves[0].pp == lax.moves[0].maxpp - 1
+    hp = cloy.hp
+    rng.miss = 1                                  # Cloyster (faster) misses Clamp
+    turn(b, b.legal_actions(0)[0], "clamp")
+    assert lax.moves[0].pp == lax.moves[0].maxpp - 2 and cloy.hp < hp
+
+
+class LastSampleRNG(NoLuckRNG):
+    def sample(self, seq):
+        return seq[-1]
+
+
+def test_gen2_tri_attack_burn_roll_thaws_even_when_the_secondary_fails(dex2):
+    """Showdown gen 2 Tri Attack samples statusRoll on the hit; frz.onAfterMoveSecondary thaws on a 'brn' roll
+    whether or not the 51/256 secondary succeeds (labeled differential gen2ou case 104)."""
+    b = g2(dex2, [mk(dex2, "porygon2", ["triattack"])], [mk(dex2, "snorlax", ["curse"])])
+    b.rng = LastSampleRNG(0)                      # statusRoll = brn; the 51/256 roll fails under NoLuckRNG
+    lax = b.sides[1].active
+    lax.status, lax.status_state = "frz", {}
+    turn(b, "triattack", "curse")                 # the thawed Snorlax just uses Curse
+    assert lax.status is None
+
+
+def test_gen2_no_entry_effects_once_a_pursuit_faint_ended_the_battle(dex2):
+    """The Pursuer faints to its own after-move Toxic damage and the battle ends: Showdown never runs the newcomer's
+    runSwitch, so its gen 2 entry burn damage does not happen (labeled differential gen2ou case 919)."""
+    b = g2(dex2, [mk(dex2, "golem", ["earthquake"]), mk(dex2, "raikou", ["thunderbolt"])],
+           [mk(dex2, "tyranitar", ["pursuit"])])
+    ttar = b.sides[1].active
+    assert b.set_status(ttar, "tox", source=b.sides[0].active)
+    ttar.hp = 1
+    raikou = b.sides[0].team[1]
+    raikou.status = "brn"
+    turn(b, Action.switch(1), "pursuit")
+    assert b.ended and b.winner == 0 and raikou.hp == raikou.maxhp
