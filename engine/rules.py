@@ -317,6 +317,10 @@ FIELDS: tuple[RuleField, ...] = (
     _bool("counter_last_move", G_MOVES, "Counter needs the attacker's last move",
           "Counter and Mirror Coat fail unless the hit came from the move the attacker last used, so a move called by "
           "Sleep Talk cannot be countered (gen 2).", False, requires={"counter_rule": ("gen2_3",)}, in_vector=False),
+    _bool("gen2_status_immunities", G_STATUS, "Only Poison types resist their status",
+          "No type is immune to burn, freeze or poison except Poison types to poison: Tri Attack can burn a Fire type "
+          "or freeze an Ice type, and a poisoning move of another type can poison a Steel type (gen 2).", False,
+          in_vector=False),
     _bool("sleep_talk_no_last_move", G_MOVES, "Sleep Talk leaves no last move",
           "A Pokemon that used Sleep Talk has no last move afterwards, so Encore fails against it (and so does Counter / "
           "Mirror Coat under the gen 2 Counter rule) (gen 2).", False, in_vector=False),
@@ -397,7 +401,8 @@ V2_FIELD_KEYS: tuple[str, ...] = ("category_rule", "move_numbers", "status_immun
 # Rule fields added for Showdown parity after the v1 and v2 sets were frozen: set by the presets of the generation
 # that has the behaviour, kept out of the rule vector, never drawn by ``Rules.sample`` or the random-rules sweep (a
 # sample keeps the default), and ignored by ``_closest_preset``, so no recorded draw or preset label changes.
-PARITY_FIELD_KEYS: tuple[str, ...] = ("counter_last_move", "thief_secondary", "sleep_talk_no_last_move")
+PARITY_FIELD_KEYS: tuple[str, ...] = ("counter_last_move", "thief_secondary", "sleep_talk_no_last_move",
+                                      "gen2_status_immunities")
 GROUPS: tuple[str, ...] = (G_CORE, G_DMG, G_STATUS, G_FIELD, G_MOVES, G_FORMAT, G_CLAUSE, G_BAG)
 
 # Banned entities per generation and tier, from Showdown's config/formats.ts and data/mods/genN/rulesets.ts.
@@ -454,7 +459,7 @@ def _gen2_mechanics(d: dict[str, Any]) -> dict[str, Any]:
              full_paralysis="63_256", pursuit_rule="full_move", damage_formula="gen2", accuracy_rule="gen2",
              same_type_status="brn_frz", no_flinch_sleeping_frozen=True, phazing_last_only=True,
              substitute_rule="gen2", protect_rule="gen2", counter_last_move=True, thief_secondary=True,
-             sleep_talk_no_last_move=True,
+             sleep_talk_no_last_move=True, gen2_status_immunities=True,
              one_boost_passer_clause=False, speed_pass_clause=False, accuracy_trap_clause=False, evasion_items_clause=True)
     return d
 
@@ -464,7 +469,7 @@ def _gen1_mechanics(d: dict[str, Any]) -> dict[str, Any]:
     d.update(species_pool="gen1", type_chart="gen1", special_stat="single", held_items=False, crit_rule="gen1", sleep_rule="gen1",
              damage_formula="gen1", accuracy_rule="gen1", same_type_status="par_brn_frz", no_flinch_sleeping_frozen=False,
              substitute_rule="gen1", counter_rule="gen1", counter_last_move=False, thief_secondary=False,
-             sleep_talk_no_last_move=False,
+             sleep_talk_no_last_move=False, gen2_status_immunities=False,
              freeze_rule="permanent", status_stat_glitch=True, weather="none", spikes_layers=0, struggle="gen1_normal",
              hyper_beam_recharge_on_ko=False, partial_trap="gen1_skip",
              burn_damage="sixteenth", poison_damage="sixteenth", leech_seed_toxic_counter=True,

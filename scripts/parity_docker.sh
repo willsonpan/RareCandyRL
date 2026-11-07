@@ -25,14 +25,19 @@ PARITY_TESTS=(
   tests/test_hidden_power_happiness.py
   tests/test_battle_golden.py
   tests/test_fuzz.py
+  tests/test_showdown_traces.py
+  tests/test_showdown_live.py
 )
 
 in_container() {
   mkdir -p "$OUT"
   local tty=()
   [ -t 0 ] && [ -t 1 ] && tty=(-t)
+  # PYTHONHASHSEED: the heuristic policies iterate over sets of strings, so a fixed hash seed makes every run (and
+  # every --replay of one of its cases) choose the same actions
   docker run --rm -i "${tty[@]}" \
     --user "$(id -u):$(id -g)" \
+    -e PYTHONHASHSEED=0 \
     -v "$ROOT":/work:ro \
     -v "$OUT":/out \
     "$IMAGE" "$@"

@@ -512,13 +512,13 @@ entry; a Choice item obtained with Thief locks the user. With these, all 10,000 
 The same harness runs Showdown's `gen2ou` and `gen1ou`: with the gen 1 / gen 2 presets the engine matches
 all 1,500 gen2ou and all 2,000 gen1ou test battles (regressions in `tests/test_showdown_parity_gen12.py`).
 
-A third pass (November 2026, run in Docker with `scripts/parity_docker.sh`) added a strict comparison of every
-timer and counter (`--strict`) and a labeled RNG mode in which every draw is independent per purpose (`--rng
-labeled`). It found and fixed nine more differences, mostly gen 1-2 corner cases: Showdown's exact `speedSort`,
-gen 2 Counter / Mirror Coat / Encore against Sleep Talk, gen 2 Thief and Tri Attack as secondary effects, a kept
-Protect counter, gen 1 Wrap cancelling a recharge on a miss, gen 1's frozen-stalemate Endless Battle Clause, and
-no entry effects after the battle has ended. All 3,000 gen3ou, 1,500 gen2ou and 2,000 gen1ou battles now match
-Showdown at every decision in both RNG modes with the strict comparison. Details and the list of fixes:
+A third pass (November 2026, everything run in Docker with `scripts/parity_docker.sh`) added: a strict comparison
+of every timer and counter (`--strict`); independent per-purpose random draws (`--rng labeled`); smarter and mixed
+policies, Ubers formats, coverage-guided teams and games past turn 1000; a check of what each player knows about the
+opponent against Showdown's protocol (`--observe`); a static data diff against Showdown's dex; native-RNG distribution
+tests; and Node-free recorded traces that plain pytest replays (`tests/test_showdown_traces.py`). It found and fixed
+about twenty more differences, mostly gen 1-2 corner cases and gen 3 ability reveals (for example Pressure was shown
+to the opponent although Showdown's gen 3 tells only its owner). Details, the full list and the results:
 `tests/showdown_differential/README.md`.
 
 Showdown itself rejects an Imprison-sealed choice and asks again; this engine has no re-request

@@ -269,3 +269,49 @@ def test_failed_protect_roll_keeps_the_stall_counter(dex):
     sk.volatiles.pop("protect", None)
     assert b.use_move(sk, dex.move("protect")) is False      # 1/2 fails under NoLuckRNG
     assert sk.volatiles["stall"]["counter"] == 2
+
+
+# ================================================================== what the opponent sees (--observe pass, Nov 2026)
+def _foe_view(b, side, species):
+    from engine.observe import observe
+    return next(p for p in observe(b, side)["opp"]["team"] if p.get("species") == species)
+
+
+def test_pressure_is_not_revealed_to_the_opponent_in_gen3(dex):
+    """Showdown gen 3 announces Pressure to its owner only (addSplit, silent for the foe)."""
+    b = make_battle(dex, [mk(dex, "zapdos", ["thunderbolt"], ability="pressure")], [mk(dex, "snorlax", ["curse"])])
+    assert "ability" not in _foe_view(b, 1, "zapdos")
+
+
+def test_sand_stream_is_revealed_only_when_it_sets_the_weather(dex):
+    """Mirror Tyranitar: the second Sand Stream finds the sand already up, prints nothing and stays hidden."""
+    b = make_battle(dex, [mk(dex, "tyranitar", ["rockslide"], ability="sandstream")],
+                    [mk(dex, "tyranitar", ["rockslide"], ability="sandstream")])
+    shown = ["ability" in _foe_view(b, s, "tyranitar") for s in (0, 1)]
+    assert sorted(shown) == [False, True]
+
+
+def test_levitate_immunity_does_not_reveal_it_in_gen3(dex):
+    """Showdown gen 3 prints a bare '-immune' when Levitate blocks a Ground move."""
+    b = make_battle(dex, [mk(dex, "swampert", ["earthquake"])], [mk(dex, "gengar", ["meanlook"], ability="levitate")])
+    turn(b, "earthquake", "meanlook")
+    assert b.sides[1].active.hp == b.sides[1].active.maxhp       # immune
+    assert "ability" not in _foe_view(b, 0, "gengar")
+
+
+def test_a_move_called_by_sleep_talk_becomes_known(dex):
+    b = make_battle(dex, [mk(dex, "snorlax", ["sleeptalk", "bodyslam"])], [mk(dex, "skarmory", ["curse"])])
+    lax = b.sides[0].active
+    lax.status, lax.status_state = "slp", {"time": 4, "skipped": 0, "start": 4}
+    turn(b, "sleeptalk", "curse")
+    assert "Body Slam" in _foe_view(b, 1, "snorlax")["usedMoves"]
+
+
+def test_battle_start_ties_use_showdowns_insertion_order():
+    """The leads' runSwitch actions are queued by BattleQueue.insertChoice: with the same draw, a two-way tie comes
+    out reversed relative to speed_sort's shuffle (--observe pass, mirror Sand Stream)."""
+    from engine.rng import insert_order, speed_sort
+    items = [("p1", 100), ("p2", 100)]
+    key = lambda x: -x[1]
+    assert [x[0] for x in insert_order(items, key, FixedRNG(0.3))] == ["p2", "p1"]
+    assert [x[0] for x in speed_sort(items, key, FixedRNG(0.3))] == ["p1", "p2"]

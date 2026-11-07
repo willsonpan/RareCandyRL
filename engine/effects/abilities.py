@@ -66,12 +66,14 @@ def _intimidate_start(b: "Battle", p: "Pokemon", st) -> None:
     if "substitute" in foe.volatiles:
         return  # gen 3: no effect at all if every target has a Substitute
     b.log(f"{p.name}'s Intimidate cuts {foe.name}'s Attack!")
+    _shown(p)
     b.boost(foe, {"atk": -1}, source=p, effect="intimidate")
 
 
 def _sandstream_start(b: "Battle", p: "Pokemon", st) -> None:
     if b.set_weather("sandstorm", source=p, indefinite=True):
         b.log(f"{p.name}'s Sand Stream whipped up a sandstorm!")
+        _shown(p)
 
 
 def _trace_start(b: "Battle", p: "Pokemon", st) -> None:
@@ -96,7 +98,8 @@ def _truant_switch_in(b: "Battle", p: "Pokemon", st) -> None:
 
 def _truant_before_move(b: "Battle", p: "Pokemon", st, move) -> bool | None:
     if "truant" in p.volatiles:
-        p.volatiles.pop("truant")
+        # Showdown gen 3 (gen 4 mod onBeforeMove): the volatile stays until the residual toggles it (wide differential
+        # gen3ou case 701653: a Baton Pass decision later in the loafing turn)
         b.log(f"{p.name} is loafing around!")
         _shown(p)
         return False
@@ -114,6 +117,7 @@ def _truant_residual(b: "Battle", p: "Pokemon", st) -> None:
 def _naturalcure_switch_out(b: "Battle", p: "Pokemon", st) -> None:
     if p.status:
         b.cure_status(p, silent=True)
+        _shown(p)       # Showdown (singles): "-curestatus ... [from] ability: Natural Cure" is public
 
 
 def _shown(p: "Pokemon") -> None:
@@ -162,7 +166,7 @@ def _flashfire_try_hit(b: "Battle", p: "Pokemon", st, move: "ActiveMove", source
 
 def _levitate_immunity(b, p, st, kind: str):
     if kind == "Ground":                  # only asked when a Ground move hits it (Battle._try_hit)
-        _shown(p)
+        # Showdown gen 3 shows a bare "-immune" here (no "[from] ability: Levitate"): the ability stays hidden
         return False
     return None
 
@@ -216,7 +220,8 @@ def _clearbody_try_boost(b: "Battle", p: "Pokemon", st, boosts: dict, source, ef
     out = {k: v for k, v in boosts.items() if v >= 0}
     if len(out) != len(boosts):
         b.log(f"{p.name}'s Clear Body prevents stat loss!")
-        _shown(p)
+        if not getattr(effect, "secondaries", None):
+            _shown(p)       # Showdown: no message (so no reveal) against a move with secondary effects
     return out
 
 
@@ -244,8 +249,8 @@ def _contact_status(status: str, num: int, den: int):
 def _effectspore_hit(b: "Battle", p: "Pokemon", st, damage: int, source: "Pokemon", move: "ActiveMove"):
     if damage and move.has_flag("contact") and b.rng.chance(1, 10):
         status = b.rng.sample(["slp", "par", "psn"])
-        if b.set_status(source, status, source=p, effect="ability"):
-            _shown(p)
+        if b.set_status(source, status, source=p, effect="ability") and status != "slp":
+            _shown(p)       # Showdown's slp message names moves only: an Effect Spore sleep does not reveal it
 
 
 def _synchronize_after_status(b: "Battle", p: "Pokemon", st, status: str, source, effect):
@@ -254,8 +259,8 @@ def _synchronize_after_status(b: "Battle", p: "Pokemon", st, status: str, source
     if status == "tox":
         status = "psn"   # gen 3-4: Synchronize passes regular poison
     b.log(f"{p.name}'s Synchronize activated!")
-    _shown(p)
-    b.set_status(source, status, source=p, effect="ability")
+    if b.set_status(source, status, source=p, effect="ability"):
+        _shown(p)       # Showdown gen 3: no message of its own; only the passed status names it
 
 
 def _rockhead_damage(b, p, st, damage, source, effect):
@@ -285,7 +290,8 @@ def _pressure_deduct(b, p, st, move, source):
 
 
 def _pressure_start(b: "Battle", p: "Pokemon", st) -> None:
-    b.log(f"{p.name} is exerting its pressure!")      # Showdown announces it on entry (Battle._ability_start reveals it)
+    # Showdown gen 3 announces Pressure to its owner only (addSplit, silent for the opponent): not public
+    b.log(f"{p.name} is exerting its pressure!")
 
 
 def _serenegrace_modify_move(b: "Battle", p: "Pokemon", st, move: "ActiveMove"):

@@ -330,3 +330,75 @@ def test_gen2_no_entry_effects_once_a_pursuit_faint_ended_the_battle(dex2):
     raikou.status = "brn"
     turn(b, Action.switch(1), "pursuit")
     assert b.ended and b.winner == 0 and raikou.hp == raikou.maxhp
+
+
+def test_gen1_multi_hit_stops_when_the_substitute_breaks(dex1):
+    """Showdown gen 1 tryMoveHit: the hit that breaks a Substitute ends a multi-hit move (wide differential gen1ou
+    case 200862); gen 2-3 keep hitting the Pokemon."""
+    b = g1(dex1, [mk(dex1, "jolteon", ["doublekick"])], [mk(dex1, "rhydon", ["substitute"])])
+    rhy = b.sides[1].active
+    rhy.volatiles["substitute"] = {"hp": 1}
+    b.use_move(b.sides[0].active, dex1.move("doublekick"))
+    assert "substitute" not in rhy.volatiles and rhy.hp == rhy.maxhp
+
+
+def test_gen2_status_cure_berry_waits_for_the_replacement(dex2):
+    """Showdown (gen <= 4) runs Update - Miracle Berry curing a new status - at the end of the action, after the
+    faint-replacement request: a Pokemon paralysed by a foe that then faints to its own after-move poison is still
+    paralysed when the replacement is chosen (long differential gen2ou case 300017)."""
+    b = g2(dex2, [mk(dex2, "exeggutor", ["stunspore"]), mk(dex2, "snorlax", ["rest"])],
+           [mk(dex2, "jynx", ["rest"], item="miracleberry")])
+    egg, jynx = b.sides[0].active, b.sides[1].active
+    assert b.set_status(egg, "psn", source=jynx)
+    egg.hp = 1
+    turn(b, "stunspore", "rest")                 # Jynx moves first: Rest at full HP fails
+    assert egg.fainted and b.phase == "switch"
+    assert jynx.status == "par" and jynx.item == "miracleberry"
+    turn(b, Action.switch(1))
+    assert jynx.status is None and jynx.item is None
+
+
+@pytest.mark.parametrize("gen, preset", [(2, "gen2_ou"), (3, "gen3_ou")])
+def test_ghost_curse_fails_against_a_substitute(gen, preset):
+    """Showdown gen 2-4 curse.onModifyMove: a Ghost's Curse has no effect on a Substitute, so it fails and the user
+    keeps its HP (wide differential gen2ou case 400130)."""
+    dex = Dex.load(gen)
+    b = make_battle(dex, [mk(dex, "gengar", ["curse"])], [mk(dex, "snorlax", ["curse"])], rules=Rules(preset=preset))
+    gengar, lax = b.sides[0].active, b.sides[1].active
+    lax.volatiles["substitute"] = {"hp": 100}
+    assert b.use_move(gengar, dex.move("curse")) is False
+    assert gengar.hp == gengar.maxhp and "curse" not in lax.volatiles
+
+
+def test_gen1_partial_trap_ends_when_the_trapped_pokemon_comes_back(dex1):
+    """Showdown nextTurn (gen 1): the trapper's lock ends once its target no longer holds 'partiallytrapped' (it
+    switched out and came back) or either side fainted (wide differential gen1ou case 400004)."""
+    b = g1(dex1, [mk(dex1, "jynx", ["blizzard"]), mk(dex1, "alakazam", ["psychic"])],
+           [mk(dex1, "cloyster", ["clamp", "blizzard"])])
+    jynx, cloy = b.sides[0].active, b.sides[1].active
+    cloy.volatiles["partialtrappinglock"] = {"move": "clamp", "duration": 2, "total": 3, "damage": 10, "locked": jynx}
+    b._gen1_partial_trap_cleanup()
+    assert "partialtrappinglock" not in cloy.volatiles          # Jynx holds no partiallytrapped any more
+
+
+def test_gen2_rest_via_sleep_talk_keeps_nightmare(dex2):
+    """Showdown gen 2 rest.onHit: a sleeping Pokemon that Rests through Sleep Talk only gets a new sleep counter;
+    Nightmare goes on (wide differential gen2ou case 700847)."""
+    b = g2(dex2, [mk(dex2, "snorlax", ["sleeptalk", "rest"])], [mk(dex2, "gengar", ["nightmare"])])
+    lax = b.sides[0].active
+    lax.status, lax.status_state = "slp", {"time": 4, "skipped": 0, "start": 4}
+    lax.volatiles["nightmare"] = {}
+    lax.hp -= 100
+    b.use_move(lax, dex2.move("rest"))
+    assert lax.status == "slp" and lax.status_state["time"] == 3 and "nightmare" in lax.volatiles
+    assert lax.hp == lax.maxhp
+
+
+def test_gen1_pp_underflows_to_63(dex1):
+    """Showdown gen 1 deductPP keeps PP in 6 bits: a move forced at 0 PP (a partial trap renewed on a newcomer)
+    underflows to 63 (observe pass, gen1ubers case 1000065)."""
+    b = g1(dex1, [mk(dex1, "cloyster", ["clamp"])], [mk(dex1, "chansey", ["softboiled"])])
+    slot = b.sides[0].active.moves[0]
+    slot.pp = 0
+    b._deduct_pp(b.sides[0].active, slot)
+    assert slot.pp == 63

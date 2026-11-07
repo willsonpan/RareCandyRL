@@ -229,7 +229,10 @@ function handle(msg) {
 		battle.setPlayer('p2', { name: 'P2', team: msg.p2 });
 		for (const s of battle.sides) s.pokemon.forEach((p, i) => { p.__idx = i; });
 		battle.prng.rng = makeRNG(msg);
-		return state();
+		const st = state();
+		st.log = battle.log.slice();
+		st.logLen = battle.log.length;
+		return st;
 	}
 	case 'choose': {
 		const errors = {};
@@ -247,6 +250,60 @@ function handle(msg) {
 	}
 	case 'log':
 		return battle.log;
+	case 'mc': {
+		// native-RNG Monte Carlo (mc.py): play the scenario n times with Showdown's own PRNG (fresh random seeds),
+		// every side choosing its default action, and count the outcomes after `turns` turns
+		const { PRNG } = require(path.join(root, 'dist/sim/prng'));
+		const counts = {};
+		for (let i = 0; i < msg.n; i++) {
+			const b = new Battle({ formatid: msg.format, seed: PRNG.generateSeed() });
+			b.setPlayer('p1', { name: 'P1', team: msg.p1 });
+			b.setPlayer('p2', { name: 'P2', team: msg.p2 });
+			for (let t = 0; t < msg.turns && !b.ended; t++) {
+				for (const s of b.sides) {
+					if (s.activeRequest && !s.activeRequest.wait) b.choose(s.id, 'default');
+				}
+			}
+			const key = JSON.stringify(b.sides.map(s => {
+				const p = s.pokemon[0];
+				return [p.hp, p.fainted ? 'fnt' : (p.status || ''), p.boosts.atk, p.moveSlots[0].pp];
+			}).concat([b.winner || '']));
+			counts[key] = (counts[key] || 0) + 1;
+		}
+		return counts;
+	}
+	case 'dex': {
+		// Showdown's per-generation data for the given ids (data_diff.py compares it with the engine's data)
+		const d = Dex.forGen(msg.gen);
+		const out = { species: {}, moves: {}, items: {}, abilities: {}, types: {} };
+		for (const id of msg.species || []) {
+			const s = d.species.get(id);
+			out.species[id] = !s.exists ? null : {
+				types: s.types, baseStats: s.baseStats, abilities: [s.abilities[0], s.abilities[1]].filter(Boolean).map(toId),
+				weightkg: s.weightkg, genderRatio: s.gender ? null : s.genderRatio, gender: s.gender || '',
+			};
+		}
+		for (const id of msg.moves || []) {
+			const m = d.moves.get(id);
+			out.moves[id] = !m.exists ? null : {
+				type: m.type, category: m.category, basePower: m.basePower, accuracy: m.accuracy, pp: m.pp,
+				priority: m.priority, target: m.target, flags: Object.keys(m.flags).sort(),
+				secondaries: m.secondaries || null, boosts: m.boosts || null, status: m.status || null,
+				volatileStatus: m.volatileStatus || null, self: m.self || null, drain: m.drain || null,
+				recoil: m.recoil || null, multihit: m.multihit || null, critRatio: m.critRatio || 1, heal: m.heal || null,
+				selfSwitch: m.selfSwitch || null, forceSwitch: !!m.forceSwitch, selfdestruct: m.selfdestruct || null,
+				ohko: !!m.ohko, damage: m.damage || null, sleepUsable: !!m.sleepUsable, stallingMove: !!m.stallingMove,
+				weather: m.weather || null, sideCondition: m.sideCondition || null,
+			};
+		}
+		for (const id of msg.items || []) {
+			const it = d.items.get(id);
+			out.items[id] = !it.exists ? null : { isChoice: !!it.isChoice, isBerry: !!it.isBerry, gen: it.gen };
+		}
+		for (const id of msg.abilities || []) out.abilities[id] = d.abilities.get(id).exists;
+		for (const t of d.types.all()) if (t.isNonstandard !== 'Future') out.types[t.name] = t.damageTaken;
+		return out;
+	}
 	case 'labels':
 		return LABEL_COUNTS;
 	case 'label_examples':

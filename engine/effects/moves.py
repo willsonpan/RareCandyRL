@@ -365,7 +365,9 @@ def _rest_try(b: "Battle", user: "Pokemon", target, move):
 
 
 def _rest_hit(b: "Battle", user: "Pokemon", target, move):
-    if user.status:
+    # Showdown gen 2 rest.onHit: an already sleeping Pokemon (Rest via Sleep Talk) only gets a new sleep counter, so
+    # its sleep-bound volatiles (Nightmare) go on (wide differential gen2ou case 700847); gen 3 Rest fails while asleep
+    if user.status and user.status != "slp":
         b.cure_status(user, silent=True)
     user.status = "slp"
     # Showdown: Rest sets time 3 (gen 2+, the Pokemon acts on the 3rd attempt) or 2 (gen 1, where the waking
@@ -394,6 +396,8 @@ def _sleeptalk_try(b: "Battle", user: "Pokemon", target, move: "ActiveMove"):
     choice = b.rng.sample(options)
     if choice.pp <= 0 and b.rules["sleep_rule"] != "gen2":     # gen 2 Sleep Talk calls a move with no PP left
         return _fail(b, f"{user.name} has no PP left for {b.dex.move(choice.id).name}!")
+    # the opponent sees "X used Surf! [from] Sleep Talk": one of its own moves is now public (--observe pass)
+    user.revealed_moves.add(choice.id)
     # Showdown: Pressure against the called move is charged to Sleep Talk (the calling move)
     b.use_move(user, b.dex.move(choice.id), source_effect="sleeptalk", pressure_slot=user.get_move_slot("sleeptalk"))
     return "done"
@@ -513,6 +517,10 @@ def _curse_modify(b, user: "Pokemon", move: "ActiveMove") -> None:
 
 def _curse_try_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move):
     if target is not user and "curse" in target.volatiles:
+        return _fail(b, "But it failed!")
+    if target is not user and "substitute" in target.volatiles:
+        # Showdown gen 2-4 (gen 4 mod curse.onModifyMove): a Ghost's Curse does nothing against a Substitute, so it
+        # fails and costs no HP (wide differential gen2ou case 400130)
         return _fail(b, "But it failed!")
     return None
 

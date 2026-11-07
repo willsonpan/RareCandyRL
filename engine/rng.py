@@ -39,6 +39,29 @@ def speed_sort(items: Sequence[T], key: Callable[[T], Any], rng: "BattleRNG") ->
     return lst
 
 
+def insert_order(items: Sequence[T], key: Callable[[T], Any], rng: "BattleRNG") -> list[T]:
+    """Pokemon Showdown's ``BattleQueue.insertChoice`` applied to *items* in turn: each goes before the first queued
+    one it beats (lower *key*), at a random position among those it ties with (``random(first, last + 1)``).
+
+    Showdown queues the leads' entry effects (runSwitch) this way at the start of a battle, so a speed tie there is
+    resolved by this insertion, not by ``speed_sort``'s shuffle: with the same draw the two give opposite orders
+    (--observe pass: which of two mirror Sand Streams sets the weather)."""
+    out: list[T] = []
+    keys: list[Any] = []
+    for x in items:
+        k = key(x)
+        first = next((i for i, kk in enumerate(keys) if k <= kk), None)
+        if first is None:
+            out.append(x)
+            keys.append(k)
+            continue
+        last = next((i for i, kk in enumerate(keys) if k < kk), len(keys))
+        idx = first if first == last else rng.range(first, last + 1)
+        out.insert(idx, x)
+        keys.insert(idx, k)
+    return out
+
+
 class BattleRNG:
     def __init__(self, seed: int | None = None):
         self._r = random.Random(seed)
