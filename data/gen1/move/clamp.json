@@ -1,0 +1,41 @@
+{
+  "id": "clamp",
+  "name": "Clamp",
+  "num": 128,
+  "gen": 1,
+  "type": "Water",
+  "typeByChart": {
+    "gen1": "Water",
+    "gen2_5": "Water"
+  },
+  "category": "Special",
+  "categoryModern": "Physical",
+  "basePower": 35,
+  "accuracy": 75,
+  "pp": 10,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "self": {
+    "volatileStatus": "partialtrappinglock"
+  },
+  "volatileStatus": "partiallytrapped",
+  "handlers": [
+    "onTryMove"
+  ],
+  "desc": "The user spends two to five turns using this move. Has a 3/8 chance to last two or three turns, and a 1/8 chance to last four or five turns. The damage calculated for the first turn is used for every other turn. The user cannot select a move and the target cannot execute a move during the effect, but both may switch out. If the user switches out, the target remains unable to execute a move during that turn. If the target switches out, the user uses this move again automatically, and if it had 0 PP at the time, it becomes 63. If the user or the target switch out, or the user is prevented from moving, the effect ends. This move can prevent the target from moving even if it has type immunity, but will not deal damage.",
+  "shortDesc": "Prevents the target from moving for 2-5 turns.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00733,
+    "speciesUsing": [
+      "cloyster"
+    ]
+  }
+}

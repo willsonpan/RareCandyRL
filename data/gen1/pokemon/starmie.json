@@ -1,0 +1,411 @@
+{
+  "id": "starmie",
+  "name": "Starmie",
+  "num": 121,
+  "gen": 1,
+  "types": [
+    "Water",
+    "Psychic"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Water",
+      "Psychic"
+    ],
+    "gen2_5": [
+      "Water",
+      "Psychic"
+    ]
+  },
+  "baseStats": {
+    "hp": 60,
+    "atk": 75,
+    "def": 85,
+    "spa": 100,
+    "spd": 100,
+    "spe": 115
+  },
+  "abilities": [],
+  "heightm": 1.1,
+  "weightkg": 80,
+  "gender": "N",
+  "prevo": "staryu",
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "bide": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "blizzard": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "bubblebeam": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "doubleedge": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "flash": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "harden": {
+      "starmie": [
+        "1L1"
+      ],
+      "staryu": [
+        "1L22"
+      ]
+    },
+    "hydropump": {
+      "staryu": [
+        "1L47"
+      ]
+    },
+    "hyperbeam": {
+      "starmie": [
+        "1M"
+      ]
+    },
+    "icebeam": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "lightscreen": {
+      "staryu": [
+        "1L42"
+      ]
+    },
+    "mimic": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "minimize": {
+      "staryu": [
+        "1L37"
+      ]
+    },
+    "psychic": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "psywave": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "recover": {
+      "staryu": [
+        "1L27"
+      ]
+    },
+    "reflect": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "skullbash": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "surf": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "swift": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1L32",
+        "1M"
+      ]
+    },
+    "tackle": {
+      "starmie": [
+        "1L1"
+      ],
+      "staryu": [
+        "1L1"
+      ]
+    },
+    "takedown": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "teleport": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "thunder": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "thunderbolt": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "thunderwave": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "triattack": {
+      "starmie": [
+        "1M"
+      ],
+      "staryu": [
+        "1M"
+      ]
+    },
+    "watergun": {
+      "starmie": [
+        "1L1",
+        "1M"
+      ],
+      "staryu": [
+        "1L17",
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "blizzard",
+    "bubblebeam",
+    "doubleedge",
+    "hyperbeam",
+    "icebeam",
+    "psychic",
+    "recover",
+    "reflect",
+    "rest",
+    "substitute",
+    "surf",
+    "thunderbolt",
+    "thunderwave",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.68376,
+    "rawCount": 13950,
+    "weightedCount": 1452.68,
+    "moves": {
+      "recover": 0.9982,
+      "thunderwave": 0.9979,
+      "thunderbolt": 0.6779,
+      "blizzard": 0.5239,
+      "psychic": 0.3839,
+      "surf": 0.2732,
+      "icebeam": 0.1325,
+      "hydropump": 0.0054,
+      "hyperbeam": 0.0048,
+      "reflect": 0.0019
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.8744
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.1256
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 184,
+          "spd": 184,
+          "spe": 72
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 116
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 248,
+          "spa": 252,
+          "spd": 248,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 216,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "tauros": 0.9615,
+      "snorlax": 0.8679,
+      "chansey": 0.7137,
+      "exeggutor": 0.6602,
+      "jynx": 0.3314,
+      "alakazam": 0.3091,
+      "gengar": 0.2745,
+      "rhydon": 0.2426,
+      "zapdos": 0.207,
+      "cloyster": 0.0787,
+      "jolteon": 0.0719,
+      "slowbro": 0.04,
+      "golem": 0.0251,
+      "lapras": 0.0178,
+      "venusaur": 0.0176
+    }
+  }
+}

@@ -1,0 +1,621 @@
+{
+  "id": "camerupt",
+  "name": "Camerupt",
+  "num": 323,
+  "gen": 3,
+  "types": [
+    "Fire",
+    "Ground"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Fire",
+      "Ground"
+    ]
+  },
+  "baseStats": {
+    "hp": 70,
+    "atk": 100,
+    "def": 70,
+    "spa": 105,
+    "spd": 75,
+    "spe": 40
+  },
+  "abilities": [
+    "magmaarmor"
+  ],
+  "heightm": 1.9,
+  "weightkg": 220,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "numel",
+  "evos": [],
+  "evoLevel": 33,
+  "tier": "RU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "amnesia": {
+      "camerupt": [
+        "3L31"
+      ],
+      "numel": [
+        "3L31"
+      ]
+    },
+    "attract": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M"
+      ]
+    },
+    "bodyslam": {
+      "camerupt": [
+        "3T"
+      ],
+      "numel": [
+        "3E",
+        "3T"
+      ]
+    },
+    "charm": {
+      "numel": [
+        "3S0"
+      ]
+    },
+    "defensecurl": {
+      "camerupt": [
+        "3T"
+      ],
+      "numel": [
+        "3E",
+        "3T"
+      ]
+    },
+    "dig": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M",
+        "3S0"
+      ]
+    },
+    "doubleedge": {
+      "camerupt": [
+        "3T"
+      ],
+      "numel": [
+        "3L49",
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M"
+      ]
+    },
+    "earthquake": {
+      "camerupt": [
+        "3L37",
+        "3M"
+      ],
+      "numel": [
+        "3L35",
+        "3M"
+      ]
+    },
+    "ember": {
+      "camerupt": [
+        "3L1"
+      ],
+      "numel": [
+        "3L11",
+        "3S0"
+      ]
+    },
+    "endure": {
+      "camerupt": [
+        "3T"
+      ],
+      "numel": [
+        "3T"
+      ]
+    },
+    "eruption": {
+      "camerupt": [
+        "3L45"
+      ]
+    },
+    "explosion": {
+      "camerupt": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M"
+      ]
+    },
+    "fireblast": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M"
+      ]
+    },
+    "fissure": {
+      "camerupt": [
+        "3L55"
+      ]
+    },
+    "flamethrower": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3L41",
+        "3M"
+      ]
+    },
+    "focusenergy": {
+      "camerupt": [
+        "3L25"
+      ],
+      "numel": [
+        "3L25"
+      ]
+    },
+    "frustration": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M"
+      ]
+    },
+    "growl": {
+      "camerupt": [
+        "3L1"
+      ],
+      "numel": [
+        "3L1"
+      ]
+    },
+    "hiddenpower": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M"
+      ]
+    },
+    "howl": {
+      "numel": [
+        "3E"
+      ]
+    },
+    "hyperbeam": {
+      "camerupt": [
+        "3M"
+      ]
+    },
+    "magnitude": {
+      "camerupt": [
+        "3L1"
+      ],
+      "numel": [
+        "3L19"
+      ]
+    },
+    "mimic": {
+      "camerupt": [
+        "3T"
+      ],
+      "numel": [
+        "3T"
+      ]
+    },
+    "mudslap": {
+      "camerupt": [
+        "3T"
+      ],
+      "numel": [
+        "3T"
+      ]
+    },
+    "overheat": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M"
+      ]
+    },
+    "protect": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M"
+      ]
+    },
+    "rest": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M"
+      ]
+    },
+    "return": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M"
+      ]
+    },
+    "roar": {
+      "camerupt": [
+        "3M"
+      ]
+    },
+    "rockslide": {
+      "camerupt": [
+        "3L33",
+        "3T"
+      ],
+      "numel": [
+        "3T"
+      ]
+    },
+    "rocksmash": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M"
+      ]
+    },
+    "rocktomb": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M"
+      ]
+    },
+    "rollout": {
+      "camerupt": [
+        "3T"
+      ],
+      "numel": [
+        "3E",
+        "3T"
+      ]
+    },
+    "sandstorm": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M"
+      ]
+    },
+    "scaryface": {
+      "numel": [
+        "3E"
+      ]
+    },
+    "secretpower": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M"
+      ]
+    },
+    "selfdestruct": {
+      "camerupt": [
+        "3T"
+      ]
+    },
+    "sleeptalk": {
+      "camerupt": [
+        "3T"
+      ],
+      "numel": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "camerupt": [
+        "3T"
+      ],
+      "numel": [
+        "3T"
+      ]
+    },
+    "stomp": {
+      "numel": [
+        "3E"
+      ]
+    },
+    "strength": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "camerupt": [
+        "3T"
+      ],
+      "numel": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "camerupt": [
+        "3T"
+      ],
+      "numel": [
+        "3T"
+      ]
+    },
+    "tackle": {
+      "camerupt": [
+        "3L1"
+      ],
+      "numel": [
+        "3L1"
+      ]
+    },
+    "takedown": {
+      "camerupt": [
+        "3L29"
+      ],
+      "numel": [
+        "3L29",
+        "3S0"
+      ]
+    },
+    "toxic": {
+      "camerupt": [
+        "3M"
+      ],
+      "numel": [
+        "3M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "charm",
+    "doubleedge",
+    "earthquake",
+    "endure",
+    "explosion",
+    "fireblast",
+    "flamethrower",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "overheat",
+    "protect",
+    "rest",
+    "return",
+    "roar",
+    "rockslide",
+    "selfdestruct",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.00208,
+    "rawCount": 2718,
+    "weightedCount": 10.74,
+    "moves": {
+      "earthquake": 0.899,
+      "explosion": 0.8734,
+      "fireblast": 0.539,
+      "toxic": 0.4804,
+      "flamethrower": 0.3304,
+      "hiddenpowerghost": 0.1921,
+      "rockslide": 0.1411,
+      "overheat": 0.1359,
+      "protect": 0.1093,
+      "sunnyday": 0.0973,
+      "roar": 0.0856,
+      "hiddenpowergrass": 0.0851,
+      "hiddenpowerice": 0.0189,
+      "substitute": 0.0037,
+      "rest": 0.0031,
+      "sleeptalk": 0.0031,
+      "hiddenpowerelectric": 0.0018
+    },
+    "abilities": {
+      "magmaarmor": 1.0
+    },
+    "items": {
+      "leftovers": 0.7912,
+      "focusband": 0.1043,
+      "choiceband": 0.1037
+    },
+    "spreads": [
+      {
+        "nature": "Sassy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 100,
+          "spa": 0,
+          "spd": 156,
+          "spe": 0
+        },
+        "share": 0.2212
+      },
+      {
+        "nature": "Brave",
+        "evs": {
+          "hp": 96,
+          "atk": 160,
+          "def": 0,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.1874
+      },
+      {
+        "nature": "Brave",
+        "evs": {
+          "hp": 28,
+          "atk": 188,
+          "def": 0,
+          "spa": 136,
+          "spd": 156,
+          "spe": 0
+        },
+        "share": 0.1261
+      },
+      {
+        "nature": "Brave",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0988
+      },
+      {
+        "nature": "Brave",
+        "evs": {
+          "hp": 96,
+          "atk": 120,
+          "def": 0,
+          "spa": 136,
+          "spd": 156,
+          "spe": 0
+        },
+        "share": 0.0964
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 176,
+          "spd": 80,
+          "spe": 0
+        },
+        "share": 0.0851
+      },
+      {
+        "nature": "Mild",
+        "evs": {
+          "hp": 208,
+          "atk": 40,
+          "def": 0,
+          "spa": 60,
+          "spd": 0,
+          "spe": 200
+        },
+        "share": 0.0762
+      },
+      {
+        "nature": "Brave",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 0,
+          "spa": 4,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0306
+      },
+      {
+        "nature": "Quiet",
+        "evs": {
+          "hp": 84,
+          "atk": 144,
+          "def": 0,
+          "spa": 76,
+          "spd": 204,
+          "spe": 0
+        },
+        "share": 0.0224
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 4,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0103
+      }
+    ],
+    "teammates": {
+      "salamence": 0.5846,
+      "starmie": 0.5138,
+      "snorlax": 0.4462,
+      "metagross": 0.4359,
+      "gengar": 0.3371,
+      "skarmory": 0.3096,
+      "heracross": 0.3089,
+      "suicune": 0.3037,
+      "blissey": 0.293,
+      "medicham": 0.2353,
+      "jolteon": 0.1907,
+      "tyranitar": 0.159,
+      "swampert": 0.1238,
+      "registeel": 0.1072,
+      "magneton": 0.1032
+    }
+  }
+}

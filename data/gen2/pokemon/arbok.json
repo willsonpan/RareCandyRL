@@ -1,0 +1,496 @@
+{
+  "id": "arbok",
+  "name": "Arbok",
+  "num": 24,
+  "gen": 1,
+  "types": [
+    "Poison"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Poison"
+    ],
+    "gen2_5": [
+      "Poison"
+    ]
+  },
+  "baseStats": {
+    "hp": 60,
+    "atk": 85,
+    "def": 69,
+    "spa": 65,
+    "spd": 79,
+    "spe": 80
+  },
+  "abilities": [],
+  "heightm": 3.5,
+  "weightkg": 65,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "ekans",
+  "evos": [],
+  "evoLevel": 22,
+  "tier": "PU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "acid": {
+      "arbok": [
+        "1L47",
+        "2L43"
+      ],
+      "ekans": [
+        "1L38",
+        "2L37"
+      ]
+    },
+    "attract": {
+      "arbok": [
+        "2M"
+      ],
+      "ekans": [
+        "2M"
+      ]
+    },
+    "beatup": {
+      "ekans": [
+        "2E"
+      ]
+    },
+    "bide": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "bite": {
+      "arbok": [
+        "1L17",
+        "2L1",
+        "2L15"
+      ],
+      "ekans": [
+        "1L17",
+        "2L15"
+      ]
+    },
+    "bodyslam": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "crunch": {
+      "ekans": [
+        "2E"
+      ]
+    },
+    "curse": {
+      "arbok": [
+        "2M"
+      ],
+      "ekans": [
+        "2M"
+      ]
+    },
+    "dig": {
+      "arbok": [
+        "1M",
+        "2M"
+      ],
+      "ekans": [
+        "1M",
+        "2M"
+      ]
+    },
+    "doubleedge": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "arbok": [
+        "1M",
+        "2M"
+      ],
+      "ekans": [
+        "1M",
+        "2M"
+      ]
+    },
+    "earthquake": {
+      "arbok": [
+        "1M",
+        "2M"
+      ],
+      "ekans": [
+        "1M",
+        "2M"
+      ]
+    },
+    "endure": {
+      "arbok": [
+        "2M"
+      ],
+      "ekans": [
+        "2M"
+      ]
+    },
+    "fissure": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "frustration": {
+      "arbok": [
+        "2M"
+      ],
+      "ekans": [
+        "2M"
+      ]
+    },
+    "gigadrain": {
+      "arbok": [
+        "2M"
+      ],
+      "ekans": [
+        "2M"
+      ]
+    },
+    "glare": {
+      "arbok": [
+        "1L27",
+        "2L25"
+      ],
+      "ekans": [
+        "1L24",
+        "2L23"
+      ]
+    },
+    "haze": {
+      "arbok": [
+        "2L51"
+      ],
+      "ekans": [
+        "2L43"
+      ]
+    },
+    "headbutt": {
+      "arbok": [
+        "2M"
+      ],
+      "ekans": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "arbok": [
+        "2M"
+      ],
+      "ekans": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "arbok": [
+        "1M",
+        "2M"
+      ]
+    },
+    "leer": {
+      "arbok": [
+        "1L1",
+        "2L1"
+      ],
+      "ekans": [
+        "1L1",
+        "2L1"
+      ]
+    },
+    "megadrain": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "poisonsting": {
+      "arbok": [
+        "1L1",
+        "1L10",
+        "2L1",
+        "2L9"
+      ],
+      "ekans": [
+        "1L10",
+        "2L9"
+      ]
+    },
+    "protect": {
+      "arbok": [
+        "2M"
+      ],
+      "ekans": [
+        "2M"
+      ]
+    },
+    "pursuit": {
+      "ekans": [
+        "2E"
+      ]
+    },
+    "rage": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "arbok": [
+        "1M",
+        "2M"
+      ],
+      "ekans": [
+        "1M",
+        "2M"
+      ]
+    },
+    "return": {
+      "arbok": [
+        "2M"
+      ],
+      "ekans": [
+        "2M"
+      ]
+    },
+    "rockslide": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "screech": {
+      "arbok": [
+        "1L36",
+        "2L33"
+      ],
+      "ekans": [
+        "1L31",
+        "2L29"
+      ]
+    },
+    "skullbash": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "slam": {
+      "ekans": [
+        "2E"
+      ]
+    },
+    "sleeptalk": {
+      "arbok": [
+        "2M"
+      ],
+      "ekans": [
+        "2M"
+      ]
+    },
+    "sludgebomb": {
+      "arbok": [
+        "2M"
+      ],
+      "ekans": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "arbok": [
+        "2M"
+      ],
+      "ekans": [
+        "2M"
+      ]
+    },
+    "spite": {
+      "ekans": [
+        "2E"
+      ]
+    },
+    "strength": {
+      "arbok": [
+        "1M",
+        "2M"
+      ],
+      "ekans": [
+        "1M",
+        "2M"
+      ]
+    },
+    "substitute": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "sunnyday": {
+      "arbok": [
+        "2M"
+      ],
+      "ekans": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "arbok": [
+        "2M"
+      ],
+      "ekans": [
+        "2M"
+      ]
+    },
+    "takedown": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "thief": {
+      "arbok": [
+        "2M"
+      ],
+      "ekans": [
+        "2M"
+      ]
+    },
+    "toxic": {
+      "arbok": [
+        "1M",
+        "2M"
+      ],
+      "ekans": [
+        "1M",
+        "2M"
+      ]
+    },
+    "wrap": {
+      "arbok": [
+        "1L1",
+        "2L1"
+      ],
+      "ekans": [
+        "1L1",
+        "2L1"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "crunch",
+    "curse",
+    "doubleedge",
+    "earthquake",
+    "gigadrain",
+    "glare",
+    "haze",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "protect",
+    "pursuit",
+    "rest",
+    "return",
+    "rockslide",
+    "screech",
+    "sleeptalk",
+    "sludgebomb",
+    "substitute",
+    "sunnyday",
+    "swagger",
+    "thief",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.00474,
+    "rawCount": 20,
+    "weightedCount": 1.67,
+    "moves": {
+      "sludgebomb": 1.0,
+      "glare": 1.0,
+      "earthquake": 1.0,
+      "substitute": 1.0
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 1.0
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      }
+    ],
+    "teammates": {
+      "umbreon": 0.9079,
+      "zapdos": 0.9079,
+      "tyranitar": 0.9079,
+      "marowak": 0.9079,
+      "snorlax": 0.9079,
+      "dragonite": 0.0,
+      "scyther": 0.0,
+      "steelix": 0.0,
+      "victreebel": 0.0,
+      "moltres": 0.0
+    }
+  }
+}

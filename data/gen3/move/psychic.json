@@ -1,0 +1,46 @@
+{
+  "id": "psychic",
+  "name": "Psychic",
+  "num": 94,
+  "gen": 1,
+  "type": "Psychic",
+  "typeByChart": {
+    "gen1": "Psychic",
+    "gen2_5": "Psychic"
+  },
+  "category": "Special",
+  "categoryModern": "Special",
+  "basePower": 90,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "secondary": {
+    "boosts": {
+      "spd": -1
+    },
+    "chance": 10
+  },
+  "handlers": [],
+  "desc": "Has a 10% chance to lower the target's Special Defense by 1 stage.",
+  "shortDesc": "10% chance to lower the target's Sp. Def by 1.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.01413,
+    "speciesUsing": [
+      "alakazam",
+      "celebi",
+      "claydol",
+      "exeggutor",
+      "jirachi",
+      "metagross",
+      "starmie"
+    ]
+  }
+}

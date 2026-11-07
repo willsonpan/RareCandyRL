@@ -1,0 +1,25 @@
+{
+  "id": "clearbody",
+  "name": "Clear Body",
+  "num": 29,
+  "rating": 2,
+  "flags": {
+    "breakable": 1
+  },
+  "handlers": [
+    "onTryBoost"
+  ],
+  "shortDesc": "Prevents other Pokemon from lowering this Pokemon's stat stages.",
+  "bannedInOU": false,
+  "inPool": true,
+  "species": [
+    "beldum",
+    "metagross",
+    "metang",
+    "regice",
+    "regirock",
+    "registeel",
+    "tentacool",
+    "tentacruel"
+  ]
+}

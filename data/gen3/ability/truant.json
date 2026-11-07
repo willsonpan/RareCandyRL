@@ -1,0 +1,23 @@
+{
+  "id": "truant",
+  "name": "Truant",
+  "num": 54,
+  "rating": -1,
+  "flags": {},
+  "condition": {},
+  "onBeforeMovePriority": 9,
+  "onResidualOrder": 27,
+  "handlers": [
+    "onBeforeMove",
+    "onResidual",
+    "onSwitchIn"
+  ],
+  "shortDesc": "This Pokemon skips every other turn instead of using a move.",
+  "desc": "This Pokemon skips every other turn instead of using a move. If this Pokemon replaces a Pokemon that fainted during end-of-turn effects, its first turn will be skipped.",
+  "bannedInOU": false,
+  "inPool": true,
+  "species": [
+    "slaking",
+    "slakoth"
+  ]
+}

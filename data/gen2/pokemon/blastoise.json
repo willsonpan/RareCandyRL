@@ -1,0 +1,852 @@
+{
+  "id": "blastoise",
+  "name": "Blastoise",
+  "num": 9,
+  "gen": 1,
+  "types": [
+    "Water"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Water"
+    ],
+    "gen2_5": [
+      "Water"
+    ]
+  },
+  "baseStats": {
+    "hp": 79,
+    "atk": 83,
+    "def": 100,
+    "spa": 85,
+    "spd": 105,
+    "spe": 78
+  },
+  "abilities": [],
+  "heightm": 1.6,
+  "weightkg": 85.5,
+  "genderRatio": {
+    "F": 0.125,
+    "M": 0.875
+  },
+  "prevo": "wartortle",
+  "evos": [],
+  "evoLevel": 36,
+  "tier": "UU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "bide": {
+      "blastoise": [
+        "1M"
+      ],
+      "wartortle": [
+        "1M"
+      ],
+      "squirtle": [
+        "1M"
+      ]
+    },
+    "bite": {
+      "blastoise": [
+        "1L24",
+        "2L19",
+        "2S0"
+      ],
+      "wartortle": [
+        "1L24",
+        "2L19"
+      ],
+      "squirtle": [
+        "1L22",
+        "2L18"
+      ]
+    },
+    "blizzard": {
+      "blastoise": [
+        "1M",
+        "2M"
+      ],
+      "wartortle": [
+        "1M",
+        "2M"
+      ],
+      "squirtle": [
+        "1M",
+        "2M"
+      ]
+    },
+    "bodyslam": {
+      "blastoise": [
+        "1M"
+      ],
+      "wartortle": [
+        "1M"
+      ],
+      "squirtle": [
+        "1M"
+      ]
+    },
+    "bubble": {
+      "blastoise": [
+        "1L1",
+        "1L8",
+        "2L1",
+        "2L7"
+      ],
+      "wartortle": [
+        "1L1",
+        "1L8",
+        "2L1",
+        "2L7"
+      ],
+      "squirtle": [
+        "1L8",
+        "2L7"
+      ]
+    },
+    "bubblebeam": {
+      "blastoise": [
+        "1M"
+      ],
+      "wartortle": [
+        "1M"
+      ],
+      "squirtle": [
+        "1M"
+      ]
+    },
+    "confusion": {
+      "squirtle": [
+        "2E"
+      ]
+    },
+    "counter": {
+      "blastoise": [
+        "1M"
+      ],
+      "wartortle": [
+        "1M"
+      ],
+      "squirtle": [
+        "1M"
+      ]
+    },
+    "curse": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "defensecurl": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "dig": {
+      "blastoise": [
+        "1M",
+        "2M"
+      ],
+      "wartortle": [
+        "1M",
+        "2M"
+      ],
+      "squirtle": [
+        "1M",
+        "2M"
+      ]
+    },
+    "doubleedge": {
+      "blastoise": [
+        "1M"
+      ],
+      "wartortle": [
+        "1M"
+      ],
+      "squirtle": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "blastoise": [
+        "1M",
+        "2M"
+      ],
+      "wartortle": [
+        "1M",
+        "2M"
+      ],
+      "squirtle": [
+        "1M",
+        "2M"
+      ]
+    },
+    "dynamicpunch": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "earthquake": {
+      "blastoise": [
+        "1M",
+        "2M"
+      ]
+    },
+    "endure": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "fissure": {
+      "blastoise": [
+        "1M"
+      ]
+    },
+    "flail": {
+      "squirtle": [
+        "2E"
+      ]
+    },
+    "foresight": {
+      "squirtle": [
+        "2E"
+      ]
+    },
+    "frustration": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "haze": {
+      "squirtle": [
+        "2E"
+      ]
+    },
+    "headbutt": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "hydropump": {
+      "blastoise": [
+        "1L52",
+        "2L68"
+      ],
+      "wartortle": [
+        "1L47",
+        "2L53"
+      ],
+      "squirtle": [
+        "1L42",
+        "2L47"
+      ]
+    },
+    "hyperbeam": {
+      "blastoise": [
+        "1M",
+        "2M"
+      ]
+    },
+    "icebeam": {
+      "blastoise": [
+        "1M",
+        "2T"
+      ],
+      "wartortle": [
+        "1M",
+        "2T"
+      ],
+      "squirtle": [
+        "1M",
+        "2T"
+      ]
+    },
+    "icepunch": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "icywind": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "irontail": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "megakick": {
+      "blastoise": [
+        "1M"
+      ],
+      "wartortle": [
+        "1M"
+      ],
+      "squirtle": [
+        "1M"
+      ]
+    },
+    "megapunch": {
+      "blastoise": [
+        "1M"
+      ],
+      "wartortle": [
+        "1M"
+      ],
+      "squirtle": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "blastoise": [
+        "1M"
+      ],
+      "wartortle": [
+        "1M"
+      ],
+      "squirtle": [
+        "1M"
+      ]
+    },
+    "mirrorcoat": {
+      "squirtle": [
+        "2E"
+      ]
+    },
+    "mist": {
+      "squirtle": [
+        "2E"
+      ]
+    },
+    "mudslap": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "protect": {
+      "blastoise": [
+        "2L31",
+        "2M",
+        "2S0"
+      ],
+      "wartortle": [
+        "2L31",
+        "2M"
+      ],
+      "squirtle": [
+        "2L28",
+        "2M"
+      ]
+    },
+    "rage": {
+      "blastoise": [
+        "1M"
+      ],
+      "wartortle": [
+        "1M"
+      ],
+      "squirtle": [
+        "1M"
+      ]
+    },
+    "raindance": {
+      "blastoise": [
+        "2L42",
+        "2M"
+      ],
+      "wartortle": [
+        "2L37",
+        "2M"
+      ],
+      "squirtle": [
+        "2L33",
+        "2M"
+      ]
+    },
+    "rapidspin": {
+      "blastoise": [
+        "2L25",
+        "2S0"
+      ],
+      "wartortle": [
+        "2L25"
+      ],
+      "squirtle": [
+        "2L23"
+      ]
+    },
+    "reflect": {
+      "blastoise": [
+        "1M"
+      ],
+      "wartortle": [
+        "1M"
+      ],
+      "squirtle": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "blastoise": [
+        "1M",
+        "2M"
+      ],
+      "wartortle": [
+        "1M",
+        "2M"
+      ],
+      "squirtle": [
+        "1M",
+        "2M"
+      ]
+    },
+    "return": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "roar": {
+      "blastoise": [
+        "2M"
+      ]
+    },
+    "rocksmash": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "rollout": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "seismictoss": {
+      "blastoise": [
+        "1M"
+      ],
+      "wartortle": [
+        "1M"
+      ],
+      "squirtle": [
+        "1M"
+      ]
+    },
+    "skullbash": {
+      "blastoise": [
+        "1L42",
+        "1M",
+        "2L55"
+      ],
+      "wartortle": [
+        "1L39",
+        "1M",
+        "2L45"
+      ],
+      "squirtle": [
+        "1L35",
+        "1M",
+        "2L40"
+      ]
+    },
+    "sleeptalk": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "strength": {
+      "blastoise": [
+        "1M",
+        "2M"
+      ],
+      "wartortle": [
+        "1M",
+        "2M"
+      ],
+      "squirtle": [
+        "1M",
+        "2M"
+      ]
+    },
+    "submission": {
+      "blastoise": [
+        "1M"
+      ],
+      "wartortle": [
+        "1M"
+      ],
+      "squirtle": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "blastoise": [
+        "1M"
+      ],
+      "wartortle": [
+        "1M"
+      ],
+      "squirtle": [
+        "1M"
+      ]
+    },
+    "surf": {
+      "blastoise": [
+        "1M",
+        "2M"
+      ],
+      "wartortle": [
+        "1M",
+        "2M"
+      ],
+      "squirtle": [
+        "1M",
+        "2M"
+      ]
+    },
+    "swagger": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "tackle": {
+      "blastoise": [
+        "1L1",
+        "2L1"
+      ],
+      "wartortle": [
+        "1L1",
+        "2L1"
+      ],
+      "squirtle": [
+        "1L1",
+        "2L1",
+        "2S0"
+      ]
+    },
+    "tailwhip": {
+      "blastoise": [
+        "1L1",
+        "2L1",
+        "2L4"
+      ],
+      "wartortle": [
+        "1L1",
+        "2L1",
+        "2L4"
+      ],
+      "squirtle": [
+        "1L1",
+        "2L4",
+        "2S0"
+      ]
+    },
+    "takedown": {
+      "blastoise": [
+        "1M"
+      ],
+      "wartortle": [
+        "1M"
+      ],
+      "squirtle": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "blastoise": [
+        "1M",
+        "2M"
+      ],
+      "wartortle": [
+        "1M",
+        "2M"
+      ],
+      "squirtle": [
+        "1M",
+        "2M"
+      ]
+    },
+    "waterfall": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "watergun": {
+      "blastoise": [
+        "1L1",
+        "1L15",
+        "1M",
+        "2L13",
+        "2S0"
+      ],
+      "wartortle": [
+        "1L15",
+        "1M",
+        "2L13"
+      ],
+      "squirtle": [
+        "1L15",
+        "1M",
+        "2L13"
+      ]
+    },
+    "whirlpool": {
+      "blastoise": [
+        "2M"
+      ],
+      "wartortle": [
+        "2M"
+      ],
+      "squirtle": [
+        "2M"
+      ]
+    },
+    "withdraw": {
+      "blastoise": [
+        "1L31",
+        "2L1",
+        "2L10"
+      ],
+      "wartortle": [
+        "1L31",
+        "2L10"
+      ],
+      "squirtle": [
+        "1L28",
+        "2L10"
+      ]
+    },
+    "zapcannon": {
+      "squirtle": [
+        "2S0"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "counter",
+    "curse",
+    "defensecurl",
+    "doubleedge",
+    "dynamicpunch",
+    "earthquake",
+    "haze",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "hydropump",
+    "icebeam",
+    "icepunch",
+    "mirrorcoat",
+    "protect",
+    "rapidspin",
+    "reflect",
+    "rest",
+    "return",
+    "roar",
+    "seismictoss",
+    "sleeptalk",
+    "substitute",
+    "surf",
+    "swagger",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.00848,
+    "rawCount": 64,
+    "weightedCount": 2.71,
+    "moves": {
+      "surf": 1.0,
+      "rapidspin": 1.0,
+      "rest": 1.0,
+      "roar": 0.8864,
+      "haze": 0.1001,
+      "sleeptalk": 0.0135
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 1.0
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9772,
+      "miltank": 0.9637,
+      "forretress": 0.5168,
+      "quagsire": 0.494,
+      "piloswine": 0.4697,
+      "cloyster": 0.4697,
+      "starmie": 0.4697,
+      "gligar": 0.4167,
+      "heracross": 0.1135,
+      "blissey": 0.0228,
+      "marowak": 0.0228,
+      "umbreon": 0.0228,
+      "steelix": 0.0134,
+      "electabuzz": 0.0134,
+      "aerodactyl": 0.0134
+    }
+  }
+}

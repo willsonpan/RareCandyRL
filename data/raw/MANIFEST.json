@@ -1,0 +1,415 @@
+{
+  "poke_env/gen1moves.json": {
+    "bytes": 88126,
+    "fetchedAt": "2026-10-22T16:23:03+00:00",
+    "ref": "e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2",
+    "sha256": "bf0f209124de3c7859d545651d888725ebc1314b6fb1ab5ed0de74223700d275",
+    "url": "https://raw.githubusercontent.com/hsahovic/poke-env/e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2/src/poke_env/data/static/moves/gen1moves.json"
+  },
+  "poke_env/gen1pokedex.json": {
+    "bytes": 226758,
+    "fetchedAt": "2026-10-22T16:23:04+00:00",
+    "ref": "e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2",
+    "sha256": "df53948b7e0789433325bffc2b92d7a0729e1bd702f521902e373c50cf21fb33",
+    "url": "https://raw.githubusercontent.com/hsahovic/poke-env/e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2/src/poke_env/data/static/pokedex/gen1pokedex.json"
+  },
+  "poke_env/gen1typechart.json": {
+    "bytes": 11023,
+    "fetchedAt": "2026-10-22T16:23:04+00:00",
+    "ref": "e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2",
+    "sha256": "e8d5a5fa58af2ad6d33c9398f57c6fe052fb741618092335573239e068d2d91e",
+    "url": "https://raw.githubusercontent.com/hsahovic/poke-env/e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2/src/poke_env/data/static/typechart/gen1typechart.json"
+  },
+  "poke_env/gen2moves.json": {
+    "bytes": 143727,
+    "fetchedAt": "2026-10-22T16:23:05+00:00",
+    "ref": "e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2",
+    "sha256": "4206e29707c90da9ac1921acd11731f524c563605ac7782cb76e3b40fe6ce629",
+    "url": "https://raw.githubusercontent.com/hsahovic/poke-env/e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2/src/poke_env/data/static/moves/gen2moves.json"
+  },
+  "poke_env/gen2pokedex.json": {
+    "bytes": 301847,
+    "fetchedAt": "2026-10-22T16:23:05+00:00",
+    "ref": "e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2",
+    "sha256": "bbc985b9c218646a4a0d160cd0df052acd3311e56adfb89a08abae73e7449869",
+    "url": "https://raw.githubusercontent.com/hsahovic/poke-env/e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2/src/poke_env/data/static/pokedex/gen2pokedex.json"
+  },
+  "poke_env/gen2typechart.json": {
+    "bytes": 11236,
+    "fetchedAt": "2026-10-22T16:23:05+00:00",
+    "ref": "e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2",
+    "sha256": "6de1831b07dbc1ded9e8c8913d746288c048de8fda38b83c8eba75a10d254450",
+    "url": "https://raw.githubusercontent.com/hsahovic/poke-env/e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2/src/poke_env/data/static/typechart/gen2typechart.json"
+  },
+  "poke_env/gen3moves.json": {
+    "bytes": 200780,
+    "fetchedAt": "2026-10-22T16:23:05+00:00",
+    "ref": "e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2",
+    "sha256": "b61a4d34c887bd497f39e466a74e23672b83528dbf087671e7731ee00a49a409",
+    "url": "https://raw.githubusercontent.com/hsahovic/poke-env/e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2/src/poke_env/data/static/moves/gen3moves.json"
+  },
+  "poke_env/gen3pokedex.json": {
+    "bytes": 406370,
+    "fetchedAt": "2026-10-22T16:23:06+00:00",
+    "ref": "e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2",
+    "sha256": "e899eac6f36c1bb39780f54160b33a4c6a4390ea2a67eec93772250e3ccb5875",
+    "url": "https://raw.githubusercontent.com/hsahovic/poke-env/e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2/src/poke_env/data/static/pokedex/gen3pokedex.json"
+  },
+  "poke_env/gen3typechart.json": {
+    "bytes": 11371,
+    "fetchedAt": "2026-10-22T16:23:06+00:00",
+    "ref": "e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2",
+    "sha256": "960a11bb6f4b1a0c31669d430b9fa3f4e26d064f0582a690124d847281023349",
+    "url": "https://raw.githubusercontent.com/hsahovic/poke-env/e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2/src/poke_env/data/static/typechart/gen3typechart.json"
+  },
+  "poke_env/learnset.json": {
+    "bytes": 3929834,
+    "fetchedAt": "2026-10-22T16:23:06+00:00",
+    "ref": "e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2",
+    "sha256": "fd9e188185b3a17326d2d8073b9f13d7dc4849e56d31a18f70b9bb4be6268169",
+    "url": "https://raw.githubusercontent.com/hsahovic/poke-env/e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2/src/poke_env/data/static/learnset.json"
+  },
+  "poke_env/natures.json": {
+    "bytes": 2638,
+    "fetchedAt": "2026-10-22T16:23:06+00:00",
+    "ref": "e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2",
+    "sha256": "5beb1dde660b67a732a16f9f1bbd6c9c0486d5dbaca60e8408eea41da71818e0",
+    "url": "https://raw.githubusercontent.com/hsahovic/poke-env/e3cb976d093008a0b5b8fffbc8db56c2b02ae6c2/src/poke_env/data/static/natures.json"
+  },
+  "showdown/config/formats.ts": {
+    "bytes": 278403,
+    "fetchedAt": "2026-10-22T16:23:09+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "a7b9227627c421a32a8d67e54bbfff59ddc3aec4d263aee50739bf7ef2cefa4e",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/config/formats.ts"
+  },
+  "showdown/data/abilities.ts": {
+    "bytes": 156774,
+    "fetchedAt": "2026-10-22T16:23:08+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "818edd100c8eb5bdf4d4ded8dd1b1ce9d394f87f40f7d9d53a5414276e84f82b",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/abilities.ts"
+  },
+  "showdown/data/items.ts": {
+    "bytes": 163611,
+    "fetchedAt": "2026-10-22T16:23:07+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "36a6de57568fc70b50ec971af3a53721533fecd18969c6cc45092b643c7ff2ae",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/items.ts"
+  },
+  "showdown/data/mods/gen1/conditions.ts": {
+    "bytes": 9732,
+    "fetchedAt": "2026-09-19T03:46:22+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "6007e12fc3815ace0ab03847fc73be99139f000ca6446d502c75d69d03c217fd",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen1/conditions.ts"
+  },
+  "showdown/data/mods/gen1/formats-data.ts": {
+    "bytes": 4760,
+    "fetchedAt": "2026-09-19T03:46:22+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "e8ad36b59f853e7dccfd61b1bd15ad0baa72fb374f18255737198057fea8227b",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen1/formats-data.ts"
+  },
+  "showdown/data/mods/gen1/moves.ts": {
+    "bytes": 27100,
+    "fetchedAt": "2026-09-19T03:46:22+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "c95e355731cc2790cff2489fb5cc7c0e59c8e8af596705fc675fdf54cb6b5a07",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen1/moves.ts"
+  },
+  "showdown/data/mods/gen1/pokedex.ts": {
+    "bytes": 15971,
+    "fetchedAt": "2026-09-19T03:46:23+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "ac05fc45df4674aaf4e4fdf70dbc468f6448680c47de85934feba85640548853",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen1/pokedex.ts"
+  },
+  "showdown/data/mods/gen1/rulesets.ts": {
+    "bytes": 2912,
+    "fetchedAt": "2026-09-19T03:46:23+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "f92b8d44fb9d7cba79ad20915e422efadc6228a385c10ef4ed74c02f874da806",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen1/rulesets.ts"
+  },
+  "showdown/data/mods/gen1/scripts.ts": {
+    "bytes": 39264,
+    "fetchedAt": "2026-09-19T03:46:22+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "4de6689bcff193843102b3ae91a251be670f4a9ba6063168d4c5a8f5d547625b",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen1/scripts.ts"
+  },
+  "showdown/data/mods/gen1/typechart.ts": {
+    "bytes": 1910,
+    "fetchedAt": "2026-09-19T03:46:23+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "dfacb37a1737d449c66a6b037b996862ade659cc6c140055c4ac6750f264e8d2",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen1/typechart.ts"
+  },
+  "showdown/data/mods/gen2/conditions.ts": {
+    "bytes": 6831,
+    "fetchedAt": "2026-09-19T03:46:24+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "4202769825ec4a36674f13337139700a341479124e7599efb1c4a07fcf0c43f1",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen2/conditions.ts"
+  },
+  "showdown/data/mods/gen2/formats-data.ts": {
+    "bytes": 7768,
+    "fetchedAt": "2026-09-19T03:46:23+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "f6d662446fcf8d138169f01ab2dd6890c712a503f9cafd054b34a26b0b6d2427",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen2/formats-data.ts"
+  },
+  "showdown/data/mods/gen2/items.ts": {
+    "bytes": 7836,
+    "fetchedAt": "2026-09-19T03:46:23+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "6226b42db7c632ae317106bf26183a53a48c5423033db03de4e3ddec4d2d414c",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen2/items.ts"
+  },
+  "showdown/data/mods/gen2/learnsets.ts": {
+    "bytes": 281139,
+    "fetchedAt": "2026-10-22T16:23:07+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "1ebfcdea606f3d583dddfafd4cbe3adf688b4188d1541821e4c6201b4db2e054",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen2/learnsets.ts"
+  },
+  "showdown/data/mods/gen2/moves.ts": {
+    "bytes": 20741,
+    "fetchedAt": "2026-09-19T03:46:23+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "54f34ef670fda525b256ac955983bdd4c725dc5298426c0d66cc45797b1c13d4",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen2/moves.ts"
+  },
+  "showdown/data/mods/gen2/pokedex.ts": {
+    "bytes": 713,
+    "fetchedAt": "2026-09-19T03:46:24+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "93b42665a92f2e2916cd99661cc0343b7d54388d141b41969e194c18f7e10717",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen2/pokedex.ts"
+  },
+  "showdown/data/mods/gen2/rulesets.ts": {
+    "bytes": 5217,
+    "fetchedAt": "2026-09-19T03:46:24+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "795e842ddcfd0f0ba5ad3be1053baee4aa1c0de681308e0264d0f6ef231254c7",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen2/rulesets.ts"
+  },
+  "showdown/data/mods/gen2/scripts.ts": {
+    "bytes": 25670,
+    "fetchedAt": "2026-09-19T03:46:24+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "d624b5294805a5a8f42dade5723f3e20529711ae9e67c0c45cf5904e2f468f24",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen2/scripts.ts"
+  },
+  "showdown/data/mods/gen2/typechart.ts": {
+    "bytes": 950,
+    "fetchedAt": "2026-09-19T03:46:24+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "fa9f85693fee8edfccc4bbab14134b73fe4f4a6e3a7a02262cba52ab03aea17b",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen2/typechart.ts"
+  },
+  "showdown/data/mods/gen3/abilities.ts": {
+    "bytes": 5858,
+    "fetchedAt": "2026-09-18T03:04:49+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "c07ea62db07751277f6839f1d8baffb7cf6823901b5fa9aa1b54088e8a383fac",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen3/abilities.ts"
+  },
+  "showdown/data/mods/gen3/conditions.ts": {
+    "bytes": 1571,
+    "fetchedAt": "2026-09-18T03:04:49+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "51d1c2c31256efcb354bc7e1d3645a89b64db491bbef86382ed848adf61a29ea",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen3/conditions.ts"
+  },
+  "showdown/data/mods/gen3/formats-data.ts": {
+    "bytes": 12092,
+    "fetchedAt": "2026-09-18T03:04:48+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "8376707c9ac32221a46a4d0964400c3e9c7f6cc2b1e07041ab8f42aacf84a1e4",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen3/formats-data.ts"
+  },
+  "showdown/data/mods/gen3/items.ts": {
+    "bytes": 10697,
+    "fetchedAt": "2026-09-18T03:04:48+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "9677d5b5a2227264ee493a81ddbe6d73328e758e4322bc81927094d6f9b0ba34",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen3/items.ts"
+  },
+  "showdown/data/mods/gen3/moves.ts": {
+    "bytes": 16828,
+    "fetchedAt": "2026-09-18T03:04:48+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "bb155a3bf1b92dc02ebc09630ba41c9fcfe207aae6129e338297f3adb96b2f01",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen3/moves.ts"
+  },
+  "showdown/data/mods/gen3/rulesets.ts": {
+    "bytes": 1128,
+    "fetchedAt": "2026-09-18T03:04:49+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "e80804da4125c3d6a48de497ee4b6c6a1c9cd5d75483d38dbc5885bca8c9350f",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen3/rulesets.ts"
+  },
+  "showdown/data/mods/gen3/scripts.ts": {
+    "bytes": 16311,
+    "fetchedAt": "2026-09-18T03:04:49+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "bffdc20ff037c45dc1276f1d137dbbee117b8d60e52f7750eb9c339fcb25858d",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen3/scripts.ts"
+  },
+  "showdown/data/mods/gen4/abilities.ts": {
+    "bytes": 14313,
+    "fetchedAt": "2026-10-22T16:23:10+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "d86e45b6dac0904e4a750c5aff8073ecc0a4e7cca370bf51e8735fbb4d5282ad",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen4/abilities.ts"
+  },
+  "showdown/data/mods/gen4/items.ts": {
+    "bytes": 16284,
+    "fetchedAt": "2026-10-22T16:23:09+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "d4655fa29024c46f4e7c6ce8302644b155d8928d4c7e42c955290cbc57e76db1",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen4/items.ts"
+  },
+  "showdown/data/mods/gen5/abilities.ts": {
+    "bytes": 2906,
+    "fetchedAt": "2026-10-22T16:23:10+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "b0fa8dac88cbbde30d38eb7b8128af37baded1063f4dbec742061c0aee9059bb",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen5/abilities.ts"
+  },
+  "showdown/data/mods/gen5/items.ts": {
+    "bytes": 7107,
+    "fetchedAt": "2026-10-22T16:23:10+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "513d574b63eb7a66c120027e74fd02379b8c746b76dcb0f4148c21ae6aac75cc",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen5/items.ts"
+  },
+  "showdown/data/mods/gen6/abilities.ts": {
+    "bytes": 3476,
+    "fetchedAt": "2026-10-22T16:23:10+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "718f99f6a02e1d6817d9b2c08df37857604c7943ff5c82f85329326c6cc360b9",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen6/abilities.ts"
+  },
+  "showdown/data/mods/gen6/items.ts": {
+    "bytes": 4160,
+    "fetchedAt": "2026-10-22T16:23:10+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "e0c90477ad51f763bc093632344f8377f3b0c53e8cc3dff18601c79f95841841",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen6/items.ts"
+  },
+  "showdown/data/mods/gen7/abilities.ts": {
+    "bytes": 2972,
+    "fetchedAt": "2026-10-22T16:23:11+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "484ab6c9f5f625086b120380195908c50bebbe77f33afa566483ddf8a359e769",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen7/abilities.ts"
+  },
+  "showdown/data/mods/gen7/items.ts": {
+    "bytes": 10187,
+    "fetchedAt": "2026-10-22T16:23:10+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "bfbaa542ff6316b38466349b188d9f6e50500b1264d6acd3f80396f3c1473fd9",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen7/items.ts"
+  },
+  "showdown/data/mods/gen8/abilities.ts": {
+    "bytes": 17934,
+    "fetchedAt": "2026-10-22T16:23:11+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "da491e974abbc07c10267cd7ddd6713fea035be415c3d1e69c916d44b9f2ad51",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen8/abilities.ts"
+  },
+  "showdown/data/mods/gen8/items.ts": {
+    "bytes": 10644,
+    "fetchedAt": "2026-10-22T16:23:11+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "a25ed92ee7583d2e94694d0c816fbe1f2dd9159ac3dfeeb5b24f3f273a256bcd",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/mods/gen8/items.ts"
+  },
+  "showdown/data/text/abilities.ts": {
+    "bytes": 150575,
+    "fetchedAt": "2026-10-22T16:23:08+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "f6f2a0d4fc8be06cc6051d39e11f5f0a3d3d9d11020d5855b09c9b2f34a00568",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/text/abilities.ts"
+  },
+  "showdown/data/text/items.ts": {
+    "bytes": 82672,
+    "fetchedAt": "2026-10-22T16:23:08+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "7ddfd9f71f4a957c97be72b5eb8c3619826bb8f551bb84cfc8cd10b3dac75409",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/text/items.ts"
+  },
+  "showdown/data/text/moves.ts": {
+    "bytes": 549098,
+    "fetchedAt": "2026-10-22T16:23:09+00:00",
+    "ref": "2ddfa0476f8207e12e204b1c69f7c7683b17633c",
+    "sha256": "811028921074d1fd8ea8798bc0f0e29602a59f639e58bdf53b0eedf3fdcf54e5",
+    "url": "https://raw.githubusercontent.com/smogon/pokemon-showdown/2ddfa0476f8207e12e204b1c69f7c7683b17633c/data/text/moves.ts"
+  },
+  "usage/gen1ou-1500-2026-08.json": {
+    "bytes": 282152,
+    "fetchedAt": "2026-10-22T16:23:11+00:00",
+    "ref": null,
+    "sha256": "b36000ccc026411111fe08c9b8c7364f21174f1ace71e3a5095fbe7314a9873e",
+    "url": "https://www.smogon.com/stats/2026-08/chaos/gen1ou-1500.json"
+  },
+  "usage/gen1ou-1630-2026-08.json": {
+    "bytes": 218345,
+    "fetchedAt": "2026-10-22T16:23:12+00:00",
+    "ref": null,
+    "sha256": "ac347a8bf76f2963cfb99b81f884bab58e696fdd04bd11a59d9429c796f5a2f8",
+    "url": "https://www.smogon.com/stats/2026-08/chaos/gen1ou-1630.json"
+  },
+  "usage/gen1ou-1760-2026-08.json": {
+    "bytes": 169430,
+    "fetchedAt": "2026-10-22T16:23:12+00:00",
+    "ref": null,
+    "sha256": "bac1d6ae73c57b5cd7c069637f676783c5451f454aab89dbecb8418a1020472b",
+    "url": "https://www.smogon.com/stats/2026-08/chaos/gen1ou-1760.json"
+  },
+  "usage/gen2ou-1500-2026-08.json": {
+    "bytes": 404859,
+    "fetchedAt": "2026-10-22T16:23:12+00:00",
+    "ref": null,
+    "sha256": "012a7685b116edcca8a29e83a5b85d6b9331814252ccebee11ba0c2457089ada",
+    "url": "https://www.smogon.com/stats/2026-08/chaos/gen2ou-1500.json"
+  },
+  "usage/gen2ou-1630-2026-08.json": {
+    "bytes": 278847,
+    "fetchedAt": "2026-10-22T16:23:12+00:00",
+    "ref": null,
+    "sha256": "f3ce4586f31abc36c50ce3d403cff3f3b134ffeb9325e09f251a624a7991d501",
+    "url": "https://www.smogon.com/stats/2026-08/chaos/gen2ou-1630.json"
+  },
+  "usage/gen2ou-1760-2026-08.json": {
+    "bytes": 218260,
+    "fetchedAt": "2026-10-22T16:23:13+00:00",
+    "ref": null,
+    "sha256": "226098972da4f51f8de377aa0870dac5e53711552148ea1953288ee2c5830067",
+    "url": "https://www.smogon.com/stats/2026-08/chaos/gen2ou-1760.json"
+  },
+  "usage/gen3ou-1500-2026-08.json": {
+    "bytes": 2929656,
+    "fetchedAt": "2026-10-22T16:23:13+00:00",
+    "ref": null,
+    "sha256": "fc9f1e13a65e828568e99059c250e3c1e0dcabf7d3118ac6857a0757971b5db3",
+    "url": "https://www.smogon.com/stats/2026-08/chaos/gen3ou-1500.json"
+  },
+  "usage/gen3ou-1630-2026-08.json": {
+    "bytes": 2466445,
+    "fetchedAt": "2026-10-22T16:23:13+00:00",
+    "ref": null,
+    "sha256": "c68f13b69c1f49d79be68bf84a6e1a2182d0e968f42873501e170cde0e98b7ac",
+    "url": "https://www.smogon.com/stats/2026-08/chaos/gen3ou-1630.json"
+  },
+  "usage/gen3ou-1760-2026-08.json": {
+    "bytes": 2091013,
+    "fetchedAt": "2026-10-22T16:23:14+00:00",
+    "ref": null,
+    "sha256": "f83736b399c2c7ea8611d646ac5a9c745fb03f6c6189ba0e440435e156e558a2",
+    "url": "https://www.smogon.com/stats/2026-08/chaos/gen3ou-1760.json"
+  }
+}

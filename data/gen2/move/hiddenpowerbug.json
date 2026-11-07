@@ -1,0 +1,36 @@
+{
+  "id": "hiddenpowerbug",
+  "name": "Hidden Power Bug",
+  "num": 237,
+  "gen": 2,
+  "type": "Bug",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Bug"
+  },
+  "category": "Physical",
+  "categoryModern": "Special",
+  "basePower": 70,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "mirror": 1,
+    "protect": 1
+  },
+  "placeholderFor": "Hidden Power",
+  "handlers": [],
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00135,
+    "speciesUsing": [
+      "forretress",
+      "machamp",
+      "marowak",
+      "rhydon",
+      "scizor"
+    ]
+  }
+}

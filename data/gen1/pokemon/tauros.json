@@ -1,0 +1,264 @@
+{
+  "id": "tauros",
+  "name": "Tauros",
+  "num": 128,
+  "gen": 1,
+  "types": [
+    "Normal"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Normal"
+    ],
+    "gen2_5": [
+      "Normal"
+    ]
+  },
+  "baseStats": {
+    "hp": 75,
+    "atk": 100,
+    "def": 95,
+    "spa": 70,
+    "spd": 70,
+    "spe": 110
+  },
+  "abilities": [],
+  "heightm": 1.4,
+  "weightkg": 88.4,
+  "gender": "M",
+  "prevo": null,
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "bide": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "blizzard": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "bodyslam": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "doubleedge": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "earthquake": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "fireblast": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "fissure": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "horndrill": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "hyperbeam": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "icebeam": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "leer": {
+      "tauros": [
+        "1L35"
+      ]
+    },
+    "mimic": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "tauros": [
+        "1L44",
+        "1M"
+      ]
+    },
+    "rest": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "skullbash": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "stomp": {
+      "tauros": [
+        "1L21"
+      ]
+    },
+    "strength": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "tackle": {
+      "tauros": [
+        "1L1"
+      ]
+    },
+    "tailwhip": {
+      "tauros": [
+        "1L28"
+      ]
+    },
+    "takedown": {
+      "tauros": [
+        "1L51",
+        "1M"
+      ]
+    },
+    "thunder": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "thunderbolt": {
+      "tauros": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "tauros": [
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "blizzard",
+    "bodyslam",
+    "doubleedge",
+    "earthquake",
+    "fireblast",
+    "hyperbeam",
+    "icebeam",
+    "rest",
+    "substitute",
+    "tailwhip",
+    "thunderbolt",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.9655,
+    "rawCount": 24224,
+    "weightedCount": 2050.93,
+    "moves": {
+      "bodyslam": 1.0,
+      "hyperbeam": 0.998,
+      "earthquake": 0.8617,
+      "blizzard": 0.8482,
+      "thunderbolt": 0.1319,
+      "rest": 0.1308,
+      "fireblast": 0.0222,
+      "stomp": 0.0051,
+      "leer": 0.0012
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 132,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 248,
+          "spa": 252,
+          "spd": 248,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.8673,
+      "chansey": 0.7115,
+      "starmie": 0.681,
+      "exeggutor": 0.6377,
+      "alakazam": 0.4168,
+      "jynx": 0.3487,
+      "gengar": 0.2959,
+      "zapdos": 0.2243,
+      "rhydon": 0.1919,
+      "cloyster": 0.1578,
+      "jolteon": 0.0765,
+      "slowbro": 0.0594,
+      "lapras": 0.0269,
+      "victreebel": 0.0253,
+      "golem": 0.0208
+    }
+  }
+}

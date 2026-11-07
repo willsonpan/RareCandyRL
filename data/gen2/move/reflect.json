@@ -1,0 +1,51 @@
+{
+  "id": "reflect",
+  "name": "Reflect",
+  "num": 115,
+  "gen": 1,
+  "type": "Psychic",
+  "typeByChart": {
+    "gen1": "Psychic",
+    "gen2_5": "Psychic"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 20,
+  "priority": 0,
+  "target": "allySide",
+  "flags": {
+    "metronome": 1,
+    "snatch": 1
+  },
+  "sideCondition": "reflect",
+  "condition": {
+    "duration": 5,
+    "onSideResidualOrder": 9,
+    "handlers": [
+      "onSideEnd",
+      "onSideStart"
+    ]
+  },
+  "handlers": [],
+  "desc": "For 5 turns, the user and its party members have their Defense doubled. Critical hits ignore this effect. Fails if the effect is already active on the user's side.",
+  "shortDesc": "For 5 turns, the user's party has doubled Def.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00796,
+    "speciesUsing": [
+      "alakazam",
+      "ampharos",
+      "articuno",
+      "bellossom",
+      "dragonite",
+      "forretress",
+      "meganium",
+      "omastar",
+      "raikou",
+      "zapdos"
+    ]
+  }
+}

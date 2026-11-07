@@ -1,0 +1,424 @@
+{
+  "id": "forretress",
+  "name": "Forretress",
+  "num": 205,
+  "gen": 2,
+  "types": [
+    "Bug",
+    "Steel"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Bug",
+      "Steel"
+    ]
+  },
+  "baseStats": {
+    "hp": 75,
+    "atk": 90,
+    "def": 140,
+    "spa": 60,
+    "spd": 60,
+    "spe": 40
+  },
+  "abilities": [],
+  "heightm": 1.2,
+  "weightkg": 125.8,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "pineco",
+  "evos": [],
+  "evoLevel": 31,
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "bide": {
+      "forretress": [
+        "2L29"
+      ],
+      "pineco": [
+        "2L29"
+      ]
+    },
+    "curse": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "defensecurl": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "doubleedge": {
+      "forretress": [
+        "2L59"
+      ],
+      "pineco": [
+        "2L50"
+      ]
+    },
+    "doubleteam": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "endure": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "explosion": {
+      "forretress": [
+        "2L39"
+      ],
+      "pineco": [
+        "2L36"
+      ]
+    },
+    "flail": {
+      "pineco": [
+        "2E"
+      ]
+    },
+    "frustration": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "gigadrain": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "headbutt": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "forretress": [
+        "2M"
+      ]
+    },
+    "pinmissile": {
+      "pineco": [
+        "2E"
+      ]
+    },
+    "protect": {
+      "forretress": [
+        "2L1",
+        "2M"
+      ],
+      "pineco": [
+        "2L1",
+        "2M",
+        "2S0"
+      ]
+    },
+    "rapidspin": {
+      "forretress": [
+        "2L22"
+      ],
+      "pineco": [
+        "2L22"
+      ]
+    },
+    "reflect": {
+      "pineco": [
+        "2E"
+      ]
+    },
+    "rest": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "return": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "rocksmash": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "rollout": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "sandstorm": {
+      "forretress": [
+        "2M"
+      ]
+    },
+    "selfdestruct": {
+      "forretress": [
+        "2L1",
+        "2L8"
+      ],
+      "pineco": [
+        "2L8"
+      ]
+    },
+    "sleeptalk": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "solarbeam": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "spikes": {
+      "forretress": [
+        "2L49"
+      ],
+      "pineco": [
+        "2L43"
+      ]
+    },
+    "strength": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "substitute": {
+      "pineco": [
+        "2S0"
+      ]
+    },
+    "sunnyday": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "sweetscent": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    },
+    "swift": {
+      "pineco": [
+        "2E"
+      ]
+    },
+    "tackle": {
+      "forretress": [
+        "2L1"
+      ],
+      "pineco": [
+        "2L1",
+        "2S0"
+      ]
+    },
+    "takedown": {
+      "forretress": [
+        "2L15"
+      ],
+      "pineco": [
+        "2L15"
+      ]
+    },
+    "toxic": {
+      "forretress": [
+        "2M"
+      ],
+      "pineco": [
+        "2M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "curse",
+    "defensecurl",
+    "doubleedge",
+    "explosion",
+    "gigadrain",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "protect",
+    "rapidspin",
+    "reflect",
+    "rest",
+    "return",
+    "sandstorm",
+    "selfdestruct",
+    "sleeptalk",
+    "solarbeam",
+    "spikes",
+    "substitute",
+    "sunnyday",
+    "swagger",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.25061,
+    "rawCount": 1808,
+    "weightedCount": 84.45,
+    "moves": {
+      "spikes": 0.9989,
+      "toxic": 0.7837,
+      "rapidspin": 0.7201,
+      "hiddenpowerfire": 0.4771,
+      "explosion": 0.4349,
+      "rest": 0.1401,
+      "hiddenpowerghost": 0.1228,
+      "defensecurl": 0.1082,
+      "gigadrain": 0.0877,
+      "sandstorm": 0.0541,
+      "hiddenpowerbug": 0.0373,
+      "reflect": 0.0108,
+      "rollout": 0.0098,
+      "sunnyday": 0.0057,
+      "protect": 0.0027,
+      "hiddenpowerground": 0.001
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.9821,
+      "miracleberry": 0.0176
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9384,
+      "raikou": 0.6007,
+      "skarmory": 0.5652,
+      "starmie": 0.4752,
+      "tyranitar": 0.4614,
+      "zapdos": 0.2632,
+      "quagsire": 0.1062,
+      "gengar": 0.1015,
+      "miltank": 0.0994,
+      "misdreavus": 0.0965,
+      "machamp": 0.0927,
+      "heracross": 0.0894,
+      "exeggutor": 0.0819,
+      "nidoking": 0.0818,
+      "suicune": 0.0787
+    }
+  }
+}

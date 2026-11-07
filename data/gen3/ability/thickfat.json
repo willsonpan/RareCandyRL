@@ -1,0 +1,35 @@
+{
+  "id": "thickfat",
+  "name": "Thick Fat",
+  "num": 47,
+  "rating": 3.5,
+  "flags": {
+    "breakable": 1
+  },
+  "onSourceBasePowerPriority": 1,
+  "onSourceModifyAtkPriority": 6,
+  "onSourceModifySpAPriority": 5,
+  "handlers": [
+    "onSourceBasePower"
+  ],
+  "desc": "If a Pokemon uses a Fire- or Ice-type attack against this Pokemon, that Pokemon's Special Attack is halved when calculating the damage to this Pokemon.",
+  "shortDesc": "Fire-/Ice-type moves against this Pokemon deal damage with a halved Sp. Atk stat.",
+  "bannedInOU": false,
+  "inPool": true,
+  "species": [
+    "azumarill",
+    "azurill",
+    "dewgong",
+    "grumpig",
+    "hariyama",
+    "makuhita",
+    "marill",
+    "miltank",
+    "sealeo",
+    "seel",
+    "snorlax",
+    "spheal",
+    "spoink",
+    "walrein"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "curse",
+  "name": "Curse",
+  "num": 174,
+  "gen": 2,
+  "type": "???",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "???"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 10,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1
+  },
+  "nonGhostTarget": "self",
+  "volatileStatus": "curse",
+  "condition": {
+    "inherit": true,
+    "onAfterMoveSelfPriority": 0,
+    "handlers": [
+      "onAfterMoveSelf"
+    ]
+  },
+  "handlers": [
+    "onHit",
+    "onModifyMove",
+    "onTryHit"
+  ],
+  "desc": "If the user is not a Ghost type, lowers the user's Speed by 1 stage and raises the user's Attack and Defense by 1 stage, unless the user's Attack and Defense stats are both at stage 6. If the user is a Ghost type, the user loses 1/2 of its maximum HP, rounded down and even if it would cause fainting, in exchange for the target losing 1/4 of its maximum HP, rounded down, at the end of each turn while it is active. If the target uses Baton Pass, the replacement will continue to be affected. Fails if the target is already affected or has a substitute.",
+  "shortDesc": "Curses if Ghost, else -1 Spe, +1 Atk, +1 Def.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.04644,
+    "speciesUsing": [
+      "gengar",
+      "heracross",
+      "machamp",
+      "porygon2",
+      "rhydon",
+      "scizor",
+      "skarmory",
+      "snorlax",
+      "steelix",
+      "tyranitar",
+      "umbreon",
+      "venomoth"
+    ]
+  }
+}

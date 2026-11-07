@@ -1,0 +1,252 @@
+{
+  "id": "moltres",
+  "name": "Moltres",
+  "num": 146,
+  "gen": 1,
+  "types": [
+    "Fire",
+    "Flying"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Fire",
+      "Flying"
+    ],
+    "gen2_5": [
+      "Fire",
+      "Flying"
+    ]
+  },
+  "baseStats": {
+    "hp": 90,
+    "atk": 100,
+    "def": 90,
+    "spa": 125,
+    "spd": 125,
+    "spe": 90
+  },
+  "abilities": [],
+  "heightm": 2,
+  "weightkg": 60,
+  "gender": "N",
+  "prevo": null,
+  "evos": [],
+  "tier": "UU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "agility": {
+      "moltres": [
+        "1L55"
+      ]
+    },
+    "bide": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "doubleedge": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "fireblast": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "firespin": {
+      "moltres": [
+        "1L1"
+      ]
+    },
+    "fly": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "hyperbeam": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "leer": {
+      "moltres": [
+        "1L51"
+      ]
+    },
+    "mimic": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "peck": {
+      "moltres": [
+        "1L1"
+      ]
+    },
+    "rage": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "razorwind": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "reflect": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "skyattack": {
+      "moltres": [
+        "1L60",
+        "1M"
+      ]
+    },
+    "substitute": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "swift": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "takedown": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "whirlwind": {
+      "moltres": [
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "agility",
+    "doubleedge",
+    "fireblast",
+    "firespin",
+    "hyperbeam",
+    "reflect",
+    "rest",
+    "substitute",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.01939,
+    "rawCount": 572,
+    "weightedCount": 41.61,
+    "moves": {
+      "fireblast": 1.0,
+      "hyperbeam": 0.9998,
+      "firespin": 0.9933,
+      "agility": 0.9933,
+      "reflect": 0.0067,
+      "rest": 0.0067
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 216,
+          "atk": 176,
+          "def": 168,
+          "spa": 200,
+          "spd": 200,
+          "spe": 204
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 248,
+          "def": 252,
+          "spa": 252,
+          "spd": 248,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 248,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "tauros": 0.9565,
+      "snorlax": 0.7197,
+      "exeggutor": 0.6155,
+      "chansey": 0.6112,
+      "zapdos": 0.4273,
+      "alakazam": 0.3606,
+      "starmie": 0.3428,
+      "jynx": 0.217,
+      "cloyster": 0.2144,
+      "golem": 0.1546,
+      "rhydon": 0.0548,
+      "articuno": 0.05,
+      "dragonite": 0.0465,
+      "gengar": 0.0417,
+      "dragonair": 0.0275
+    }
+  }
+}

@@ -1,0 +1,359 @@
+{
+  "id": "moltres",
+  "name": "Moltres",
+  "num": 146,
+  "gen": 1,
+  "types": [
+    "Fire",
+    "Flying"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Fire",
+      "Flying"
+    ],
+    "gen2_5": [
+      "Fire",
+      "Flying"
+    ]
+  },
+  "baseStats": {
+    "hp": 90,
+    "atk": 100,
+    "def": 90,
+    "spa": 125,
+    "spd": 85,
+    "spe": 90
+  },
+  "abilities": [],
+  "heightm": 2,
+  "weightkg": 60,
+  "gender": "N",
+  "prevo": null,
+  "evos": [],
+  "tier": "UUBL",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "agility": {
+      "moltres": [
+        "1L55",
+        "2L25",
+        "2S0"
+      ]
+    },
+    "bide": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "curse": {
+      "moltres": [
+        "2M"
+      ]
+    },
+    "detect": {
+      "moltres": [
+        "2M"
+      ]
+    },
+    "doubleedge": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "moltres": [
+        "1M",
+        "2M"
+      ]
+    },
+    "ember": {
+      "moltres": [
+        "2L1"
+      ]
+    },
+    "endure": {
+      "moltres": [
+        "2L37",
+        "2M",
+        "2S0"
+      ]
+    },
+    "fireblast": {
+      "moltres": [
+        "1M",
+        "2M"
+      ]
+    },
+    "firespin": {
+      "moltres": [
+        "1L1",
+        "2L13",
+        "2S0"
+      ]
+    },
+    "flamethrower": {
+      "moltres": [
+        "2L49",
+        "2S0",
+        "2T"
+      ]
+    },
+    "fly": {
+      "moltres": [
+        "1M",
+        "2M"
+      ]
+    },
+    "frustration": {
+      "moltres": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "moltres": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "moltres": [
+        "1M",
+        "2M"
+      ]
+    },
+    "leer": {
+      "moltres": [
+        "1L51"
+      ]
+    },
+    "mimic": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "mudslap": {
+      "moltres": [
+        "2M"
+      ]
+    },
+    "peck": {
+      "moltres": [
+        "1L1"
+      ]
+    },
+    "protect": {
+      "moltres": [
+        "2M"
+      ]
+    },
+    "rage": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "raindance": {
+      "moltres": [
+        "2M"
+      ]
+    },
+    "razorwind": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "reflect": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "moltres": [
+        "1M",
+        "2M"
+      ]
+    },
+    "return": {
+      "moltres": [
+        "2M"
+      ]
+    },
+    "roar": {
+      "moltres": [
+        "2M"
+      ]
+    },
+    "rocksmash": {
+      "moltres": [
+        "2M"
+      ]
+    },
+    "safeguard": {
+      "moltres": [
+        "2L61"
+      ]
+    },
+    "sandstorm": {
+      "moltres": [
+        "2M"
+      ]
+    },
+    "skyattack": {
+      "moltres": [
+        "1L60",
+        "1M",
+        "2L73"
+      ]
+    },
+    "sleeptalk": {
+      "moltres": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "moltres": [
+        "2M"
+      ]
+    },
+    "steelwing": {
+      "moltres": [
+        "2M"
+      ]
+    },
+    "substitute": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "sunnyday": {
+      "moltres": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "moltres": [
+        "2M"
+      ]
+    },
+    "swift": {
+      "moltres": [
+        "1M",
+        "2M"
+      ]
+    },
+    "takedown": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "moltres": [
+        "1M",
+        "2M"
+      ]
+    },
+    "whirlwind": {
+      "moltres": [
+        "1M"
+      ]
+    },
+    "wingattack": {
+      "moltres": [
+        "2L1"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "agility",
+    "curse",
+    "doubleedge",
+    "fireblast",
+    "flamethrower",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "protect",
+    "reflect",
+    "rest",
+    "return",
+    "roar",
+    "sandstorm",
+    "sleeptalk",
+    "steelwing",
+    "substitute",
+    "sunnyday",
+    "swagger",
+    "toxic",
+    "whirlwind",
+    "wingattack"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.0047,
+    "rawCount": 216,
+    "weightedCount": 1.51,
+    "moves": {
+      "fireblast": 0.9999,
+      "sunnyday": 0.9998,
+      "rest": 0.9954,
+      "sleeptalk": 0.9954,
+      "hiddenpowergrass": 0.0047,
+      "whirlwind": 0.0046
+    },
+    "abilities": {},
+    "items": {
+      "charcoal": 0.9952
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.9955
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0045
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9932,
+      "zapdos": 0.6167,
+      "exeggutor": 0.5429,
+      "articuno": 0.3694,
+      "blissey": 0.3694,
+      "skarmory": 0.3694,
+      "entei": 0.3623,
+      "houndoom": 0.3508,
+      "forretress": 0.3169,
+      "cloyster": 0.2943,
+      "golem": 0.1806,
+      "steelix": 0.07,
+      "heracross": 0.0667,
+      "alakazam": 0.0128,
+      "tyranitar": 0.0117
+    }
+  }
+}

@@ -1,0 +1,451 @@
+{
+  "id": "slowbro",
+  "name": "Slowbro",
+  "num": 80,
+  "gen": 1,
+  "types": [
+    "Water",
+    "Psychic"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Water",
+      "Psychic"
+    ],
+    "gen2_5": [
+      "Water",
+      "Psychic"
+    ]
+  },
+  "baseStats": {
+    "hp": 95,
+    "atk": 75,
+    "def": 110,
+    "spa": 80,
+    "spd": 80,
+    "spe": 30
+  },
+  "abilities": [],
+  "heightm": 1.6,
+  "weightkg": 78.5,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "slowpoke",
+  "evos": [],
+  "evoLevel": 37,
+  "tier": "UU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "amnesia": {
+      "slowbro": [
+        "1L44"
+      ],
+      "slowpoke": [
+        "1L40"
+      ]
+    },
+    "bide": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "blizzard": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "bodyslam": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "bubblebeam": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "confusion": {
+      "slowbro": [
+        "1L1"
+      ],
+      "slowpoke": [
+        "1L1"
+      ]
+    },
+    "counter": {
+      "slowbro": [
+        "1M"
+      ]
+    },
+    "dig": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "disable": {
+      "slowbro": [
+        "1L1",
+        "1L18"
+      ],
+      "slowpoke": [
+        "1L18"
+      ]
+    },
+    "doubleedge": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "earthquake": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "fireblast": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "fissure": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "flash": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "growl": {
+      "slowbro": [
+        "1L27"
+      ],
+      "slowpoke": [
+        "1L27"
+      ]
+    },
+    "headbutt": {
+      "slowbro": [
+        "1L1",
+        "1L22"
+      ],
+      "slowpoke": [
+        "1L22"
+      ]
+    },
+    "hyperbeam": {
+      "slowbro": [
+        "1M"
+      ]
+    },
+    "icebeam": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "megakick": {
+      "slowbro": [
+        "1M"
+      ]
+    },
+    "megapunch": {
+      "slowbro": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "payday": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "psychic": {
+      "slowbro": [
+        "1L55",
+        "1M"
+      ],
+      "slowpoke": [
+        "1L48",
+        "1M"
+      ]
+    },
+    "psywave": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "reflect": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "seismictoss": {
+      "slowbro": [
+        "1M"
+      ]
+    },
+    "skullbash": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "strength": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "submission": {
+      "slowbro": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "surf": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "swift": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "takedown": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "teleport": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "thunderwave": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "triattack": {
+      "slowbro": [
+        "1M"
+      ],
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "watergun": {
+      "slowbro": [
+        "1L33",
+        "1M"
+      ],
+      "slowpoke": [
+        "1L33",
+        "1M"
+      ]
+    },
+    "withdraw": {
+      "slowbro": [
+        "1L37"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "amnesia",
+    "blizzard",
+    "bodyslam",
+    "bubblebeam",
+    "counter",
+    "doubleedge",
+    "earthquake",
+    "fireblast",
+    "growl",
+    "hyperbeam",
+    "icebeam",
+    "megakick",
+    "psychic",
+    "reflect",
+    "rest",
+    "seismictoss",
+    "substitute",
+    "surf",
+    "thunderwave",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.0692,
+    "rawCount": 2827,
+    "weightedCount": 147.53,
+    "moves": {
+      "amnesia": 0.9974,
+      "surf": 0.8558,
+      "thunderwave": 0.7432,
+      "rest": 0.7261,
+      "reflect": 0.5085,
+      "psychic": 0.142,
+      "substitute": 0.0103,
+      "withdraw": 0.0058,
+      "blizzard": 0.0047,
+      "icebeam": 0.0026,
+      "seismictoss": 0.0026
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.9182
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0818
+      }
+    ],
+    "teammates": {
+      "tauros": 0.8254,
+      "snorlax": 0.719,
+      "exeggutor": 0.6394,
+      "alakazam": 0.5965,
+      "chansey": 0.449,
+      "starmie": 0.3942,
+      "zapdos": 0.304,
+      "rhydon": 0.1958,
+      "gengar": 0.1554,
+      "jynx": 0.1424,
+      "jolteon": 0.1234,
+      "cloyster": 0.1195,
+      "victreebel": 0.0986,
+      "venusaur": 0.056,
+      "weezing": 0.0172
+    }
+  }
+}

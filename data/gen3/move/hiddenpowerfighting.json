@@ -1,0 +1,37 @@
+{
+  "id": "hiddenpowerfighting",
+  "name": "Hidden Power Fighting",
+  "num": 237,
+  "gen": 2,
+  "type": "Fighting",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Fighting"
+  },
+  "category": "Physical",
+  "categoryModern": "Special",
+  "basePower": 70,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "mirror": 1,
+    "protect": 1
+  },
+  "placeholderFor": "Hidden Power",
+  "handlers": [],
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00089,
+    "speciesUsing": [
+      "banette",
+      "glalie",
+      "jirachi",
+      "porygon2",
+      "skarmory",
+      "zapdos"
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "pinmissile",
+  "name": "Pin Missile",
+  "num": 42,
+  "gen": 1,
+  "type": "Bug",
+  "typeByChart": {
+    "gen1": "Bug",
+    "gen2_5": "Bug"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 14,
+  "accuracy": 85,
+  "pp": 20,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "multihit": [
+    2,
+    5
+  ],
+  "handlers": [],
+  "desc": "Hits two to five times. Has a 3/8 chance to hit two or three times, and a 1/8 chance to hit four or five times. Damage is calculated once for the first hit and used for every hit. If one of the hits breaks the target's substitute, the move ends.",
+  "shortDesc": "Hits 2-5 times in one turn.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00264,
+    "speciesUsing": [
+      "jolteon"
+    ]
+  }
+}

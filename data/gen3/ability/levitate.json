@@ -1,0 +1,33 @@
+{
+  "id": "levitate",
+  "name": "Levitate",
+  "num": 26,
+  "rating": 3.5,
+  "flags": {
+    "breakable": 1
+  },
+  "handlers": [],
+  "desc": "This Pokemon is immune to Ground-type attacks and the effects of Spikes and the Arena Trap Ability.",
+  "shortDesc": "This Pokemon is immune to Ground.",
+  "bannedInOU": false,
+  "inPool": true,
+  "species": [
+    "baltoy",
+    "chimecho",
+    "claydol",
+    "duskull",
+    "flygon",
+    "gastly",
+    "gengar",
+    "haunter",
+    "koffing",
+    "latias",
+    "latios",
+    "lunatone",
+    "misdreavus",
+    "solrock",
+    "unown",
+    "vibrava",
+    "weezing"
+  ]
+}

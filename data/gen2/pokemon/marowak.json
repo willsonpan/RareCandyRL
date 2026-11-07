@@ -1,0 +1,708 @@
+{
+  "id": "marowak",
+  "name": "Marowak",
+  "num": 105,
+  "gen": 1,
+  "types": [
+    "Ground"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Ground"
+    ],
+    "gen2_5": [
+      "Ground"
+    ]
+  },
+  "baseStats": {
+    "hp": 60,
+    "atk": 80,
+    "def": 110,
+    "spa": 50,
+    "spd": 80,
+    "spe": 45
+  },
+  "abilities": [],
+  "heightm": 1,
+  "weightkg": 45,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "cubone",
+  "evos": [],
+  "evoLevel": 28,
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "ancientpower": {
+      "cubone": [
+        "2E"
+      ]
+    },
+    "attract": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "bellydrum": {
+      "cubone": [
+        "2E"
+      ]
+    },
+    "bide": {
+      "marowak": [
+        "1M"
+      ],
+      "cubone": [
+        "1M"
+      ]
+    },
+    "blizzard": {
+      "marowak": [
+        "1M",
+        "2M"
+      ],
+      "cubone": [
+        "1M",
+        "2M"
+      ]
+    },
+    "bodyslam": {
+      "marowak": [
+        "1M"
+      ],
+      "cubone": [
+        "1M"
+      ]
+    },
+    "boneclub": {
+      "marowak": [
+        "1L1",
+        "1L10",
+        "2L1",
+        "2L9"
+      ],
+      "cubone": [
+        "1L1",
+        "1L10",
+        "2L9"
+      ]
+    },
+    "bonemerang": {
+      "marowak": [
+        "1L48",
+        "2L25"
+      ],
+      "cubone": [
+        "1L43",
+        "2L25"
+      ]
+    },
+    "bonerush": {
+      "marowak": [
+        "2L53"
+      ],
+      "cubone": [
+        "2L41"
+      ]
+    },
+    "bubblebeam": {
+      "marowak": [
+        "1M"
+      ],
+      "cubone": [
+        "1M"
+      ]
+    },
+    "counter": {
+      "marowak": [
+        "1M"
+      ],
+      "cubone": [
+        "1M"
+      ]
+    },
+    "curse": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "detect": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "dig": {
+      "marowak": [
+        "1M",
+        "2M"
+      ],
+      "cubone": [
+        "1M",
+        "2M"
+      ]
+    },
+    "doubleedge": {
+      "marowak": [
+        "1M"
+      ],
+      "cubone": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "marowak": [
+        "1M",
+        "2M"
+      ],
+      "cubone": [
+        "1M",
+        "2M"
+      ]
+    },
+    "dynamicpunch": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "earthquake": {
+      "marowak": [
+        "1M",
+        "2M"
+      ],
+      "cubone": [
+        "1M",
+        "2M"
+      ]
+    },
+    "endure": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "falseswipe": {
+      "marowak": [
+        "2L39"
+      ],
+      "cubone": [
+        "2L33"
+      ]
+    },
+    "fireblast": {
+      "marowak": [
+        "1M",
+        "2M"
+      ],
+      "cubone": [
+        "1M",
+        "2M"
+      ]
+    },
+    "firepunch": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "fissure": {
+      "marowak": [
+        "1M"
+      ],
+      "cubone": [
+        "1M"
+      ]
+    },
+    "flamethrower": {
+      "marowak": [
+        "2T"
+      ],
+      "cubone": [
+        "2T"
+      ]
+    },
+    "focusenergy": {
+      "marowak": [
+        "1L1",
+        "1L33",
+        "2L21"
+      ],
+      "cubone": [
+        "1L31",
+        "2L21"
+      ]
+    },
+    "frustration": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "furyattack": {
+      "cubone": [
+        "2S0"
+      ]
+    },
+    "growl": {
+      "marowak": [
+        "1L1",
+        "2L1"
+      ],
+      "cubone": [
+        "1L1",
+        "2L1",
+        "2S0"
+      ]
+    },
+    "headbutt": {
+      "marowak": [
+        "1L18",
+        "2L1",
+        "2L13",
+        "2M"
+      ],
+      "cubone": [
+        "1L18",
+        "2L13",
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "marowak": [
+        "1M",
+        "2M"
+      ]
+    },
+    "icebeam": {
+      "marowak": [
+        "1M",
+        "2T"
+      ],
+      "cubone": [
+        "1M",
+        "2T"
+      ]
+    },
+    "icywind": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "irontail": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "leer": {
+      "marowak": [
+        "1L1",
+        "1L25",
+        "2L17"
+      ],
+      "cubone": [
+        "1L25",
+        "2L17"
+      ]
+    },
+    "megakick": {
+      "marowak": [
+        "1M"
+      ],
+      "cubone": [
+        "1M"
+      ]
+    },
+    "megapunch": {
+      "marowak": [
+        "1M"
+      ],
+      "cubone": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "marowak": [
+        "1M"
+      ],
+      "cubone": [
+        "1M"
+      ]
+    },
+    "mudslap": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "perishsong": {
+      "cubone": [
+        "2E"
+      ]
+    },
+    "protect": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "rage": {
+      "marowak": [
+        "1L55",
+        "1M",
+        "2L32"
+      ],
+      "cubone": [
+        "1L46",
+        "1M",
+        "2L29"
+      ]
+    },
+    "rest": {
+      "marowak": [
+        "1M",
+        "2M"
+      ],
+      "cubone": [
+        "1M",
+        "2M"
+      ]
+    },
+    "return": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "rockslide": {
+      "cubone": [
+        "2E"
+      ]
+    },
+    "rocksmash": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "sandstorm": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "screech": {
+      "cubone": [
+        "2E"
+      ]
+    },
+    "seismictoss": {
+      "marowak": [
+        "1M"
+      ],
+      "cubone": [
+        "1M"
+      ]
+    },
+    "skullbash": {
+      "marowak": [
+        "1M"
+      ],
+      "cubone": [
+        "1M",
+        "2E"
+      ]
+    },
+    "sleeptalk": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "strength": {
+      "marowak": [
+        "1M",
+        "2M"
+      ],
+      "cubone": [
+        "1M",
+        "2M"
+      ]
+    },
+    "submission": {
+      "marowak": [
+        "1M"
+      ],
+      "cubone": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "marowak": [
+        "1M"
+      ],
+      "cubone": [
+        "1M"
+      ]
+    },
+    "sunnyday": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "swordsdance": {
+      "cubone": [
+        "2E"
+      ]
+    },
+    "tailwhip": {
+      "marowak": [
+        "1L1",
+        "1L13",
+        "2L1",
+        "2L5"
+      ],
+      "cubone": [
+        "1L13",
+        "2L5",
+        "2S0"
+      ]
+    },
+    "takedown": {
+      "marowak": [
+        "1M"
+      ],
+      "cubone": [
+        "1M"
+      ]
+    },
+    "thief": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "thrash": {
+      "marowak": [
+        "1L41",
+        "2L46"
+      ],
+      "cubone": [
+        "1L38",
+        "2L37"
+      ]
+    },
+    "thunderpunch": {
+      "marowak": [
+        "2M"
+      ],
+      "cubone": [
+        "2M"
+      ]
+    },
+    "toxic": {
+      "marowak": [
+        "1M",
+        "2M"
+      ],
+      "cubone": [
+        "1M",
+        "2M"
+      ]
+    },
+    "watergun": {
+      "marowak": [
+        "1M"
+      ],
+      "cubone": [
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "ancientpower",
+    "bellydrum",
+    "bodyslam",
+    "counter",
+    "curse",
+    "doubleedge",
+    "dynamicpunch",
+    "earthquake",
+    "fireblast",
+    "firepunch",
+    "flamethrower",
+    "growl",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "icebeam",
+    "perishsong",
+    "protect",
+    "rest",
+    "return",
+    "rockslide",
+    "sandstorm",
+    "screech",
+    "seismictoss",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "swagger",
+    "swordsdance",
+    "thief",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.05187,
+    "rawCount": 1583,
+    "weightedCount": 17.43,
+    "moves": {
+      "earthquake": 1.0,
+      "rockslide": 0.8492,
+      "swordsdance": 0.7077,
+      "fireblast": 0.5514,
+      "rest": 0.2986,
+      "sleeptalk": 0.2473,
+      "ancientpower": 0.1507,
+      "hiddenpowerbug": 0.0855,
+      "substitute": 0.0571,
+      "hiddenpowerflying": 0.0369,
+      "protect": 0.0144,
+      "seismictoss": 0.001
+    },
+    "abilities": {},
+    "items": {
+      "thickclub": 0.9983
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.6239
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 240,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.3761
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 248,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9263,
+      "cloyster": 0.6709,
+      "zapdos": 0.5451,
+      "starmie": 0.4616,
+      "tyranitar": 0.2445,
+      "raikou": 0.2317,
+      "steelix": 0.1833,
+      "gengar": 0.1826,
+      "exeggutor": 0.1709,
+      "porygon2": 0.163,
+      "machamp": 0.139,
+      "umbreon": 0.1226,
+      "jolteon": 0.1107,
+      "smeargle": 0.1082,
+      "arbok": 0.0868
+    }
+  }
+}

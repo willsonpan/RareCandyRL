@@ -1,0 +1,41 @@
+{
+  "id": "thief",
+  "name": "Thief",
+  "num": 168,
+  "gen": 2,
+  "type": "Dark",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Dark"
+  },
+  "category": "Special",
+  "categoryModern": "Physical",
+  "basePower": 40,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "failcopycat": 1,
+    "failmefirst": 1,
+    "mirror": 1,
+    "noassist": 1,
+    "protect": 1
+  },
+  "handlers": [
+    "onAfterHit"
+  ],
+  "desc": "If this attack was successful and the user is not holding an item, it steals the target's held item. The target's item is not stolen if it is a Mail or Enigma Berry, or if the target has the Sticky Hold Ability. Items lost to this move cannot be regained with Recycle.",
+  "shortDesc": "If the user has no item, it steals the target's.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00241,
+    "speciesUsing": [
+      "duskull",
+      "poliwrath",
+      "skarmory"
+    ]
+  }
+}

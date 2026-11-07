@@ -1,0 +1,42 @@
+{
+  "id": "icywind",
+  "name": "Icy Wind",
+  "num": 196,
+  "gen": 2,
+  "type": "Ice",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Ice"
+  },
+  "category": "Special",
+  "categoryModern": "Special",
+  "basePower": 55,
+  "accuracy": 95,
+  "pp": 15,
+  "priority": 0,
+  "target": "allAdjacentFoes",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1,
+    "wind": 1
+  },
+  "secondary": {
+    "boosts": {
+      "spe": -1
+    },
+    "chance": 100
+  },
+  "handlers": [],
+  "desc": "Has a 100% chance to lower the target's Speed by 1 stage.",
+  "shortDesc": "100% chance to lower the foe(s) Speed by 1.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00026,
+    "speciesUsing": [
+      "gardevoir",
+      "vaporeon"
+    ]
+  }
+}

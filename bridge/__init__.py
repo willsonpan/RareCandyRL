@@ -1,0 +1,1 @@
+"""Showdown-compatible façade over the engine: lets Showdown clients (Metamon, poke_env bots) play engine battles."""

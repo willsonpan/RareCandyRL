@@ -1,0 +1,912 @@
+{
+  "id": "nidoqueen",
+  "name": "Nidoqueen",
+  "num": 31,
+  "gen": 1,
+  "types": [
+    "Poison",
+    "Ground"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Poison",
+      "Ground"
+    ],
+    "gen2_5": [
+      "Poison",
+      "Ground"
+    ]
+  },
+  "baseStats": {
+    "hp": 90,
+    "atk": 82,
+    "def": 87,
+    "spa": 75,
+    "spd": 85,
+    "spe": 76
+  },
+  "abilities": [
+    "poisonpoint"
+  ],
+  "heightm": 1.3,
+  "weightkg": 60,
+  "gender": "F",
+  "prevo": "nidorina",
+  "evos": [],
+  "tier": "UU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "aerialace": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "attract": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "beatup": {
+      "nidoranf": [
+        "3E"
+      ]
+    },
+    "bite": {
+      "nidorina": [
+        "3L22"
+      ],
+      "nidoranf": [
+        "3L20"
+      ]
+    },
+    "blizzard": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "bodyslam": {
+      "nidoqueen": [
+        "3L22",
+        "3T"
+      ],
+      "nidorina": [
+        "3T"
+      ],
+      "nidoranf": [
+        "3T"
+      ]
+    },
+    "brickbreak": {
+      "nidoqueen": [
+        "3M"
+      ]
+    },
+    "charm": {
+      "nidoranf": [
+        "3E"
+      ]
+    },
+    "counter": {
+      "nidoqueen": [
+        "3T"
+      ],
+      "nidorina": [
+        "3T"
+      ],
+      "nidoranf": [
+        "3E",
+        "3T"
+      ]
+    },
+    "crunch": {
+      "nidorina": [
+        "3L53"
+      ],
+      "nidoranf": [
+        "3L47"
+      ]
+    },
+    "cut": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "defensecurl": {
+      "nidoqueen": [
+        "3T"
+      ],
+      "nidorina": [
+        "3T"
+      ],
+      "nidoranf": [
+        "3T"
+      ]
+    },
+    "dig": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "disable": {
+      "nidoranf": [
+        "3E"
+      ]
+    },
+    "doubleedge": {
+      "nidoqueen": [
+        "3T"
+      ],
+      "nidorina": [
+        "3T"
+      ],
+      "nidoranf": [
+        "3T"
+      ]
+    },
+    "doublekick": {
+      "nidoqueen": [
+        "3L1"
+      ],
+      "nidorina": [
+        "3L12"
+      ],
+      "nidoranf": [
+        "3L12"
+      ]
+    },
+    "doubleteam": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "dynamicpunch": {
+      "nidoqueen": [
+        "3T"
+      ]
+    },
+    "earthquake": {
+      "nidoqueen": [
+        "3M"
+      ]
+    },
+    "endure": {
+      "nidoqueen": [
+        "3T"
+      ],
+      "nidorina": [
+        "3T"
+      ],
+      "nidoranf": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "fireblast": {
+      "nidoqueen": [
+        "3M"
+      ]
+    },
+    "firepunch": {
+      "nidoqueen": [
+        "3T"
+      ]
+    },
+    "flamethrower": {
+      "nidoqueen": [
+        "3M"
+      ]
+    },
+    "flatter": {
+      "nidorina": [
+        "3L43"
+      ],
+      "nidoranf": [
+        "3L38"
+      ]
+    },
+    "focusenergy": {
+      "nidoranf": [
+        "3E"
+      ]
+    },
+    "focuspunch": {
+      "nidoqueen": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "furycutter": {
+      "nidoqueen": [
+        "3T"
+      ]
+    },
+    "furyswipes": {
+      "nidorina": [
+        "3L34"
+      ],
+      "nidoranf": [
+        "3L30"
+      ]
+    },
+    "growl": {
+      "nidorina": [
+        "3L1"
+      ],
+      "nidoranf": [
+        "3L1"
+      ]
+    },
+    "helpinghand": {
+      "nidorina": [
+        "3L26"
+      ],
+      "nidoranf": [
+        "3L23"
+      ]
+    },
+    "hiddenpower": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "nidoqueen": [
+        "3M"
+      ]
+    },
+    "icebeam": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "icepunch": {
+      "nidoqueen": [
+        "3T"
+      ]
+    },
+    "icywind": {
+      "nidoqueen": [
+        "3T"
+      ]
+    },
+    "irontail": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "megakick": {
+      "nidoqueen": [
+        "3T"
+      ]
+    },
+    "megapunch": {
+      "nidoqueen": [
+        "3T"
+      ]
+    },
+    "mimic": {
+      "nidoqueen": [
+        "3T"
+      ],
+      "nidorina": [
+        "3T"
+      ],
+      "nidoranf": [
+        "3T"
+      ]
+    },
+    "mudslap": {
+      "nidoqueen": [
+        "3T"
+      ],
+      "nidorina": [
+        "3T"
+      ],
+      "nidoranf": [
+        "3T"
+      ]
+    },
+    "poisonsting": {
+      "nidoqueen": [
+        "3L1"
+      ],
+      "nidorina": [
+        "3L18"
+      ],
+      "nidoranf": [
+        "3L17"
+      ]
+    },
+    "protect": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "raindance": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "rest": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "return": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "roar": {
+      "nidoqueen": [
+        "3M"
+      ]
+    },
+    "rockslide": {
+      "nidoqueen": [
+        "3T"
+      ]
+    },
+    "rocksmash": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "rocktomb": {
+      "nidoqueen": [
+        "3M"
+      ]
+    },
+    "sandstorm": {
+      "nidoqueen": [
+        "3M"
+      ]
+    },
+    "scratch": {
+      "nidoqueen": [
+        "3L1"
+      ],
+      "nidorina": [
+        "3L1"
+      ],
+      "nidoranf": [
+        "3L1"
+      ]
+    },
+    "secretpower": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "seismictoss": {
+      "nidoqueen": [
+        "3T"
+      ]
+    },
+    "shadowball": {
+      "nidoqueen": [
+        "3M"
+      ]
+    },
+    "shockwave": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "sleeptalk": {
+      "nidoqueen": [
+        "3T"
+      ],
+      "nidorina": [
+        "3T"
+      ],
+      "nidoranf": [
+        "3T"
+      ]
+    },
+    "sludgebomb": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "snore": {
+      "nidoqueen": [
+        "3T"
+      ],
+      "nidorina": [
+        "3T"
+      ],
+      "nidoranf": [
+        "3T"
+      ]
+    },
+    "strength": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "nidoqueen": [
+        "3T"
+      ],
+      "nidorina": [
+        "3T"
+      ],
+      "nidoranf": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "superpower": {
+      "nidoqueen": [
+        "3L43"
+      ]
+    },
+    "supersonic": {
+      "nidoranf": [
+        "3E"
+      ]
+    },
+    "surf": {
+      "nidoqueen": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "nidoqueen": [
+        "3T"
+      ],
+      "nidorina": [
+        "3T"
+      ],
+      "nidoranf": [
+        "3T"
+      ]
+    },
+    "tailwhip": {
+      "nidoqueen": [
+        "3L1"
+      ],
+      "nidorina": [
+        "3L8"
+      ],
+      "nidoranf": [
+        "3L8"
+      ]
+    },
+    "takedown": {
+      "nidoranf": [
+        "3E"
+      ]
+    },
+    "taunt": {
+      "nidoqueen": [
+        "3M"
+      ]
+    },
+    "thief": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "thunder": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "thunderbolt": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "thunderpunch": {
+      "nidoqueen": [
+        "3T"
+      ]
+    },
+    "torment": {
+      "nidoqueen": [
+        "3M"
+      ]
+    },
+    "toxic": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    },
+    "waterpulse": {
+      "nidoqueen": [
+        "3M"
+      ],
+      "nidorina": [
+        "3M"
+      ],
+      "nidoranf": [
+        "3M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "aerialace",
+    "beatup",
+    "bodyslam",
+    "brickbreak",
+    "charm",
+    "counter",
+    "crunch",
+    "doubleedge",
+    "earthquake",
+    "endure",
+    "fireblast",
+    "firepunch",
+    "flamethrower",
+    "focuspunch",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "icebeam",
+    "icepunch",
+    "icywind",
+    "protect",
+    "raindance",
+    "rest",
+    "return",
+    "roar",
+    "rockslide",
+    "seismictoss",
+    "shadowball",
+    "sleeptalk",
+    "sludgebomb",
+    "substitute",
+    "sunnyday",
+    "superpower",
+    "surf",
+    "taunt",
+    "thief",
+    "thunder",
+    "thunderbolt",
+    "thunderpunch",
+    "torment",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.00252,
+    "rawCount": 1319,
+    "weightedCount": 13.3,
+    "moves": {
+      "icebeam": 0.9149,
+      "fireblast": 0.9073,
+      "beatup": 0.647,
+      "hiddenpowergrass": 0.647,
+      "earthquake": 0.3493,
+      "protect": 0.3428,
+      "toxic": 0.0851,
+      "thunderbolt": 0.083,
+      "thief": 0.0056,
+      "superpower": 0.0056,
+      "hiddenpowerpsychic": 0.0037,
+      "shadowball": 0.0021,
+      "rockslide": 0.0019,
+      "taunt": 0.0019
+    },
+    "abilities": {
+      "poisonpoint": 1.0
+    },
+    "items": {
+      "leftovers": 0.9925
+    },
+    "spreads": [
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 24,
+          "spa": 220,
+          "spd": 0,
+          "spe": 12
+        },
+        "share": 0.2958
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 216,
+          "atk": 0,
+          "def": 120,
+          "spa": 168,
+          "spd": 0,
+          "spe": 4
+        },
+        "share": 0.2522
+      },
+      {
+        "nature": "Relaxed",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 200,
+          "spa": 44,
+          "spd": 12,
+          "spe": 0
+        },
+        "share": 0.2319
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 216,
+          "atk": 0,
+          "def": 120,
+          "spa": 172,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.099
+      },
+      {
+        "nature": "Relaxed",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 168,
+          "spa": 0,
+          "spd": 88,
+          "spe": 0
+        },
+        "share": 0.083
+      },
+      {
+        "nature": "Relaxed",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 176,
+          "spa": 44,
+          "spd": 36,
+          "spe": 0
+        },
+        "share": 0.0244
+      },
+      {
+        "nature": "Relaxed",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 160,
+          "spa": 0,
+          "spd": 96,
+          "spe": 0
+        },
+        "share": 0.0056
+      },
+      {
+        "nature": "Lonely",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 0,
+          "spa": 120,
+          "spd": 0,
+          "spe": 136
+        },
+        "share": 0.0037
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 248,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 8,
+          "spe": 0
+        },
+        "share": 0.0019
+      },
+      {
+        "nature": "Sassy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 4,
+          "spa": 0,
+          "spd": 204,
+          "spe": 48
+        },
+        "share": 0.0014
+      }
+    ],
+    "teammates": {
+      "tyranitar": 0.9696,
+      "forretress": 0.8847,
+      "flygon": 0.697,
+      "registeel": 0.6318,
+      "vaporeon": 0.6284,
+      "moltres": 0.1913,
+      "blissey": 0.1737,
+      "quagsire": 0.1667,
+      "skarmory": 0.09,
+      "jirachi": 0.0898,
+      "claydol": 0.0893,
+      "starmie": 0.0878,
+      "gengar": 0.0832,
+      "zapdos": 0.0654,
+      "milotic": 0.025
+    }
+  }
+}

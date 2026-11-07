@@ -1,0 +1,40 @@
+{
+  "id": "screech",
+  "name": "Screech",
+  "num": 103,
+  "gen": 1,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": "Normal",
+    "gen2_5": "Normal"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": 85,
+  "pp": 40,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1,
+    "reflectable": 1,
+    "sound": 1
+  },
+  "boosts": {
+    "def": -2
+  },
+  "handlers": [],
+  "desc": "Lowers the target's Defense by 2 stages.",
+  "shortDesc": "Lowers the target's Defense by 2.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00133,
+    "speciesUsing": [
+      "cloyster",
+      "tyranitar"
+    ]
+  }
+}

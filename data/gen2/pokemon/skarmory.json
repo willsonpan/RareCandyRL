@@ -1,0 +1,322 @@
+{
+  "id": "skarmory",
+  "name": "Skarmory",
+  "num": 227,
+  "gen": 2,
+  "types": [
+    "Steel",
+    "Flying"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Steel",
+      "Flying"
+    ]
+  },
+  "baseStats": {
+    "hp": 65,
+    "atk": 80,
+    "def": 140,
+    "spa": 40,
+    "spd": 70,
+    "spe": 70
+  },
+  "abilities": [],
+  "heightm": 1.7,
+  "weightkg": 50.5,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": null,
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "agility": {
+      "skarmory": [
+        "2L25"
+      ]
+    },
+    "attract": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "curse": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "cut": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "detect": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "doubleteam": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "drillpeck": {
+      "skarmory": [
+        "2E"
+      ]
+    },
+    "endure": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "fly": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "frustration": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "furyattack": {
+      "skarmory": [
+        "2L37"
+      ]
+    },
+    "furycutter": {
+      "skarmory": [
+        "2S0"
+      ]
+    },
+    "hiddenpower": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "leer": {
+      "skarmory": [
+        "2L1",
+        "2S0"
+      ]
+    },
+    "mudslap": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "peck": {
+      "skarmory": [
+        "2L1",
+        "2S0"
+      ]
+    },
+    "protect": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "pursuit": {
+      "skarmory": [
+        "2E"
+      ]
+    },
+    "rest": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "return": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "sandattack": {
+      "skarmory": [
+        "2L13"
+      ]
+    },
+    "sandstorm": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "skyattack": {
+      "skarmory": [
+        "2E"
+      ]
+    },
+    "sleeptalk": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "steelwing": {
+      "skarmory": [
+        "2L49",
+        "2M"
+      ]
+    },
+    "sunnyday": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "swift": {
+      "skarmory": [
+        "2L19",
+        "2M"
+      ]
+    },
+    "thief": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "toxic": {
+      "skarmory": [
+        "2M"
+      ]
+    },
+    "whirlwind": {
+      "skarmory": [
+        "2E"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "agility",
+    "curse",
+    "drillpeck",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "protect",
+    "pursuit",
+    "rest",
+    "return",
+    "sandstorm",
+    "sleeptalk",
+    "steelwing",
+    "sunnyday",
+    "swagger",
+    "thief",
+    "toxic",
+    "whirlwind"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.31875,
+    "rawCount": 1682,
+    "weightedCount": 107.19,
+    "moves": {
+      "rest": 0.9985,
+      "curse": 0.8647,
+      "drillpeck": 0.606,
+      "sleeptalk": 0.5836,
+      "toxic": 0.4691,
+      "whirlwind": 0.3811,
+      "hiddenpowerfire": 0.0669,
+      "sandattack": 0.0173,
+      "thief": 0.0083,
+      "protect": 0.0025,
+      "sandstorm": 0.0011
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.9915,
+      "miracleberry": 0.0061
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.8746
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.1254
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9464,
+      "raikou": 0.6503,
+      "starmie": 0.4528,
+      "forretress": 0.4453,
+      "miltank": 0.4062,
+      "cloyster": 0.3754,
+      "tyranitar": 0.283,
+      "electabuzz": 0.1199,
+      "blissey": 0.11,
+      "zapdos": 0.0821,
+      "vaporeon": 0.0716,
+      "umbreon": 0.071,
+      "quagsire": 0.0699,
+      "venusaur": 0.0693,
+      "misdreavus": 0.0645
+    }
+  }
+}

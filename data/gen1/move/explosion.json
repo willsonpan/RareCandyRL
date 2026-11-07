@@ -1,0 +1,40 @@
+{
+  "id": "explosion",
+  "name": "Explosion",
+  "num": 153,
+  "gen": 1,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": "Normal",
+    "gen2_5": "Normal"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 170,
+  "accuracy": 100,
+  "pp": 5,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "noparentalbond": 1,
+    "nosketch": 1,
+    "protect": 1
+  },
+  "selfdestruct": "always",
+  "handlers": [],
+  "desc": "The user faints after using this move, unless this move broke the target's substitute. The target's Defense is halved during damage calculation.",
+  "shortDesc": "Hits adjacent Pokemon. The user faints.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.04375,
+    "speciesUsing": [
+      "cloyster",
+      "exeggutor",
+      "gengar",
+      "golem"
+    ]
+  }
+}

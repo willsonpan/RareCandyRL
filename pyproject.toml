@@ -1,0 +1,27 @@
+[project]
+name = "pokemon_battle"
+version = "0.1.0"
+description = "Gen 3 Pokemon singles battle engine and RL research project"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+web = ["flask>=2.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "features: battle_bot step 1 (features.py)",
+    "model: battle_bot step 2 (model.py)",
+    "rollout: battle_bot step 3 (rollout.py)",
+    "bc: battle_bot behaviour cloning (clone.py, data.py, collect_bc.py)",
+    "rl: battle_bot reward / RL core (ppo.py: GAE, loss, update)",
+    "selfplay: battle_bot self-play (pool.py, PPOTrainer collect / train)",
+    "agent: battle_bot LearnedBot (agent.py)",
+    "eval: battle_bot evaluation (eval.py)",
+    "cli: battle_bot command-line scripts",
+    "slow: plays or trains on full games (seconds to a minute)",
+    "showdown: live engine-vs-Showdown differential battles (needs Node and SHOWDOWN_DIR: the parity Docker image)",
+]

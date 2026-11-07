@@ -1,0 +1,56 @@
+{
+  "id": "counter",
+  "name": "Counter",
+  "num": 68,
+  "gen": 1,
+  "type": "Fighting",
+  "typeByChart": {
+    "gen1": "Fighting",
+    "gen2_5": "Fighting"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 0,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": -5,
+  "target": "scripted",
+  "flags": {
+    "contact": 1,
+    "failcopycat": 1,
+    "failmefirst": 1,
+    "noassist": 1,
+    "protect": 1
+  },
+  "condition": {
+    "inherit": true,
+    "onDamagePriority": -101,
+    "handlers": [
+      "onDamage",
+      "onRedirectTarget"
+    ]
+  },
+  "handlers": [
+    "beforeTurnCallback",
+    "damageCallback",
+    "onTry"
+  ],
+  "desc": "Deals damage to the last opposing Pokemon to hit the user with a physical attack this turn equal to twice the HP lost by the user from that attack. If that opposing Pokemon's position is no longer in use and there is another opposing Pokemon on the field, the damage is done to it instead. This move considers Hidden Power as Normal type, and only the last hit of a multi-hit attack is counted. Fails if the user was not hit by an opposing Pokemon's physical attack this turn, or if the user did not lose HP from the attack.",
+  "shortDesc": "If hit by physical attack, returns double damage.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00432,
+    "speciesUsing": [
+      "blissey",
+      "forretress",
+      "hariyama",
+      "miltank",
+      "regirock",
+      "registeel",
+      "skarmory",
+      "snorlax",
+      "tyranitar"
+    ]
+  }
+}

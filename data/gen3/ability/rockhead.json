@@ -1,0 +1,33 @@
+{
+  "id": "rockhead",
+  "name": "Rock Head",
+  "num": 69,
+  "rating": 3,
+  "flags": {},
+  "handlers": [
+    "onDamage"
+  ],
+  "desc": "This Pokemon does not take recoil damage, except Struggle. Does not affect crash damage.",
+  "shortDesc": "This Pokemon does not take recoil damage besides Struggle and crash damage.",
+  "bannedInOU": false,
+  "inPool": true,
+  "species": [
+    "aerodactyl",
+    "aggron",
+    "aron",
+    "bagon",
+    "cubone",
+    "geodude",
+    "golem",
+    "graveler",
+    "lairon",
+    "marowak",
+    "onix",
+    "relicanth",
+    "rhydon",
+    "rhyhorn",
+    "shelgon",
+    "steelix",
+    "sudowoodo"
+  ]
+}

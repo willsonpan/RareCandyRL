@@ -1,0 +1,339 @@
+{
+  "id": "misdreavus",
+  "name": "Misdreavus",
+  "num": 200,
+  "gen": 2,
+  "types": [
+    "Ghost"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Ghost"
+    ]
+  },
+  "baseStats": {
+    "hp": 60,
+    "atk": 60,
+    "def": 60,
+    "spa": 85,
+    "spd": 85,
+    "spe": 85
+  },
+  "abilities": [],
+  "heightm": 0.7,
+  "weightkg": 1,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": null,
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "confuseray": {
+      "misdreavus": [
+        "2L12"
+      ]
+    },
+    "curse": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "defensecurl": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "destinybond": {
+      "misdreavus": [
+        "2E"
+      ]
+    },
+    "doubleteam": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "dreameater": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "endure": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "flash": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "frustration": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "growl": {
+      "misdreavus": [
+        "2L1",
+        "2S0"
+      ]
+    },
+    "headbutt": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "hypnosis": {
+      "misdreavus": [
+        "2S0"
+      ]
+    },
+    "meanlook": {
+      "misdreavus": [
+        "2L19"
+      ]
+    },
+    "nightmare": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "painsplit": {
+      "misdreavus": [
+        "2L36"
+      ]
+    },
+    "perishsong": {
+      "misdreavus": [
+        "2L46"
+      ]
+    },
+    "protect": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "psybeam": {
+      "misdreavus": [
+        "2L27"
+      ]
+    },
+    "psychic": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "psychup": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "psywave": {
+      "misdreavus": [
+        "2L1"
+      ]
+    },
+    "raindance": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "rest": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "return": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "screech": {
+      "misdreavus": [
+        "2E"
+      ]
+    },
+    "shadowball": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "sleeptalk": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "spite": {
+      "misdreavus": [
+        "2L6"
+      ]
+    },
+    "sunnyday": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "swift": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "thief": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "thunder": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "thunderbolt": {
+      "misdreavus": [
+        "2T"
+      ]
+    },
+    "toxic": {
+      "misdreavus": [
+        "2M"
+      ]
+    },
+    "zapcannon": {
+      "misdreavus": [
+        "2M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "curse",
+    "defensecurl",
+    "destinybond",
+    "growl",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "hypnosis",
+    "meanlook",
+    "nightmare",
+    "painsplit",
+    "perishsong",
+    "protect",
+    "psychic",
+    "rest",
+    "return",
+    "screech",
+    "sleeptalk",
+    "sunnyday",
+    "swagger",
+    "thief",
+    "thunder",
+    "thunderbolt",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.04844,
+    "rawCount": 722,
+    "weightedCount": 15.78,
+    "moves": {
+      "rest": 0.6262,
+      "toxic": 0.556,
+      "psychic": 0.492,
+      "perishsong": 0.4251,
+      "meanlook": 0.3504,
+      "thunder": 0.3245,
+      "protect": 0.3192,
+      "sleeptalk": 0.3041,
+      "painsplit": 0.2807,
+      "thunderbolt": 0.1471,
+      "confuseray": 0.0889,
+      "growl": 0.0367,
+      "destinybond": 0.0276,
+      "thief": 0.0119,
+      "nightmare": 0.0043,
+      "swagger": 0.0021,
+      "hypnosis": 0.0015
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.988
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.9916
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0084
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9569,
+      "raikou": 0.5214,
+      "forretress": 0.5164,
+      "skarmory": 0.4377,
+      "starmie": 0.3084,
+      "zapdos": 0.2794,
+      "suicune": 0.2446,
+      "machamp": 0.2309,
+      "blissey": 0.2254,
+      "meganium": 0.2238,
+      "tyranitar": 0.2157,
+      "cloyster": 0.2151,
+      "donphan": 0.193,
+      "steelix": 0.0546,
+      "exeggutor": 0.0528
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "swiftswim",
+  "name": "Swift Swim",
+  "num": 33,
+  "rating": 3,
+  "flags": {},
+  "handlers": [
+    "onModifySpe"
+  ],
+  "desc": "If Rain is active, this Pokemon's Speed is doubled.",
+  "shortDesc": "If Rain is active, this Pokemon's Speed is doubled.",
+  "bannedInOU": false,
+  "inPool": true,
+  "species": [
+    "feebas",
+    "goldeen",
+    "gorebyss",
+    "horsea",
+    "huntail",
+    "kabuto",
+    "kabutops",
+    "kingdra",
+    "lombre",
+    "lotad",
+    "ludicolo",
+    "luvdisc",
+    "magikarp",
+    "mantine",
+    "omanyte",
+    "omastar",
+    "qwilfish",
+    "relicanth",
+    "seaking",
+    "surskit"
+  ]
+}

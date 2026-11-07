@@ -1,0 +1,36 @@
+{
+  "id": "nightshade",
+  "name": "Night Shade",
+  "num": 101,
+  "gen": 1,
+  "type": "Ghost",
+  "typeByChart": {
+    "gen1": "Ghost",
+    "gen2_5": "Ghost"
+  },
+  "category": "Physical",
+  "categoryModern": "Special",
+  "basePower": 1,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "damage": "level",
+  "ignoreImmunity": true,
+  "handlers": [],
+  "desc": "Deals damage to the target equal to the user's level. This move ignores type immunity.",
+  "shortDesc": "Damage = user's level. Can hit Normal types.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00453,
+    "speciesUsing": [
+      "gengar"
+    ]
+  }
+}

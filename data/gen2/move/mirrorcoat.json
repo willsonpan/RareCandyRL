@@ -1,0 +1,38 @@
+{
+  "id": "mirrorcoat",
+  "name": "Mirror Coat",
+  "num": 243,
+  "gen": 2,
+  "type": "Psychic",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Psychic"
+  },
+  "category": "Special",
+  "categoryModern": "Special",
+  "basePower": 0,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": -1,
+  "target": "scripted",
+  "flags": {
+    "failcopycat": 1,
+    "failmefirst": 1,
+    "noassist": 1,
+    "protect": 1
+  },
+  "condition": {},
+  "handlers": [
+    "damageCallback"
+  ],
+  "desc": "Deals damage to the opposing Pokemon equal to twice the HP lost by the user from a special attack this turn. This move considers Hidden Power as Normal type, and only the last hit of a multi-hit attack is counted. Fails if the user moves first, if the user was not hit by a special attack this turn, or if the user did not lose HP from the attack.",
+  "shortDesc": "If hit by special attack, returns double damage.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00028,
+    "speciesUsing": [
+      "suicune"
+    ]
+  }
+}

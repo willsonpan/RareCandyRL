@@ -1,0 +1,664 @@
+{
+  "id": "banette",
+  "name": "Banette",
+  "num": 354,
+  "gen": 3,
+  "types": [
+    "Ghost"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Ghost"
+    ]
+  },
+  "baseStats": {
+    "hp": 64,
+    "atk": 115,
+    "def": 65,
+    "spa": 83,
+    "spd": 63,
+    "spe": 65
+  },
+  "abilities": [
+    "insomnia"
+  ],
+  "heightm": 1.1,
+  "weightkg": 12.5,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "shuppet",
+  "evos": [],
+  "evoLevel": 37,
+  "tier": "RU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "astonish": {
+      "shuppet": [
+        "3E"
+      ]
+    },
+    "attract": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "bodyslam": {
+      "banette": [
+        "3T"
+      ],
+      "shuppet": [
+        "3T"
+      ]
+    },
+    "calmmind": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "curse": {
+      "banette": [
+        "3L1",
+        "3S0"
+      ],
+      "shuppet": [
+        "3L20"
+      ]
+    },
+    "destinybond": {
+      "shuppet": [
+        "3E"
+      ]
+    },
+    "disable": {
+      "shuppet": [
+        "3E"
+      ]
+    },
+    "doubleedge": {
+      "banette": [
+        "3T"
+      ],
+      "shuppet": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "dreameater": {
+      "banette": [
+        "3T"
+      ],
+      "shuppet": [
+        "3T"
+      ]
+    },
+    "endure": {
+      "banette": [
+        "3T"
+      ],
+      "shuppet": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "feintattack": {
+      "banette": [
+        "3L39",
+        "3S0"
+      ],
+      "shuppet": [
+        "3L37",
+        "3S0"
+      ]
+    },
+    "flash": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "foresight": {
+      "shuppet": [
+        "3E"
+      ]
+    },
+    "frustration": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "grudge": {
+      "banette": [
+        "3L64"
+      ],
+      "shuppet": [
+        "3L56"
+      ]
+    },
+    "helpinghand": {
+      "banette": [
+        "3S0"
+      ]
+    },
+    "hiddenpower": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "banette": [
+        "3M"
+      ]
+    },
+    "icywind": {
+      "banette": [
+        "3T"
+      ],
+      "shuppet": [
+        "3T"
+      ]
+    },
+    "imprison": {
+      "shuppet": [
+        "3E"
+      ]
+    },
+    "knockoff": {
+      "banette": [
+        "3L1"
+      ],
+      "shuppet": [
+        "3L1"
+      ]
+    },
+    "metronome": {
+      "banette": [
+        "3T"
+      ]
+    },
+    "mimic": {
+      "banette": [
+        "3T"
+      ],
+      "shuppet": [
+        "3T"
+      ]
+    },
+    "mudslap": {
+      "banette": [
+        "3T"
+      ]
+    },
+    "nightmare": {
+      "banette": [
+        "3T"
+      ],
+      "shuppet": [
+        "3T"
+      ]
+    },
+    "nightshade": {
+      "banette": [
+        "3L1"
+      ],
+      "shuppet": [
+        "3L13"
+      ]
+    },
+    "protect": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "psychic": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "psychup": {
+      "banette": [
+        "3T"
+      ],
+      "shuppet": [
+        "3T"
+      ]
+    },
+    "raindance": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "rest": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "return": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "screech": {
+      "banette": [
+        "3L1"
+      ],
+      "shuppet": [
+        "3L8"
+      ]
+    },
+    "secretpower": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "shadowball": {
+      "banette": [
+        "3L48",
+        "3M",
+        "3S0"
+      ],
+      "shuppet": [
+        "3L44",
+        "3M",
+        "3S0"
+      ]
+    },
+    "shockwave": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "skillswap": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "sleeptalk": {
+      "banette": [
+        "3T"
+      ],
+      "shuppet": [
+        "3T"
+      ]
+    },
+    "snatch": {
+      "banette": [
+        "3L55",
+        "3M"
+      ],
+      "shuppet": [
+        "3L49",
+        "3M"
+      ]
+    },
+    "snore": {
+      "banette": [
+        "3T"
+      ],
+      "shuppet": [
+        "3T"
+      ]
+    },
+    "spite": {
+      "banette": [
+        "3L25"
+      ],
+      "shuppet": [
+        "3L25",
+        "3S0"
+      ]
+    },
+    "substitute": {
+      "banette": [
+        "3T"
+      ],
+      "shuppet": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "banette": [
+        "3T"
+      ],
+      "shuppet": [
+        "3T"
+      ]
+    },
+    "taunt": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "thief": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "thunder": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "thunderbolt": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "thunderwave": {
+      "banette": [
+        "3T"
+      ],
+      "shuppet": [
+        "3T"
+      ]
+    },
+    "torment": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "toxic": {
+      "banette": [
+        "3M"
+      ],
+      "shuppet": [
+        "3M"
+      ]
+    },
+    "willowisp": {
+      "banette": [
+        "3L32"
+      ],
+      "shuppet": [
+        "3L32",
+        "3S0"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "calmmind",
+    "curse",
+    "destinybond",
+    "doubleedge",
+    "endure",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "icywind",
+    "imprison",
+    "knockoff",
+    "nightshade",
+    "protect",
+    "psychic",
+    "psychup",
+    "raindance",
+    "rest",
+    "return",
+    "screech",
+    "shadowball",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "taunt",
+    "thief",
+    "thunder",
+    "thunderbolt",
+    "thunderwave",
+    "torment",
+    "toxic",
+    "willowisp"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.00239,
+    "rawCount": 3004,
+    "weightedCount": 12.63,
+    "moves": {
+      "willowisp": 0.9934,
+      "shadowball": 0.9897,
+      "knockoff": 0.9718,
+      "curse": 0.5882,
+      "hiddenpowerfighting": 0.4064,
+      "taunt": 0.0305,
+      "skillswap": 0.0077,
+      "rest": 0.0077,
+      "raindance": 0.0015,
+      "destinybond": 0.0013,
+      "thunderwave": 0.0011
+    },
+    "abilities": {
+      "insomnia": 1.0
+    },
+    "items": {
+      "leftovers": 0.9972
+    },
+    "spreads": [
+      {
+        "nature": "Sassy",
+        "evs": {
+          "hp": 252,
+          "atk": 4,
+          "def": 0,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.5852
+      },
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "atk": 4,
+          "def": 0,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.354
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 220,
+          "atk": 136,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 152
+        },
+        "share": 0.0207
+      },
+      {
+        "nature": "Careful",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 252,
+          "spe": 4
+        },
+        "share": 0.0114
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 152,
+          "spe": 104
+        },
+        "share": 0.0077
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 116,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 140
+        },
+        "share": 0.0071
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 100,
+          "atk": 180,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 228
+        },
+        "share": 0.0028
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 28,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 228
+        },
+        "share": 0.0026
+      },
+      {
+        "nature": "Naughty",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 0,
+          "spa": 4,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0015
+      },
+      {
+        "nature": "Naughty",
+        "evs": {
+          "hp": 176,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 80
+        },
+        "share": 0.0012
+      }
+    ],
+    "teammates": {
+      "blissey": 0.9394,
+      "zapdos": 0.5932,
+      "forretress": 0.5733,
+      "flygon": 0.566,
+      "jirachi": 0.5568,
+      "skarmory": 0.3754,
+      "dugtrio": 0.3728,
+      "claydol": 0.3657,
+      "suicune": 0.3657,
+      "tyranitar": 0.0447,
+      "metagross": 0.0269,
+      "glalie": 0.0252,
+      "swampert": 0.0223,
+      "marowak": 0.0207,
+      "jolteon": 0.0115
+    }
+  }
+}

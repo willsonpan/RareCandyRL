@@ -1,0 +1,442 @@
+{
+  "id": "venusaur",
+  "name": "Venusaur",
+  "num": 3,
+  "gen": 1,
+  "types": [
+    "Grass",
+    "Poison"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Grass",
+      "Poison"
+    ],
+    "gen2_5": [
+      "Grass",
+      "Poison"
+    ]
+  },
+  "baseStats": {
+    "hp": 80,
+    "atk": 82,
+    "def": 83,
+    "spa": 100,
+    "spd": 100,
+    "spe": 80
+  },
+  "abilities": [],
+  "heightm": 2,
+  "weightkg": 100,
+  "genderRatio": {
+    "F": 0.125,
+    "M": 0.875
+  },
+  "prevo": "ivysaur",
+  "evos": [],
+  "evoLevel": 32,
+  "tier": "PU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "bide": {
+      "venusaur": [
+        "1M"
+      ],
+      "ivysaur": [
+        "1M"
+      ],
+      "bulbasaur": [
+        "1M"
+      ]
+    },
+    "bodyslam": {
+      "venusaur": [
+        "1M"
+      ],
+      "ivysaur": [
+        "1M"
+      ],
+      "bulbasaur": [
+        "1M"
+      ]
+    },
+    "cut": {
+      "venusaur": [
+        "1M"
+      ],
+      "ivysaur": [
+        "1M"
+      ],
+      "bulbasaur": [
+        "1M"
+      ]
+    },
+    "doubleedge": {
+      "venusaur": [
+        "1M"
+      ],
+      "ivysaur": [
+        "1M"
+      ],
+      "bulbasaur": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "venusaur": [
+        "1M"
+      ],
+      "ivysaur": [
+        "1M"
+      ],
+      "bulbasaur": [
+        "1M"
+      ]
+    },
+    "growl": {
+      "venusaur": [
+        "1L1"
+      ],
+      "ivysaur": [
+        "1L1"
+      ],
+      "bulbasaur": [
+        "1L1"
+      ]
+    },
+    "growth": {
+      "venusaur": [
+        "1L43"
+      ],
+      "ivysaur": [
+        "1L38"
+      ],
+      "bulbasaur": [
+        "1L34"
+      ]
+    },
+    "hyperbeam": {
+      "venusaur": [
+        "1M"
+      ]
+    },
+    "leechseed": {
+      "venusaur": [
+        "1L1",
+        "1L7"
+      ],
+      "ivysaur": [
+        "1L1",
+        "1L7"
+      ],
+      "bulbasaur": [
+        "1L7"
+      ]
+    },
+    "megadrain": {
+      "venusaur": [
+        "1M"
+      ],
+      "ivysaur": [
+        "1M"
+      ],
+      "bulbasaur": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "venusaur": [
+        "1M"
+      ],
+      "ivysaur": [
+        "1M"
+      ],
+      "bulbasaur": [
+        "1M"
+      ]
+    },
+    "poisonpowder": {
+      "venusaur": [
+        "1L22"
+      ],
+      "ivysaur": [
+        "1L22"
+      ],
+      "bulbasaur": [
+        "1L20"
+      ]
+    },
+    "rage": {
+      "venusaur": [
+        "1M"
+      ],
+      "ivysaur": [
+        "1M"
+      ],
+      "bulbasaur": [
+        "1M"
+      ]
+    },
+    "razorleaf": {
+      "venusaur": [
+        "1L30"
+      ],
+      "ivysaur": [
+        "1L30"
+      ],
+      "bulbasaur": [
+        "1L27"
+      ]
+    },
+    "reflect": {
+      "venusaur": [
+        "1M"
+      ],
+      "ivysaur": [
+        "1M"
+      ],
+      "bulbasaur": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "venusaur": [
+        "1M"
+      ],
+      "ivysaur": [
+        "1M"
+      ],
+      "bulbasaur": [
+        "1M"
+      ]
+    },
+    "sleeppowder": {
+      "venusaur": [
+        "1L55"
+      ],
+      "ivysaur": [
+        "1L46"
+      ],
+      "bulbasaur": [
+        "1L41"
+      ]
+    },
+    "solarbeam": {
+      "venusaur": [
+        "1L65",
+        "1M"
+      ],
+      "ivysaur": [
+        "1L54",
+        "1M"
+      ],
+      "bulbasaur": [
+        "1L48",
+        "1M"
+      ]
+    },
+    "substitute": {
+      "venusaur": [
+        "1M"
+      ],
+      "ivysaur": [
+        "1M"
+      ],
+      "bulbasaur": [
+        "1M"
+      ]
+    },
+    "swordsdance": {
+      "venusaur": [
+        "1M"
+      ],
+      "ivysaur": [
+        "1M"
+      ],
+      "bulbasaur": [
+        "1M"
+      ]
+    },
+    "tackle": {
+      "venusaur": [
+        "1L1"
+      ],
+      "ivysaur": [
+        "1L1"
+      ],
+      "bulbasaur": [
+        "1L1"
+      ]
+    },
+    "takedown": {
+      "venusaur": [
+        "1M"
+      ],
+      "ivysaur": [
+        "1M"
+      ],
+      "bulbasaur": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "venusaur": [
+        "1M"
+      ],
+      "ivysaur": [
+        "1M"
+      ],
+      "bulbasaur": [
+        "1M"
+      ]
+    },
+    "vinewhip": {
+      "venusaur": [
+        "1L1",
+        "1L13"
+      ],
+      "ivysaur": [
+        "1L13"
+      ],
+      "bulbasaur": [
+        "1L13"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "doubleedge",
+    "growl",
+    "hyperbeam",
+    "megadrain",
+    "razorleaf",
+    "reflect",
+    "rest",
+    "sleeppowder",
+    "substitute",
+    "swordsdance",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.0197,
+    "rawCount": 935,
+    "weightedCount": 41.58,
+    "moves": {
+      "razorleaf": 0.9999,
+      "sleeppowder": 0.9975,
+      "swordsdance": 0.939,
+      "hyperbeam": 0.8732,
+      "bodyslam": 0.0688,
+      "leechseed": 0.0608,
+      "toxic": 0.0597
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 216,
+          "def": 220,
+          "spa": 228,
+          "spd": 228,
+          "spe": 240
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 4,
+          "atk": 0,
+          "def": 24,
+          "spa": 0,
+          "spd": 0,
+          "spe": 4
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 224,
+          "atk": 192,
+          "def": 208,
+          "spa": 252,
+          "spd": 252,
+          "spe": 236
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "tauros": 0.7941,
+      "snorlax": 0.67,
+      "starmie": 0.6143,
+      "alakazam": 0.5813,
+      "chansey": 0.5182,
+      "rhydon": 0.3988,
+      "exeggutor": 0.3021,
+      "jolteon": 0.2743,
+      "zapdos": 0.244,
+      "slowbro": 0.1986,
+      "lapras": 0.12,
+      "cloyster": 0.1097,
+      "electrode": 0.0542,
+      "articuno": 0.0159,
+      "jynx": 0.0116
+    }
+  }
+}

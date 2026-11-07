@@ -1,0 +1,47 @@
+{
+  "id": "pursuit",
+  "name": "Pursuit",
+  "num": 228,
+  "gen": 2,
+  "type": "Dark",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Dark"
+  },
+  "category": "Special",
+  "categoryModern": "Physical",
+  "basePower": 40,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "condition": {
+    "inherit": true,
+    "handlers": [
+      "onFoeBeforeSwitchOut"
+    ]
+  },
+  "handlers": [
+    "basePowerCallback",
+    "beforeTurnCallback"
+  ],
+  "desc": "If the target switches out this turn, this move hits it before it leaves the field with doubled power and the user's turn is over.",
+  "shortDesc": "Power doubles if the foe is switching out.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00959,
+    "speciesUsing": [
+      "electabuzz",
+      "houndoom",
+      "tyranitar",
+      "umbreon"
+    ]
+  }
+}

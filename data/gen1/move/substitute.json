@@ -1,0 +1,49 @@
+{
+  "id": "substitute",
+  "name": "Substitute",
+  "num": 164,
+  "gen": 1,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": "Normal",
+    "gen2_5": "Normal"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 10,
+  "priority": 0,
+  "target": "self",
+  "flags": {
+    "metronome": 1,
+    "nonsky": 1,
+    "snatch": 1
+  },
+  "volatileStatus": "substitute",
+  "condition": {
+    "inherit": true,
+    "onTryHitPriority": -1,
+    "handlers": [
+      "onStart",
+      "onTryHit"
+    ]
+  },
+  "handlers": [
+    "onHit",
+    "onTryHit"
+  ],
+  "desc": "The user takes 1/4 of its maximum HP, rounded down, and puts it into a substitute to take its place in battle. The substitute has 1 HP plus the HP used to create it, and is removed once enough damage is inflicted on it or 255 damage is inflicted at once, or if the user switches out or faints. Until the substitute is broken, it receives damage from all attacks made by the opposing Pokemon and shields the user from status effects and stat stage changes caused by the opponent, unless the effect is Disable, Leech Seed, sleep, primary paralysis, or secondary confusion and the user's substitute did not break. The user still takes normal damage from status effects while behind its substitute, unless the effect is confusion damage, which is applied to the opposing Pokemon's substitute instead. If the substitute breaks during a multi-hit attack, the attack ends. Fails if the user does not have enough HP remaining to create a substitute, or if it already has a substitute. The user will create a substitute and then faint if its current HP is exactly 1/4 of its maximum HP.",
+  "shortDesc": "User takes 1/4 its max HP to put in a Substitute.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00938,
+    "speciesUsing": [
+      "golem",
+      "kangaskhan",
+      "rhydon",
+      "slowbro"
+    ]
+  }
+}

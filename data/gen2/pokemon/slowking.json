@@ -1,0 +1,620 @@
+{
+  "id": "slowking",
+  "name": "Slowking",
+  "num": 199,
+  "gen": 2,
+  "types": [
+    "Water",
+    "Psychic"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Water",
+      "Psychic"
+    ]
+  },
+  "baseStats": {
+    "hp": 95,
+    "atk": 75,
+    "def": 80,
+    "spa": 100,
+    "spd": 110,
+    "spe": 30
+  },
+  "abilities": [],
+  "heightm": 2,
+  "weightkg": 79.5,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "slowpoke",
+  "evos": [],
+  "tier": "UU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "amnesia": {
+      "slowpoke": [
+        "1L40",
+        "2L43"
+      ]
+    },
+    "attract": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "bellydrum": {
+      "slowpoke": [
+        "2E"
+      ]
+    },
+    "bide": {
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "blizzard": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "1M",
+        "2M"
+      ]
+    },
+    "bodyslam": {
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "bubblebeam": {
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "confusion": {
+      "slowking": [
+        "2L20"
+      ],
+      "slowpoke": [
+        "1L1",
+        "2L20"
+      ]
+    },
+    "curse": {
+      "slowking": [
+        "2L1",
+        "2M"
+      ],
+      "slowpoke": [
+        "2L1",
+        "2M"
+      ]
+    },
+    "dig": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "1M",
+        "2M"
+      ]
+    },
+    "disable": {
+      "slowking": [
+        "2L29"
+      ],
+      "slowpoke": [
+        "1L18",
+        "2L29"
+      ]
+    },
+    "doubleedge": {
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "1M",
+        "2M"
+      ]
+    },
+    "dreameater": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "dynamicpunch": {
+      "slowking": [
+        "2M"
+      ]
+    },
+    "earthquake": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "1M",
+        "2M"
+      ]
+    },
+    "endure": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "fireblast": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "1M",
+        "2M"
+      ]
+    },
+    "fissure": {
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "flamethrower": {
+      "slowking": [
+        "2T"
+      ],
+      "slowpoke": [
+        "2T"
+      ]
+    },
+    "flash": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "1M",
+        "2M"
+      ]
+    },
+    "frustration": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "furycutter": {
+      "slowking": [
+        "2M"
+      ]
+    },
+    "futuresight": {
+      "slowpoke": [
+        "2E"
+      ]
+    },
+    "growl": {
+      "slowking": [
+        "2L6"
+      ],
+      "slowpoke": [
+        "1L27",
+        "2L6"
+      ]
+    },
+    "headbutt": {
+      "slowking": [
+        "2L34",
+        "2M"
+      ],
+      "slowpoke": [
+        "1L22",
+        "2L34",
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "slowking": [
+        "2M"
+      ]
+    },
+    "icebeam": {
+      "slowking": [
+        "2T"
+      ],
+      "slowpoke": [
+        "1M",
+        "2T"
+      ]
+    },
+    "icepunch": {
+      "slowking": [
+        "2M"
+      ]
+    },
+    "icywind": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "irontail": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "mimic": {
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "mudslap": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "nightmare": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "payday": {
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "protect": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "psychic": {
+      "slowking": [
+        "2L48",
+        "2M"
+      ],
+      "slowpoke": [
+        "1L48",
+        "1M",
+        "2L48",
+        "2M"
+      ]
+    },
+    "psychup": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "psywave": {
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "raindance": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "reflect": {
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "1M",
+        "2M"
+      ]
+    },
+    "return": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "rocksmash": {
+      "slowking": [
+        "2M"
+      ]
+    },
+    "safeguard": {
+      "slowpoke": [
+        "2E"
+      ]
+    },
+    "shadowball": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "skullbash": {
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "sleeptalk": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "stomp": {
+      "slowpoke": [
+        "2E"
+      ]
+    },
+    "strength": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "1M",
+        "2M"
+      ]
+    },
+    "substitute": {
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "sunnyday": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "surf": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "1M",
+        "2M"
+      ]
+    },
+    "swagger": {
+      "slowking": [
+        "2L43",
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    },
+    "swift": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "1M",
+        "2M"
+      ]
+    },
+    "tackle": {
+      "slowking": [
+        "2L1"
+      ],
+      "slowpoke": [
+        "2L1"
+      ]
+    },
+    "takedown": {
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "teleport": {
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "thunderwave": {
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "1M",
+        "2M"
+      ]
+    },
+    "triattack": {
+      "slowpoke": [
+        "1M"
+      ]
+    },
+    "watergun": {
+      "slowking": [
+        "2L15"
+      ],
+      "slowpoke": [
+        "1L33",
+        "1M",
+        "2L15"
+      ]
+    },
+    "whirlpool": {
+      "slowking": [
+        "2M"
+      ]
+    },
+    "zapcannon": {
+      "slowking": [
+        "2M"
+      ],
+      "slowpoke": [
+        "2M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "amnesia",
+    "bellydrum",
+    "bodyslam",
+    "curse",
+    "doubleedge",
+    "dynamicpunch",
+    "earthquake",
+    "fireblast",
+    "flamethrower",
+    "growl",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "icebeam",
+    "icepunch",
+    "nightmare",
+    "protect",
+    "psychic",
+    "reflect",
+    "rest",
+    "return",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "surf",
+    "swagger",
+    "thunderwave",
+    "toxic",
+    "triattack"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.01111,
+    "rawCount": 32,
+    "weightedCount": 3.86,
+    "moves": {
+      "rest": 1.0,
+      "surf": 1.0,
+      "sleeptalk": 1.0,
+      "triattack": 0.9999
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 1.0
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9192,
+      "cloyster": 0.9192,
+      "raikou": 0.9192,
+      "miltank": 0.9192,
+      "skarmory": 0.9192,
+      "magneton": 0.0001,
+      "qwilfish": 0.0001,
+      "gligar": 0.0001,
+      "ledian": 0.0001,
+      "meganium": 0.0001,
+      "umbreon": 0.0,
+      "zapdos": 0.0,
+      "donphan": 0.0,
+      "tyranitar": 0.0,
+      "exeggutor": 0.0
+    }
+  }
+}

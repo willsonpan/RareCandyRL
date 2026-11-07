@@ -1,0 +1,42 @@
+{
+  "id": "gigadrain",
+  "name": "Giga Drain",
+  "num": 202,
+  "gen": 2,
+  "type": "Grass",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Grass"
+  },
+  "category": "Special",
+  "categoryModern": "Special",
+  "basePower": 60,
+  "accuracy": 100,
+  "pp": 5,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "drain": [
+    1,
+    2
+  ],
+  "handlers": [],
+  "desc": "The user recovers 1/2 the HP lost by the target, rounded down.",
+  "shortDesc": "User recovers 50% of the damage dealt.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00703,
+    "speciesUsing": [
+      "celebi",
+      "exeggutor",
+      "gengar",
+      "ludicolo",
+      "venusaur"
+    ]
+  }
+}

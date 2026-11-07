@@ -1,0 +1,41 @@
+{
+  "id": "defensecurl",
+  "name": "Defense Curl",
+  "num": 111,
+  "gen": 1,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": "Normal",
+    "gen2_5": "Normal"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 40,
+  "priority": 0,
+  "target": "self",
+  "flags": {
+    "metronome": 1,
+    "snatch": 1
+  },
+  "boosts": {
+    "def": 1
+  },
+  "volatileStatus": "defensecurl",
+  "condition": {
+    "noCopy": true
+  },
+  "handlers": [],
+  "desc": "Raises the user's Defense by 1 stage. While the user remains active, the power of the user's Rollout will be doubled (this effect is not stackable). Baton Pass can be used to transfer this effect to an ally.",
+  "shortDesc": "Raises the user's Defense by 1.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00155,
+    "speciesUsing": [
+      "forretress",
+      "shuckle"
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "petayaberry",
+  "name": "Petaya Berry",
+  "num": 204,
+  "gen": 3,
+  "isBerry": true,
+  "isChoice": false,
+  "onResidualOrder": 10,
+  "onResidualSubOrder": 4,
+  "handlers": [
+    "onEat",
+    "onResidual"
+  ],
+  "shortDesc": "Raises holder's Sp. Atk by 1 stage when at 1/4 max HP or less. Single use.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfItemSlots": 0.00125,
+    "speciesUsing": [
+      "blaziken",
+      "charizard",
+      "kingdra",
+      "vaporeon"
+    ]
+  }
+}

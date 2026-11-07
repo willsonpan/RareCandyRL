@@ -1,0 +1,39 @@
+{
+  "id": "return",
+  "name": "Return",
+  "num": 216,
+  "gen": 2,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Normal"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 0,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "handlers": [
+    "basePowerCallback"
+  ],
+  "desc": "Power is equal to the greater of (user's Happiness × 2/5), rounded down, or 1.",
+  "shortDesc": "Max 102 power at maximum Happiness.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.0018,
+    "speciesUsing": [
+      "slaking",
+      "snorlax",
+      "ursaring"
+    ]
+  }
+}

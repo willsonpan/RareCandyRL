@@ -1,0 +1,783 @@
+{
+  "id": "walrein",
+  "name": "Walrein",
+  "num": 365,
+  "gen": 3,
+  "types": [
+    "Ice",
+    "Water"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Ice",
+      "Water"
+    ]
+  },
+  "baseStats": {
+    "hp": 110,
+    "atk": 80,
+    "def": 90,
+    "spa": 95,
+    "spd": 90,
+    "spe": 65
+  },
+  "abilities": [
+    "thickfat"
+  ],
+  "heightm": 1.4,
+  "weightkg": 150.6,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "sealeo",
+  "evos": [],
+  "evoLevel": 44,
+  "tier": "UU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "aurorabeam": {
+      "walrein": [
+        "3L25"
+      ],
+      "sealeo": [
+        "3L25"
+      ],
+      "spheal": [
+        "3L25",
+        "3S0"
+      ]
+    },
+    "blizzard": {
+      "walrein": [
+        "3L50",
+        "3M"
+      ],
+      "sealeo": [
+        "3L47",
+        "3M"
+      ],
+      "spheal": [
+        "3L43",
+        "3M"
+      ]
+    },
+    "bodyslam": {
+      "walrein": [
+        "3L19",
+        "3T"
+      ],
+      "sealeo": [
+        "3L19",
+        "3T"
+      ],
+      "spheal": [
+        "3L19",
+        "3T"
+      ]
+    },
+    "charm": {
+      "spheal": [
+        "3S0"
+      ]
+    },
+    "curse": {
+      "spheal": [
+        "3E"
+      ]
+    },
+    "defensecurl": {
+      "walrein": [
+        "3L1",
+        "3T"
+      ],
+      "sealeo": [
+        "3L1",
+        "3T"
+      ],
+      "spheal": [
+        "3L1",
+        "3T"
+      ]
+    },
+    "dive": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "walrein": [
+        "3T"
+      ],
+      "sealeo": [
+        "3T"
+      ],
+      "spheal": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "earthquake": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "encore": {
+      "walrein": [
+        "3L1"
+      ],
+      "sealeo": [
+        "3L1"
+      ],
+      "spheal": [
+        "3L7"
+      ]
+    },
+    "endure": {
+      "walrein": [
+        "3T"
+      ],
+      "sealeo": [
+        "3T"
+      ],
+      "spheal": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "fissure": {
+      "spheal": [
+        "3E"
+      ]
+    },
+    "frustration": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "growl": {
+      "walrein": [
+        "3L1"
+      ],
+      "sealeo": [
+        "3L1"
+      ],
+      "spheal": [
+        "3L1"
+      ]
+    },
+    "hail": {
+      "walrein": [
+        "3L31",
+        "3M"
+      ],
+      "sealeo": [
+        "3L31",
+        "3M"
+      ],
+      "spheal": [
+        "3L31",
+        "3M"
+      ]
+    },
+    "hiddenpower": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "walrein": [
+        "3M"
+      ]
+    },
+    "iceball": {
+      "walrein": [
+        "3L13"
+      ],
+      "sealeo": [
+        "3L13"
+      ],
+      "spheal": [
+        "3L13"
+      ]
+    },
+    "icebeam": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "icywind": {
+      "walrein": [
+        "3T"
+      ],
+      "sealeo": [
+        "3T"
+      ],
+      "spheal": [
+        "3T"
+      ]
+    },
+    "irontail": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "mimic": {
+      "walrein": [
+        "3T"
+      ],
+      "sealeo": [
+        "3T"
+      ],
+      "spheal": [
+        "3T"
+      ]
+    },
+    "mudslap": {
+      "walrein": [
+        "3T"
+      ],
+      "sealeo": [
+        "3T"
+      ],
+      "spheal": [
+        "3S0",
+        "3T"
+      ]
+    },
+    "powdersnow": {
+      "walrein": [
+        "3L1"
+      ],
+      "sealeo": [
+        "3L1"
+      ],
+      "spheal": [
+        "3L1"
+      ]
+    },
+    "protect": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "raindance": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "rest": {
+      "walrein": [
+        "3L39",
+        "3M"
+      ],
+      "sealeo": [
+        "3L39",
+        "3M"
+      ],
+      "spheal": [
+        "3L37",
+        "3M"
+      ]
+    },
+    "return": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "roar": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ]
+    },
+    "rockslide": {
+      "walrein": [
+        "3T"
+      ],
+      "sealeo": [
+        "3T"
+      ],
+      "spheal": [
+        "3E",
+        "3T"
+      ]
+    },
+    "rocksmash": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "rocktomb": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "rollout": {
+      "walrein": [
+        "3T"
+      ],
+      "sealeo": [
+        "3T"
+      ],
+      "spheal": [
+        "3T"
+      ]
+    },
+    "secretpower": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "sheercold": {
+      "walrein": [
+        "3L61"
+      ],
+      "sealeo": [
+        "3L55"
+      ],
+      "spheal": [
+        "3L49"
+      ]
+    },
+    "sleeptalk": {
+      "walrein": [
+        "3T"
+      ],
+      "sealeo": [
+        "3T"
+      ],
+      "spheal": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "walrein": [
+        "3L39",
+        "3T"
+      ],
+      "sealeo": [
+        "3L39",
+        "3T"
+      ],
+      "spheal": [
+        "3L37",
+        "3T"
+      ]
+    },
+    "spitup": {
+      "spheal": [
+        "3E"
+      ]
+    },
+    "stockpile": {
+      "spheal": [
+        "3E"
+      ]
+    },
+    "strength": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "walrein": [
+        "3T"
+      ],
+      "sealeo": [
+        "3T"
+      ],
+      "spheal": [
+        "3T"
+      ]
+    },
+    "surf": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "walrein": [
+        "3T"
+      ],
+      "sealeo": [
+        "3T"
+      ],
+      "spheal": [
+        "3T"
+      ]
+    },
+    "swallow": {
+      "spheal": [
+        "3E"
+      ]
+    },
+    "toxic": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "waterfall": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "watergun": {
+      "walrein": [
+        "3L1"
+      ],
+      "sealeo": [
+        "3L1"
+      ],
+      "spheal": [
+        "3L1",
+        "3S0"
+      ]
+    },
+    "waterpulse": {
+      "walrein": [
+        "3M"
+      ],
+      "sealeo": [
+        "3M"
+      ],
+      "spheal": [
+        "3M"
+      ]
+    },
+    "watersport": {
+      "spheal": [
+        "3E"
+      ]
+    },
+    "yawn": {
+      "spheal": [
+        "3E"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "charm",
+    "curse",
+    "doubleedge",
+    "earthquake",
+    "encore",
+    "endure",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "icebeam",
+    "icywind",
+    "protect",
+    "raindance",
+    "rest",
+    "return",
+    "roar",
+    "rockslide",
+    "sleeptalk",
+    "substitute",
+    "surf",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.00605,
+    "rawCount": 623,
+    "weightedCount": 31.33,
+    "moves": {
+      "surf": 1.0,
+      "icebeam": 1.0,
+      "encore": 0.9995,
+      "substitute": 0.9859,
+      "yawn": 0.0137
+    },
+    "abilities": {
+      "thickfat": 1.0
+    },
+    "items": {
+      "leftovers": 0.9879,
+      "salacberry": 0.012
+    },
+    "spreads": [
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 176,
+          "atk": 0,
+          "def": 0,
+          "spa": 108,
+          "spd": 0,
+          "spe": 224
+        },
+        "share": 0.9859
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 160,
+          "atk": 0,
+          "def": 28,
+          "spa": 96,
+          "spd": 0,
+          "spe": 224
+        },
+        "share": 0.012
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 80,
+          "atk": 0,
+          "def": 0,
+          "spa": 176,
+          "spd": 24,
+          "spe": 228
+        },
+        "share": 0.0016
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 92,
+          "spa": 48,
+          "spd": 116,
+          "spe": 0
+        },
+        "share": 0.0004
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 36,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 4,
+          "spe": 216
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Sassy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 4,
+          "spa": 0,
+          "spd": 252,
+          "spe": 0
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 116,
+          "spa": 140,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Bold",
+        "evs": {
+          "hp": 172,
+          "atk": 0,
+          "def": 252,
+          "spa": 84,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 4,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Quiet",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "tyranitar": 0.9858,
+      "swampert": 0.9854,
+      "skarmory": 0.9842,
+      "gengar": 0.9838,
+      "jolteon": 0.9838,
+      "metagross": 0.0121,
+      "dugtrio": 0.0121,
+      "celebi": 0.0121,
+      "starmie": 0.0121,
+      "zapdos": 0.0121,
+      "salamence": 0.002,
+      "forretress": 0.0016,
+      "registeel": 0.0016,
+      "claydol": 0.0004,
+      "jirachi": 0.0004
+    }
+  }
+}

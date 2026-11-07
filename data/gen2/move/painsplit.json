@@ -1,0 +1,37 @@
+{
+  "id": "painsplit",
+  "name": "Pain Split",
+  "num": 220,
+  "gen": 2,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Normal"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "allyanim": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "handlers": [
+    "onHit"
+  ],
+  "desc": "The user and the target's HP become the average of their current HP, rounded down, but not more than the maximum HP of either one.",
+  "shortDesc": "Shares HP of user and target equally.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00055,
+    "speciesUsing": [
+      "misdreavus"
+    ]
+  }
+}

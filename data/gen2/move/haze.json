@@ -1,0 +1,39 @@
+{
+  "id": "haze",
+  "name": "Haze",
+  "num": 114,
+  "gen": 1,
+  "type": "Ice",
+  "typeByChart": {
+    "gen1": "Ice",
+    "gen2_5": "Ice"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 30,
+  "priority": 0,
+  "target": "all",
+  "flags": {
+    "bypasssub": 1,
+    "metronome": 1
+  },
+  "handlers": [
+    "onHitField"
+  ],
+  "desc": "Resets the stat stages of all active Pokemon to 0.",
+  "shortDesc": "Eliminates all stat changes.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00078,
+    "speciesUsing": [
+      "blastoise",
+      "dragonite",
+      "kingdra",
+      "mantine",
+      "omastar"
+    ]
+  }
+}

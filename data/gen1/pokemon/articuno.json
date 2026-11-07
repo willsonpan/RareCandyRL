@@ -1,0 +1,279 @@
+{
+  "id": "articuno",
+  "name": "Articuno",
+  "num": 144,
+  "gen": 1,
+  "types": [
+    "Ice",
+    "Flying"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Ice",
+      "Flying"
+    ],
+    "gen2_5": [
+      "Ice",
+      "Flying"
+    ]
+  },
+  "baseStats": {
+    "hp": 90,
+    "atk": 85,
+    "def": 100,
+    "spa": 125,
+    "spd": 125,
+    "spe": 85
+  },
+  "abilities": [],
+  "heightm": 1.7,
+  "weightkg": 55.4,
+  "gender": "N",
+  "prevo": null,
+  "evos": [],
+  "tier": "UU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "agility": {
+      "articuno": [
+        "1L55"
+      ]
+    },
+    "bide": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "blizzard": {
+      "articuno": [
+        "1L51",
+        "1M"
+      ]
+    },
+    "bubblebeam": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "doubleedge": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "fly": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "hyperbeam": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "icebeam": {
+      "articuno": [
+        "1L1",
+        "1M"
+      ]
+    },
+    "mimic": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "mist": {
+      "articuno": [
+        "1L60"
+      ]
+    },
+    "peck": {
+      "articuno": [
+        "1L1"
+      ]
+    },
+    "rage": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "razorwind": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "reflect": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "skyattack": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "swift": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "takedown": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "watergun": {
+      "articuno": [
+        "1M"
+      ]
+    },
+    "whirlwind": {
+      "articuno": [
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "agility",
+    "blizzard",
+    "bubblebeam",
+    "doubleedge",
+    "hyperbeam",
+    "icebeam",
+    "reflect",
+    "rest",
+    "substitute",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.01639,
+    "rawCount": 1225,
+    "weightedCount": 35.92,
+    "moves": {
+      "blizzard": 0.9977,
+      "hyperbeam": 0.9487,
+      "agility": 0.9214,
+      "icebeam": 0.6576,
+      "rest": 0.222,
+      "reflect": 0.1479,
+      "doubleedge": 0.0884,
+      "skyattack": 0.0115,
+      "substitute": 0.0047
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.9985
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 152
+        },
+        "share": 0.0015
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 104,
+          "atk": 128,
+          "def": 72,
+          "spa": 96,
+          "spd": 96,
+          "spe": 108
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 72,
+          "atk": 100,
+          "def": 72,
+          "spa": 140,
+          "spd": 140,
+          "spe": 100
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 248,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "tauros": 0.9149,
+      "snorlax": 0.8266,
+      "exeggutor": 0.7654,
+      "chansey": 0.6371,
+      "gengar": 0.3843,
+      "zapdos": 0.3156,
+      "jynx": 0.2244,
+      "alakazam": 0.2035,
+      "rhydon": 0.1052,
+      "jolteon": 0.0781,
+      "cloyster": 0.0622,
+      "moltres": 0.058,
+      "starmie": 0.0568,
+      "dragonite": 0.0434,
+      "golem": 0.0206
+    }
+  }
+}

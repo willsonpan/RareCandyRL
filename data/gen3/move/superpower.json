@@ -1,0 +1,42 @@
+{
+  "id": "superpower",
+  "name": "Superpower",
+  "num": 276,
+  "gen": 3,
+  "type": "Fighting",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Fighting"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 120,
+  "accuracy": 100,
+  "pp": 5,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "self": {
+    "boosts": {
+      "atk": -1,
+      "def": -1
+    }
+  },
+  "handlers": [],
+  "desc": "Lowers the user's Attack and Defense by 1 stage.",
+  "shortDesc": "Lowers the user's Attack and Defense by 1.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00212,
+    "speciesUsing": [
+      "regirock",
+      "registeel"
+    ]
+  }
+}

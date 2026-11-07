@@ -1,0 +1,31 @@
+{
+  "id": "miracleberry",
+  "name": "Miracle Berry",
+  "num": 157,
+  "gen": 2,
+  "isBerry": true,
+  "isChoice": false,
+  "tags": [
+    "True Past"
+  ],
+  "handlers": [
+    "onEat",
+    "onUpdate"
+  ],
+  "shortDesc": "(Gen 2) Holder cures itself if it is confused or has a status condition. Single use.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfItemSlots": 0.02054,
+    "speciesUsing": [
+      "cloyster",
+      "forretress",
+      "houndoom",
+      "jynx",
+      "machamp",
+      "scizor",
+      "smeargle",
+      "tyranitar"
+    ]
+  }
+}

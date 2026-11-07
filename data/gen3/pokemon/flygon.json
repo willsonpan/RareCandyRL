@@ -1,0 +1,734 @@
+{
+  "id": "flygon",
+  "name": "Flygon",
+  "num": 330,
+  "gen": 3,
+  "types": [
+    "Ground",
+    "Dragon"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Ground",
+      "Dragon"
+    ]
+  },
+  "baseStats": {
+    "hp": 80,
+    "atk": 100,
+    "def": 80,
+    "spa": 80,
+    "spd": 80,
+    "spe": 100
+  },
+  "abilities": [
+    "levitate"
+  ],
+  "heightm": 2,
+  "weightkg": 82,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "vibrava",
+  "evos": [],
+  "evoLevel": 45,
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3M"
+      ]
+    },
+    "bite": {
+      "flygon": [
+        "3L1"
+      ],
+      "vibrava": [
+        "3L1"
+      ],
+      "trapinch": [
+        "3L1"
+      ]
+    },
+    "bodyslam": {
+      "flygon": [
+        "3T"
+      ],
+      "vibrava": [
+        "3T"
+      ],
+      "trapinch": [
+        "3T"
+      ]
+    },
+    "crunch": {
+      "flygon": [
+        "3L33",
+        "3S0"
+      ],
+      "vibrava": [
+        "3L33"
+      ],
+      "trapinch": [
+        "3L33"
+      ]
+    },
+    "dig": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3L41",
+        "3M"
+      ]
+    },
+    "doubleedge": {
+      "flygon": [
+        "3T"
+      ],
+      "vibrava": [
+        "3T"
+      ],
+      "trapinch": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3M"
+      ]
+    },
+    "dragonbreath": {
+      "flygon": [
+        "3L35",
+        "3S0"
+      ],
+      "vibrava": [
+        "3L35"
+      ]
+    },
+    "dragonclaw": {
+      "flygon": [
+        "3M"
+      ]
+    },
+    "earthquake": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3M"
+      ]
+    },
+    "endure": {
+      "flygon": [
+        "3T"
+      ],
+      "vibrava": [
+        "3T"
+      ],
+      "trapinch": [
+        "3T"
+      ]
+    },
+    "facade": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3M"
+      ]
+    },
+    "feintattack": {
+      "flygon": [
+        "3L1"
+      ],
+      "vibrava": [
+        "3L1"
+      ],
+      "trapinch": [
+        "3L17"
+      ]
+    },
+    "fireblast": {
+      "flygon": [
+        "3M"
+      ]
+    },
+    "firepunch": {
+      "flygon": [
+        "3T"
+      ]
+    },
+    "flamethrower": {
+      "flygon": [
+        "3M"
+      ]
+    },
+    "fly": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ]
+    },
+    "focusenergy": {
+      "trapinch": [
+        "3E"
+      ]
+    },
+    "frustration": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3M"
+      ]
+    },
+    "furycutter": {
+      "flygon": [
+        "3T"
+      ]
+    },
+    "gigadrain": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3M"
+      ]
+    },
+    "gust": {
+      "trapinch": [
+        "3E"
+      ]
+    },
+    "hiddenpower": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "flygon": [
+        "3L65",
+        "3M"
+      ],
+      "vibrava": [
+        "3L57",
+        "3M"
+      ],
+      "trapinch": [
+        "3L57",
+        "3M"
+      ]
+    },
+    "irontail": {
+      "flygon": [
+        "3M"
+      ]
+    },
+    "mimic": {
+      "flygon": [
+        "3T"
+      ],
+      "vibrava": [
+        "3T"
+      ],
+      "trapinch": [
+        "3T"
+      ]
+    },
+    "mudslap": {
+      "flygon": [
+        "3T"
+      ],
+      "vibrava": [
+        "3T"
+      ],
+      "trapinch": [
+        "3T"
+      ]
+    },
+    "protect": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3M"
+      ]
+    },
+    "quickattack": {
+      "trapinch": [
+        "3E"
+      ]
+    },
+    "rest": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3M"
+      ]
+    },
+    "return": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3M"
+      ]
+    },
+    "rockslide": {
+      "flygon": [
+        "3T"
+      ],
+      "vibrava": [
+        "3T"
+      ],
+      "trapinch": [
+        "3T"
+      ]
+    },
+    "rocksmash": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3M"
+      ]
+    },
+    "rocktomb": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3M"
+      ]
+    },
+    "sandattack": {
+      "flygon": [
+        "3L1"
+      ],
+      "vibrava": [
+        "3L1"
+      ],
+      "trapinch": [
+        "3L9"
+      ]
+    },
+    "sandstorm": {
+      "flygon": [
+        "3L53",
+        "3M"
+      ],
+      "vibrava": [
+        "3L49",
+        "3M"
+      ],
+      "trapinch": [
+        "3L49",
+        "3M"
+      ]
+    },
+    "sandtomb": {
+      "flygon": [
+        "3L1",
+        "3S0"
+      ],
+      "vibrava": [
+        "3L1"
+      ],
+      "trapinch": [
+        "3L25"
+      ]
+    },
+    "screech": {
+      "flygon": [
+        "3L41",
+        "3S0"
+      ],
+      "vibrava": [
+        "3L41"
+      ]
+    },
+    "secretpower": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3M"
+      ]
+    },
+    "sleeptalk": {
+      "flygon": [
+        "3T"
+      ],
+      "vibrava": [
+        "3T"
+      ],
+      "trapinch": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "flygon": [
+        "3T"
+      ],
+      "vibrava": [
+        "3T"
+      ],
+      "trapinch": [
+        "3T"
+      ]
+    },
+    "solarbeam": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3M"
+      ]
+    },
+    "steelwing": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ]
+    },
+    "strength": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "flygon": [
+        "3T"
+      ],
+      "vibrava": [
+        "3T"
+      ],
+      "trapinch": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "flygon": [
+        "3T"
+      ],
+      "vibrava": [
+        "3T"
+      ],
+      "trapinch": [
+        "3T"
+      ]
+    },
+    "swift": {
+      "flygon": [
+        "3T"
+      ],
+      "vibrava": [
+        "3T"
+      ]
+    },
+    "toxic": {
+      "flygon": [
+        "3M"
+      ],
+      "vibrava": [
+        "3M"
+      ],
+      "trapinch": [
+        "3M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "crunch",
+    "doubleedge",
+    "dragonclaw",
+    "earthquake",
+    "endure",
+    "fireblast",
+    "firepunch",
+    "flamethrower",
+    "gigadrain",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "protect",
+    "rest",
+    "return",
+    "rockslide",
+    "screech",
+    "sleeptalk",
+    "solarbeam",
+    "substitute",
+    "sunnyday",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.04179,
+    "rawCount": 33412,
+    "weightedCount": 219.36,
+    "moves": {
+      "earthquake": 0.9996,
+      "rockslide": 0.8857,
+      "toxic": 0.4746,
+      "protect": 0.4705,
+      "hiddenpowerbug": 0.4331,
+      "fireblast": 0.2045,
+      "rest": 0.0897,
+      "doubleedge": 0.0673,
+      "quickattack": 0.063,
+      "substitute": 0.058,
+      "endure": 0.0565,
+      "dragonclaw": 0.0549,
+      "hiddenpowerrock": 0.0422,
+      "flamethrower": 0.0387,
+      "hiddenpowerice": 0.02,
+      "gust": 0.0191,
+      "hiddenpowerghost": 0.0096,
+      "bodyslam": 0.0053,
+      "return": 0.0025,
+      "dragonbreath": 0.0016,
+      "hiddenpowergrass": 0.0014
+    },
+    "abilities": {
+      "levitate": 1.0
+    },
+    "items": {
+      "leftovers": 0.6585,
+      "choiceband": 0.2784,
+      "salacberry": 0.0566
+    },
+    "spreads": [
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 196,
+          "spa": 0,
+          "spd": 28,
+          "spe": 32
+        },
+        "share": 0.1334
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 216,
+          "spa": 0,
+          "spd": 12,
+          "spe": 32
+        },
+        "share": 0.0965
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 4,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0634
+      },
+      {
+        "nature": "Jolly",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0528
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 28,
+          "atk": 252,
+          "def": 12,
+          "spa": 0,
+          "spd": 0,
+          "spe": 216
+        },
+        "share": 0.0473
+      },
+      {
+        "nature": "Impish",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 224,
+          "spa": 0,
+          "spd": 0,
+          "spe": 32
+        },
+        "share": 0.0396
+      },
+      {
+        "nature": "Relaxed",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 4,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0382
+      },
+      {
+        "nature": "Naive",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 40,
+          "spa": 0,
+          "spd": 0,
+          "spe": 216
+        },
+        "share": 0.0358
+      },
+      {
+        "nature": "Adamant",
+        "evs": {
+          "hp": 4,
+          "atk": 252,
+          "def": 100,
+          "spa": 0,
+          "spd": 0,
+          "spe": 152
+        },
+        "share": 0.0337
+      },
+      {
+        "nature": "Naughty",
+        "evs": {
+          "hp": 248,
+          "atk": 76,
+          "def": 0,
+          "spa": 44,
+          "spd": 0,
+          "spe": 140
+        },
+        "share": 0.0333
+      }
+    ],
+    "teammates": {
+      "skarmory": 0.6218,
+      "tyranitar": 0.6025,
+      "zapdos": 0.4426,
+      "jirachi": 0.4108,
+      "blissey": 0.3954,
+      "forretress": 0.2322,
+      "gengar": 0.1911,
+      "starmie": 0.1766,
+      "aerodactyl": 0.1494,
+      "moltres": 0.1335,
+      "registeel": 0.1238,
+      "misdreavus": 0.1235,
+      "charizard": 0.1218,
+      "metagross": 0.0887,
+      "jolteon": 0.0876
+    }
+  }
+}

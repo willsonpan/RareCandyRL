@@ -1,0 +1,52 @@
+{
+  "id": "hyperbeam",
+  "name": "Hyper Beam",
+  "num": 63,
+  "gen": 1,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": "Normal",
+    "gen2_5": "Normal"
+  },
+  "category": "Physical",
+  "categoryModern": "Special",
+  "basePower": 150,
+  "accuracy": 90,
+  "pp": 5,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1,
+    "recharge": 1
+  },
+  "self": {
+    "volatileStatus": "mustrecharge"
+  },
+  "handlers": [],
+  "desc": "If this move is successful, the user must recharge on the following turn and cannot select a move, unless the target or its substitute was knocked out by this move.",
+  "shortDesc": "Can't move next turn if target or sub is not KOed.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.06551,
+    "speciesUsing": [
+      "arbok",
+      "articuno",
+      "charizard",
+      "cloyster",
+      "dragonite",
+      "exeggutor",
+      "kangaskhan",
+      "lapras",
+      "moltres",
+      "persian",
+      "snorlax",
+      "tauros",
+      "venusaur",
+      "victreebel",
+      "zapdos"
+    ]
+  }
+}

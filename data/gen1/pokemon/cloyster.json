@@ -1,0 +1,382 @@
+{
+  "id": "cloyster",
+  "name": "Cloyster",
+  "num": 91,
+  "gen": 1,
+  "types": [
+    "Water",
+    "Ice"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Water",
+      "Ice"
+    ],
+    "gen2_5": [
+      "Water",
+      "Ice"
+    ]
+  },
+  "baseStats": {
+    "hp": 50,
+    "atk": 95,
+    "def": 180,
+    "spa": 85,
+    "spd": 85,
+    "spe": 70
+  },
+  "abilities": [],
+  "heightm": 1.5,
+  "weightkg": 132.5,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "shellder",
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "aurorabeam": {
+      "cloyster": [
+        "1L1"
+      ],
+      "shellder": [
+        "1L30"
+      ]
+    },
+    "bide": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "blizzard": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "bubblebeam": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "clamp": {
+      "cloyster": [
+        "1L1"
+      ],
+      "shellder": [
+        "1L23"
+      ]
+    },
+    "doubleedge": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "explosion": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "hyperbeam": {
+      "cloyster": [
+        "1M"
+      ]
+    },
+    "icebeam": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1L50",
+        "1M"
+      ]
+    },
+    "leer": {
+      "shellder": [
+        "1L39"
+      ]
+    },
+    "mimic": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "reflect": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "selfdestruct": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "spikecannon": {
+      "cloyster": [
+        "1L50"
+      ]
+    },
+    "substitute": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "supersonic": {
+      "cloyster": [
+        "1L1"
+      ],
+      "shellder": [
+        "1L18"
+      ]
+    },
+    "surf": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "swift": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "tackle": {
+      "shellder": [
+        "1L1"
+      ]
+    },
+    "takedown": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "teleport": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "triattack": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "watergun": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "withdraw": {
+      "cloyster": [
+        "1L1"
+      ],
+      "shellder": [
+        "1L1"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "blizzard",
+    "bubblebeam",
+    "clamp",
+    "doubleedge",
+    "explosion",
+    "hyperbeam",
+    "icebeam",
+    "reflect",
+    "rest",
+    "selfdestruct",
+    "substitute",
+    "surf",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.17577,
+    "rawCount": 4903,
+    "weightedCount": 372.37,
+    "moves": {
+      "clamp": 0.9992,
+      "explosion": 0.994,
+      "rest": 0.9306,
+      "blizzard": 0.7934,
+      "icebeam": 0.2067,
+      "hyperbeam": 0.0411,
+      "toxic": 0.0239,
+      "surf": 0.0055,
+      "substitute": 0.0027,
+      "doubleedge": 0.0014
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 0,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 240,
+          "def": 200,
+          "spa": 240,
+          "spd": 240,
+          "spe": 200
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 248,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 248,
+          "def": 248,
+          "spa": 252,
+          "spd": 248,
+          "spe": 248
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "tauros": 0.8693,
+      "chansey": 0.7656,
+      "snorlax": 0.6012,
+      "alakazam": 0.5714,
+      "jynx": 0.4692,
+      "exeggutor": 0.3381,
+      "rhydon": 0.3362,
+      "starmie": 0.3071,
+      "gengar": 0.1924,
+      "jolteon": 0.095,
+      "zapdos": 0.0703,
+      "victreebel": 0.0663,
+      "slowbro": 0.0473,
+      "dragonite": 0.0347,
+      "hypno": 0.0308
+    }
+  }
+}

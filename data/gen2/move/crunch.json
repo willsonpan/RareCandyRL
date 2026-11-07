@@ -1,0 +1,44 @@
+{
+  "id": "crunch",
+  "name": "Crunch",
+  "num": 242,
+  "gen": 2,
+  "type": "Dark",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Dark"
+  },
+  "category": "Special",
+  "categoryModern": "Physical",
+  "basePower": 80,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "bite": 1,
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "secondary": {
+    "boosts": {
+      "spd": -1
+    },
+    "chance": 20
+  },
+  "handlers": [],
+  "desc": "Has a 20% chance to lower the target's Special Defense by 1 stage.",
+  "shortDesc": "20% chance to lower the target's Sp. Def by 1.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00554,
+    "speciesUsing": [
+      "houndoom",
+      "raikou",
+      "tyranitar"
+    ]
+  }
+}

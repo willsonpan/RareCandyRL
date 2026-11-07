@@ -1,0 +1,42 @@
+{
+  "id": "hiddenpowerghost",
+  "name": "Hidden Power Ghost",
+  "num": 237,
+  "gen": 2,
+  "type": "Ghost",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Ghost"
+  },
+  "category": "Physical",
+  "categoryModern": "Special",
+  "basePower": 70,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "mirror": 1,
+    "protect": 1
+  },
+  "placeholderFor": "Hidden Power",
+  "handlers": [],
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00685,
+    "speciesUsing": [
+      "breloom",
+      "camerupt",
+      "donphan",
+      "forretress",
+      "gyarados",
+      "hariyama",
+      "heracross",
+      "machamp",
+      "marowak",
+      "regirock",
+      "ursaring"
+    ]
+  }
+}

@@ -1,0 +1,327 @@
+{
+  "id": "lapras",
+  "name": "Lapras",
+  "num": 131,
+  "gen": 1,
+  "types": [
+    "Water",
+    "Ice"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Water",
+      "Ice"
+    ],
+    "gen2_5": [
+      "Water",
+      "Ice"
+    ]
+  },
+  "baseStats": {
+    "hp": 130,
+    "atk": 85,
+    "def": 80,
+    "spa": 95,
+    "spd": 95,
+    "spe": 60
+  },
+  "abilities": [],
+  "heightm": 2.5,
+  "weightkg": 220,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": null,
+  "evos": [],
+  "tier": "UU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "bide": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "blizzard": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "bodyslam": {
+      "lapras": [
+        "1L25",
+        "1M"
+      ]
+    },
+    "bubblebeam": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "confuseray": {
+      "lapras": [
+        "1L31"
+      ]
+    },
+    "doubleedge": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "dragonrage": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "growl": {
+      "lapras": [
+        "1L1"
+      ]
+    },
+    "horndrill": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "hydropump": {
+      "lapras": [
+        "1L46"
+      ]
+    },
+    "hyperbeam": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "icebeam": {
+      "lapras": [
+        "1L38",
+        "1M"
+      ]
+    },
+    "mimic": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "mist": {
+      "lapras": [
+        "1L20"
+      ]
+    },
+    "psychic": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "psywave": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "reflect": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "sing": {
+      "lapras": [
+        "1L16"
+      ]
+    },
+    "skullbash": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "solarbeam": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "strength": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "surf": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "takedown": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "thunder": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "thunderbolt": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "lapras": [
+        "1M"
+      ]
+    },
+    "watergun": {
+      "lapras": [
+        "1L1",
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "blizzard",
+    "bodyslam",
+    "bubblebeam",
+    "confuseray",
+    "doubleedge",
+    "growl",
+    "hyperbeam",
+    "icebeam",
+    "psychic",
+    "reflect",
+    "rest",
+    "sing",
+    "substitute",
+    "surf",
+    "thunderbolt",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.03048,
+    "rawCount": 1633,
+    "weightedCount": 65.25,
+    "moves": {
+      "blizzard": 0.9999,
+      "thunderbolt": 0.9735,
+      "bodyslam": 0.7733,
+      "sing": 0.6322,
+      "rest": 0.2975,
+      "hyperbeam": 0.1661,
+      "confuseray": 0.1568
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.9999
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0001
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 240,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 0,
+          "atk": 132,
+          "def": 184,
+          "spa": 96,
+          "spd": 96,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 0,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 0
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 248,
+          "def": 252,
+          "spa": 248,
+          "spd": 252,
+          "spe": 248
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "tauros": 0.8456,
+      "chansey": 0.7974,
+      "snorlax": 0.6676,
+      "alakazam": 0.6284,
+      "exeggutor": 0.5835,
+      "rhydon": 0.4109,
+      "starmie": 0.3954,
+      "jynx": 0.2582,
+      "venusaur": 0.0765,
+      "jolteon": 0.0661,
+      "gengar": 0.0637,
+      "zapdos": 0.0199,
+      "kangaskhan": 0.0179,
+      "slowbro": 0.0051,
+      "articuno": 0.0044
+    }
+  }
+}

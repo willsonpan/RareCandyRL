@@ -1,0 +1,476 @@
+{
+  "id": "zapdos",
+  "name": "Zapdos",
+  "num": 145,
+  "gen": 1,
+  "types": [
+    "Electric",
+    "Flying"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Electric",
+      "Flying"
+    ],
+    "gen2_5": [
+      "Electric",
+      "Flying"
+    ]
+  },
+  "baseStats": {
+    "hp": 90,
+    "atk": 90,
+    "def": 85,
+    "spa": 125,
+    "spd": 90,
+    "spe": 100
+  },
+  "abilities": [
+    "pressure"
+  ],
+  "heightm": 1.6,
+  "weightkg": 52.6,
+  "gender": "N",
+  "prevo": null,
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "aerialace": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "agility": {
+      "zapdos": [
+        "3L25",
+        "3S0",
+        "3S1"
+      ]
+    },
+    "batonpass": {
+      "zapdos": [
+        "3S2"
+      ]
+    },
+    "charge": {
+      "zapdos": [
+        "3L61",
+        "3S1"
+      ]
+    },
+    "detect": {
+      "zapdos": [
+        "3L37",
+        "3S0",
+        "3S1"
+      ]
+    },
+    "doubleedge": {
+      "zapdos": [
+        "3T"
+      ]
+    },
+    "doubleteam": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "drillpeck": {
+      "zapdos": [
+        "3L49",
+        "3S0",
+        "3S1"
+      ]
+    },
+    "endure": {
+      "zapdos": [
+        "3T"
+      ]
+    },
+    "extrasensory": {
+      "zapdos": [
+        "3S2"
+      ]
+    },
+    "facade": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "flash": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "fly": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "frustration": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "hiddenpower": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "hyperbeam": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "lightscreen": {
+      "zapdos": [
+        "3L73",
+        "3M"
+      ]
+    },
+    "metalsound": {
+      "zapdos": [
+        "3S2"
+      ]
+    },
+    "mimic": {
+      "zapdos": [
+        "3T"
+      ]
+    },
+    "mudslap": {
+      "zapdos": [
+        "3T"
+      ]
+    },
+    "peck": {
+      "zapdos": [
+        "3L1"
+      ]
+    },
+    "protect": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "raindance": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "rest": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "return": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "roar": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "rocksmash": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "sandstorm": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "secretpower": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "shockwave": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "skyattack": {
+      "zapdos": [
+        "3T"
+      ]
+    },
+    "sleeptalk": {
+      "zapdos": [
+        "3T"
+      ]
+    },
+    "snore": {
+      "zapdos": [
+        "3T"
+      ]
+    },
+    "steelwing": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "substitute": {
+      "zapdos": [
+        "3T"
+      ]
+    },
+    "sunnyday": {
+      "zapdos": [
+        "3M"
+      ]
+    },
+    "swagger": {
+      "zapdos": [
+        "3T"
+      ]
+    },
+    "swift": {
+      "zapdos": [
+        "3T"
+      ]
+    },
+    "thunder": {
+      "zapdos": [
+        "3L85",
+        "3M"
+      ]
+    },
+    "thunderbolt": {
+      "zapdos": [
+        "3M",
+        "3S2"
+      ]
+    },
+    "thundershock": {
+      "zapdos": [
+        "3L1"
+      ]
+    },
+    "thunderwave": {
+      "zapdos": [
+        "3L13",
+        "3S0",
+        "3T"
+      ]
+    },
+    "toxic": {
+      "zapdos": [
+        "3M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "aerialace",
+    "agility",
+    "batonpass",
+    "doubleedge",
+    "drillpeck",
+    "endure",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerflying",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowersteel",
+    "hyperbeam",
+    "lightscreen",
+    "metalsound",
+    "protect",
+    "raindance",
+    "rest",
+    "return",
+    "roar",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "thunder",
+    "thunderbolt",
+    "thunderwave",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen3ou-1760.json",
+    "usage": 0.22338,
+    "rawCount": 100552,
+    "weightedCount": 1169.42,
+    "moves": {
+      "thunderbolt": 0.9987,
+      "hiddenpowergrass": 0.5555,
+      "roar": 0.3511,
+      "batonpass": 0.2974,
+      "thunderwave": 0.2873,
+      "toxic": 0.2811,
+      "drillpeck": 0.266,
+      "substitute": 0.2532,
+      "hiddenpowerice": 0.2514,
+      "rest": 0.2276,
+      "sleeptalk": 0.0796,
+      "protect": 0.073,
+      "raindance": 0.0225,
+      "agility": 0.021,
+      "hiddenpowerfighting": 0.0122,
+      "sunnyday": 0.0087,
+      "metalsound": 0.0086,
+      "thunder": 0.0024,
+      "lightscreen": 0.0018
+    },
+    "abilities": {
+      "pressure": 1.0
+    },
+    "items": {
+      "leftovers": 0.99,
+      "choiceband": 0.0059
+    },
+    "spreads": [
+      {
+        "nature": "Mild",
+        "evs": {
+          "hp": 176,
+          "atk": 136,
+          "def": 0,
+          "spa": 0,
+          "spd": 0,
+          "spe": 196
+        },
+        "share": 0.0861
+      },
+      {
+        "nature": "Timid",
+        "evs": {
+          "hp": 4,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0816
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 0,
+          "spa": 220,
+          "spd": 0,
+          "spe": 40
+        },
+        "share": 0.0682
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 248,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 220,
+          "spe": 40
+        },
+        "share": 0.0403
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 224,
+          "atk": 0,
+          "def": 0,
+          "spa": 216,
+          "spd": 0,
+          "spe": 68
+        },
+        "share": 0.0303
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 4,
+          "atk": 0,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0294
+      },
+      {
+        "nature": "Mild",
+        "evs": {
+          "hp": 0,
+          "atk": 80,
+          "def": 0,
+          "spa": 252,
+          "spd": 0,
+          "spe": 176
+        },
+        "share": 0.0283
+      },
+      {
+        "nature": "Modest",
+        "evs": {
+          "hp": 216,
+          "atk": 0,
+          "def": 0,
+          "spa": 20,
+          "spd": 116,
+          "spe": 156
+        },
+        "share": 0.0232
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 200,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 252,
+          "spe": 56
+        },
+        "share": 0.0204
+      },
+      {
+        "nature": "Calm",
+        "evs": {
+          "hp": 224,
+          "atk": 0,
+          "def": 0,
+          "spa": 0,
+          "spd": 252,
+          "spe": 32
+        },
+        "share": 0.0181
+      }
+    ],
+    "teammates": {
+      "tyranitar": 0.5687,
+      "swampert": 0.5258,
+      "skarmory": 0.372,
+      "gengar": 0.3122,
+      "dugtrio": 0.2848,
+      "metagross": 0.2804,
+      "blissey": 0.227,
+      "aerodactyl": 0.2213,
+      "suicune": 0.2135,
+      "jirachi": 0.2022,
+      "registeel": 0.1852,
+      "forretress": 0.1479,
+      "claydol": 0.1393,
+      "starmie": 0.1318,
+      "celebi": 0.1226
+    }
+  }
+}

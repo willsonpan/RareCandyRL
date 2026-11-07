@@ -1,0 +1,34 @@
+{
+  "id": "flashfire",
+  "name": "Flash Fire",
+  "num": 18,
+  "rating": 3.5,
+  "flags": {
+    "breakable": 1
+  },
+  "condition": {
+    "inherit": true,
+    "handlers": [
+      "onModifyDamagePhase1"
+    ]
+  },
+  "handlers": [
+    "onEnd",
+    "onTryHit"
+  ],
+  "desc": "This Pokemon is immune to Fire-type moves, as long as it is not frozen. The first time it is hit by a Fire-type move, damage from its Fire-type attacks will be multiplied by 1.5 as long as it remains active and has this Ability. If this Pokemon has a non-volatile status condition, is a Fire type, or has a substitute, Will-O-Wisp will not activate this Ability.",
+  "shortDesc": "This Pokemon's Fire attacks do 1.5× damage if hit by one Fire move; Fire immunity.",
+  "bannedInOU": false,
+  "inPool": true,
+  "species": [
+    "arcanine",
+    "flareon",
+    "growlithe",
+    "houndoom",
+    "houndour",
+    "ninetales",
+    "ponyta",
+    "rapidash",
+    "vulpix"
+  ]
+}

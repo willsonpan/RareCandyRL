@@ -1,0 +1,35 @@
+{
+  "name": "[Gen 3] OU",
+  "mod": "gen3",
+  "ruleset": [
+    "Standard",
+    "One Boost Passer Clause",
+    "Accuracy Trap Clause",
+    "Freeze Clause Mod",
+    "Speed Pass Clause"
+  ],
+  "standardRulesetExpanded": [
+    "Standard AG",
+    "Sleep Clause Mod",
+    "Switch Priority Clause Mod",
+    "Species Clause",
+    "Nickname Clause",
+    "OHKO Clause",
+    "Evasion Items Clause",
+    "Evasion Moves Clause"
+  ],
+  "banlist": [
+    "Uber",
+    "Smeargle + Ingrain",
+    "Sand Veil",
+    "Soundproof",
+    "Quick Claw",
+    "Assist",
+    "Baton Pass + Block",
+    "Baton Pass + Mean Look",
+    "Baton Pass + Spider Web",
+    "Swagger"
+  ],
+  "standardBanlist": [],
+  "source": "pokemon-showdown config/formats.ts + data/mods/gen3/rulesets.ts"
+}

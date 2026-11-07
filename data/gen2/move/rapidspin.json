@@ -1,0 +1,49 @@
+{
+  "id": "rapidspin",
+  "name": "Rapid Spin",
+  "num": 229,
+  "gen": 2,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Normal"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 20,
+  "accuracy": 100,
+  "pp": 40,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "contact": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "self": {
+    "handlers": [
+      "onHit"
+    ]
+  },
+  "handlers": [
+    "onAfterHit",
+    "onAfterSubDamage"
+  ],
+  "desc": "If this move is successful, the effects of Leech Seed and binding moves end for the user, and Spikes are removed from the user's side of the field.",
+  "shortDesc": "Free user from hazards/bind/Leech Seed; +1 Spe.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.02798,
+    "speciesUsing": [
+      "blastoise",
+      "cloyster",
+      "donphan",
+      "forretress",
+      "golem",
+      "starmie",
+      "tentacruel"
+    ]
+  }
+}

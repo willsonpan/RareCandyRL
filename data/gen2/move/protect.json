@@ -1,0 +1,49 @@
+{
+  "id": "protect",
+  "name": "Protect",
+  "num": 182,
+  "gen": 2,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Normal"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 10,
+  "priority": 2,
+  "target": "self",
+  "flags": {
+    "failcopycat": 1,
+    "noassist": 1
+  },
+  "stallingMove": true,
+  "volatileStatus": "protect",
+  "condition": {
+    "inherit": true,
+    "handlers": [
+      "onTryHit"
+    ]
+  },
+  "handlers": [
+    "onHit",
+    "onPrepareHit"
+  ],
+  "desc": "The user is protected from attacks made by the opponent during this turn. This move has an X/255 chance of being successful, where X starts at 255 and halves, rounded down, each time this move is successfully used. X resets to 255 if this move fails or if the user's last move used is not Detect, Endure, or Protect. Fails if the user has a substitute or moves last this turn.",
+  "shortDesc": "Prevents moves from affecting the user this turn.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00229,
+    "speciesUsing": [
+      "gligar",
+      "marowak",
+      "misdreavus",
+      "quagsire",
+      "tentacruel",
+      "zapdos"
+    ]
+  }
+}

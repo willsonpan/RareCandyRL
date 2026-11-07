@@ -1,0 +1,40 @@
+{
+  "id": "recover",
+  "name": "Recover",
+  "num": 105,
+  "gen": 1,
+  "type": "Normal",
+  "typeByChart": {
+    "gen1": "Normal",
+    "gen2_5": "Normal"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 20,
+  "priority": 0,
+  "target": "self",
+  "flags": {
+    "heal": 1,
+    "metronome": 1,
+    "snatch": 1
+  },
+  "heal": [
+    1,
+    2
+  ],
+  "handlers": [],
+  "desc": "The user restores 1/2 of its maximum HP, rounded down.",
+  "shortDesc": "Heals the user by 50% of its max HP.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.01073,
+    "speciesUsing": [
+      "alakazam",
+      "porygon2",
+      "starmie"
+    ]
+  }
+}

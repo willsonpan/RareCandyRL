@@ -1,0 +1,40 @@
+{
+  "id": "bubblebeam",
+  "name": "Bubble Beam",
+  "num": 61,
+  "gen": 1,
+  "type": "Water",
+  "typeByChart": {
+    "gen1": "Water",
+    "gen2_5": "Water"
+  },
+  "category": "Special",
+  "categoryModern": "Special",
+  "basePower": 65,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "secondary": {
+    "boosts": {
+      "spe": -1
+    },
+    "chance": 33
+  },
+  "handlers": [],
+  "desc": "Has a 33% chance to lower the target's Speed by 1 stage.",
+  "shortDesc": "33% chance to lower the target's Speed by 1.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00045,
+    "speciesUsing": [
+      "persian"
+    ]
+  }
+}

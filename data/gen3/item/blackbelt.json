@@ -1,0 +1,24 @@
+{
+  "id": "blackbelt",
+  "name": "Black Belt",
+  "num": 241,
+  "gen": 2,
+  "isBerry": false,
+  "isChoice": false,
+  "onBasePowerPriority": 15,
+  "onModifyAtkPriority": 1,
+  "handlers": [
+    "onModifyAtk"
+  ],
+  "shortDesc": "Holder's Fighting-type attacks have 1.1× power.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfItemSlots": 0.00399,
+    "speciesUsing": [
+      "breloom",
+      "medicham",
+      "tyranitar"
+    ]
+  }
+}

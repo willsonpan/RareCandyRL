@@ -1,0 +1,39 @@
+{
+  "id": "spikes",
+  "name": "Spikes",
+  "num": 191,
+  "gen": 2,
+  "type": "Ground",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Ground"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": true,
+  "pp": 20,
+  "priority": 0,
+  "target": "foeSide",
+  "flags": {
+    "metronome": 1,
+    "mustpressure": 1
+  },
+  "sideCondition": "spikes",
+  "condition": {
+    "inherit": true
+  },
+  "handlers": [],
+  "desc": "Sets up a hazard on the opposing side of the field, causing each opposing Pokemon that switches in to lose 1/8 of their maximum HP, rounded down, unless it is a Flying-type Pokemon. Fails if the effect is already active on the opposing side. Can be removed from the opposing side if any opposing Pokemon uses Rapid Spin successfully.",
+  "shortDesc": "Hurts grounded foes on switch-in. Max 1 layer.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.03857,
+    "speciesUsing": [
+      "cloyster",
+      "forretress",
+      "smeargle"
+    ]
+  }
+}

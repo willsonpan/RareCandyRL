@@ -1,0 +1,39 @@
+{
+  "id": "metalsound",
+  "name": "Metal Sound",
+  "num": 319,
+  "gen": 3,
+  "type": "Steel",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Steel"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": 85,
+  "pp": 40,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1,
+    "reflectable": 1,
+    "sound": 1
+  },
+  "boosts": {
+    "spd": -2
+  },
+  "handlers": [],
+  "desc": "Lowers the target's Special Defense by 2 stages.",
+  "shortDesc": "Lowers the target's Sp. Def by 2.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00074,
+    "speciesUsing": [
+      "magneton"
+    ]
+  }
+}

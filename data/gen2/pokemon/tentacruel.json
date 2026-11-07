@@ -1,0 +1,542 @@
+{
+  "id": "tentacruel",
+  "name": "Tentacruel",
+  "num": 73,
+  "gen": 1,
+  "types": [
+    "Water",
+    "Poison"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Water",
+      "Poison"
+    ],
+    "gen2_5": [
+      "Water",
+      "Poison"
+    ]
+  },
+  "baseStats": {
+    "hp": 80,
+    "atk": 70,
+    "def": 65,
+    "spa": 80,
+    "spd": 120,
+    "spe": 100
+  },
+  "abilities": [],
+  "heightm": 1.6,
+  "weightkg": 55,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "tentacool",
+  "evos": [],
+  "evoLevel": 30,
+  "tier": "UUBL",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "acid": {
+      "tentacruel": [
+        "1L1",
+        "2L19"
+      ],
+      "tentacool": [
+        "1L1",
+        "2L19"
+      ]
+    },
+    "attract": {
+      "tentacruel": [
+        "2M"
+      ],
+      "tentacool": [
+        "2M"
+      ]
+    },
+    "aurorabeam": {
+      "tentacool": [
+        "2E"
+      ]
+    },
+    "barrier": {
+      "tentacruel": [
+        "1L35",
+        "2L38"
+      ],
+      "tentacool": [
+        "1L33",
+        "2L36"
+      ]
+    },
+    "bide": {
+      "tentacruel": [
+        "1M"
+      ],
+      "tentacool": [
+        "1M"
+      ]
+    },
+    "blizzard": {
+      "tentacruel": [
+        "1M",
+        "2M"
+      ],
+      "tentacool": [
+        "1M",
+        "2M"
+      ]
+    },
+    "bubblebeam": {
+      "tentacruel": [
+        "1M",
+        "2L25"
+      ],
+      "tentacool": [
+        "1M",
+        "2L25"
+      ]
+    },
+    "confuseray": {
+      "tentacool": [
+        "2S0"
+      ]
+    },
+    "constrict": {
+      "tentacruel": [
+        "1L27",
+        "2L1",
+        "2L12"
+      ],
+      "tentacool": [
+        "1L27",
+        "2L12"
+      ]
+    },
+    "curse": {
+      "tentacruel": [
+        "2M"
+      ],
+      "tentacool": [
+        "2M"
+      ]
+    },
+    "cut": {
+      "tentacruel": [
+        "1M",
+        "2M"
+      ],
+      "tentacool": [
+        "1M",
+        "2M"
+      ]
+    },
+    "doubleedge": {
+      "tentacruel": [
+        "1M"
+      ],
+      "tentacool": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "tentacruel": [
+        "1M",
+        "2M"
+      ],
+      "tentacool": [
+        "1M",
+        "2M"
+      ]
+    },
+    "endure": {
+      "tentacruel": [
+        "2M"
+      ],
+      "tentacool": [
+        "2M"
+      ]
+    },
+    "frustration": {
+      "tentacruel": [
+        "2M"
+      ],
+      "tentacool": [
+        "2M"
+      ]
+    },
+    "gigadrain": {
+      "tentacruel": [
+        "2M"
+      ],
+      "tentacool": [
+        "2M"
+      ]
+    },
+    "haze": {
+      "tentacool": [
+        "2E"
+      ]
+    },
+    "hiddenpower": {
+      "tentacruel": [
+        "2M"
+      ],
+      "tentacool": [
+        "2M"
+      ]
+    },
+    "hydropump": {
+      "tentacruel": [
+        "1L50",
+        "2L55"
+      ],
+      "tentacool": [
+        "1L48",
+        "2L49"
+      ]
+    },
+    "hyperbeam": {
+      "tentacruel": [
+        "1M",
+        "2M"
+      ]
+    },
+    "icebeam": {
+      "tentacruel": [
+        "1M",
+        "2T"
+      ],
+      "tentacool": [
+        "1M",
+        "2T"
+      ]
+    },
+    "icywind": {
+      "tentacruel": [
+        "2M"
+      ],
+      "tentacool": [
+        "2M"
+      ]
+    },
+    "megadrain": {
+      "tentacruel": [
+        "1M"
+      ],
+      "tentacool": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "tentacruel": [
+        "1M"
+      ],
+      "tentacool": [
+        "1M"
+      ]
+    },
+    "mirrorcoat": {
+      "tentacool": [
+        "2E"
+      ]
+    },
+    "poisonsting": {
+      "tentacruel": [
+        "1L18",
+        "2L1"
+      ],
+      "tentacool": [
+        "1L18",
+        "2L1",
+        "2S0"
+      ]
+    },
+    "protect": {
+      "tentacruel": [
+        "2M"
+      ],
+      "tentacool": [
+        "2M"
+      ]
+    },
+    "rage": {
+      "tentacruel": [
+        "1M"
+      ],
+      "tentacool": [
+        "1M"
+      ]
+    },
+    "raindance": {
+      "tentacruel": [
+        "2M"
+      ],
+      "tentacool": [
+        "2M"
+      ]
+    },
+    "rapidspin": {
+      "tentacool": [
+        "2E"
+      ]
+    },
+    "reflect": {
+      "tentacruel": [
+        "1M"
+      ],
+      "tentacool": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "tentacruel": [
+        "1M",
+        "2M"
+      ],
+      "tentacool": [
+        "1M",
+        "2M"
+      ]
+    },
+    "return": {
+      "tentacruel": [
+        "2M"
+      ],
+      "tentacool": [
+        "2M"
+      ]
+    },
+    "safeguard": {
+      "tentacool": [
+        "2E"
+      ]
+    },
+    "screech": {
+      "tentacruel": [
+        "1L43",
+        "2L47"
+      ],
+      "tentacool": [
+        "1L40",
+        "2L43"
+      ]
+    },
+    "skullbash": {
+      "tentacruel": [
+        "1M"
+      ],
+      "tentacool": [
+        "1M"
+      ]
+    },
+    "sleeptalk": {
+      "tentacruel": [
+        "2M"
+      ],
+      "tentacool": [
+        "2M"
+      ]
+    },
+    "sludgebomb": {
+      "tentacruel": [
+        "2M"
+      ],
+      "tentacool": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "tentacruel": [
+        "2M"
+      ],
+      "tentacool": [
+        "2M"
+      ]
+    },
+    "substitute": {
+      "tentacruel": [
+        "1M"
+      ],
+      "tentacool": [
+        "1M"
+      ]
+    },
+    "supersonic": {
+      "tentacruel": [
+        "1L1",
+        "1L7",
+        "2L1",
+        "2L6"
+      ],
+      "tentacool": [
+        "1L7",
+        "2L6"
+      ]
+    },
+    "surf": {
+      "tentacruel": [
+        "1M",
+        "2M"
+      ],
+      "tentacool": [
+        "1M",
+        "2M"
+      ]
+    },
+    "swagger": {
+      "tentacruel": [
+        "2M"
+      ],
+      "tentacool": [
+        "2M"
+      ]
+    },
+    "swordsdance": {
+      "tentacruel": [
+        "1M"
+      ],
+      "tentacool": [
+        "1M"
+      ]
+    },
+    "takedown": {
+      "tentacruel": [
+        "1M"
+      ],
+      "tentacool": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "tentacruel": [
+        "1M",
+        "2M"
+      ],
+      "tentacool": [
+        "1M",
+        "2M"
+      ]
+    },
+    "watergun": {
+      "tentacruel": [
+        "1L22",
+        "1M"
+      ],
+      "tentacool": [
+        "1L22",
+        "1M"
+      ]
+    },
+    "whirlpool": {
+      "tentacruel": [
+        "2M"
+      ],
+      "tentacool": [
+        "2M"
+      ]
+    },
+    "wrap": {
+      "tentacruel": [
+        "1L1",
+        "1L13",
+        "2L30"
+      ],
+      "tentacool": [
+        "1L13",
+        "2L30"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "curse",
+    "doubleedge",
+    "gigadrain",
+    "haze",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "hydropump",
+    "icebeam",
+    "mirrorcoat",
+    "protect",
+    "rapidspin",
+    "reflect",
+    "rest",
+    "return",
+    "screech",
+    "sleeptalk",
+    "sludgebomb",
+    "substitute",
+    "surf",
+    "swagger",
+    "swordsdance",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.02512,
+    "rawCount": 239,
+    "weightedCount": 8.03,
+    "moves": {
+      "protect": 0.6898,
+      "surf": 0.6491,
+      "sludgebomb": 0.5583,
+      "swordsdance": 0.5558,
+      "rapidspin": 0.4419,
+      "toxic": 0.4367,
+      "hydropump": 0.3509,
+      "substitute": 0.3028,
+      "barrier": 0.005,
+      "rest": 0.005,
+      "mirrorcoat": 0.0023,
+      "curse": 0.0023
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 1.0
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9948,
+      "tyranitar": 0.5947,
+      "raikou": 0.5792,
+      "skarmory": 0.4973,
+      "forretress": 0.4369,
+      "zapdos": 0.4132,
+      "steelix": 0.3787,
+      "smeargle": 0.3708,
+      "gengar": 0.2584,
+      "nidoking": 0.167,
+      "cloyster": 0.1247,
+      "exeggutor": 0.0778,
+      "starmie": 0.0648,
+      "miltank": 0.0118,
+      "machamp": 0.008
+    }
+  }
+}

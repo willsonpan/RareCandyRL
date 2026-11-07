@@ -1,0 +1,542 @@
+{
+  "id": "alakazam",
+  "name": "Alakazam",
+  "num": 65,
+  "gen": 1,
+  "types": [
+    "Psychic"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Psychic"
+    ],
+    "gen2_5": [
+      "Psychic"
+    ]
+  },
+  "baseStats": {
+    "hp": 55,
+    "atk": 50,
+    "def": 45,
+    "spa": 135,
+    "spd": 135,
+    "spe": 120
+  },
+  "abilities": [],
+  "heightm": 1.5,
+  "weightkg": 48,
+  "genderRatio": {
+    "F": 0.25,
+    "M": 0.75
+  },
+  "prevo": "kadabra",
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "bide": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "bodyslam": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "confusion": {
+      "alakazam": [
+        "1L1",
+        "1L16"
+      ],
+      "kadabra": [
+        "1L1",
+        "1L16"
+      ]
+    },
+    "counter": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "dig": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ]
+    },
+    "disable": {
+      "alakazam": [
+        "1L1",
+        "1L20"
+      ],
+      "kadabra": [
+        "1L1",
+        "1L20"
+      ]
+    },
+    "doubleedge": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "flash": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "hyperbeam": {
+      "alakazam": [
+        "1M"
+      ]
+    },
+    "kinesis": {
+      "alakazam": [
+        "1L1"
+      ],
+      "kadabra": [
+        "1L1"
+      ]
+    },
+    "megakick": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "megapunch": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "metronome": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "psybeam": {
+      "alakazam": [
+        "1L27"
+      ],
+      "kadabra": [
+        "1L27"
+      ]
+    },
+    "psychic": {
+      "alakazam": [
+        "1L38",
+        "1M"
+      ],
+      "kadabra": [
+        "1L38",
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "psywave": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "recover": {
+      "alakazam": [
+        "1L31"
+      ],
+      "kadabra": [
+        "1L31"
+      ]
+    },
+    "reflect": {
+      "alakazam": [
+        "1L42",
+        "1M"
+      ],
+      "kadabra": [
+        "1L42",
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "seismictoss": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "skullbash": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "submission": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "takedown": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "teleport": {
+      "alakazam": [
+        "1L1",
+        "1M"
+      ],
+      "kadabra": [
+        "1L1",
+        "1M"
+      ],
+      "abra": [
+        "1L1",
+        "1M"
+      ]
+    },
+    "thunderwave": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    },
+    "triattack": {
+      "alakazam": [
+        "1M"
+      ],
+      "kadabra": [
+        "1M"
+      ],
+      "abra": [
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "counter",
+    "doubleedge",
+    "hyperbeam",
+    "megakick",
+    "psychic",
+    "recover",
+    "reflect",
+    "rest",
+    "seismictoss",
+    "substitute",
+    "thunderwave",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.43486,
+    "rawCount": 11515,
+    "weightedCount": 925.1,
+    "moves": {
+      "psychic": 0.9998,
+      "recover": 0.9997,
+      "thunderwave": 0.9988,
+      "seismictoss": 0.8964,
+      "reflect": 0.0685,
+      "kinesis": 0.0188,
+      "counter": 0.0055,
+      "psybeam": 0.005,
+      "submission": 0.0045,
+      "hyperbeam": 0.0017
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.8235
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.1719
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 240
+        },
+        "share": 0.0046
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 20,
+          "spd": 20,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 216,
+          "def": 236,
+          "spa": 216,
+          "spd": 216,
+          "spe": 224
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 52,
+          "atk": 48,
+          "def": 44,
+          "spa": 132,
+          "spd": 132,
+          "spe": 120
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 168,
+          "atk": 64,
+          "def": 100,
+          "spa": 80,
+          "spd": 80,
+          "spe": 112
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 56,
+          "atk": 68,
+          "def": 100,
+          "spa": 80,
+          "spd": 80,
+          "spe": 76
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 100,
+          "atk": 128,
+          "def": 136,
+          "spa": 128,
+          "spd": 128,
+          "spe": 112
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 248,
+          "def": 248,
+          "spa": 252,
+          "spd": 248,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "tauros": 0.9241,
+      "snorlax": 0.8313,
+      "chansey": 0.6189,
+      "exeggutor": 0.5794,
+      "starmie": 0.4854,
+      "jynx": 0.2749,
+      "gengar": 0.2359,
+      "cloyster": 0.23,
+      "rhydon": 0.156,
+      "zapdos": 0.1472,
+      "slowbro": 0.0951,
+      "victreebel": 0.0526,
+      "lapras": 0.0443,
+      "jolteon": 0.0393,
+      "venusaur": 0.0261
+    }
+  }
+}

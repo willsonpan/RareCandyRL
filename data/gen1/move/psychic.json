@@ -1,0 +1,47 @@
+{
+  "id": "psychic",
+  "name": "Psychic",
+  "num": 94,
+  "gen": 1,
+  "type": "Psychic",
+  "typeByChart": {
+    "gen1": "Psychic",
+    "gen2_5": "Psychic"
+  },
+  "category": "Special",
+  "categoryModern": "Special",
+  "basePower": 90,
+  "accuracy": 100,
+  "pp": 10,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "secondary": {
+    "boosts": {
+      "spa": -1,
+      "spd": -1
+    },
+    "chance": 33
+  },
+  "handlers": [],
+  "desc": "Has a 33% chance to lower the target's Special by 1 stage.",
+  "shortDesc": "33% chance to lower the target's Special by 1.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.07841,
+    "speciesUsing": [
+      "alakazam",
+      "exeggutor",
+      "gengar",
+      "hypno",
+      "jynx",
+      "slowbro",
+      "starmie"
+    ]
+  }
+}

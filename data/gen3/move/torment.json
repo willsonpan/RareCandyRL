@@ -1,0 +1,46 @@
+{
+  "id": "torment",
+  "name": "Torment",
+  "num": 259,
+  "gen": 3,
+  "type": "Dark",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Dark"
+  },
+  "category": "Status",
+  "categoryModern": "Status",
+  "basePower": 0,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "bypasssub": 1,
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1
+  },
+  "volatileStatus": "torment",
+  "condition": {
+    "noCopy": true,
+    "handlers": [
+      "onDisableMove",
+      "onEnd",
+      "onStart"
+    ]
+  },
+  "handlers": [],
+  "desc": "Prevents the target from selecting the same move for use two turns in a row. This effect ends when the target is no longer active.",
+  "shortDesc": "Target can't select the same move twice in a row.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00031,
+    "speciesUsing": [
+      "dusclops",
+      "gardevoir",
+      "nosepass"
+    ]
+  }
+}

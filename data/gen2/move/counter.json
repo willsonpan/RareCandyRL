@@ -1,0 +1,42 @@
+{
+  "id": "counter",
+  "name": "Counter",
+  "num": 68,
+  "gen": 1,
+  "type": "Fighting",
+  "typeByChart": {
+    "gen1": "Fighting",
+    "gen2_5": "Fighting"
+  },
+  "category": "Physical",
+  "categoryModern": "Physical",
+  "basePower": 0,
+  "accuracy": 100,
+  "pp": 20,
+  "priority": -1,
+  "target": "scripted",
+  "flags": {
+    "contact": 1,
+    "failcopycat": 1,
+    "failmefirst": 1,
+    "noassist": 1,
+    "protect": 1
+  },
+  "condition": {},
+  "handlers": [
+    "damageCallback"
+  ],
+  "desc": "Deals damage to the opposing Pokemon equal to twice the HP lost by the user from a physical attack this turn. This move considers Hidden Power as Normal type, and only the last hit of a multi-hit attack is counted. Fails if the user moves first, if the user was not hit by a physical attack this turn, or if the user did not lose HP from the attack. If the opposing Pokemon used Fissure or Horn Drill and missed, this move deals 65535 damage.",
+  "shortDesc": "If hit by physical attack, returns double damage.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00066,
+    "speciesUsing": [
+      "gligar",
+      "houndoom",
+      "jynx",
+      "nidoking"
+    ]
+  }
+}

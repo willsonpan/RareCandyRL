@@ -1,0 +1,755 @@
+{
+  "id": "golem",
+  "name": "Golem",
+  "num": 76,
+  "gen": 1,
+  "types": [
+    "Rock",
+    "Ground"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Rock",
+      "Ground"
+    ],
+    "gen2_5": [
+      "Rock",
+      "Ground"
+    ]
+  },
+  "baseStats": {
+    "hp": 80,
+    "atk": 110,
+    "def": 130,
+    "spa": 55,
+    "spd": 65,
+    "spe": 45
+  },
+  "abilities": [],
+  "heightm": 1.4,
+  "weightkg": 300,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "graveler",
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "golem": [
+        "2M"
+      ],
+      "graveler": [
+        "2M"
+      ],
+      "geodude": [
+        "2M"
+      ]
+    },
+    "bide": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "bodyslam": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "counter": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "curse": {
+      "golem": [
+        "2M"
+      ],
+      "graveler": [
+        "2M"
+      ],
+      "geodude": [
+        "2M"
+      ]
+    },
+    "defensecurl": {
+      "golem": [
+        "1L1",
+        "1L11",
+        "2L1",
+        "2L6",
+        "2M"
+      ],
+      "graveler": [
+        "1L1",
+        "1L11",
+        "2L1",
+        "2L6",
+        "2M"
+      ],
+      "geodude": [
+        "1L11",
+        "2L6",
+        "2M"
+      ]
+    },
+    "dig": {
+      "golem": [
+        "1M",
+        "2M"
+      ],
+      "graveler": [
+        "1M",
+        "2M"
+      ],
+      "geodude": [
+        "1M",
+        "2M"
+      ]
+    },
+    "doubleedge": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "golem": [
+        "1M",
+        "2M"
+      ],
+      "graveler": [
+        "1M",
+        "2M"
+      ],
+      "geodude": [
+        "1M",
+        "2M"
+      ]
+    },
+    "dynamicpunch": {
+      "golem": [
+        "2M"
+      ],
+      "graveler": [
+        "2M"
+      ],
+      "geodude": [
+        "2M"
+      ]
+    },
+    "earthquake": {
+      "golem": [
+        "1L36",
+        "1M",
+        "2L41",
+        "2M"
+      ],
+      "graveler": [
+        "1L36",
+        "1M",
+        "2L41",
+        "2M"
+      ],
+      "geodude": [
+        "1L31",
+        "1M",
+        "2L36",
+        "2M"
+      ]
+    },
+    "endure": {
+      "golem": [
+        "2M"
+      ],
+      "graveler": [
+        "2M"
+      ],
+      "geodude": [
+        "2M"
+      ]
+    },
+    "explosion": {
+      "golem": [
+        "1L43",
+        "1M",
+        "2L48"
+      ],
+      "graveler": [
+        "1L43",
+        "1M",
+        "2L48"
+      ],
+      "geodude": [
+        "1L36",
+        "1M",
+        "2L41"
+      ]
+    },
+    "fireblast": {
+      "golem": [
+        "1M",
+        "2M"
+      ],
+      "graveler": [
+        "1M",
+        "2M"
+      ],
+      "geodude": [
+        "1M",
+        "2M"
+      ]
+    },
+    "firepunch": {
+      "golem": [
+        "2M"
+      ],
+      "graveler": [
+        "2M"
+      ],
+      "geodude": [
+        "2M"
+      ]
+    },
+    "fissure": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "flamethrower": {
+      "golem": [
+        "2T"
+      ],
+      "graveler": [
+        "2T"
+      ],
+      "geodude": [
+        "2T"
+      ]
+    },
+    "frustration": {
+      "golem": [
+        "2M"
+      ],
+      "graveler": [
+        "2M"
+      ],
+      "geodude": [
+        "2M"
+      ]
+    },
+    "furycutter": {
+      "golem": [
+        "2M"
+      ]
+    },
+    "harden": {
+      "golem": [
+        "1L29",
+        "2L27"
+      ],
+      "graveler": [
+        "1L29",
+        "2L27"
+      ],
+      "geodude": [
+        "1L26",
+        "2L26"
+      ]
+    },
+    "headbutt": {
+      "golem": [
+        "2M"
+      ],
+      "graveler": [
+        "2M"
+      ],
+      "geodude": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "golem": [
+        "2M"
+      ],
+      "graveler": [
+        "2M"
+      ],
+      "geodude": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "golem": [
+        "1M",
+        "2M"
+      ]
+    },
+    "magnitude": {
+      "golem": [
+        "2L1",
+        "2L16"
+      ],
+      "graveler": [
+        "2L16"
+      ],
+      "geodude": [
+        "2L16"
+      ]
+    },
+    "megakick": {
+      "golem": [
+        "1M"
+      ]
+    },
+    "megapunch": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M",
+        "2E"
+      ]
+    },
+    "metronome": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "mudslap": {
+      "golem": [
+        "2M"
+      ],
+      "graveler": [
+        "2M"
+      ],
+      "geodude": [
+        "2M"
+      ]
+    },
+    "protect": {
+      "golem": [
+        "2M"
+      ],
+      "graveler": [
+        "2M"
+      ],
+      "geodude": [
+        "2M"
+      ]
+    },
+    "rage": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "rapidspin": {
+      "geodude": [
+        "2S0"
+      ]
+    },
+    "rest": {
+      "golem": [
+        "1M",
+        "2M"
+      ],
+      "graveler": [
+        "1M",
+        "2M"
+      ],
+      "geodude": [
+        "1M",
+        "2M"
+      ]
+    },
+    "return": {
+      "golem": [
+        "2M"
+      ],
+      "graveler": [
+        "2M"
+      ],
+      "geodude": [
+        "2M"
+      ]
+    },
+    "roar": {
+      "golem": [
+        "2M"
+      ]
+    },
+    "rockslide": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M",
+        "2E"
+      ]
+    },
+    "rocksmash": {
+      "golem": [
+        "2M"
+      ],
+      "graveler": [
+        "2M"
+      ],
+      "geodude": [
+        "2M"
+      ]
+    },
+    "rockthrow": {
+      "golem": [
+        "1L16",
+        "2L1",
+        "2L11"
+      ],
+      "graveler": [
+        "1L16",
+        "2L1",
+        "2L11"
+      ],
+      "geodude": [
+        "1L16",
+        "2L11"
+      ]
+    },
+    "rollout": {
+      "golem": [
+        "2L34",
+        "2M"
+      ],
+      "graveler": [
+        "2L34",
+        "2M"
+      ],
+      "geodude": [
+        "2L31",
+        "2M"
+      ]
+    },
+    "sandstorm": {
+      "golem": [
+        "2M"
+      ],
+      "graveler": [
+        "2M"
+      ],
+      "geodude": [
+        "2M"
+      ]
+    },
+    "seismictoss": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "selfdestruct": {
+      "golem": [
+        "1L21",
+        "1M",
+        "2L21"
+      ],
+      "graveler": [
+        "1L21",
+        "1M",
+        "2L21"
+      ],
+      "geodude": [
+        "1L21",
+        "1M",
+        "2L21"
+      ]
+    },
+    "sleeptalk": {
+      "golem": [
+        "2M"
+      ],
+      "graveler": [
+        "2M"
+      ],
+      "geodude": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "golem": [
+        "2M"
+      ],
+      "graveler": [
+        "2M"
+      ],
+      "geodude": [
+        "2M"
+      ]
+    },
+    "strength": {
+      "golem": [
+        "1M",
+        "2M"
+      ],
+      "graveler": [
+        "1M",
+        "2M"
+      ],
+      "geodude": [
+        "1M",
+        "2M"
+      ]
+    },
+    "submission": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "sunnyday": {
+      "golem": [
+        "2M"
+      ],
+      "graveler": [
+        "2M"
+      ],
+      "geodude": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "golem": [
+        "2M"
+      ],
+      "graveler": [
+        "2M"
+      ],
+      "geodude": [
+        "2M"
+      ]
+    },
+    "tackle": {
+      "golem": [
+        "1L1",
+        "2L1"
+      ],
+      "graveler": [
+        "1L1",
+        "2L1"
+      ],
+      "geodude": [
+        "1L1",
+        "2L1",
+        "2S0"
+      ]
+    },
+    "takedown": {
+      "golem": [
+        "1M"
+      ],
+      "graveler": [
+        "1M"
+      ],
+      "geodude": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "golem": [
+        "1M",
+        "2M"
+      ],
+      "graveler": [
+        "1M",
+        "2M"
+      ],
+      "geodude": [
+        "1M",
+        "2M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "counter",
+    "curse",
+    "defensecurl",
+    "doubleedge",
+    "dynamicpunch",
+    "earthquake",
+    "explosion",
+    "fireblast",
+    "firepunch",
+    "flamethrower",
+    "harden",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "protect",
+    "rapidspin",
+    "rest",
+    "return",
+    "roar",
+    "rockslide",
+    "sandstorm",
+    "seismictoss",
+    "selfdestruct",
+    "sleeptalk",
+    "substitute",
+    "sunnyday",
+    "swagger",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.12912,
+    "rawCount": 1485,
+    "weightedCount": 42.43,
+    "moves": {
+      "earthquake": 1.0,
+      "explosion": 0.927,
+      "roar": 0.9121,
+      "rapidspin": 0.8104,
+      "rockslide": 0.1896,
+      "fireblast": 0.0848,
+      "flamethrower": 0.0531,
+      "rest": 0.0204,
+      "curse": 0.002
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.9992
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 0,
+          "spd": 0,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9606,
+      "cloyster": 0.8893,
+      "zapdos": 0.7521,
+      "gengar": 0.5916,
+      "exeggutor": 0.4244,
+      "raikou": 0.4055,
+      "heracross": 0.1397,
+      "machamp": 0.1002,
+      "forretress": 0.0862,
+      "espeon": 0.0797,
+      "jynx": 0.0777,
+      "quagsire": 0.0501,
+      "dragonite": 0.0466,
+      "vaporeon": 0.0448,
+      "skarmory": 0.0445
+    }
+  }
+}

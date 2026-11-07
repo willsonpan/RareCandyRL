@@ -1,0 +1,509 @@
+{
+  "id": "cloyster",
+  "name": "Cloyster",
+  "num": 91,
+  "gen": 1,
+  "types": [
+    "Water",
+    "Ice"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Water",
+      "Ice"
+    ],
+    "gen2_5": [
+      "Water",
+      "Ice"
+    ]
+  },
+  "baseStats": {
+    "hp": 50,
+    "atk": 95,
+    "def": 180,
+    "spa": 85,
+    "spd": 45,
+    "spe": 70
+  },
+  "abilities": [],
+  "heightm": 1.5,
+  "weightkg": 132.5,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "shellder",
+  "evos": [],
+  "tier": "OU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "attract": {
+      "cloyster": [
+        "2M"
+      ],
+      "shellder": [
+        "2M"
+      ]
+    },
+    "aurorabeam": {
+      "cloyster": [
+        "1L1",
+        "2L1"
+      ],
+      "shellder": [
+        "1L30",
+        "2L17"
+      ]
+    },
+    "barrier": {
+      "shellder": [
+        "2E"
+      ]
+    },
+    "bide": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "blizzard": {
+      "cloyster": [
+        "1M",
+        "2M"
+      ],
+      "shellder": [
+        "1M",
+        "2M"
+      ]
+    },
+    "bubblebeam": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M",
+        "2E"
+      ]
+    },
+    "clamp": {
+      "cloyster": [
+        "1L1"
+      ],
+      "shellder": [
+        "1L23",
+        "2L41"
+      ]
+    },
+    "curse": {
+      "cloyster": [
+        "2M"
+      ],
+      "shellder": [
+        "2M"
+      ]
+    },
+    "doubleedge": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "cloyster": [
+        "1M",
+        "2M"
+      ],
+      "shellder": [
+        "1M",
+        "2M"
+      ]
+    },
+    "endure": {
+      "cloyster": [
+        "2M"
+      ],
+      "shellder": [
+        "2M"
+      ]
+    },
+    "explosion": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "frustration": {
+      "cloyster": [
+        "2M"
+      ],
+      "shellder": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "cloyster": [
+        "2M"
+      ],
+      "shellder": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "cloyster": [
+        "1M",
+        "2M"
+      ]
+    },
+    "icebeam": {
+      "cloyster": [
+        "1M",
+        "2T"
+      ],
+      "shellder": [
+        "1L50",
+        "1M",
+        "2L49",
+        "2T"
+      ]
+    },
+    "icywind": {
+      "cloyster": [
+        "2M"
+      ],
+      "shellder": [
+        "2M"
+      ]
+    },
+    "leer": {
+      "shellder": [
+        "1L39",
+        "2L33"
+      ]
+    },
+    "mimic": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "protect": {
+      "cloyster": [
+        "2L1",
+        "2M"
+      ],
+      "shellder": [
+        "2L25",
+        "2M"
+      ]
+    },
+    "rage": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "raindance": {
+      "cloyster": [
+        "2M"
+      ],
+      "shellder": [
+        "2M"
+      ]
+    },
+    "rapidspin": {
+      "shellder": [
+        "2E"
+      ]
+    },
+    "reflect": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "cloyster": [
+        "1M",
+        "2M"
+      ],
+      "shellder": [
+        "1M",
+        "2M"
+      ]
+    },
+    "return": {
+      "cloyster": [
+        "2M"
+      ],
+      "shellder": [
+        "2M"
+      ]
+    },
+    "screech": {
+      "shellder": [
+        "2E"
+      ]
+    },
+    "selfdestruct": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "sleeptalk": {
+      "cloyster": [
+        "2M"
+      ],
+      "shellder": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "cloyster": [
+        "2M"
+      ],
+      "shellder": [
+        "2M"
+      ]
+    },
+    "spikecannon": {
+      "cloyster": [
+        "1L50",
+        "2L41"
+      ]
+    },
+    "spikes": {
+      "cloyster": [
+        "2L33"
+      ]
+    },
+    "substitute": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "supersonic": {
+      "cloyster": [
+        "1L1",
+        "2L1"
+      ],
+      "shellder": [
+        "1L18",
+        "2L9"
+      ]
+    },
+    "surf": {
+      "cloyster": [
+        "1M",
+        "2M"
+      ],
+      "shellder": [
+        "1M",
+        "2M"
+      ]
+    },
+    "swagger": {
+      "cloyster": [
+        "2M"
+      ],
+      "shellder": [
+        "2M"
+      ]
+    },
+    "swift": {
+      "cloyster": [
+        "1M",
+        "2M"
+      ],
+      "shellder": [
+        "1M",
+        "2M"
+      ]
+    },
+    "tackle": {
+      "shellder": [
+        "1L1",
+        "2L1"
+      ]
+    },
+    "takedown": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M",
+        "2E"
+      ]
+    },
+    "teleport": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "cloyster": [
+        "1M",
+        "2M"
+      ],
+      "shellder": [
+        "1M",
+        "2M"
+      ]
+    },
+    "triattack": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "watergun": {
+      "cloyster": [
+        "1M"
+      ],
+      "shellder": [
+        "1M"
+      ]
+    },
+    "whirlpool": {
+      "cloyster": [
+        "2M"
+      ],
+      "shellder": [
+        "2M"
+      ]
+    },
+    "withdraw": {
+      "cloyster": [
+        "1L1",
+        "2L1"
+      ],
+      "shellder": [
+        "1L1",
+        "2L1"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "clamp",
+    "curse",
+    "doubleedge",
+    "explosion",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "icebeam",
+    "protect",
+    "rapidspin",
+    "reflect",
+    "rest",
+    "return",
+    "screech",
+    "selfdestruct",
+    "sleeptalk",
+    "spikes",
+    "substitute",
+    "surf",
+    "swagger",
+    "toxic",
+    "triattack"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.65678,
+    "rawCount": 5119,
+    "weightedCount": 220.86,
+    "moves": {
+      "spikes": 0.9999,
+      "surf": 0.9225,
+      "explosion": 0.7951,
+      "toxic": 0.7043,
+      "rapidspin": 0.2,
+      "rest": 0.1588,
+      "icebeam": 0.11,
+      "hiddenpowerelectric": 0.0426,
+      "clamp": 0.0304,
+      "screech": 0.0276,
+      "substitute": 0.0054,
+      "blizzard": 0.0021
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.9011,
+      "miracleberry": 0.0988
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.9999
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0001
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9458,
+      "zapdos": 0.6559,
+      "gengar": 0.4396,
+      "raikou": 0.403,
+      "exeggutor": 0.217,
+      "steelix": 0.2073,
+      "skarmory": 0.1822,
+      "nidoking": 0.1803,
+      "golem": 0.1708,
+      "tyranitar": 0.1689,
+      "miltank": 0.1541,
+      "jynx": 0.1484,
+      "machamp": 0.1355,
+      "heracross": 0.0919,
+      "starmie": 0.0723
+    }
+  }
+}

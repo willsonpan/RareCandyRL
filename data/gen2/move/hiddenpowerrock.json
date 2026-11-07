@@ -1,0 +1,34 @@
+{
+  "id": "hiddenpowerrock",
+  "name": "Hidden Power Rock",
+  "num": 237,
+  "gen": 2,
+  "type": "Rock",
+  "typeByChart": {
+    "gen1": null,
+    "gen2_5": "Rock"
+  },
+  "category": "Physical",
+  "categoryModern": "Special",
+  "basePower": 70,
+  "accuracy": 100,
+  "pp": 15,
+  "priority": 0,
+  "target": "normal",
+  "flags": {
+    "mirror": 1,
+    "protect": 1
+  },
+  "placeholderFor": "Hidden Power",
+  "handlers": [],
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00224,
+    "speciesUsing": [
+      "charizard",
+      "meganium",
+      "quagsire"
+    ]
+  }
+}

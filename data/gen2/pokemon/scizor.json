@@ -1,0 +1,511 @@
+{
+  "id": "scizor",
+  "name": "Scizor",
+  "num": 212,
+  "gen": 2,
+  "types": [
+    "Bug",
+    "Steel"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Bug",
+      "Steel"
+    ]
+  },
+  "baseStats": {
+    "hp": 70,
+    "atk": 130,
+    "def": 100,
+    "spa": 55,
+    "spd": 80,
+    "spe": 65
+  },
+  "abilities": [],
+  "heightm": 1.8,
+  "weightkg": 118,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "scyther",
+  "evos": [],
+  "tier": "UUBL",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "agility": {
+      "scizor": [
+        "2L24"
+      ],
+      "scyther": [
+        "1L42",
+        "2L24"
+      ]
+    },
+    "attract": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "2M"
+      ]
+    },
+    "batonpass": {
+      "scyther": [
+        "2E"
+      ]
+    },
+    "bide": {
+      "scyther": [
+        "1M"
+      ]
+    },
+    "counter": {
+      "scyther": [
+        "2E"
+      ]
+    },
+    "curse": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "2M"
+      ]
+    },
+    "cut": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "1M",
+        "2M"
+      ]
+    },
+    "detect": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "2M"
+      ]
+    },
+    "doubleedge": {
+      "scyther": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "scizor": [
+        "2L48",
+        "2M"
+      ],
+      "scyther": [
+        "1L24",
+        "1M",
+        "2L48",
+        "2M"
+      ]
+    },
+    "endure": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "2M"
+      ]
+    },
+    "falseswipe": {
+      "scizor": [
+        "2L18"
+      ],
+      "scyther": [
+        "2L18"
+      ]
+    },
+    "focusenergy": {
+      "scizor": [
+        "2L6"
+      ],
+      "scyther": [
+        "1L20",
+        "2L6"
+      ]
+    },
+    "frustration": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "2M"
+      ]
+    },
+    "furycutter": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "2M"
+      ]
+    },
+    "headbutt": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "1M",
+        "2M"
+      ]
+    },
+    "leer": {
+      "scizor": [
+        "2L1"
+      ],
+      "scyther": [
+        "1L17",
+        "2L1",
+        "2S0"
+      ]
+    },
+    "lightscreen": {
+      "scyther": [
+        "2E"
+      ]
+    },
+    "metalclaw": {
+      "scizor": [
+        "2L30"
+      ]
+    },
+    "mimic": {
+      "scyther": [
+        "1M"
+      ]
+    },
+    "protect": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "2M"
+      ]
+    },
+    "pursuit": {
+      "scizor": [
+        "2L12"
+      ],
+      "scyther": [
+        "2L12"
+      ]
+    },
+    "quickattack": {
+      "scizor": [
+        "2L1"
+      ],
+      "scyther": [
+        "1L1",
+        "2L1",
+        "2S0"
+      ]
+    },
+    "rage": {
+      "scyther": [
+        "1M"
+      ]
+    },
+    "razorwind": {
+      "scyther": [
+        "2E"
+      ]
+    },
+    "rest": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "1M",
+        "2M"
+      ]
+    },
+    "return": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "2M"
+      ]
+    },
+    "reversal": {
+      "scyther": [
+        "2E"
+      ]
+    },
+    "rocksmash": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "2M"
+      ]
+    },
+    "safeguard": {
+      "scyther": [
+        "2E"
+      ]
+    },
+    "sandstorm": {
+      "scizor": [
+        "2M"
+      ]
+    },
+    "skullbash": {
+      "scyther": [
+        "1M"
+      ]
+    },
+    "slash": {
+      "scizor": [
+        "2L36"
+      ],
+      "scyther": [
+        "1L29",
+        "2L36"
+      ]
+    },
+    "sleeptalk": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "2M"
+      ]
+    },
+    "sonicboom": {
+      "scyther": [
+        "2S0"
+      ]
+    },
+    "steelwing": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "2M"
+      ]
+    },
+    "strength": {
+      "scizor": [
+        "2M"
+      ]
+    },
+    "substitute": {
+      "scyther": [
+        "1M"
+      ]
+    },
+    "sunnyday": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "2M"
+      ]
+    },
+    "swift": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "1M",
+        "2M"
+      ]
+    },
+    "swordsdance": {
+      "scizor": [
+        "2L42"
+      ],
+      "scyther": [
+        "1L35",
+        "1M",
+        "2L42"
+      ]
+    },
+    "takedown": {
+      "scyther": [
+        "1M"
+      ]
+    },
+    "thief": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "2M"
+      ]
+    },
+    "toxic": {
+      "scizor": [
+        "2M"
+      ],
+      "scyther": [
+        "1M",
+        "2M"
+      ]
+    },
+    "wingattack": {
+      "scyther": [
+        "1L50",
+        "2L30"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "agility",
+    "batonpass",
+    "counter",
+    "curse",
+    "doubleedge",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "lightscreen",
+    "protect",
+    "pursuit",
+    "rest",
+    "return",
+    "sandstorm",
+    "sleeptalk",
+    "steelwing",
+    "substitute",
+    "sunnyday",
+    "swagger",
+    "swordsdance",
+    "thief",
+    "toxic",
+    "wingattack"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.00826,
+    "rawCount": 687,
+    "weightedCount": 2.67,
+    "moves": {
+      "batonpass": 0.8642,
+      "swordsdance": 0.8617,
+      "agility": 0.8583,
+      "hiddenpowerfighting": 0.4985,
+      "hiddenpowerbug": 0.2724,
+      "curse": 0.1323,
+      "rest": 0.1323,
+      "sleeptalk": 0.1323,
+      "doubleedge": 0.1229,
+      "steelwing": 0.1091,
+      "hiddenpowerground": 0.0059,
+      "frustration": 0.0059,
+      "quickattack": 0.0034
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.5505,
+      "miracleberry": 0.4406,
+      "berserkgene": 0.0059
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 0,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 248,
+          "atk": 244,
+          "def": 244,
+          "spa": 248,
+          "spd": 248,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.7606,
+      "smeargle": 0.7176,
+      "machamp": 0.6922,
+      "marowak": 0.5503,
+      "jolteon": 0.4063,
+      "raikou": 0.3112,
+      "rhydon": 0.3107,
+      "blissey": 0.1664,
+      "quagsire": 0.1428,
+      "cloyster": 0.1229,
+      "golem": 0.1165,
+      "exeggutor": 0.0986,
+      "jumpluff": 0.0969,
+      "forretress": 0.0932,
+      "misdreavus": 0.0498
+    }
+  }
+}

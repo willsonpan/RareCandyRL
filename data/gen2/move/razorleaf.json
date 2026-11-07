@@ -1,0 +1,37 @@
+{
+  "id": "razorleaf",
+  "name": "Razor Leaf",
+  "num": 75,
+  "gen": 1,
+  "type": "Grass",
+  "typeByChart": {
+    "gen1": "Grass",
+    "gen2_5": "Grass"
+  },
+  "category": "Special",
+  "categoryModern": "Physical",
+  "basePower": 55,
+  "accuracy": 95,
+  "pp": 25,
+  "priority": 0,
+  "target": "allAdjacentFoes",
+  "flags": {
+    "metronome": 1,
+    "mirror": 1,
+    "protect": 1,
+    "slicing": 1
+  },
+  "critRatio": 3,
+  "handlers": [],
+  "desc": "Has a higher chance for a critical hit.",
+  "shortDesc": "High critical hit ratio.",
+  "bannedInOU": false,
+  "inPool": true,
+  "usage": {
+    "shareOfMoveSlots": 0.00105,
+    "speciesUsing": [
+      "meganium",
+      "venusaur"
+    ]
+  }
+}

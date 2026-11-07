@@ -1,0 +1,298 @@
+{
+  "id": "arbok",
+  "name": "Arbok",
+  "num": 24,
+  "gen": 1,
+  "types": [
+    "Poison"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Poison"
+    ],
+    "gen2_5": [
+      "Poison"
+    ]
+  },
+  "baseStats": {
+    "hp": 60,
+    "atk": 85,
+    "def": 69,
+    "spa": 65,
+    "spd": 65,
+    "spe": 80
+  },
+  "abilities": [],
+  "heightm": 3.5,
+  "weightkg": 65,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "ekans",
+  "evos": [],
+  "evoLevel": 22,
+  "tier": "ZU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "acid": {
+      "arbok": [
+        "1L47"
+      ],
+      "ekans": [
+        "1L38"
+      ]
+    },
+    "bide": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "bite": {
+      "arbok": [
+        "1L17"
+      ],
+      "ekans": [
+        "1L17"
+      ]
+    },
+    "bodyslam": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "dig": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "doubleedge": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "doubleteam": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "earthquake": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "fissure": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "glare": {
+      "arbok": [
+        "1L27"
+      ],
+      "ekans": [
+        "1L24"
+      ]
+    },
+    "hyperbeam": {
+      "arbok": [
+        "1M"
+      ]
+    },
+    "leer": {
+      "arbok": [
+        "1L1"
+      ],
+      "ekans": [
+        "1L1"
+      ]
+    },
+    "megadrain": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "mimic": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "poisonsting": {
+      "arbok": [
+        "1L1",
+        "1L10"
+      ],
+      "ekans": [
+        "1L10"
+      ]
+    },
+    "rage": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "rockslide": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "screech": {
+      "arbok": [
+        "1L36"
+      ],
+      "ekans": [
+        "1L31"
+      ]
+    },
+    "skullbash": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "strength": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "takedown": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "arbok": [
+        "1M"
+      ],
+      "ekans": [
+        "1M"
+      ]
+    },
+    "wrap": {
+      "arbok": [
+        "1L1"
+      ],
+      "ekans": [
+        "1L1"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "bodyslam",
+    "doubleedge",
+    "earthquake",
+    "glare",
+    "hyperbeam",
+    "megadrain",
+    "rest",
+    "rockslide",
+    "substitute",
+    "toxic",
+    "wrap"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.00305,
+    "rawCount": 63,
+    "weightedCount": 6.34,
+    "moves": {
+      "glare": 1.0,
+      "wrap": 1.0,
+      "earthquake": 1.0,
+      "hyperbeam": 0.9288,
+      "acid": 0.0711
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      }
+    ],
+    "teammates": {
+      "dragonite": 0.9999,
+      "victreebel": 0.9289,
+      "tauros": 0.9122,
+      "alakazam": 0.8712,
+      "cloyster": 0.7482,
+      "starmie": 0.0884,
+      "dragonair": 0.0874,
+      "tentacruel": 0.0858,
+      "ninetales": 0.0858,
+      "gengar": 0.0711,
+      "sandslash": 0.0431,
+      "zapdos": 0.0354,
+      "chansey": 0.0238,
+      "weepinbell": 0.0149,
+      "snorlax": 0.002
+    }
+  }
+}

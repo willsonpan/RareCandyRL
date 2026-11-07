@@ -1,0 +1,478 @@
+{
+  "id": "quagsire",
+  "name": "Quagsire",
+  "num": 195,
+  "gen": 2,
+  "types": [
+    "Water",
+    "Ground"
+  ],
+  "typesByChart": {
+    "gen1": null,
+    "gen2_5": [
+      "Water",
+      "Ground"
+    ]
+  },
+  "baseStats": {
+    "hp": 95,
+    "atk": 85,
+    "def": 85,
+    "spa": 65,
+    "spd": 65,
+    "spe": 35
+  },
+  "abilities": [],
+  "heightm": 1.4,
+  "weightkg": 75,
+  "genderRatio": {
+    "M": 0.5,
+    "F": 0.5
+  },
+  "prevo": "wooper",
+  "evos": [],
+  "evoLevel": 20,
+  "tier": "UU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "amnesia": {
+      "quagsire": [
+        "2L23"
+      ],
+      "wooper": [
+        "2L21"
+      ]
+    },
+    "ancientpower": {
+      "wooper": [
+        "2E"
+      ]
+    },
+    "attract": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "bellydrum": {
+      "wooper": [
+        "2S0"
+      ]
+    },
+    "bodyslam": {
+      "wooper": [
+        "2E"
+      ]
+    },
+    "curse": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "defensecurl": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "dig": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "doubleteam": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "dynamicpunch": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "earthquake": {
+      "quagsire": [
+        "2L35",
+        "2M"
+      ],
+      "wooper": [
+        "2L31",
+        "2M"
+      ]
+    },
+    "endure": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "flash": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "frustration": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "haze": {
+      "quagsire": [
+        "2L59"
+      ],
+      "wooper": [
+        "2L51"
+      ]
+    },
+    "headbutt": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "hiddenpower": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "hyperbeam": {
+      "quagsire": [
+        "2M"
+      ]
+    },
+    "icebeam": {
+      "quagsire": [
+        "2T"
+      ],
+      "wooper": [
+        "2T"
+      ]
+    },
+    "icepunch": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "irontail": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "mist": {
+      "quagsire": [
+        "2L59"
+      ],
+      "wooper": [
+        "2L51"
+      ]
+    },
+    "mudslap": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "protect": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "raindance": {
+      "quagsire": [
+        "2L47",
+        "2M"
+      ],
+      "wooper": [
+        "2L41",
+        "2M"
+      ]
+    },
+    "rest": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "return": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "rocksmash": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "rollout": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "safeguard": {
+      "wooper": [
+        "2E"
+      ]
+    },
+    "sandstorm": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "scaryface": {
+      "wooper": [
+        "2S1"
+      ]
+    },
+    "slam": {
+      "quagsire": [
+        "2L11"
+      ],
+      "wooper": [
+        "2L11"
+      ]
+    },
+    "sleeptalk": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "sludgebomb": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "snore": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "strength": {
+      "quagsire": [
+        "2M"
+      ]
+    },
+    "surf": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "swagger": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "tailwhip": {
+      "quagsire": [
+        "2L1"
+      ],
+      "wooper": [
+        "2L1",
+        "2S0",
+        "2S1"
+      ]
+    },
+    "toxic": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    },
+    "watergun": {
+      "quagsire": [
+        "2L1"
+      ],
+      "wooper": [
+        "2L1",
+        "2S0",
+        "2S1"
+      ]
+    },
+    "whirlpool": {
+      "quagsire": [
+        "2M"
+      ],
+      "wooper": [
+        "2M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "amnesia",
+    "ancientpower",
+    "bellydrum",
+    "bodyslam",
+    "curse",
+    "defensecurl",
+    "dynamicpunch",
+    "earthquake",
+    "haze",
+    "hiddenpower",
+    "hiddenpowerbug",
+    "hiddenpowerelectric",
+    "hiddenpowerfighting",
+    "hiddenpowerfire",
+    "hiddenpowerghost",
+    "hiddenpowergrass",
+    "hiddenpowerice",
+    "hiddenpowerrock",
+    "hiddenpowerwater",
+    "icebeam",
+    "icepunch",
+    "protect",
+    "rest",
+    "return",
+    "sandstorm",
+    "sleeptalk",
+    "sludgebomb",
+    "surf",
+    "swagger",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen2ou-1760.json",
+    "usage": 0.04676,
+    "rawCount": 389,
+    "weightedCount": 15.71,
+    "moves": {
+      "earthquake": 1.0,
+      "bellydrum": 0.9999,
+      "rest": 0.8893,
+      "hiddenpowerrock": 0.8893,
+      "sludgebomb": 0.1107,
+      "protect": 0.1107
+    },
+    "abilities": {},
+    "items": {
+      "leftovers": 0.9925,
+      "mintberry": 0.0075
+    },
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 1.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 204,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "snorlax": 0.9149,
+      "starmie": 0.5837,
+      "forretress": 0.5712,
+      "miltank": 0.57,
+      "skarmory": 0.4772,
+      "zapdos": 0.2301,
+      "blissey": 0.209,
+      "cloyster": 0.2027,
+      "shuckle": 0.1358,
+      "golem": 0.1354,
+      "bellossom": 0.1332,
+      "raikou": 0.1149,
+      "blastoise": 0.0851,
+      "tyranitar": 0.0835,
+      "gligar": 0.072
+    }
+  }
+}

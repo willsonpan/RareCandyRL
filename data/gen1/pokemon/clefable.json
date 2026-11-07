@@ -1,0 +1,451 @@
+{
+  "id": "clefable",
+  "name": "Clefable",
+  "num": 36,
+  "gen": 1,
+  "types": [
+    "Normal"
+  ],
+  "typesByChart": {
+    "gen1": [
+      "Normal"
+    ],
+    "gen2_5": [
+      "Normal"
+    ]
+  },
+  "baseStats": {
+    "hp": 95,
+    "atk": 70,
+    "def": 73,
+    "spa": 85,
+    "spd": 85,
+    "spe": 60
+  },
+  "abilities": [],
+  "heightm": 1.3,
+  "weightkg": 40,
+  "genderRatio": {
+    "F": 0.75,
+    "M": 0.25
+  },
+  "prevo": "clefairy",
+  "evos": [],
+  "tier": "UU",
+  "bannedInOU": false,
+  "canSketch": false,
+  "inPool": true,
+  "learnset": {
+    "bide": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "blizzard": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "bodyslam": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "bubblebeam": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "counter": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "defensecurl": {
+      "clefairy": [
+        "1L39"
+      ]
+    },
+    "doubleedge": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "doubleslap": {
+      "clefable": [
+        "1L1"
+      ],
+      "clefairy": [
+        "1L18"
+      ]
+    },
+    "doubleteam": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "fireblast": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "flash": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "growl": {
+      "clefairy": [
+        "1L1"
+      ]
+    },
+    "hyperbeam": {
+      "clefable": [
+        "1M"
+      ]
+    },
+    "icebeam": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "lightscreen": {
+      "clefairy": [
+        "1L48"
+      ]
+    },
+    "megakick": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "megapunch": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "metronome": {
+      "clefable": [
+        "1L1",
+        "1M"
+      ],
+      "clefairy": [
+        "1L31",
+        "1M"
+      ]
+    },
+    "mimic": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "minimize": {
+      "clefable": [
+        "1L1"
+      ],
+      "clefairy": [
+        "1L24"
+      ]
+    },
+    "pound": {
+      "clefairy": [
+        "1L1"
+      ]
+    },
+    "psychic": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "psywave": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "rage": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "reflect": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "rest": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "seismictoss": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "sing": {
+      "clefable": [
+        "1L1"
+      ],
+      "clefairy": [
+        "1L13"
+      ]
+    },
+    "skullbash": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "solarbeam": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "strength": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "submission": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "substitute": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "takedown": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "teleport": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "thunder": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "thunderbolt": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "thunderwave": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "toxic": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "triattack": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    },
+    "watergun": {
+      "clefable": [
+        "1M"
+      ],
+      "clefairy": [
+        "1M"
+      ]
+    }
+  },
+  "learnsetPool": [
+    "blizzard",
+    "bodyslam",
+    "bubblebeam",
+    "counter",
+    "doubleedge",
+    "fireblast",
+    "growl",
+    "hyperbeam",
+    "icebeam",
+    "megakick",
+    "psychic",
+    "reflect",
+    "rest",
+    "seismictoss",
+    "sing",
+    "substitute",
+    "thunderbolt",
+    "thunderwave",
+    "toxic"
+  ],
+  "usage": {
+    "source": "smogon.com/stats/2026-08/chaos/gen1ou-1760.json",
+    "usage": 0.00535,
+    "rawCount": 195,
+    "weightedCount": 11.62,
+    "moves": {
+      "thunderwave": 0.9686,
+      "sing": 0.6464,
+      "icebeam": 0.5467,
+      "megakick": 0.5415,
+      "blizzard": 0.4532,
+      "bodyslam": 0.45,
+      "reflect": 0.3329,
+      "rest": 0.0443,
+      "thunderbolt": 0.0145,
+      "psychic": 0.0013
+    },
+    "abilities": {},
+    "items": {},
+    "spreads": [
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.9917
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 0,
+          "def": 252,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0083
+      },
+      {
+        "nature": "Hardy",
+        "evs": {
+          "hp": 252,
+          "atk": 252,
+          "def": 248,
+          "spa": 252,
+          "spd": 252,
+          "spe": 252
+        },
+        "share": 0.0
+      }
+    ],
+    "teammates": {
+      "alakazam": 0.743,
+      "rhydon": 0.7335,
+      "cloyster": 0.7304,
+      "chansey": 0.7207,
+      "starmie": 0.507,
+      "tauros": 0.452,
+      "exeggutor": 0.2333,
+      "snorlax": 0.2254,
+      "kangaskhan": 0.2059,
+      "persian": 0.1984,
+      "jynx": 0.0204,
+      "lapras": 0.0127,
+      "porygon": 0.0084,
+      "venusaur": 0.0013,
+      "victreebel": 0.0013
+    }
+  }
+}
