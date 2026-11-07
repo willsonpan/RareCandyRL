@@ -1,4 +1,4 @@
-"""Regression tests for the follow-up Showdown differential runs (pinned Showdown 3661ce4).
+"""Regression tests for the follow-up Showdown differential runs (Showdown 3661ce4, then master 567c1ce).
 
 Every case was found with ``tests/showdown_differential`` (case ids in the comments) and checked against the
 pinned Showdown source.  Gen 3 tests use the gen 3 pool; the gen 1 / gen 2 tests use those pools and presets.
@@ -117,20 +117,6 @@ def test_flash_fire_boosts_damage_not_the_attacking_stat(dex):
     assert abs(both - boosted * 0.5) <= 2       # one chained x0.75 modifier
 
 
-def test_spikes_ko_in_a_double_replacement_cancels_the_slower_entry(dex):
-    # harness case 1835: gen 3 faintMessages cancels the queued runSwitch of every active Pokemon
-    b = make_battle(dex, [mk(dex, "snorlax", [NOOP], ability="thickfat"), mk(dex, "blissey", [NOOP])],
-                    [mk(dex, "skarmory", [NOOP]), mk(dex, "starmie", [NOOP])])
-    for side in b.sides:
-        side.conditions["spikes"] = {"layers": 3}
-    star, bliss = b.sides[1].team[1], b.sides[0].team[1]
-    star.hp = 1
-    b._place(b.sides[0], bliss)
-    b._place(b.sides[1], star)
-    b._run_switch_in_effects([bliss, star])
-    assert star.fainted and bliss.hp == bliss.maxhp
-
-
 def test_toxic_counter_resets_on_entry(dex):
     # harness case 9262: Showdown resets the counter in tox.onSwitchIn (skipped if the entry is cancelled)
     b = make_battle(dex, [mk(dex, "snorlax", [NOOP], ability="thickfat"), mk(dex, "blissey", [NOOP])],
@@ -242,3 +228,97 @@ def test_extra_rules_are_reported_and_legacy_fields_translate():
     assert Rules(values={"team_preview": True, "open_info": ["pokemon"]}).extras() == []
     old = Rules(values={"miss_1_256": True, "same_type_status_immunity": True})
     assert old["accuracy_rule"] == "gen1" and old["same_type_status"] == "par_brn_frz"
+
+
+# ================================================================== speedSort (differential runs, Nov 2026)
+def test_speed_sort_is_showdowns_selection_sort():
+    """gen3ou case 1984 (seed 20261003): the end-of-turn handlers of two equal-Speed Swampert, as Showdown collected
+    them. Showdown's speedSort is a selection sort: moving Leftovers forward pushes p1's Toxic behind p2's before the
+    tied Toxic handlers are shuffled, so the pinned draw (q = 0.5) puts p1's Toxic first. A stable sort followed by a
+    shuffle permutes [p1, p2] instead and lets p2's Swampert faint first."""
+    from engine.residual import LAST
+    from engine.rng import speed_sort
+    handlers = [("sandstorm", 8, 0, 5), ("tox p1", 10, 156, 6), ("salacberry p1", 10, 156, 4), ("tox p2", 10, 156, 6),
+                ("stall p2", LAST, 156, 2), ("leftovers p2", 10, 156, 4)]
+    out = speed_sort(handlers, lambda h: (h[1], -h[2], h[3]), FixedRNG(0.5))
+    assert [h[0] for h in out] == ["sandstorm", "leftovers p2", "salacberry p1", "tox p1", "tox p2", "stall p2"]
+
+
+def test_failed_protect_roll_keeps_the_stall_counter(dex):
+    """Showdown gen 3-8 stall.onStallMove keeps the volatile on a failed roll (only gen 9 deletes it); it then
+    expires at the residual (gen3ou case 227, strict pass)."""
+    b = make_battle(dex, [mk(dex, "skarmory", ["protect"])], [mk(dex, "snorlax", ["rest"])])
+    sk = b.sides[0].active
+    b.queue = [object()]                          # Protect needs a later action this turn
+    assert b.use_move(sk, dex.move("protect")) is not False
+    assert sk.volatiles["stall"]["counter"] == 2
+    sk.volatiles.pop("protect", None)
+    assert b.use_move(sk, dex.move("protect")) is False      # 1/2 fails under NoLuckRNG
+    assert sk.volatiles["stall"]["counter"] == 2
+
+
+# ================================================================== what the opponent sees (--observe pass, Nov 2026)
+def _foe_view(b, side, species):
+    from engine.observe import observe
+    return next(p for p in observe(b, side)["opp"]["team"] if p.get("species") == species)
+
+
+def test_pressure_is_not_revealed_to_the_opponent_in_gen3(dex):
+    """Showdown gen 3 announces Pressure to its owner only (addSplit, silent for the foe)."""
+    b = make_battle(dex, [mk(dex, "zapdos", ["thunderbolt"], ability="pressure")], [mk(dex, "snorlax", ["curse"])])
+    assert "ability" not in _foe_view(b, 1, "zapdos")
+
+
+def test_sand_stream_is_revealed_only_when_it_sets_the_weather(dex):
+    """Mirror Tyranitar: the second Sand Stream finds the sand already up, prints nothing and stays hidden."""
+    b = make_battle(dex, [mk(dex, "tyranitar", ["rockslide"], ability="sandstream")],
+                    [mk(dex, "tyranitar", ["rockslide"], ability="sandstream")])
+    shown = ["ability" in _foe_view(b, s, "tyranitar") for s in (0, 1)]
+    assert sorted(shown) == [False, True]
+
+
+def test_levitate_immunity_does_not_reveal_it_in_gen3(dex):
+    """Showdown gen 3 prints a bare '-immune' when Levitate blocks a Ground move."""
+    b = make_battle(dex, [mk(dex, "swampert", ["earthquake"])], [mk(dex, "gengar", ["meanlook"], ability="levitate")])
+    turn(b, "earthquake", "meanlook")
+    assert b.sides[1].active.hp == b.sides[1].active.maxhp       # immune
+    assert "ability" not in _foe_view(b, 0, "gengar")
+
+
+def test_a_move_called_by_sleep_talk_becomes_known(dex):
+    b = make_battle(dex, [mk(dex, "snorlax", ["sleeptalk", "bodyslam"])], [mk(dex, "skarmory", ["curse"])])
+    lax = b.sides[0].active
+    lax.status, lax.status_state = "slp", {"time": 4, "skipped": 0, "start": 4}
+    turn(b, "sleeptalk", "curse")
+    assert "Body Slam" in _foe_view(b, 1, "snorlax")["usedMoves"]
+
+
+def test_gen3_spikes_ko_in_a_double_replacement_keeps_the_other_switch_queued(dex):
+    """Showdown master (2026 SwitchIn overhaul): each replacement meets the entry hazards during its own switch. When
+    one dies to Spikes in gen 3, only that side chooses again (checkFainted skips Pokemon with a switch still queued);
+    the other side's switch waits, then runs after the new choice (differential gen3ou cases 79 and 101)."""
+    b = make_battle(dex, [mk(dex, "snorlax", ["explosion"]), mk(dex, "skarmory", ["spikes"])],
+                    [mk(dex, "jolteon", ["thunderwave"]), mk(dex, "blissey", ["softboiled"]), mk(dex, "snorlax", ["curse"])])
+    b.sides[1].conditions["spikes"] = {"layers": 3}
+    b.sides[1].team[1].hp = 1
+    turn(b, "explosion", "thunderwave")          # both faint
+    assert b.phase == "switch" and sorted(b.awaiting) == [0, 1]
+    b.step({0: Action.switch(1), 1: Action.switch(1)})     # Jolteon (faster) is replaced first: Blissey dies to Spikes
+    assert b.sides[1].team[1].fainted and b.awaiting == [1]
+    assert b.sides[0].active is b.sides[0].team[0]          # Skarmory's switch is still queued
+    assert b.request(0).kind == "wait"
+    b.step({1: Action.switch(2)})
+    assert b.sides[1].active is b.sides[1].team[2] and b.sides[0].active is b.sides[0].team[1]
+
+
+@pytest.mark.parametrize("start, revealed", [(-6, False), (-5, True)])
+def test_clear_body_sees_the_capped_drop(dex, start, revealed):
+    """Showdown boost() caps the change before the TryBoost event: Intimidate on a Clear Body Pokemon already at -6
+    Attack is a 0 drop, so Clear Body neither blocks nor shows itself (observe pass, gen3ou case 1701359)."""
+    b = make_battle(dex, [mk(dex, "regirock", ["curse"], ability="clearbody")],
+                    [mk(dex, "salamence", [NOOP], ability="intimidate")])
+    rock, mence = b.sides[0].active, b.sides[1].active
+    rock.boosts["atk"] = start
+    rock.revealed_ability = False
+    b.boost(rock, {"atk": -1}, source=mence, effect="intimidate")
+    assert rock.boosts["atk"] == start and rock.revealed_ability is revealed

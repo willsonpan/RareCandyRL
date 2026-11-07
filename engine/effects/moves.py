@@ -78,6 +78,10 @@ def _counter_like(b: "Battle", user: "Pokemon", target: "Pokemon", special: bool
     src = last["source"]
     if src is not target or src.fainted or not src.is_active:
         return False
+    if b.rules["counter_last_move"] and src.last_move != last["move"]:
+        # Showdown gen 2 counter / mirrorcoat damageCallback: the hit must come from the attacker's lastMove, so a
+        # move called by Sleep Talk (lastMove stays Sleep Talk) cannot be countered (differential gen2ou case 171)
+        return False
     return 2 * last["damage"]
 
 
@@ -109,8 +113,10 @@ def _partialtrap_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move: "Act
         user.volatiles.pop("partialtrappinglock", None)
         return None
     if b.rules["partial_trap"] == "gen1_skip":
-        # Showdown gen 1: the user is locked in for 2-5 uses (residual timer) repeating the first damage; every use
-        # (re)starts a 2-turn partiallytrapped on the target, except the last one
+        # Showdown gen 1: the user is locked in for 2-5 uses (residual timer) repeating the first damage; every use,
+        # the last one included, (re)starts a 2-turn partiallytrapped on the target (the move's volatileStatus,
+        # partiallytrapped.onRestart; the turn-start cleanup ends it once the lock is gone: wide differential gen1ou
+        # case 1500721)
         lock = user.volatiles.get("partialtrappinglock")
         if lock is None:
             turns = b.rng.sample([2, 2, 2, 3, 3, 3, 4, 5])
@@ -118,9 +124,8 @@ def _partialtrap_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move: "Act
                 "move": move.id, "duration": turns, "total": turns, "damage": getattr(move, "last_damage", 0), "locked": target}
             target.volatiles["partiallytrapped"] = {"source": user, "move": move.name, "duration": 2}
             b.log(f"{target.name} was trapped by {move.name}!")
-        if lock.get("duration") != 1:
-            st = target.volatiles.setdefault("partiallytrapped", {"source": user, "move": move.name})
-            st["duration"], st["source"] = 2, user
+        st = target.volatiles.setdefault("partiallytrapped", {"source": user, "move": move.name})
+        st["duration"], st["source"] = 2, user
     else:
         st = target.volatiles.get("partiallytrapped")
         if st is not None:
@@ -203,33 +208,47 @@ def _nightmare_try_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move):
 
 
 def _present_modify(b: "Battle", user: "Pokemon", move: "ActiveMove") -> None:
-    # Showdown present.onModifyMove: random(10) < 2 heals the target 1/4 (through the normal hit checks, ignoring
-    # a Substitute), < 6 is 40 BP, < 9 is 80 BP, else 120 BP
+    # Showdown present.onModifyMove: random(10) < 2 heals the target 1/4 (through the normal hit checks), < 6 is
+    # 40 BP, < 9 is 80 BP, else 120 BP.  The heal sets move.infiltrates, which the gen 2 and gen 3-4 Substitutes do
+    # not check: against a Substitute it fails (Battle._hit_once; differential gen2ou case 1700620)
     roll = b.rng.range(0, 10)
     if roll < 2:
         move.category = "Status"
         move.ignore_immunity = False          # still a Normal-type hit for immunity (Ghost) purposes
         move.heal = (1, 4)
         move.base_power = 0
-        move.flags.add("bypasssub")
     else:
         move.base_power = 40 if roll < 6 else 80 if roll < 9 else 120
 
 
 def _triattack_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move):
-    if not target.fainted and b.rng.chance(20, 100):
-        status = b.rng.sample(["par", "brn", "frz"])
-        if status == "brn" and target.status == "frz" and b.rules["freeze_rule"] != "thaw_20":
-            b.cure_status(target)   # gen 1-2: a burn roll thaws the target (Showdown gen 2 statusRoll)
+    # Showdown: gen 1 Tri Attack has no effect. The gen 2 mod samples statusRoll from (par, frz, brn) on the hit and
+    # applies it with the 20% secondary, i.e. floor(20 * 255 / 100) = 51/256; gen 3+ rolls 20%, then samples from
+    # (brn, par, frz). The list orders matter only for a pinned RNG (labeled differential mode, gen2ou)
+    rule = b.rules["accuracy_rule"]
+    if target.fainted or rule == "gen1":
+        return None
+    if rule == "gen2":
+        status = b.rng.sample(["par", "frz", "brn"])
+        if status == "brn" and target.status == "frz":
+            # gen 2 frz.onAfterMoveSecondary: a "brn" statusRoll thaws the target whether or not the secondary
+            # succeeds (differential gen2ou case 104, labeled mode)
+            b.cure_status(target)
             return None
-        b.set_status(target, status, source=user, effect=move)
+        if not b.rng.chance(51, 256):
+            return None
+    elif b.rng.chance(20, 100):
+        status = b.rng.sample(["brn", "par", "frz"])
+    else:
+        return None
+    b.set_status(target, status, source=user, effect=move)
     return None
 
 
 def _imprison_try_hit(b: "Battle", user: "Pokemon", target, move):
     # Showdown gen 3-4: fails unless a foe knows at least one of the user's moves
     foe = user.foe
-    if foe is None or foe.fainted or not any(foe.has_move(m.id) for m in user.moves if m.id != "struggle"):
+    if foe is None or foe.fainted or not any(foe.shares_move(m.id) for m in user.moves if m.id != "struggle"):
         return _fail(b, "But it failed!")
     return None
 
@@ -347,7 +366,9 @@ def _rest_try(b: "Battle", user: "Pokemon", target, move):
 
 
 def _rest_hit(b: "Battle", user: "Pokemon", target, move):
-    if user.status:
+    # Showdown gen 2 rest.onHit: an already sleeping Pokemon (Rest via Sleep Talk) only gets a new sleep counter, so
+    # its sleep-bound volatiles (Nightmare) go on (wide differential gen2ou case 700847); gen 3 Rest fails while asleep
+    if user.status and user.status != "slp":
         b.cure_status(user, silent=True)
     user.status = "slp"
     # Showdown: Rest sets time 3 (gen 2+, the Pokemon acts on the 3rd attempt) or 2 (gen 1, where the waking
@@ -376,6 +397,8 @@ def _sleeptalk_try(b: "Battle", user: "Pokemon", target, move: "ActiveMove"):
     choice = b.rng.sample(options)
     if choice.pp <= 0 and b.rules["sleep_rule"] != "gen2":     # gen 2 Sleep Talk calls a move with no PP left
         return _fail(b, f"{user.name} has no PP left for {b.dex.move(choice.id).name}!")
+    # the opponent sees "X used Surf! [from] Sleep Talk": one of its own moves is now public (--observe pass)
+    user.revealed_moves.add(choice.id)
     # Showdown: Pressure against the called move is charged to Sleep Talk (the calling move)
     b.use_move(user, b.dex.move(choice.id), source_effect="sleeptalk", pressure_slot=user.get_move_slot("sleeptalk"))
     return "done"
@@ -441,7 +464,8 @@ def _stall_try_hit(b: "Battle", user: "Pokemon", target, move: "ActiveMove"):
         return None
     counter = st["counter"] if st else 1
     if not b.rng.chance(1, counter):
-        user.volatiles.pop("stall", None)
+        # Showdown gen 3-8 stall.onStallMove keeps the volatile on a failed roll (only gen 9 deletes it); it expires
+        # at this turn's residual either way
         return _fail(b, "But it failed!")
     user.volatiles["stall"] = {"counter": min(counter * 2, 8), "duration": 2}
     return None
@@ -494,6 +518,10 @@ def _curse_modify(b, user: "Pokemon", move: "ActiveMove") -> None:
 
 def _curse_try_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move):
     if target is not user and "curse" in target.volatiles:
+        return _fail(b, "But it failed!")
+    if target is not user and "substitute" in target.volatiles:
+        # Showdown gen 2-4 (gen 4 mod curse.onModifyMove): a Ghost's Curse does nothing against a Substitute, so it
+        # fails and costs no HP (wide differential gen2ou case 400130)
         return _fail(b, "But it failed!")
     return None
 
@@ -553,18 +581,29 @@ def _knockoff_after_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move, h
         return
     item = target.item
     target.item_consumed = item
-    target.item_knocked_off = True      # gen 3-4: it can never hold an item again (Thief included)
+    # gen 3-4 (Showdown master): an item it obtains later (Thief) is lost again each time it switches in (Battle._place)
+    target.item_knocked_off = True
     target.revealed_item = True
     target.item = None
     b.log(f"{user.name} knocked off {target.name}'s {b.dex.items[item].name if item in b.dex.items else item}!")
 
 
 def _thief_after_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move, hit_sub: bool):
-    if hit_sub or user.item or not target.item:
+    if hit_sub or b.rules["thief_secondary"]:
+        return                  # thief_secondary: the steal is the move's secondary (_thief_secondary_hit)
+    _thief_steal(b, user, target)
+
+
+def _thief_secondary_hit(b: "Battle", user: "Pokemon", target: "Pokemon", move):
+    # Showdown gen 2 mod: a 100% secondary's onHit. moveHit has already skipped a fainted target and made the
+    # effect-chance roll (255/256 under the gen 2 rule); differential gen2ou case 229
+    _thief_steal(b, user, target)
+
+
+def _thief_steal(b: "Battle", user: "Pokemon", target: "Pokemon"):
+    if user.item or not target.item:
         return
-    if user.item_knocked_off or target.item_knocked_off:   # Showdown takeItem, gen <= 4
-        return
-    user.item = target.item
+    user.item, user.stale_item = target.item, None
     target.revealed_item = True
     user.revealed_item = True
     target.item = None
@@ -637,7 +676,7 @@ MOVES: dict[str, dict[str, Any]] = {
     "leechseed": {"on_try_immunity": _leechseed_try_immunity, "on_try_hit": _leechseed_try_hit},
     "brickbreak": {"on_try_hit": _brickbreak_try_hit},
     "knockoff": {"on_after_hit": _knockoff_after_hit, "on_base_power": _knockoff_on_base_power},
-    "thief": {"on_after_hit": _thief_after_hit},
+    "thief": {"on_after_hit": _thief_after_hit, "on_secondary_hit": _thief_secondary_hit},
     "rapidspin": {"on_after_hit": _rapidspin_after_hit},
     "haze": {"on_hit_field": _haze_field},
     "imprison": {"on_try_hit": _imprison_try_hit},

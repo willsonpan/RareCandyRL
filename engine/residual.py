@@ -35,6 +35,7 @@ from typing import TYPE_CHECKING, Any, Callable
 
 from .effects import ABILITIES, CONDITIONS, ITEMS, SIDE_CONDITIONS, WEATHERS
 from .effects.conditions import STATUSES
+from .rng import speed_sort as _speed_sort
 
 if TYPE_CHECKING:
     from .battle import Battle
@@ -161,20 +162,8 @@ def collect_handlers(b: "Battle") -> list[Handler]:
 
 
 def speed_sort(b: "Battle", handlers: list[Handler]) -> list[Handler]:
-    """Showdown's speedSort: stable order by key, exact ties shuffled."""
-    handlers = sorted(handlers, key=Handler.sort_key)
-    out: list[Handler] = []
-    i = 0
-    while i < len(handlers):
-        j = i + 1
-        while j < len(handlers) and handlers[j].sort_key() == handlers[i].sort_key():
-            j += 1
-        group = handlers[i:j]
-        if len(group) > 1:
-            b.rng.shuffle(group)
-        out.extend(group)
-        i = j
-    return out
+    """Showdown's speedSort of the residual handlers (selection sort, exact ties shuffled; ``engine.rng``)."""
+    return _speed_sort(handlers, Handler.sort_key, b.rng)
 
 
 def _still_present(b: "Battle", h: Handler) -> bool:
@@ -225,18 +214,8 @@ def _weather_upkeep(b: "Battle", h: Handler) -> None:
     if h.fn is None:
         return
     actives = [s.active for s in b.sides if s.active is not None and not s.active.fainted]
-    actives.sort(key=lambda q: -b.action_speed(q))
     # equal Speed: random order, as in Showdown's eachEvent('Weather')
-    i = 0
-    while i < len(actives):
-        j = i + 1
-        while j < len(actives) and b.action_speed(actives[j]) == b.action_speed(actives[i]):
-            j += 1
-        if j - i > 1:
-            group = actives[i:j]
-            b.rng.shuffle(group)
-            actives[i:j] = group
-        i = j
+    actives = _speed_sort(actives, lambda q: -b.action_speed(q), b.rng)
     for q in actives:
         if not q.fainted:
             h.fn(b, q)

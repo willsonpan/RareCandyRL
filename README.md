@@ -512,8 +512,20 @@ entry; a Choice item obtained with Thief locks the user. With these, all 10,000 
 The same harness runs Showdown's `gen2ou` and `gen1ou`: with the gen 1 / gen 2 presets the engine matches
 all 1,500 gen2ou and all 2,000 gen1ou test battles (regressions in `tests/test_showdown_parity_gen12.py`).
 
+A third pass (November 2026, everything run in Docker with `scripts/parity_docker.sh`) added: a strict comparison
+of every timer and counter (`--strict`); independent per-purpose random draws (`--rng labeled`); smarter and mixed
+policies, Ubers formats, coverage-guided teams and games past turn 1000; a check of what each player knows about the
+opponent against Showdown's protocol (`--observe`); a static data diff against Showdown's dex; native-RNG distribution
+tests; and Node-free recorded traces that plain pytest replays (`tests/test_showdown_traces.py`). It found and fixed
+about twenty more differences, mostly gen 1-2 corner cases and gen 3 ability reveals (for example Pressure was shown
+to the opponent although Showdown's gen 3 tells only its owner). The pin then moved to Showdown master `567c1ce`
+(5 Nov 2026), whose SwitchIn overhaul and Knock Off fix changed gen 1-3 switching (entry hazards during the switch,
+one combined SwitchIn event, gen 1-2 Toxic turning into poison at switch-out); the engine follows them. Details, the
+full list and the results: `tests/showdown_differential/README.md`.
+
 Showdown itself rejects an Imprison-sealed choice and asks again; this engine has no re-request
-step, so the choice is accepted and the move fails at execution with the Imprison message.
+step, so the choice is accepted and the move fails at execution with the Imprison message. When the
+sealed moves are all a Pokémon has left, the choice becomes Struggle in both.
 The in-repo copies of Showdown's gen 3 mod (`data/raw/`, pinned to `2ddfa04` with the data build)
 predate two `3661ce4` changes the engine follows: Pressure against a called move is charged to the
 calling move, and Pursuit's interception passes its source effect. No known mechanics differences remain in the tested gen 1-3 OU pools. Gen 1 behaviours that the shipped

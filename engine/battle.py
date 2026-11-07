@@ -27,7 +27,7 @@ def move_hooks(move) -> dict:
     """Effect hooks of a move; typed Hidden Power variants share the ``hiddenpower`` hooks."""
     return MOVES.get(move.id) or MOVES.get(getattr(move, "base_id", move.id), {})
 from .residual import AFTER_MOVE_STATUSES, AFTER_MOVE_VOLATILES, run_residual
-from .rng import BattleRNG
+from .rng import BattleRNG, speed_sort
 from .rules import Rules
 from .state import Field, Pokemon, PokemonSet, Side
 from .stats import ACC_TABLE, apply_modifier, chain_modifiers, modifier_4096, modify
@@ -63,6 +63,15 @@ GEN1_ACC_TABLE = (25, 28, 33, 40, 50, 66, 100, 150, 200, 250, 300, 350, 400)
 FOE_TARGETS = {"normal", "any", "allAdjacent", "allAdjacentFoes", "randomNormal", "scripted", "adjacentFoe"}
 STATUS_NAMES = {"brn": "burned", "par": "paralyzed", "psn": "poisoned", "tox": "badly poisoned",
                 "slp": "fell asleep", "frz": "frozen solid"}
+# Showdown gen 3 weather abilities start right after entry hazards (onAfterEntryHazard), or in the SwitchIn event on
+# turn 0; SwitchIn event priorities (gen 3 mod onSwitchInPriority; the rest are 0)
+AFTER_HAZARD_ABILITIES = frozenset({"sandstream", "drizzle", "drought", "airlock", "cloudnine"})
+SWITCH_IN_PRIORITY = {"airlock": 4, "cloudnine": 4, "sandstream": 3, "drizzle": 3, "drought": 3, "intimidate": 2,
+                      "trace": 1}
+
+# gen2_status_immunities: Showdown's gen 2 type chart has none of these type -> status immunities (data_diff.py)
+GEN2_NO_STATUS_IMMUNITY = {"brn": "Fire", "frz": "Ice", "psn": "Steel", "tox": "Steel"}
+
 SILENT_VOLATILES = {"flinch", "mustrecharge", "stall", "focuspunch", "choicelock", "twoturnmove", "protect", "endure"}
 # Showdown random(lo, hi) bounds of the drawn timers: gen 1 random(1, 8) with the waking turn lost, gen 2 random(2, 8),
 # gen 3 random(2, 6) acting on the waking turn (1-7 / 1-6 / 1-4 turns asleep); confusion random(2, 6) (1-4 turns)
@@ -153,6 +162,12 @@ class ActiveMove:
         self.flags = set(move.flags)
         self.crit_ratio = move.crit_ratio
         self.secondaries: list[dict] = list(move.secondaries or ([move.secondary] if move.secondary else []))
+        if rules is not None and move.id == "thief":
+            # thief_secondary decides how Thief steals, whatever the pool's data says: as a 100% secondary with an
+            # onHit handler (Showdown gen 2 mod) or in the move's AfterHit (gen 3+)
+            self.secondaries = [s for s in self.secondaries if "onHit" not in (s.get("handlers") or [])]
+            if rules["thief_secondary"]:
+                self.secondaries.append({"chance": 100, "handlers": ["onHit"]})
         self.secondary_multiplier = 1
         self.volatile_state: dict = {}
         self.crit = False
@@ -246,7 +261,14 @@ class Battle:
         self.midturn_replacement = False         # the pending replacement request interrupted the turn (gen 1-3): resume it afterwards
         self.pending_switch: dict | None = None  # Baton Pass: {"side": idx, "copy": bool, "pokemon": Pokemon}
         self.pursuit_target: Pokemon | None = None
-        self._deferred_entries: list[Pokemon] = []
+        # Showdown (gen <= 4) runs eachEvent('Update') - Lum / Chesto / Miracle Berry curing a new status or
+        # confusion - at the end of each action, after the faint-replacement / Baton Pass request; during an action
+        # the reaction to a new status waits here (see _flush_updates)
+        self._defer_updates = False
+        self._pending_updates: list[Pokemon] = []
+        # gen 3: replacement switches still queued while the side whose newcomer fainted on entry chooses again
+        self._queued_switches: list[tuple[int, Pokemon]] = []
+        self._sealed_only: dict[int, bool] = {}      # every usable move sealed by Imprison (legal_actions)
         self._effect_order = 0
         self._skip_residual = False                  # gen 1: a faint skips the end-of-turn phase
         self.last_damage = 0                         # gen 1 Counter: the last damage dealt by any move                       # creation stamps (Showdown effectOrder) for handler ties   # gen 1-2: dragged-in Pokemon whose entry runs after the move
@@ -345,22 +367,9 @@ class Battle:
             self._modifier_stack[-1] = chain_modifiers(self._modifier_stack[-1], modifier_4096(multiplier))
 
     def speed_sort(self, items: list, key) -> list:
-        """Showdown's ``speedSort``: order by *key*; runs of exact ties are shuffled with the battle RNG
-        (Fisher-Yates from the front, ``PRNG.shuffle``).  Items keep their insertion order (player 1 first)
-        before the shuffle, as in Showdown's queue."""
-        items = sorted(items, key=key)
-        out: list = []
-        i = 0
-        while i < len(items):
-            j = i + 1
-            while j < len(items) and key(items[j]) == key(items[i]):
-                j += 1
-            group = items[i:j]
-            if len(group) > 1:
-                self.rng.shuffle(group)
-            out.extend(group)
-            i = j
-        return out
+        """Showdown's ``speedSort`` (``engine.rng.speed_sort``): order by *key*; runs of exact ties are shuffled
+        with the battle RNG.  Items start in insertion order (player 1 first), as in Showdown's queue."""
+        return speed_sort(items, key, self.rng)
 
     def run_try(self, p: Pokemon, event: str, *args):
         """Returns False if any handler blocks, else the first non-None result or None."""
@@ -439,9 +448,38 @@ class Battle:
             missing = [i for i in self.awaiting if i not in choices]
             if missing:
                 raise ValueError(f"sides {missing} must choose a replacement")
-            placed = [self._place(self.sides[idx], self.sides[idx].team[choices[idx].index]) for idx in list(self.awaiting)]
+            # Showdown: the replacement switches run first, in speedSort order of the fainted Pokemon (raw Speed: its
+            # boosts and status are gone); each newcomer meets the entry hazards during its own switch. In gen 3 a
+            # newcomer that faints there cancels every switch still queued (faintMessages -> cancelAction), so the
+            # other side chooses again; then the newcomers' entry effects run as one SwitchIn event (Showdown master,
+            # differential gen3ou cases 79 and 1100999)
+            outgoing = {idx: self.sides[idx].active for idx in self.awaiting}
+            order = self.speed_sort(list(self.awaiting), lambda i: -(outgoing[i].stats["spe"] if outgoing[i] else 0))
+            # Showdown commitChoices puts this request's switches before the ones still queued from an earlier one
+            pending = [(idx, self.sides[idx].team[choices[idx].index]) for idx in order] + self._queued_switches
+            self._queued_switches = []
             self.awaiting = []
-            self._run_switch_in_effects(placed)
+            entered, cancelled = [], False
+            for k, (idx, new) in enumerate(pending):
+                entered.append(new)
+                if not self._enter(self.sides[idx], new) and self.rules["faint_handling"] == "gen3":
+                    # gen 3: the faint cancels the entry effects of the active newcomers (faintMessages ->
+                    # cancelAction on every non-fainted active Pokemon), not the switches still queued for fainted
+                    # ones: only the side whose newcomer fainted chooses now (gen 3 checkFainted), the rest wait
+                    self._queued_switches = pending[k + 1:]
+                    cancelled = True
+                    break
+            self._check_end()
+            if self.ended:
+                return
+            if cancelled and self._queued_switches:
+                waiting = {i for i, _ in self._queued_switches}
+                self.awaiting = [s.index for s in self.sides if s.active.fainted and s.index not in waiting]
+                self.phase = "switch"
+                return
+            if not cancelled:
+                self._run_switch_in_effects(entered)
+            self._flush_updates()                # Showdown: Update at the end of the replacement's switch action
             if self.midturn_replacement:
                 # gen 1-3: the replacement entered in the middle of the turn; a Spikes KO may need another one,
                 # otherwise the turn resumes (cancelled queue, then the end-of-turn effects with the newcomer on the field)
@@ -456,9 +494,10 @@ class Battle:
             if idx not in choices:
                 raise ValueError(f"side {idx} must choose a Baton Pass target")
             side = self.sides[idx]
-            self._switch_in(side, side.team[choices[idx].index], copy_from=self.pending_switch["pokemon"])
+            copy_from = self.pending_switch["pokemon"]
             self.pending_switch = None
-            self._after_switch_in_status_damage(side.active)
+            self._switch_in(side, side.team[choices[idx].index], copy_from=copy_from, status_tick=True)
+            self._flush_updates()                # Showdown: Update at the end of the Baton Pass switch action
             # a recipient that faints on entry (Spikes) cancels the rest of the turn and needs its own
             # replacement first, exactly like any other faint (Showdown faintMessages / checkFainted)
             self._check_end()
@@ -470,7 +509,12 @@ class Battle:
         for side in self.sides:
             if side.index not in choices:
                 raise ValueError(f"side {side.index} must choose an action")
-            side.pending_action = choices[side.index]
+            act = choices[side.index]
+            if act.kind == "move" and self._sealed_only.get(side.index):
+                # Showdown chooseMove: every usable move is sealed by Imprison, so the chosen one becomes Struggle
+                # (wide differential gen3ou case 1501199 against master)
+                act = Action.struggle()
+            side.pending_action = act
         self._run_turn()
 
     # ------------------------------------------------------------------ legality
@@ -530,14 +574,14 @@ class Battle:
                 continue
             if "taunt" in p.volatiles and mv.category == "Status":
                 continue
-            entries.append((Action.move(i, ms.id), foe_imprison and ms.id != "struggle" and foe.has_move(ms.id)))
+            entries.append((Action.move(i, ms.id), foe_imprison and ms.id != "struggle" and foe.shares_move(ms.id)))
         # Showdown disables Imprison-sealed moves as *hidden*: they stay selectable (so the request does not
-        # reveal which moves the foe knows) and fail when used.  Only if nothing unsealed is left does the
-        # Pokemon have to Struggle.
-        if any(not sealed for _, sealed in entries):
-            moves = [a for a, _ in entries]
-        else:
-            moves = [Action.struggle()]
+        # reveal which moves the foe knows) and fail when used. Since master's getMoves (restrictData in singles) a
+        # hidden disable also counts as usable, so a Pokemon whose moves are all sealed picks one rather than
+        # Struggle (wide differential gen3ou case 1501199; the pinned 3661ce4 made it Struggle)
+        moves = [a for a, _ in entries] if entries else [Action.struggle()]
+        # ... but choosing then finds no move without the hidden disable and becomes Struggle (Showdown chooseMove)
+        self._sealed_only[side_idx] = bool(entries) and all(sealed for _, sealed in entries)
         if not self.is_trapped(p):
             moves += [Action.switch(m.position) for m in side.switch_candidates()]
         moves += self._bag_actions(side)
@@ -728,19 +772,19 @@ class Battle:
     def _continue_turn(self) -> None:
         while self.queue and not self.ended:
             item = self.queue.pop(0)
+            self._defer_updates = True
             if item.kind == "switch":
                 # each switch resolves completely (entry hazards, switch-in ability) before the next action, as in
-                # Showdown: a Pokemon that switches in first Intimidates the foe that is about to leave
-                placed = self._do_switch_action(item)
-                if placed is not None:
-                    self._run_switch_in_effects([placed])
-                    if not item.pokemon.fainted:          # voluntary switch (not a Pursuit KO): gen 1-2 status tick
-                        self._after_switch_in_status_damage(placed)
+                # Showdown: a Pokemon that switches in first Intimidates the foe that is about to leave. The gen 1-2
+                # entry status damage is skipped after the side's own faint this turn (a Pursuit KO)
+                target = self._do_switch_action(item)
+                if target is not None:
+                    self._switch_in(item.side, target, status_tick=not item.pokemon.fainted)
             elif item.kind == "item":
                 use_bag_item(self, item.side, item.action.item_id, item.action.index)
             else:
                 self._run_move(item)
-            self._flush_deferred_entries()
+            self._defer_updates = False
             self._check_end()
             if self.ended:
                 return
@@ -754,9 +798,10 @@ class Battle:
                     self.pending_switch = None       # knocked out: an ordinary replacement follows instead
                 else:
                     self.phase = "midturn_switch"
-                    return
+                    return                       # pending status reactions run after the Baton Pass switch-in
             if self._handle_faints():
-                return
+                return                           # ... or after the replacement's switch-in
+            self._flush_updates()
         if self.ended:
             return
         if self._skip_residual:
@@ -809,10 +854,40 @@ class Battle:
         if self.awaiting:
             self.phase = "switch"
             return
+        if self.rules["partial_trap"] == "gen1_skip":
+            self._gen1_partial_trap_cleanup()
+        if self.rules["freeze_rule"] == "permanent" and self._gen1_no_progress():
+            # Showdown's gen 1 Endless Battle Clause (Battle.maybeTriggerEndlessBattleClause, as the next turn opens)
+            self._end(None, "This battle cannot progress. Endless Battle Clause activated!")
+            return
         if self.turn >= self.max_turns:
             self._end(None, "turn limit reached")
             return
         self.phase = "move"
+
+    def _gen1_partial_trap_cleanup(self) -> None:
+        """Showdown nextTurn (gen 1): partial trapping ends once either side of it has fainted or lost its half of the
+        link, e.g. the trapped Pokemon switched out and came back (wide differential gen1ou case 400004)."""
+        for p in self.actives():
+            lock = p.volatiles.get("partialtrappinglock")
+            if lock is not None:
+                t = lock.get("locked")
+                if t is None or t.hp <= 0 or "partiallytrapped" not in t.volatiles:
+                    p.volatiles.pop("partialtrappinglock")
+            trapped = p.volatiles.get("partiallytrapped")
+            if trapped is not None:
+                src = trapped.get("source")
+                if src is None or src.hp <= 0 or "partialtrappinglock" not in src.volatiles:
+                    p.volatiles.pop("partiallytrapped")
+
+    def _gen1_no_progress(self) -> bool:
+        """Every Pokemon left on both sides is frozen (no thaw in gen 1), or has no PP left while every foe is a Ghost
+        (Struggle cannot hurt it). Showdown's Transform-only case cannot arise: the engine has no Transform."""
+        def stuck(side: Side) -> bool:
+            foe_all_ghosts = all(q.fainted or q.has_type("Ghost") for q in side.foe.team)
+            return all(q.fainted or q.status == "frz" or (foe_all_ghosts and all(m.pp == 0 for m in q.moves))
+                       for q in side.team)
+        return all(stuck(s) for s in self.sides)
 
     def _check_end(self) -> None:
         if self.ended:
@@ -851,11 +926,12 @@ class Battle:
         side, outgoing = item.side, item.pokemon
         self.action_log.append(("switch", self.turn, side.index, item.action.index))
         self._try_pursuit(side, outgoing)
+        # (Showdown master resolves a Pursuit KO before SwitchOut, so Natural Cure says nothing then: no reveal)
         # gen 2-4: the chosen switch still happens if Pursuit knocked the outgoing Pokemon out
         target = side.team[item.action.index]
         if target.fainted:
             return None
-        return self._place(side, target)
+        return target
 
     def _try_pursuit(self, side: Side, outgoing: Pokemon | None) -> None:
         """Showdown's Pursuit ``onFoeBeforeSwitchOut``: a foe that chose Pursuit this turn and has not moved yet
@@ -921,10 +997,16 @@ class Battle:
         if trap is not None and trap.get("source") is p:
             foe.volatiles.pop("trapped", None)
 
-    def _switch_in(self, side: Side, new: Pokemon, copy_from: Pokemon | None = None) -> None:
-        """Place *new* and immediately run its entry effects (mid-turn switches, replacements)."""
-        self._place(side, new, copy_from)
-        self._run_switch_in_effects([new])
+    def _switch_in(self, side: Side, new: Pokemon, copy_from: Pokemon | None = None, status_tick: bool = False) -> None:
+        """A single switch-in: Showdown ``switchIn`` (:meth:`_enter`), then with *status_tick* the gen 1-2 entry status
+        damage (AfterSwitchInSelf: not for a dragged-in Pokemon or after the side's own faint this turn), then the
+        newcomer's ``runSwitch`` (:meth:`_run_switch_in_effects`) unless it fainted."""
+        if not self._enter(side, new, copy_from):
+            return
+        if status_tick:
+            self._after_switch_in_status_damage(new)
+        if not new.fainted:
+            self._run_switch_in_effects([new])
 
     def _place(self, side: Side, new: Pokemon, copy_from: Pokemon | None = None) -> Pokemon:
         old = side.active
@@ -947,8 +1029,12 @@ class Battle:
             elif old is None and order[0] is not new:                    # Team Preview lead goes first
                 order.remove(new)
                 order.insert(0, new)
-        if new.status == "tox" and self.rules["toxic_switch"] == "becomes_poison" and old is not None:
-            new.status, new.status_state = "psn", {}       # gen 1-2: bad poison turns into regular poison on entry
+        new.status_state.pop("public", None)        # its switch-in line shows the real status
+        if new.item_knocked_off and new.item:
+            # Showdown master switchIn (gens 3-4): a Pokemon whose item was knocked off loses any item it got since
+            # (Thief) every time it switches in (wide differential gen3ou case 478). Only a generic hint says so: the
+            # opponent still believes it holds the item (observe.py)
+            new.stale_item, new.item = new.item, None
         if self.gen1_mod_stats():
             self.reset_mod_stats(new)
         if self.rules["counter_rule"] == "gen1":
@@ -968,37 +1054,58 @@ class Battle:
             new.volatiles = passed_volatiles or {}
         return new
 
-    def _run_switch_in_effects(self, placed: list[Pokemon]) -> None:
-        """Entry effects of Pokemon that just entered (Showdown gen 1-4 ``runSwitch``, one Pokemon at a time in
-        Speed order): entry hazards, then switch-in effects (Sleep Talk turns), the ability's Start (Intimidate,
-        Sand Stream, Trace) and item reactions -- each Pokemon completely before the next.
+    def _enter(self, side: Side, new: Pokemon, copy_from: Pokemon | None = None) -> bool:
+        """Showdown ``switchIn`` (gens 1-4 since the 2026 SwitchIn overhaul): the Pokemon comes in, entry hazards act at
+        once, and in gen 3 after turn 0 a weather ability starts right after them (``onAfterEntryHazard``), before
+        any other Pokemon switches in. The rest of its entry effects wait for :meth:`_run_switch_in_effects`.
+        False if it fainted on entry."""
+        self._place(side, new, copy_from)
+        for sid, st in list(side.conditions.items()):
+            fn = SIDE_CONDITIONS.get(sid, {}).get("on_switch_in")
+            if fn:
+                fn(self, new, st)
+        if new.fainted:
+            return False
+        if self.turn > 0 and self.rules["faint_handling"] == "gen3" and new.ability in AFTER_HAZARD_ABILITIES:
+            self._ability_start(new)
+        return not new.fainted
 
-        After every Pokemon the battle checks for a winner, and in gen 3 a faint (a Spikes KO) cancels the queued
-        entry effects of every Pokemon still waiting (Showdown faintMessages -> queue.cancelAction on all active
-        Pokemon), so in a double replacement the slower newcomer then takes no Spikes damage and does not
-        Intimidate.  Gen 2 only cancels moves, so the remaining entries still resolve."""
-        placed = self.speed_sort(placed, lambda p: -self.action_speed(p))
-        for new in placed:
-            if new.fainted or self.ended:
-                continue
-            for sid, st in list(new.side.conditions.items()):
-                fn = SIDE_CONDITIONS.get(sid, {}).get("on_switch_in")
-                if fn:
-                    fn(self, new, st)
-            if not new.fainted:
-                self.run_each(new, "on_switch_in")
-                self._ability_start(new)
-                self.update(new)
-            self._check_end()
+    def _run_switch_in_effects(self, placed: list[Pokemon]) -> None:
+        """Showdown ``runSwitch``: one SwitchIn event for every Pokemon that just came in (consecutive runSwitch actions
+        are merged), its handlers sorted by priority (weather abilities on turn 0: 3, Intimidate 2, Trace 1, the
+        rest 0), then by a Speed order of all active Pokemon drawn once for the event; then item reactions."""
+        group = [p for p in placed if p.is_active and not p.fainted]
+        if not group or self.ended:
+            return
+        order = self.speed_sort(self.actives(), lambda q: -self.action_speed(q))
+        rank = {id(q): i for i, q in enumerate(order)}
+        entries: list[tuple] = []
+        gen3_late = self.turn > 0 and self.rules["faint_handling"] == "gen3"
+        for p in group:
+            for k, (fn, st) in enumerate(self._handlers(p, "on_switch_in")):
+                entries.append((0, rank.get(id(p), 99), k, p, fn, st))
+            if ABILITIES.get(p.ability, {}).get("on_start") and not (gen3_late and p.ability in AFTER_HAZARD_ABILITIES):
+                entries.append((SWITCH_IN_PRIORITY.get(p.ability, 0), rank.get(id(p), 99), 10, p, None, None))
+        entries.sort(key=lambda e: (-e[0], e[1], e[2]))
+        for _, _, _, p, fn, st in entries:
             if self.ended:
                 return
-            if new.fainted and self.rules["faint_handling"] in ("gen3", "gen1"):
-                return
+            if p.fainted or not p.is_active:
+                continue
+            if fn is None:
+                self._ability_start(p)
+            else:
+                fn(self, p, st)
+        for p in sorted(group, key=lambda q: rank.get(id(q), 99)):
+            if p.is_active and not p.fainted:
+                self.update(p)
+        self._check_end()
 
     def _ability_start(self, p: Pokemon) -> None:
         fn = ABILITIES.get(p.ability, {}).get("on_start")
         if fn:
-            p.revealed_ability = True
+            # the handler reveals the ability when Showdown announces it (gen 3: Pressure only to its owner,
+            # Intimidate only when it activates, Sand Stream only when it sets the weather; --observe pass)
             fn(self, p, None)
 
     def set_ability(self, p: Pokemon, ability: str, start: bool = True) -> None:
@@ -1018,19 +1125,9 @@ class Battle:
             return False
         new = self.rng.sample(cands)
         self.log(f"{target.name} was dragged out!")
-        if self.rules["status_damage_timing"] == "after_move":
-            # Showdown gen 1-4 dragIn queues the newcomer's runSwitch: with gen 1-2 after-move damage that means the
-            # Roar user's Leech Seed / poison tick happens before the dragged-in Pokemon's Spikes
-            self._place(target.side, new)
-            self._deferred_entries.append(new)
-        else:
-            self._switch_in(target.side, new)
+        # Showdown master dragIn: switchIn (entry hazards at once), then runSwitch immediately (no queued entry)
+        self._switch_in(target.side, new)
         return True
-
-    def _flush_deferred_entries(self) -> None:
-        if self._deferred_entries:
-            placed, self._deferred_entries = self._deferred_entries, []
-            self._run_switch_in_effects([p for p in placed if p.is_active])
 
     # ------------------------------------------------------------------ move execution
     def _run_move(self, item: QueueItem) -> None:
@@ -1044,6 +1141,13 @@ class Battle:
             self.log(f"{p.name} can't move!")
             self._after_move_status_damage(p)
             return
+        if item.action.kind == "recharge" and "mustrecharge" not in p.volatiles \
+                and self.rules["partial_trap"] == "gen1_skip" and p.side.last_selected_slot < len(p.moves):
+            # gen 1 (Showdown wrap.onTryMove, then runMove): a partial-trapping move cancelled the pending recharge
+            # earlier this turn, even on a miss. Nothing locks the Pokemon any more, so the queued action runs the last
+            # selected move slot (Hyper Beam) again and pays its PP (differential gen1ou case 179, labeled mode)
+            slot = p.side.last_selected_slot
+            item.action = Action.move(slot, p.moves[slot].id)
         if item.action.kind == "recharge":
             if not self.rules["hyper_beam_recharge_on_ko"]:
                 # gen 1: the recharge check (priority 7) comes after freeze, sleep, the partial trap and flinch,
@@ -1095,7 +1199,9 @@ class Battle:
             return
         if slot is not None and not locked:
             self._deduct_pp(p, slot, move)
-        p.last_move = move.id
+        # Showdown Pokemon.moveUsed: in gen 2 Sleep Talk leaves lastMove / lastMoveEncore empty (the move it calls
+        # does not set them either), so Encore and the gen 2 Counter fail against it
+        p.last_move = None if move.id == "sleeptalk" and self.rules["sleep_talk_no_last_move"] else move.id
         if slot is not None:
             p.revealed_moves.add(move.id)
         self.log(f"{p.name} used {move.name}!")
@@ -1106,7 +1212,12 @@ class Battle:
         p.last_move_succeeded = bool(ok)
         if not p.fainted:
             self.run_each(p, "on_after_move", ActiveMove(move, self.rules))
-            self.update(p)
+            if self.rules["status_damage_timing"] == "after_move":
+                # gen 1-2 tryMoveHit has no Update after a single hit: a berry stolen with Thief (or a status the move
+                # gave its user) reacts at the end of the action, after the after-move poison tick (gen2ou 1800063)
+                self._status_update(p)
+            else:
+                self.update(p)       # gen 3 tryMoveHit: eachEvent('Update') right after the hit
             if not move.self_switch:
                 self._after_move_status_damage(p)
 
@@ -1182,6 +1293,11 @@ class Battle:
     def _deduct_pp(self, p: Pokemon, slot, move: Move | None = None) -> None:
         """The move's own PP (Showdown runMove). Pressure is charged in :meth:`use_move` once the move's final
         target is known (non-Ghost Curse targets itself, Sleep Talk pays for the move it calls)."""
+        if self.rules["partial_trap"] == "gen1_skip":
+            # Showdown gen 1 deductPP: PP is 6 bits (trunc(pp, 6)), so a move forced at 0 PP (a partial trap renewed
+            # on the newcomer) underflows to 63 (wide observe pass, gen1ubers case 1000065)
+            slot.pp = (slot.pp - 1) % 64
+            return
         slot.pp = max(0, slot.pp - 1)
 
     def _pressure_extra(self, user: Pokemon, move) -> int:
@@ -1239,7 +1355,7 @@ class Battle:
         foe = p.foe
         # Imprison (Showdown onFoeBeforeMove, priority 4): before confusion and paralysis
         if foe is not None and not foe.fainted and "imprison" in foe.volatiles and move.id != "struggle" \
-                and foe.has_move(move.id):
+                and foe.shares_move(move.id):
             self.log(f"{p.name} can't use the sealed {move.name}!")
             return False
         if "confusion" in p.volatiles:
@@ -1507,6 +1623,8 @@ class Battle:
                     break
                 total += dmg or 0
                 n += 1
+                if move.sub_broken and self.rules["substitute_rule"] == "gen1":
+                    break      # Showdown gen 1 tryMoveHit: the hit that breaks a Substitute ends the move (gen1ou 200862)
             if n == 0:
                 return False
             self.log(f"Hit {n} time(s)!")
@@ -1526,6 +1644,12 @@ class Battle:
         """One hit: on the Substitute if there is one (0 damage to the Pokemon itself), else on the Pokemon."""
         if can_hit_sub and "substitute" in target.volatiles:
             rule = self.rules["substitute_rule"]
+            if move.heal and move.category == "Status" and self.dex.move(move.id).category != "Status":
+                # Present's heal is still a 0 BP physical hit to the gen 2-4 Substitutes: getDamage gives nothing, so
+                # it fails -- silently in gen 2 (substitute.onTryPrimaryHit returns null), with -fail from gen 3 on
+                if rule == "gen3":
+                    self.log("But it failed!")
+                return False
             if rule != "gen3" and move.category == "Status" and not move.damage and not hooks.get("damage"):
                 # gen 1-2 Substitutes only block some status moves (Showdown gen 1 / gen 2 substitute)
                 if rule == "gen2":
@@ -1753,6 +1877,10 @@ class Battle:
                 continue
             if target is None or target.fainted:
                 continue
+            if "onHit" in (sec.get("handlers") or []):
+                hook = MOVES.get(move.id, {}).get("on_secondary_hit")
+                if hook:
+                    hook(self, user, target, move)
             if sec.get("status"):
                 self.set_status(target, sec["status"], source=user, effect=move)
             if sec.get("volatileStatus"):
@@ -2026,7 +2154,7 @@ class Battle:
             if source is not None and source is not target:
                 target.hurt_this_turn = True
                 target.damage_taken_this_turn.append({"source": source, "damage": amount, "category": effect.category,
-                                                      "base_id": effect.base_id, "type": effect.type})
+                                                      "base_id": effect.base_id, "type": effect.type, "move": effect.id})
         else:
             self.log(f"{target.name} lost {amount} HP from {effect} ({target.hp}/{target.maxhp})")
         if target.hp <= 0:
@@ -2097,6 +2225,11 @@ class Battle:
         if target.fainted or target.hp <= 0:
             return False
         boosts = dict(boosts)
+        direction = {s: d for s, d in boosts.items()}
+        if not self.gen1_mod_stats():
+            # Showdown boost() caps the change (getCappedBoost) *before* the TryBoost event, so Clear Body / Keen Eye
+            # see a drop on a stat already at -6 as 0 and stay silent (differential gen3ou case 1701359)
+            boosts = {s: max(-6, min(6, target.boosts[s] + d)) - target.boosts[s] for s, d in boosts.items() if d}
         if source is not None and source is not target:
             boosts = self.run_modify(target, "on_try_boost", boosts, source, effect)
         if self.gen1_mod_stats():
@@ -2104,6 +2237,9 @@ class Battle:
         changed = False
         old_rules = self.rules["damage_formula"] != "gen3"
         for stat, delta in boosts.items():
+            if not delta:
+                self.log(f"{target.name}'s {stat} won't go any {'higher' if direction[stat] > 0 else 'lower'}!")
+                continue
             if old_rules and delta > 0 and stat not in ("accuracy", "evasion") \
                     and self.old_stat(target, stat, noburn=True) == 999:
                 # gen 1-2 (Showdown boostBy): a stat already at 999 cannot be raised further
@@ -2193,7 +2329,8 @@ class Battle:
                    force: bool = False) -> bool:
         if target.fainted or target.hp <= 0 or (target.status and not force) or target.status == status:
             return False
-        if self.dex.status_immune_by_type(status, target.types):
+        if self.dex.status_immune_by_type(status, [t for t in target.types if not (
+                self.rules["gen2_status_immunities"] and GEN2_NO_STATUS_IMMUNITY.get(status) == t)]):
             return False
         if status == "par" and self.rules["status_immunities"] == "modern" and target.has_type("Electric"):
             return False        # gen 6+: Electric types cannot be paralysed (any source)
@@ -2240,8 +2377,25 @@ class Battle:
         if self.gen1_mod_stats() and status in ("par", "brn"):
             self._mod_stat(target, "spe" if status == "par" else "atk", 1 / self.par_divisor() if status == "par" else 0.5)
         self.run_each(target, "on_after_set_status", status, source, effect)   # Synchronize
-        self.update(target)                                                      # Lum / Chesto
+        self._status_update(target)                                              # Lum / Chesto
         return True
+
+    def _status_update(self, p: Pokemon) -> None:
+        """Item / ability reactions to a new status or confusion: at once outside an action, else when it ends."""
+        if not self._defer_updates:
+            self.update(p)
+        elif p not in self._pending_updates:
+            self._pending_updates.append(p)
+
+    def _flush_updates(self) -> None:
+        """Showdown eachEvent('Update') at the end of an action, for the Pokemon whose reaction waited (fastest
+        first; a Pokemon that has left the field since reacts on its next entry, as in Showdown)."""
+        pending, self._pending_updates = self._pending_updates, []
+        if len(pending) > 1:
+            pending = self.speed_sort(pending, lambda q: -self.action_speed(q))
+        for p in pending:
+            if p.is_active and not p.fainted:
+                self.update(p)
 
     def _log_status_fail(self, target: Pokemon, status: str) -> None:
         if target.status:
@@ -2281,7 +2435,7 @@ class Battle:
         if vid not in SILENT_VOLATILES:
             self.log(f"{target.name} is now affected by {vid}")
         if vid == "confusion":
-            self.update(target)        # Showdown eachEvent('Update'): Lum / Miracle Berry react at once
+            self._status_update(target)   # Showdown eachEvent('Update'): Lum / Miracle Berry, at the action's end
         if vid == "flinch" and not self.rules["hyper_beam_recharge_on_ko"]:
             target.volatiles.pop("mustrecharge", None)   # gen 1 flinch.onStart: the recharge is skipped
         return True

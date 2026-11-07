@@ -347,13 +347,19 @@ def test_paralysis_speed_is_chained_or_floored_by_rule(dex):
 
 
 # ------------------------------------------------------------------ Thief after Knock Off (case 5130)
-def test_thief_cannot_take_an_item_after_knock_off(dex):
-    for knocked, steals in ((True, False), (False, True)):
-        b = make_battle(dex, [mk(dex, "umbreon", ["thief"])], [mk(dex, "snorlax", [NOOP], ability="thickfat", item="leftovers")])
-        umb = b.sides[0].active
-        umb.item_knocked_off = knocked
-        turn(b, "thief", NOOP)
-        assert (umb.item == "leftovers") is steals
+def test_thief_after_knock_off_works_but_the_item_is_lost_on_switch_in(dex):
+    """Showdown master (Gens 3-4 knocked-off item fix): a knocked-off Pokemon can steal an item with Thief in gen 3,
+    but loses it again the next time it switches in, silently (wide differential gen3ou case 478)."""
+    b = make_battle(dex, [mk(dex, "umbreon", ["thief"]), mk(dex, "snorlax", [NOOP], ability="thickfat")],
+                    [mk(dex, "snorlax", [NOOP], ability="thickfat", item="leftovers")])
+    umb = b.sides[0].active
+    umb.item_knocked_off = True
+    turn(b, "thief", NOOP)
+    assert umb.item == "leftovers"
+    turn(b, Action.switch(1), NOOP)
+    turn(b, Action.switch(0), NOOP)
+    assert umb.item is None and umb.stale_item == "leftovers"
+
 
 
 # ------------------------------------------------------------------ Encore (case 6614)
@@ -378,7 +384,22 @@ def test_imprison_keeps_sealed_moves_selectable_but_they_fail(dex):
     b2 = make_battle(dex, [mk(dex, "gardevoir", ["imprison", "psychic"], ability="synchronize")],
                      [mk(dex, "starmie", ["psychic"])])
     turn(b2, "imprison", "psychic")
-    assert [a.move_id for a in b2.legal_actions(1) if a.kind == "move"] == ["struggle"]
+    # Showdown master getMoves (restrictData): a hidden disable counts as usable, so the request still offers the
+    # sealed move; choosing it finds no usable move and becomes Struggle (wide differential gen3ou case 1501199)
+    assert [a.move_id for a in b2.legal_actions(1) if a.kind == "move"] == ["psychic"]
+    turn(b2, "imprison", "psychic")
+    assert logged(b2, "Starmie used Struggle")
+
+
+def test_imprison_treats_every_hidden_power_as_one_move(dex):
+    """Showdown compares move ids, and every typed Hidden Power is the move hiddenpower: Imprison succeeds against a
+    foe whose Hidden Power has another type, and seals it (wide differential gen3ou case 1501339)."""
+    b = make_battle(dex, [mk(dex, "gardevoir", ["imprison", "hiddenpowerfire"], ability="synchronize")],
+                    [mk(dex, "starmie", ["hiddenpowerice", "surf"])])
+    turn(b, "imprison", "surf")
+    assert "imprison" in b.sides[0].active.volatiles
+    turn(b, "hiddenpowerfire", "hiddenpowerice")
+    assert logged(b, "can't use the sealed")
 
 
 def test_imprison_fails_without_a_shared_move(dex):

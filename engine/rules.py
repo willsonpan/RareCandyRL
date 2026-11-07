@@ -314,6 +314,20 @@ FIELDS: tuple[RuleField, ...] = (
           [("gen2_3", "Physical damage the user just took (gen 2-3)", ""),
            ("gen1", "Last damage dealt in the battle (gen 1)", "Twice the last damage any move dealt, even before a switch, if "
             "the foe's side last used a damaging Normal / Fighting move.")], "gen2_3"),
+    _bool("counter_last_move", G_MOVES, "Counter needs the attacker's last move",
+          "Counter and Mirror Coat fail unless the hit came from the move the attacker last used, so a move called by "
+          "Sleep Talk cannot be countered (gen 2).", False, requires={"counter_rule": ("gen2_3",)}, in_vector=False),
+    _bool("gen2_status_immunities", G_STATUS, "Only Poison types resist their status",
+          "No type is immune to burn, freeze or poison except Poison types to poison: Tri Attack can burn a Fire type "
+          "or freeze an Ice type, and a poisoning move of another type can poison a Steel type (gen 2).", False,
+          in_vector=False),
+    _bool("sleep_talk_no_last_move", G_MOVES, "Sleep Talk leaves no last move",
+          "A Pokemon that used Sleep Talk has no last move afterwards, so Encore fails against it (and so does Counter / "
+          "Mirror Coat under the gen 2 Counter rule) (gen 2).", False, in_vector=False),
+    _bool("thief_secondary", G_MOVES, "Thief steals as a secondary effect",
+          "Thief's steal is a 100% secondary effect: it does not happen when Thief knocks the target out, and under the "
+          "gen 2 effect-chance rule it fails 1 time in 256 (gen 2).", False, requires={"held_items": (True,)},
+          in_vector=False),
     _bool("phazing_last_only", G_MOVES, "Roar / Whirlwind only as the last action",
           "Roar and Whirlwind fail unless nothing else is left to happen that turn (gen 2).", False),
     _bool("no_flinch_sleeping_frozen", G_MOVES, "Sleeping or frozen targets cannot flinch",
@@ -384,6 +398,11 @@ FIELD_MAP: dict[str, RuleField] = {f.key: f for f in FIELDS}
 # ``Rules.sample`` draws them only with ``v2=True`` (after the v1 fields, so v1 draws never change).
 V2_FIELD_KEYS: tuple[str, ...] = ("category_rule", "move_numbers", "status_immunities", "sand_spdef_boost",
                                   "hidden_power_power", "knock_off_rule", "ability_weather_turns", "spikes_damage")
+# Rule fields added for Showdown parity after the v1 and v2 sets were frozen: set by the presets of the generation
+# that has the behaviour, kept out of the rule vector, never drawn by ``Rules.sample`` or the random-rules sweep (a
+# sample keeps the default), and ignored by ``_closest_preset``, so no recorded draw or preset label changes.
+PARITY_FIELD_KEYS: tuple[str, ...] = ("counter_last_move", "thief_secondary", "sleep_talk_no_last_move",
+                                      "gen2_status_immunities")
 GROUPS: tuple[str, ...] = (G_CORE, G_DMG, G_STATUS, G_FIELD, G_MOVES, G_FORMAT, G_CLAUSE, G_BAG)
 
 # Banned entities per generation and tier, from Showdown's config/formats.ts and data/mods/genN/rulesets.ts.
@@ -439,7 +458,8 @@ def _gen2_mechanics(d: dict[str, Any]) -> dict[str, Any]:
              sandstorm_damage="eighth", spikes_layers=1, faint_handling="gen1_2", end_of_turn_order="gen2",
              full_paralysis="63_256", pursuit_rule="full_move", damage_formula="gen2", accuracy_rule="gen2",
              same_type_status="brn_frz", no_flinch_sleeping_frozen=True, phazing_last_only=True,
-             substitute_rule="gen2", protect_rule="gen2",
+             substitute_rule="gen2", protect_rule="gen2", counter_last_move=True, thief_secondary=True,
+             sleep_talk_no_last_move=True, gen2_status_immunities=True,
              one_boost_passer_clause=False, speed_pass_clause=False, accuracy_trap_clause=False, evasion_items_clause=True)
     return d
 
@@ -448,7 +468,8 @@ def _gen1_mechanics(d: dict[str, Any]) -> dict[str, Any]:
     d = _gen2_mechanics(d)
     d.update(species_pool="gen1", type_chart="gen1", special_stat="single", held_items=False, crit_rule="gen1", sleep_rule="gen1",
              damage_formula="gen1", accuracy_rule="gen1", same_type_status="par_brn_frz", no_flinch_sleeping_frozen=False,
-             substitute_rule="gen1", counter_rule="gen1",
+             substitute_rule="gen1", counter_rule="gen1", counter_last_move=False, thief_secondary=False,
+             sleep_talk_no_last_move=False, gen2_status_immunities=False,
              freeze_rule="permanent", status_stat_glitch=True, weather="none", spikes_layers=0, struggle="gen1_normal",
              hyper_beam_recharge_on_ko=False, partial_trap="gen1_skip",
              burn_damage="sixteenth", poison_damage="sixteenth", leech_seed_toxic_counter=True,
@@ -512,7 +533,7 @@ class _Values(dict):
                 if k in self and k in other:
                     if self[k] != other[k]:
                         return False
-                elif k in V2_FIELD_KEYS:
+                elif k in V2_FIELD_KEYS or k in PARITY_FIELD_KEYS:
                     if (self[k] if k in self else other[k]) != FIELD_MAP[k].default:
                         return False
                 else:
@@ -751,11 +772,12 @@ class Rules:
         """
         _ = n_flips
         rng = rng or random.Random()
-        engine_fields = [f for f in FIELDS if f.engine and f.key not in V2_FIELD_KEYS]
+        engine_fields = [f for f in FIELDS if f.engine and f.key not in V2_FIELD_KEYS and f.key not in PARITY_FIELD_KEYS]
         v2_fields = [FIELD_MAP[k] for k in V2_FIELD_KEYS] if v2 else []
         for _ in range(80):
             values = {f.key: _sample_field_value(f, rng) for f in engine_fields}
             values.update({f.key: _sample_field_value(f, rng) for f in v2_fields})
+            values.update({k: FIELD_MAP[k].default for k in PARITY_FIELD_KEYS})
             preset = _closest_preset(values)
             try:
                 r = cls(values=values, preset=preset)
@@ -772,7 +794,7 @@ def _closest_preset(values: dict[str, Any]) -> str:
     """Official preset whose values match *values* in the most fields (label only)."""
     best, best_n = "gen3_ou", -1
     for name, preset in PRESETS.items():
-        n = sum(1 for k, v in preset.items() if values.get(k) == v)
+        n = sum(1 for k, v in preset.items() if k not in PARITY_FIELD_KEYS and values.get(k) == v)
         if n > best_n:
             best, best_n = name, n
     return best

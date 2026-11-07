@@ -36,12 +36,20 @@ def _frz_residual(b: "Battle", p: "Pokemon", st: dict) -> None:
         b.cure_status(p)
 
 
-def _slp_switch_in(b: "Battle", p: "Pokemon", st: dict) -> None:
-    # gen 3: turns spent using Sleep Talk immediately before switching out are given back on the next
-    # switch-in (Showdown gen 3 conditions.ts ``skippedTime``)
+def _slp_switch_out(b: "Battle", p: "Pokemon", st: dict) -> None:
+    # gen 3: turns spent using Sleep Talk immediately before switching out are given back when it switches out
+    # (Showdown gen 3 conditions.ts slp.onSwitchOut ``skippedTime``; on switch-in before the 2026 SwitchIn overhaul)
     if b.rules["sleep_rule"] == "gen3" and st.get("skipped"):
         st["time"] = st.get("time", 1) + st["skipped"]
         st["skipped"] = 0
+
+
+def _tox_switch_out(b: "Battle", p: "Pokemon", st: dict) -> None:
+    # gen 1-2 (Showdown gen 2 tox.onSwitchOut): bad poison becomes regular poison as it leaves the field; the
+    # Toxic counter lives on in residualdmg
+    if b.rules["toxic_switch"] == "becomes_poison":
+        # no message: the opponent still sees "tox" until the next switch-in / damage line shows "psn" (observe.py)
+        p.status, p.status_state = "psn", {"public": "tox"}
 
 
 def _tox_switch_in(b: "Battle", p: "Pokemon", st: dict) -> None:
@@ -54,9 +62,9 @@ def _tox_switch_in(b: "Battle", p: "Pokemon", st: dict) -> None:
 STATUSES: dict[str, dict[str, Any]] = {
     "brn": {"on_residual": _brn_residual},
     "psn": {"on_residual": _psn_residual},
-    "tox": {"on_residual": _tox_residual, "on_switch_in": _tox_switch_in},
+    "tox": {"on_residual": _tox_residual, "on_switch_in": _tox_switch_in, "on_switch_out": _tox_switch_out},
     "par": {},
-    "slp": {"on_switch_in": _slp_switch_in},
+    "slp": {"on_switch_out": _slp_switch_out},
     "frz": {"on_residual": _frz_residual},
 }
 

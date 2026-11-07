@@ -101,6 +101,8 @@ def _foe_pokemon(battle: "Battle", p: "Pokemon") -> dict[str, Any]:
     if not species_known:
         return {"revealed": False, "fainted": False, "position": p.position}
     d = _pokemon_identity(p)
+    if not p.fainted and p.status_state.get("public"):
+        d["status"] = p.status_state["public"]     # gen 1-2: Toxic turned into poison silently on the bench
     d.update({
         "revealed": True,
         "hpPct": public_hp_pct(p),
@@ -121,8 +123,9 @@ def _foe_pokemon(battle: "Battle", p: "Pokemon") -> dict[str, Any]:
         d["abilityName"] = dex.abilities[p.ability].name if p.ability in dex.abilities else (p.ability or "no ability")
     item_known = rules.reveals("items") or p.revealed_item or bool(p.item_consumed)
     if item_known:
-        d["item"] = p.item
-        d["itemName"] = dex.items[p.item].name if p.item in dex.items else p.item
+        shown = p.item or p.stale_item     # gen 3-4: an item lost silently on switch-in still looks held
+        d["item"] = shown
+        d["itemName"] = dex.items[shown].name if shown in dex.items else shown
         d["lostItem"] = dex.items[p.item_consumed].name if p.item_consumed in dex.items else None
     elif p.item_consumed:
         d["lostItem"] = dex.items[p.item_consumed].name if p.item_consumed in dex.items else p.item_consumed

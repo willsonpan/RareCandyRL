@@ -23,4 +23,5 @@ markers = [
     "eval: battle_bot evaluation (eval.py)",
     "cli: battle_bot command-line scripts",
     "slow: plays or trains on full games (seconds to a minute)",
+    "showdown: live engine-vs-Showdown differential battles (needs Node and SHOWDOWN_DIR: the parity Docker image)",
 ]

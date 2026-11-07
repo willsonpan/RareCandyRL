@@ -332,9 +332,11 @@ def v2_only_keys() -> frozenset:
 def eligible_fields(preset: str = PRESET, rule_set: str | None = None) -> list:
     """Engine rule fields the sweep may change: implemented, not fixed, and with some other legal value. Under v1 the
     R1-R8 fields are left out, so the v1 list (and every draw from it) is exactly the original."""
+    from engine import rules as _rules
     from engine.rules import FIELDS, PRESETS
     base, probe = PRESETS[preset], random.Random(0)
     skip = v2_only_keys() if rule_set_name(rule_set) == "v1" else frozenset()
+    skip = skip | frozenset(getattr(_rules, "PARITY_FIELD_KEYS", ()))   # preset-only parity fields: never swept
     return [f for f in FIELDS
             if f.engine and f.key not in FIXED and f.key not in skip
             and _other_value(f, base.get(f.key), probe) is not None]
