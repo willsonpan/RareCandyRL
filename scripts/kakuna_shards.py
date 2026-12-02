@@ -69,6 +69,29 @@ def in_slice(rows: list[dict], lo: int, hi: int, errors: bool = False) -> dict:
     return out
 
 
+def first_missing(rows: list[dict], lo: int, hi: int) -> int:
+    """First pair in [lo, hi) that lacks a finished game for one of its two swaps; hi if every pair is complete.
+    A shard plays its pairs in order, so the pairs before this one are complete and a resumed shard can start here."""
+    done = in_slice(rows, lo, hi)
+    for p in range(lo, hi):
+        if (p, 0) not in done or (p, 1) not in done:
+            return p
+    return hi
+
+
+def settings_fingerprint(a, shards: int) -> dict:
+    """What a shard run's saved games depend on. A resumed run must match it, or its games would mix two setups."""
+    return {"agent": a.agent, "house": a.house, "spec": a.spec, "name": a.name, "k": str(a.k), "pairs": a.pairs,
+            "start": a.start, "shards": shards, "rules_seed": a.rules_seed, "battle_seed_base": a.battle_seed_base,
+            "house_seed_base": a.house_seed_base, "kakuna_seed_base": a.kakuna_seed_base, "rule_set": a.rule_set,
+            "force_rule": a.force_rule}
+
+
+def _stop_on_term(signum, frame) -> None:
+    """Slurm preemption sends SIGTERM: treat it like Ctrl-C, so the finished games are merged before exit."""
+    raise KeyboardInterrupt
+
+
 def port_open(port: int) -> bool:
     with socket.socket() as s:
         s.settimeout(0.5)
@@ -186,6 +209,7 @@ THREAD_VARS = ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NU
 class Shard:
     def __init__(self, i: int, offset: int, size: int, port: int, tmp: Path):
         self.i, self.lo, self.hi, self.port = i, offset, offset + size, port
+        self.prior = 0                       # games kept from an earlier interrupted run (resume)
         self.results = tmp / f"shard{i}.jsonl"
         self.flog, self.clog = tmp / f"shard{i}.facade.log", tmp / f"shard{i}.client.log"
         self.server = self.client = None
@@ -281,6 +305,10 @@ def main(argv=None) -> int:
     ap.add_argument("--stall-minutes", type=float, default=15.0, help="restart a client with no new game this long")
     ap.add_argument("--bench", default=os.environ.get("BENCH", str(Path(__file__).resolve().parents[1] / "runs" / "bench")))
     ap.add_argument("--force", action="store_true", help="run even if the merged results file is complete")
+    ap.add_argument("--resume", action="store_true",
+                    help="continue an interrupted run (e.g. a Slurm preemption): keep the finished games in the shard "
+                         "folder and start each shard at its first unfinished pair. The settings must match the run that "
+                         "wrote the folder; without --resume the folder is cleared and the run starts over")
     ap.add_argument("--rule-set", choices=("v1", "v2"), default=None,
                     help="random-rules list: v1 (default, the original block) or v2 (also R1-R8); sets RARECANDY_RULE_SET")
     ap.add_argument("--decision-log", default=None,
@@ -326,20 +354,37 @@ def main(argv=None) -> int:
     busy = [sh.port for sh in shards if port_open(sh.port)]
     if busy:
         raise SystemExit(f"ports {busy} are busy: another shard run is active (or use --port-base)")
-    for sh in shards:
-        sh.results.unlink(missing_ok=True)
+    settings_path = tmp / "settings.json"
+    fp = settings_fingerprint(a, len(shards))
+    if a.resume:
+        if settings_path.exists() and json.loads(settings_path.read_text(encoding="utf-8")) != fp:
+            raise SystemExit(f"{tmp} holds a run with other settings; rerun without --resume to start over")
+        existing = [r for sh in shards for r in load_rows(sh.results)]
+        for sh in shards:
+            lo = first_missing(existing, sh.lo, sh.hi)
+            sh.prior = 2 * (lo - sh.lo)
+            sh.lo = lo
+            sh.done = lo >= sh.hi
+            print(f"shard {sh.i}: resume at pair {lo} ({sh.prior} games kept"
+                  f"{', complete' if sh.done else ''})", flush=True)
+    else:
+        for sh in shards:
+            sh.results.unlink(missing_ok=True)
+    settings_path.write_text(json.dumps(fp, indent=1), encoding="utf-8")
+    active = [sh for sh in shards if not sh.done]
     kidx = K_INDEX[a.k]
     print(f"{a.agent} vs {a.name} at k={a.k}: {a.pairs} pairs in {len(shards)} shards "
           f"(ports {shards[0].port}-{shards[-1].port}), rules seed {a.rules_seed}", flush=True)
     t0, last_print = time.time(), 0.0
+    signal.signal(signal.SIGTERM, _stop_on_term)
     try:
-        for sh in shards:
+        for sh in active:
             start_server(sh, a, kidx)
-        for sh in shards:
+        for sh in active:
             if not wait_ready(sh):
                 print(f"shard {sh.i}: façade did not start; see {sh.flog}")
                 return 1
-        for sh in shards:
+        for sh in active:
             start_client(sh, a, sh.target())
             time.sleep(a.stagger)
         while not all(sh.done for sh in shards):
@@ -370,21 +415,23 @@ def main(argv=None) -> int:
                 start_client(sh, a, sh.target() - got)
             if time.time() - last_print > 60:
                 last_print = time.time()
-                done = sum(sh.games() for sh in shards)
+                session = sum(sh.games() for sh in shards)
+                done = session + sum(sh.prior for sh in shards)
                 el = time.time() - t0
-                rate = done / max(1e-9, el / 60)
+                rate = session / max(1e-9, el / 60)
                 eta = (2 * a.pairs - done) / rate if rate > 0 else float("nan")
                 print(f"{done}/{2 * a.pairs} games, {el / 60:.1f} min, {rate:.1f} games/min, ETA {eta:.0f} min",
                       flush=True)
     except KeyboardInterrupt:
-        print("interrupted: stopping shards (finished games are merged)")
+        print("interrupted: stopping shards (finished games are merged)", flush=True)
     finally:
         for sh in shards:
             stop(sh.client)
             stop(sh.server)
-    merged = {}
-    for sh in shards:
-        merged.update(in_slice(load_rows(sh.results), sh.lo, sh.hi))
+    all_rows = [r for sh in shards for r in load_rows(sh.results)]
+    merged = in_slice(all_rows, a.start, a.start + a.pairs)
+    if len(merged) < 2 * a.pairs:
+        print(f"partial: {len(merged)}/{2 * a.pairs} games saved; rerun with --resume to finish", flush=True)
     with out.open("w", encoding="utf-8") as f:
         for key in sorted(merged):
             f.write(json.dumps(merged[key]) + "\n")

@@ -212,9 +212,11 @@ def test_toxic_switch_and_leech_seed_counter(dex):
     d2 = lax.maxhp - lax.hp - d1
     assert d2 == 2 * (lax.maxhp // 16) + lax.maxhp // 8
     turn(b, NOOP, Action.switch(1))
-    assert lax.status == "tox"                 # Showdown gen 2: still badly poisoned on the bench ...
+    # Showdown master 567c1ce tox.onSwitchOut. data/raw/showdown is still pinned at 2ddfa04, which predates this rule
+    # (its gen 2 tox only converts on switch-in), so this test follows the parity commit, not the pinned copy.
+    assert lax.status == "psn"                 # regular poison from the switch-out
     turn(b, NOOP, Action.switch(0))
-    assert lax.status == "psn"                 # ... and regular poison once it switches back in
+    assert lax.status == "psn"                 # and still regular poison once it switches back in
     # gen 1: 1/16 poison, and Leech Seed shares (and advances) the Toxic counter
     r1 = Rules(preset="gen1_ou")
     b1 = battle(dex, [mk(dex, "celebi", ["toxic", "leechseed", NOOP])], [mk(dex, "snorlax", [NOOP], ability="thickfat")], r1)

@@ -90,7 +90,45 @@ def view_battle(pb, own_team: list[dict], fmt: str = "gen3ou", seed: int = 1, pp
     _sync_side(battle.sides[0], list(pb.team.values()), own=True, entries=entries, req=req, used=pp_used)
     _sync_side(battle.sides[1], revealed, own=False)
     _sync_field(battle, pb)
+    _link_volatile_sources(battle)
+    _mark_trapped(battle, bool(getattr(pb, "trapped", False)))
     return battle
+
+
+def _mark_trapped(battle, trapped: bool) -> None:
+    """Showdown's request says whether our active Pokemon is trapped (``trapped``: an ability such as Arena Trap, or a
+    move such as Mean Look). The view may not know the trapper's ability, so it takes Showdown's word: the active holds
+    a trap from the foe's active Pokemon, which the engine reads as ongoing while that Pokemon is on the field."""
+    if not trapped:
+        return
+    ours = battle.sides[0].active
+    foe = battle.sides[1].active
+    if ours is None or foe is None or ours.fainted:
+        return
+    ours.volatiles.setdefault("trapped", {})["source"] = foe
+
+
+def _link_volatile_sources(battle) -> None:
+    """The public view does not send who set a volatile or how much of a substitute is left, so the rebuilt volatiles lack
+    fields the engine reads. The engine needs them:
+    Leech Seed's residual reads ``source_side`` (KeyError otherwise), and a partial or Mean Look trap counts as ongoing
+    only while its source is on the field (a trap with no source is treated as permanent, so the engine refuses the
+    switches the search then picks). Both can only be set by the other side, so the source is that side's active
+    Pokemon: the trapper and the Leech Seed user are on the field while they hold the Pokemon."""
+    for i in (0, 1):
+        foe = battle.sides[1 - i].active
+        for p in battle.sides[i].team:
+            seed = p.volatiles.get("leechseed")
+            if seed is not None and "source_side" not in seed:
+                seed["source_side"] = battle.sides[1 - i]
+            for vid in ("partiallytrapped", "trapped"):
+                trap = p.volatiles.get(vid)
+                if trap is not None and "source" not in trap and foe is not None:
+                    trap["source"] = foe
+            sub = p.volatiles.get("substitute")
+            if sub is not None and "hp" not in sub:
+                # Showdown does not report a substitute's HP: take a full one (gen 3 cost, maxhp // 4). It is an estimate.
+                sub["hp"] = max(1, p.maxhp // 4)
 
 
 def foe_set(pk, dex, gen: int, rng: random.Random, rules):
@@ -145,7 +183,11 @@ def _apply_request(p, entry: dict, req: dict) -> None:
                         for m in req["active"][0].get("moves", [])}
         for ms in p.moves:
             if ms.id in active_moves:
-                ms.pp = int(active_moves[ms.id]["pp"])
+                # a disabled move is not usable, whatever its PP (Showdown's own list of legal moves)
+                ms.pp = 0 if active_moves[ms.id].get("disabled") else int(active_moves[ms.id]["pp"])
+            else:
+                # Showdown leaves out a move it cannot use (no PP left): it must not stay usable in the view
+                ms.pp = 0
         # A Choice item locks the Pokemon into the move it used: Showdown disables all its other moves. The lock is
         # not in poke-env's objects, so it is read from those disabled flags (a Taunt on a Choice user also leaves one
         # enabled damaging move; then the view locks it too, which keeps the same legal moves).
@@ -222,9 +264,12 @@ def _sync_pokemon(p, pk, own: bool) -> None:
     if p.fainted:
         return
     for eff in pk.effects:
-        vid = VOLATILES.get(_enum_name(eff))
+        name = _enum_name(eff)
+        vid = VOLATILES.get(name)
         if vid:
             p.volatiles[vid] = {}
+            if name.startswith("PERISH") and name[-1:].isdigit():
+                p.volatiles[vid]["duration"] = int(name[-1:])   # turns left before the faint (PERISH0 = now)
 
 
 def _sync_field(battle, pb) -> None:

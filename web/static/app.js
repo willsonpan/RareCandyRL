@@ -1493,7 +1493,8 @@ const MD_PAGES = {
     <code>scripts/eval_*.py</code> measure each one.</p>`,
   bots: `<h2>Battle bots</h2>
     <p>The opponent you play against. Pick one in the lobby, or change it in the team builder's top bar
-    (<b>Opponent bot</b>: Random / Max Damage / Greedy) until you press Ready.</p>
+    (<b>Opponent bot</b>) until you press Ready. The list comes from the server: a bot whose model files or PyTorch are
+    missing is shown as not available.</p>
     <ul>
       <li><b>Random</b> &mdash; brings a random usage-based team and clicks a uniformly random legal action. A baseline.</li>
       <li><b>Max Damage</b> &mdash; always uses the move with the highest <i>expected</i> damage (accuracy, crits and the
@@ -1502,7 +1503,16 @@ const MD_PAGES = {
         death chances, the damage race over the next turns, status, set-up, healing, switching into better type matchups,
         and the cost of a switch. It picks the best score. Its weights are the <code>W_*</code> constants in
         <code>heuristics/score.py</code>.</li>
-      <li><b>Trained</b> &mdash; reserved for the reinforcement-learning policy (not available yet).</li>
+      <li><b>Search Bot</b> &mdash; plans by simulation with nothing learned: it tries Greedy's best moves a few turns ahead
+        in many guesses of your hidden team and judges each outcome by remaining HP.</li>
+      <li><b>Trained Search Bot</b> &mdash; the same planning, with each outcome judged by a value network trained on
+        100,000 games, and a team chosen by a second network.</li>
+      <li><b>Frozen Bot (final)</b> &mdash; the final research bot: the Trained Search Bot's planning plus a running guess
+        of what kind of player you are and a learned model of how opponents choose moves. Measured: about 80% against
+        Greedy on a real Showdown server, and about 25&ndash;32% against Kakuna.</li>
+      <li><b>Kakuna (imitation)</b> &mdash; a stand-in for Kakuna, Metamon's strongest public agent. A network trained on
+        Kakuna's moves picks its actions (it matches Kakuna's own choice about half the time), and it brings a team from
+        Kakuna's team set. It imitates Kakuna; it is not the real agent, which only plays through a Showdown server.</li>
     </ul>
     <p>How to read them: the bots never explain themselves in the log; to see what the greedy scores look like for
     <i>your</i> position, turn on the <b>Human predictor</b> at a high rating (it is built on the same scores).</p>`,

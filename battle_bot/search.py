@@ -59,6 +59,7 @@ class SearchConfig:
     temperature: float = 0.05    # softmax(Q / temperature), reported in SearchResult.probs
     base_mode: str = "greedy"    # heuristics.score mode of every other decision (the opponent, the rollouts)
     fair: bool = True            # re-draw the opponent's hidden information before every rollout
+    team_library: str = ""       # A3 closer test: draw the unseen opponent sets from a real-team library (determinize.library_team)
     min_gap: float = 0.03        # leave the default action only for a candidate at least this much better
     min_z: float = 0.0           # ... and at least this many standard errors better (0 = min_gap alone; z > 0 lost)
     skip_gap: float = 80.0       # Greedy's best beats its 2nd by this many score units: no search (0 = never)
@@ -357,7 +358,10 @@ def prior_policy(path: str):
             return make_policy("greedy", battle.dex, battle.rules, 0)(battle, side)
 
         from .replay_prior import ReplayPrior, is_replay_checkpoint
-        if is_replay_checkpoint(path):                   # idea 1: the replay prior (same interface as the student)
+        from .selfplay import SelfplayPrior, is_selfplay_checkpoint
+        if is_selfplay_checkpoint(path):                 # I3 variant: the distilled search policy (selfplay_train.py)
+            _PRIORS[path] = SelfplayPrior(path, fallback=greedy_fallback)
+        elif is_replay_checkpoint(path):                 # idea 1: the replay prior (same interface as the student)
             _PRIORS[path] = ReplayPrior(path, fallback=greedy_fallback)
         else:
             _PRIORS[path] = StudentPolicy(path, fallback=greedy_fallback)
@@ -496,7 +500,14 @@ def _step(battle: Battle, mode: str, rng: random.Random, fixed: dict[int, Action
     choices: dict[int, Action] = {}
     for s in (0, 1):
         if fixed and s in fixed:
-            choices[s] = fixed[s]
+            a = fixed[s]
+            if str(a) not in {str(x) for x in battle.legal_actions(s)}:
+                # the candidate is not legal in this world (a trap whose source moved on): play a legal action
+                COUNTS["illegal"] += 1
+                legal = battle.legal_actions(s)
+                a = rng.choice(legal) if legal else None
+            if a is not None:
+                choices[s] = a
             continue
         if own is not None and s == own[0]:
             req = battle.request(s)
@@ -507,6 +518,12 @@ def _step(battle: Battle, mode: str, rng: random.Random, fixed: dict[int, Action
             a = base(battle, s, cheap)
         else:
             a = base_action(battle, s, mode, rng, moves_only=cheap)
+        if a is not None and str(a) not in {str(x) for x in battle.legal_actions(s)}:
+            # a policy can pick an action the engine does not allow in this state (e.g. a trap the bridge's view
+            # could not see): play a legal one instead of raising in the middle of a rollout
+            COUNTS["illegal"] += 1
+            legal = battle.legal_actions(s)
+            a = rng.choice(legal) if legal else None
         if a is not None:
             choices[s] = a
     COUNTS["step"] += 1
@@ -746,7 +763,8 @@ def _values(battle: Battle, me: int, cands: list[Action], seeds: list[int], cfg:
         ocfgs.append(opp_cfgs[j] if opp_cfgs is not None else cfg)
         if cfg.fair:
             worlds.append(determinize(battle, me, random.Random(s), keep=cfg.reveal, beliefs=beliefs,
-                                      hits=hits if cfg.hit_filter else None, hit_tries=cfg.hit_tries))
+                                      hits=hits if cfg.hit_filter else None, hit_tries=cfg.hit_tries,
+                                      library=cfg.team_library))
             COUNTS["world"] += 1
         else:
             worlds.append(battle)
