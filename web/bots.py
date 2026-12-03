@@ -8,7 +8,8 @@ read the raw ``Battle``. Own team is complete; the opponent is start-of-game
 they copy and simulate the battle, but decide only from what their side can see.
 
 Lobby order: Random, Max Damage, Greedy, Search Bot (rollout search, nothing learned), Trained Search Bot (the
-same search with a trained position judge). The policy network of the original plan (behaviour cloning + PPO,
+same search with a trained position judge), Frozen Bot (the final research bot: the search plus the opponent belief and
+the learned opponent model), and Kakuna (imitation), a stand-in for Metamon's Kakuna agent. The policy network of the original plan (behaviour cloning + PPO,
 ``battle_bot.agent.LearnedBot``) is no longer listed: it never beat Greedy, and its code stays in ``battle_bot/``
 for comparison.
 
@@ -229,7 +230,131 @@ class TrainedSearchBot(SearchBot):
         self.team_source = "random"
         return random_team(dex, rng=self.rng, rules=rules)
 
-BOTS = {b.id: b for b in (RandomBot, MaxDamageBot, GreedyBot, SearchBot, TrainedSearchBot)}
+
+FROZEN_SPEC = "adaptive@model=checkpoints/opp_v2.pt:sharp@rollout_switches=forced:checkpoints/vq100k.pt"
+
+
+class FrozenBot(TrainedSearchBot):
+    """The final frozen bot of the research (README, section 16): the rollout search with an adaptive belief over the
+    opponent's type, the learned opponent model ``opp_v2``, the value network V100k at the leaves and forced rollout
+    switches, and the team model's team. The spec can be overridden by the ``frozen`` entry of the bot config.
+
+    Measured: 81.5% against Greedy and 25.0% against Kakuna on a real Showdown server (200 battles each); 31.9% against
+    Kakuna on fixed rules and 45.9% on random rules on the 1,500-pair bench. Listed only when PyTorch and its checkpoints
+    are present. A search that raises falls back to Greedy for that decision (counted in ``search_failures``).
+    """
+
+    id = "frozen"
+    name = "Frozen Bot (final)"
+    description = ("The final research bot: the planning of the Trained Search Bot, plus a running guess of what kind "
+                   "of player you are and a model of how opponents choose moves. Beats Greedy about 80% of the time.")
+    available = _Available()
+    learned = True
+    DEFAULT_SPEC = FROZEN_SPEC
+    CHECKPOINTS = ("checkpoints/opp_v2.pt", "checkpoints/vq100k.pt")
+
+    @classmethod
+    def is_available(cls) -> bool:
+        if importlib.util.find_spec("torch") is None:
+            return False
+        return all((ROOT / c).exists() for c in cls.CHECKPOINTS)
+
+    def __init__(self, seed: int | None = None):
+        self.rng = random.Random(seed)
+        self.spec = self.configured_spec()
+        self.leaf = "V100k (adaptive)"
+        self.dex: Dex | None = None
+        self.rules = None
+        self.policy = None
+        self.step = 0
+        self._battle_id = None
+
+    def choose_in_battle(self, battle, side: int, request: Request) -> Action:
+        if self.policy is None or id(battle) != self._battle_id:
+            from battle_bot.h2h import make_bot
+            self.policy = make_bot(self.spec, battle.dex, battle.rules, self.rng.randrange(2 ** 31))
+            self._battle_id, self.step = id(battle), 0
+        try:
+            action = self.policy(battle, side, self.step)
+            self.step += 1
+            if action is not None:
+                return action
+        except Exception:                                    # a bug in the bot must not freeze the room
+            SearchBot.search_failures += 1
+            log.exception("%s: search failed; playing Greedy's choice", self.name)
+        from engine import observe
+        return self.choose(observe(battle, side), request)
+
+
+class KakunaLikeBot:
+    """A stand-in for Kakuna, Metamon's strongest public agent, which itself only plays through the Showdown protocol.
+
+    It plays by the learned opponent model ``opp_v2`` (battle_bot/opp_model.py LearnedPlayer), a network trained on
+    Kakuna's decisions in our bench games: it samples from that distribution, as Kakuna samples its actions. On those
+    games it matches Kakuna's actual move about half the time (top-1 49.2%), so it is an imitation, not Kakuna. It brings a
+    team from Kakuna's evaluation team set (Metamon's ``competitive_rc``) when one is legal under the rules, and a random
+    team otherwise. Listed only when PyTorch and the checkpoint are present.
+    """
+
+    id = "kakuna_like"
+    name = "Kakuna (imitation)"
+    description = ("A stand-in for Kakuna, Metamon's strongest public agent: a network trained on Kakuna's moves picks "
+                   "its actions, and it brings a team from Kakuna's own team set. It imitates Kakuna; it is not Kakuna.")
+    available = _Available()
+    needs_battle = True
+    learned = True
+    MODEL = "checkpoints/opp_v2.pt"
+    TEAM_SET = "competitive_rc"
+    team_source = "random"
+
+    @classmethod
+    def is_available(cls) -> bool:
+        return importlib.util.find_spec("torch") is not None and (ROOT / cls.MODEL).exists()
+
+    def __init__(self, seed: int | None = None):
+        self.seed = seed if seed is not None else random.randrange(2 ** 31)
+        self.rng = random.Random(self.seed)
+        self.player = None
+        self.step = 0
+        self._battle_id = None
+        self.dex: Dex | None = None
+        self.rules = None
+
+    def team(self, dex: Dex, rules=None) -> list[PokemonSet]:
+        self.dex, self.rules = dex, rules
+        os.environ.setdefault("METAMON_CACHE_DIR", str(ROOT / "metamon_cache"))
+        try:
+            from bridge.rule_sweep import set_team
+            team, _ = set_team(self.TEAM_SET, dex, rules, f"web-{self.seed}")
+            if team:
+                self.team_source = self.TEAM_SET
+                return team
+        except Exception:                                    # no team set on this machine, or not for these rules
+            log.exception("%s: no team from %s; bringing a random team", self.name, self.TEAM_SET)
+        self.team_source = "random"
+        return random_team(dex, rng=self.rng, rules=rules)
+
+    def choose(self, observation: dict, request: Request) -> Action:
+        """Without the battle the model has nothing to read: play Greedy's choice."""
+        from heuristics.score import pick
+        return pick(observation, request, self.dex, mode="greedy", rng=self.rng, rules=self.rules)
+
+    def choose_in_battle(self, battle, side: int, request: Request) -> Action:
+        if self.player is None or id(battle) != self._battle_id:
+            from battle_bot.opp_model import LearnedPlayer
+            self.player = LearnedPlayer(str(ROOT / self.MODEL), 1.0, self.rng.randrange(2 ** 31))
+            self._battle_id, self.step = id(battle), 0
+        try:
+            action = self.player(battle, side, self.step)
+            self.step += 1
+            if action is not None:
+                return action
+        except Exception:                                    # a bug in the bot must not freeze the room
+            log.exception("%s: the model failed; playing Greedy's choice", self.name)
+        from engine import observe
+        return self.choose(observe(battle, side), request)
+
+BOTS = {b.id: b for b in (RandomBot, MaxDamageBot, GreedyBot, SearchBot, TrainedSearchBot, FrozenBot, KakunaLikeBot)}
 
 
 def bot_catalog() -> list[dict]:

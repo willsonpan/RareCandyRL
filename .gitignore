@@ -78,7 +78,6 @@ data/inf/
 archive/
 
 # Temporary working plan (research round notes; not committed)
-TEMP_RESEARCH_PLAN.md
 
 # Human replay pipeline (battle_bot/replays.py): raw logs and parsed decisions, re-created by the replay CLI
 data/replays/

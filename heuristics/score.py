@@ -30,7 +30,7 @@ from engine.dex import PHYSICAL_TYPES, Dex, move_category, move_numbers
 from engine.stats import apply_modifier, apply_stage, calc_hp, calc_stat, calc_stat_dv, modifier_4096
 from engine.team import legal_spread
 
-Mode = Literal["maxdamage", "greedy"]
+Mode = Literal["maxdamage", "greedy", "greedy_lt"]   # greedy_lt: A1, long-term terms
 
 # Tunable weights for greedy. Max-damage ignores these. Damage terms are in
 # health-bar units (1.0 == one full HP bar) so they transfer across levels,
@@ -1028,7 +1028,7 @@ def score_move(obs: dict[str, Any], action: Action, request: Request,
         return dmg
     if foe is None or not foe.get("revealed"):
         return dmg
-    return _greedy_move_score(obs, me, foe, info, dex)
+    return _greedy_move_score(obs, me, foe, info, dex, longterm=(mode == "greedy_lt"))
 
 
 # ---------------------------------------------------------------------------
@@ -1122,8 +1122,78 @@ def _status_blocked(obs: dict[str, Any], foe: dict[str, Any], info: dict[str, An
     return False
 
 
+# ---------------------------------------------------------------------------
+# A1 (mode "greedy_lt"): long-term value terms for moves Greedy scores as zero (README section 16, A1).
+# The constants are first guesses, tuned only offline (scripts/a1_offline.py). They apply only in greedy_lt, so plain
+# Greedy, the search's rollouts and every reference result are unchanged.
+# ---------------------------------------------------------------------------
+# Frozen Nov 9 from scripts/a1_tune.py (tuning seed block 9,500,000, 300 pairs per configuration against plain Greedy):
+# the best row was Substitute 20 / Hazard 25 / Curse 20 (53.6%); the untuned first guesses scored 52.9%. The grid is flat
+# within its interval, so the smaller Substitute and Curse values were chosen as well: they also cut the over-picking.
+W_HAZARD = 25.0     # Spikes: a full set of layers against a full foe bench (scaled by the bench and the layers left)
+W_CLEAR = 15.0      # Rapid Spin: clearing our own hazards (not in the grid)
+W_SUBST = 20.0      # Substitute while it is safe to take the hits
+W_CURSE = 20.0      # Curse (not a Ghost): the Attack and Defence stage gain
+W_DRUM = 120.0      # Belly Drum: the Attack gain, which must pay for half our HP (W_TAKEN * 0.5) (not in the grid)
+W_LEECH = 30.0      # Leech Seed against a long race (not in the grid)
+W_EXPLODE = 25.0    # extra cost of Explosion / Self-Destruct, which plain Greedy over-picks (not in the grid)
+
+
+def _layers(side: dict[str, Any], name: str) -> int:
+    """Hazard layers of one side's public conditions ({name: {layers, ...}})."""
+    entry = (side.get("conditions") or {}).get(name)
+    if isinstance(entry, dict):
+        return int(entry.get("layers", 1))
+    return 1 if entry else 0
+
+
+def _bench_alive(side: dict[str, Any] | None) -> int:
+    """Living Pokemon of one side that are not active (an unrevealed foe counts as alive: it is not known otherwise)."""
+    return sum(1 for p in (side or {}).get("team") or [] if not p.get("fainted") and not p.get("isActive"))
+
+
+def _has_vol(mon: dict[str, Any], vid: str) -> bool:
+    return any(isinstance(v, dict) and v.get("id") == vid for v in mon.get("volatiles") or [])
+
+
+def _longterm_bonus(obs: dict[str, Any], me: dict[str, Any], foe: dict[str, Any], info: dict[str, Any], dex: Dex, *,
+                    our_hp: float, our_max: int, foe_hp: int, taken_frac: float, p_die: float, p_we_act: float,
+                    can_ko_now: bool, best_exp: float) -> float:
+    mid = info.get("id")
+    safe = p_die < 0.15 and taken_frac * 2.0 < our_hp / our_max and not can_ko_now
+    calm = max(0.0, 1.0 - 2.0 * taken_frac)
+    if mid == "spikes":
+        layers, bench = _layers(obs.get("opp") or {}, "spikes"), _bench_alive(obs.get("opp"))
+        if not safe or layers >= 3 or bench == 0:
+            return 0.0
+        return W_HAZARD * (bench / 5.0) * (1.0 - layers / 3.0) * p_we_act
+    if mid == "rapidspin":
+        layers = _layers(obs.get("me") or {}, "spikes")
+        return W_CLEAR * (layers / 3.0) * p_we_act if layers else 0.0
+    if mid == "substitute":
+        if not safe or _has_vol(me, "substitute") or our_hp / our_max < 0.3:
+            return 0.0
+        return W_SUBST * calm
+    if mid == "curse":
+        if not safe or "Ghost" in _types(me, dex):          # a Ghost's Curse costs HP instead
+            return 0.0
+        return W_CURSE * calm
+    if mid == "bellydrum":
+        if not safe or our_hp / our_max <= 0.6:
+            return 0.0
+        return W_DRUM * calm
+    if mid == "leechseed":
+        if not safe or "Grass" in _types(foe, dex) or _has_vol(foe, "leechseed"):
+            return 0.0
+        long_race = _ceil_div(foe_hp, max(best_exp, 1e-6)) >= 3
+        return W_LEECH * p_we_act if long_race else 0.0
+    if mid in ("explosion", "selfdestruct"):
+        return -W_EXPLODE * p_we_act
+    return 0.0
+
+
 def _greedy_move_score(obs: dict[str, Any], me: dict[str, Any], foe: dict[str, Any],
-                       info: dict[str, Any], dex: Dex) -> float:
+                       info: dict[str, Any], dex: Dex, longterm: bool = False) -> float:
     our_hp = _our_hp(me) or 0
     our_max = int(me.get("maxhp") or our_hp or 1)
     foe_hp = _combat_foe_hp(foe, dex, obs) or 1
@@ -1245,6 +1315,10 @@ def _greedy_move_score(obs: dict[str, Any], me: dict[str, Any], foe: dict[str, A
                 penalty = 0.6 if mid == "rest" else 1.0
                 score += W_HEAL * gain * penalty * max(0.0, 1.0 - taken_frac / max(gain, 1e-6) * 0.5) * wake
 
+    if longterm:                                         # A1: the long-term terms (mode greedy_lt only)
+        score += _longterm_bonus(obs, me, foe, info, dex, our_hp=our_hp, our_max=our_max, foe_hp=foe_hp,
+                                 taken_frac=taken_frac, p_die=p_die, p_we_act=p_we_act, can_ko_now=can_ko_now,
+                                 best_exp=best_exp)
     score += W_TYPE * matchup(_types(me, dex), _types(foe, dex), dex)
     return score
 

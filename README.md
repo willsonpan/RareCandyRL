@@ -48,6 +48,15 @@ Open the local URL. Modes:
   teams (half OU, half random rules), and 74.1% against the Search Bot as it appears in the lobby. Listed when PyTorch is installed and the value network exists; without the team model it
   brings a random team. Both search bots take their search spec from `checkpoints/bot.json` or `$RARECANDY_BOT`
   (keyed by bot id: `search`, `search_trained`).
+* **Play vs Frozen Bot (final)** — the final research bot (`adaptive@model=checkpoints/opp_v2.pt:sharp@rollout_switches=forced:checkpoints/vq100k.pt`):
+  the Trained Search Bot's search plus an adaptive belief over the opponent's type and the learned opponent model, with
+  the team model's team. Measured on a real Showdown server: 81.5% against Greedy and 25.0% against Kakuna (200 battles
+  each); 31.9% against Kakuna on fixed rules on the bench (see section 16). Listed when PyTorch and `opp_v2.pt` and
+  `vq100k.pt` exist; its spec can be overridden by the `frozen` key of the bot config.
+* **Play vs Kakuna (imitation)** — a stand-in for Kakuna, Metamon's strongest public agent: it plays by sampling from
+  `checkpoints/opp_v2.pt`, the network trained on Kakuna's decisions (it matches Kakuna's own move about half the time),
+  and brings a team from Kakuna's evaluation team set (`competitive_rc`) when one is legal. It is not Kakuna itself, which
+  plays only through a Showdown server (`bridge/`, `scripts/realserver_matchups.sh`).
 
 The policy network of the original plan (behaviour cloning + PPO) is no longer in the lobby: it never beat Greedy,
 and its code stays in `battle_bot/` (see [Battle bot](#battle-bot)).
@@ -536,7 +545,8 @@ implemented, as those moves are excluded from the pools.
 
 This section is the full record of the battle bot research, from the original proposal to the final frozen bot: what was
 tried, what the measurements showed, what was kept and what was dropped, and the results. It replaces the working plan
-`RESEARCH_PLAN.md` (archived in `archive/docs/`). Status as of **Oct 31, 2026**.
+`RESEARCH_PLAN.md` (archived in `archive/docs/`). Status as of **Nov 29, 2026**; section 16 covers the November round
+(the freeze, the real-server check, and what was closed).
 
 ### Summary
 
@@ -544,7 +554,7 @@ tried, what the measurements showed, what was kept and what was dropped, and the
 beats Kakuna, Metamon's strongest public agent (a learned policy trained on human replays). Greedy and MaxDamage are
 sanity checks.
 
-**Final frozen bot (working spec, not yet frozen by decision):**
+**Frozen bot (frozen by decision on Nov 23, 2026; the freeze gates are not met, see section 16):**
 
 ```
 adaptive@model=checkpoints/opp_v2.pt:sharp@rollout_switches=forced:checkpoints/vq100k.pt
@@ -763,8 +773,8 @@ gain in the bot (+9.6 points on the Trained Search Bot when it was added; +17.0 
 **Strong-pilot team data (idea 4, closed Nov 2).** The next step was team games piloted by strong, varied players instead of
 Greedy. `team_data.py --pilots mix` drew each side's pilot from the search bot (25%), `search_fast` (15%), Greedy at ratings
 1800 and 1600 (35%), Max Damage (15%) and Greedy (10%); 60,000 such games (`team_v2`). A third model, `team_v3`, trained on those
-plus the 200,000 Greedy-pilot games. The loader and the training report keep the two sources apart (`pace/team_v2_*.slurm`,
-`pace/team_v3_*.slurm`, `scripts/compare_team_evals.py`).
+plus the 200,000 Greedy-pilot games. The loader and the training report keep the two sources apart (`archive/cleanup_2026-11-29/pace/team_v2_*.slurm`,
+`archive/cleanup_2026-11-29/pace/team_v3_*.slurm`, `scripts/compare_team_evals.py`).
 
 | Held-out skill (log loss vs coin flip) | v1 (Greedy games) | v2 (strong pilots only) | v3 (both) |
 |---|---|---|---|
@@ -1072,7 +1082,7 @@ The loss is in how the network was used: (1) the prior's most likely action imit
 weaker rollout continuation than Greedy (a learned rollout policy, N5, already lost 3.6 points); (2) the replay value sees only
 the masked view, so it cannot count either side's unrevealed bench, and it was trained on human positions, not rollout ends,
 while V100k sees the whole guessed world; (3) six extra candidates add chances to leave Greedy's move on noise (wider candidate
-sets were not adopted). Round 2 tests the parts one at a time (`pace/replay_prior_ablation.slurm`): the prior's top 2 or top 6 as
+sets were not adopted). Round 2 tests the parts one at a time (`archive/cleanup_2026-11-29/pace/replay_prior_ablation.slurm`): the prior's top 2 or top 6 as
 candidates only, with Greedy rollouts and the V100k leaf, and the replay value as the leaf alone.
 
 Round 2 result (Kakuna, screen pairs 0-199, against the frozen bot's round 1 screen run): A (prior's top 2 as candidates)
@@ -1085,7 +1095,7 @@ small real gain under +3 cannot be excluded; the rule asks for +3 on the screen,
 its tests pass) searches depth 3 as expectiminimax: for each root action and each opponent reply, our k best next moves are
 scored, each against a sampled opponent reply, and the best is kept. The earlier joint variants were one step deep (L3's
 weighted replies; I5's Nash root over replies). Cost: about 4x per decision (0.78 s against 0.20 s on this machine). Smoke test:
-no engine errors. Decision run against the frozen bot (same pairs and seeds as round 1, `pace/joint_search_eval.slurm`):
+no engine errors. Decision run against the frozen bot (same pairs and seeds as round 1, `archive/cleanup_2026-11-29/pace/joint_search_eval.slurm`):
 screen (pairs 0-199) -5.9 ± 6.2 points, confirmation (200-399) -4.5 ± 6.0, pooled -5.2 ± 4.3 over 400 pairs: **not adopted**
 (the pooled interval lies entirely below zero). **Decision (Nov 3): idea 3 dropped.** The code stays behind `joint_k`, default
 off. Looking further ahead in the search gave no gain; with I4 (more rollouts add nothing) the search's own budget is not the
@@ -1114,6 +1124,61 @@ not expected to help.
 **Ceiling.** Perfect hidden information was worth +3.0 ± 3.5 on 585 pairs (lower bound -0.5), so the bot is near the ceiling of
 its current design against this benchmark.
 
+### 16. November round (Nov 1–29): the freeze, the real-server check, and what was closed
+
+The round tested every planned idea against a re-measured baseline on the current code. None cleared its bar, so the
+frozen bot is unchanged. The round's working plan was removed once this section was written.
+
+**Freeze (Nov 23, user decision).** Frozen bot: `adaptive@model=checkpoints/opp_v2.pt:sharp@rollout_switches=forced:checkpoints/vq100k.pt`,
+with no checkpoint changes. The gates are not met: 31.9 ± 1.6% against Kakuna on fixed rules (gate 40%) and 45.9 ± 1.7% on
+random rules (gate 50%), both on 1,500 pairs. The 400-pair values are 30.9 ± 3.0% and 47.4 ± 3.3%.
+
+**Real-server check (Nov 28).** The bot played on a real Showdown server (vendored node server, port 8000) with the same
+paper teams as the façade (`paper_replays_rc`, standard Gen 3 OU, so fixed rules only), 200 battles per matchup:
+
+| Matchup | Real Showdown | Façade | Chi-square (2x3) |
+|---|---|---|---|
+| Frozen vs Greedy | 81.5% (163–37), CI 75.5–86.3 | 75.0% (150–50), CI 68.6–80.5 | p 0.115 |
+| Frozen vs Kakuna | 25.0% (50–150), CI 19.5–31.4 | 30.5% (61–139), CI 24.5–37.2 | p 0.219 |
+
+There is no detectable platform difference at 200 battles. The Kakuna gap of 5.5 points is within noise; a 5-point gap would
+need about 600 battles per side. The first real-server runs were invalid. The check found four bugs in the bridge's view of the
+battle, now fixed in `bridge/bot_state.py`, `battle_bot/search.py` and `battle_bot/determinize.py`: Leech Seed's source, partial
+and Mean Look trap sources, substitute HP, and the PP of moves Showdown leaves out. The real-server numbers above are the ones to report.
+
+**Closed this round** (each against its bar set in advance; the code stays in the repository behind opt-in switches, off by default):
+
+| Idea | Result | Decision |
+|---|---|---|
+| A1: Greedy values long-term moves | +0.3 ± 2.1 fixed, −0.2 ± 2.2 random (1,500 pairs, bar +3) | Fails |
+| A2: priced position score at the leaves | Offline log-loss gain +0.008, CI [−0.020, +0.037]; no game screen | Fails the offline gate |
+| A3: perfect-information ceiling | +7.8 ± 2.1 (1,500 pairs) | Ceiling only |
+| A3: hidden-team library (human-replay teams) | −0.7 ± 2.1 (lower bound −2.8) | Fails |
+| A4: replay value as the leaf, no `v_at` gate | −5.8 ± 2.0 fixed, −9.7 ± 2.2 random | Clearly harmful; the gate stays at 0.8 |
+| R1: `category_rule=by_move` | +0.6 ± 2.1 (1,500 pairs) | Fails |
+| Opponent model `opp_v3` vs `opp_v2` | +0.3 ± 2.0 fixed, −0.4 ± 2.1 random | Tie; `opp_v2` stays |
+| Value network vs HP-rule leaf | +0.2 ± 2.0 fixed, +0.5 ± 2.1 random (1,500 pairs) | Not significant; kept |
+| Item B: replay-trained model predicts Kakuna's moves | Worse than `opp_v2`: d = −0.278 ± 0.019 per game (34,369 decisions) | Fails the offline gate |
+| I3: distilled search policy, alone | 28.4% ± 4.0 against the frozen search (parity 50%) | Fails |
+| I3: distilled policy as the search's candidate prior | 48.6% ± 2.0 over 800 pairs (bar 53%, lower bound above 50%) | Fails; I3 closed |
+| I6: exploiter trained against the frozen bot | Held-out win rate fell from 27.8% to 19.3% over 20 updates | Fails; about 5% of training games were won |
+| I7 team builder and N6 outcome-trained teams | Covered by the team-selection test (idea 4) | Closed |
+| N7 information gathering | Closed with the hidden-information work | Closed |
+| Ability traps (Arena Trap, Magnet Pull, Shadow Tag) | Already implemented and tested in the engine | No change |
+
+**Open at the close of the round.** Item C (Gen 4 and 9 support) matters only if the ladder is a goal. The bot's belief does not
+know a foe's trapping ability until it is revealed (small, not measured). The Showdown reference copy `data/raw/showdown` is
+pinned at 2ddfa04, which predates the gen 2 toxic rule the test follows (upstream 567c1ce); refreshing it changes 20 files,
+Gen 3 included. The full suite has 1,356 tests (1,353 pass, 3 skipped); `tests/showdown_differential` is not run.
+
+**Cleanup (Nov 29).** Invalid real-server runs, smoke runs of the closed experiments, the raw self-play records, the team v2 and
+v3 checkpoints, and the job files of finished or closed experiments were moved to `archive/cleanup_2026-11-29/`, not deleted.
+Kept: the valid real-server results (`runs/realserver`, `runs/facade_matched`), the item B records (`runs/itemb_records`), the
+self-play policy and its evaluation (`runs/selfplay`), the I6 pilot (`runs/exploit_pilot`), and the jobs still referenced by the
+code (`pace/recheck.slurm`, `pace/phase4_final.slurm`, `pace/decision_tests.slurm`, `pace/greedy_ablation.slurm`, `pace/engine_frozen.slurm`,
+`pace/phase2_baseline.slurm`). `checkpoints/v2_p2.pt` stays in the repository, since the Phase 4 numbers need it. `data/probe` holds
+pre-fix records that several scripts still use as their default output folder, so it was left in place.
+
 ### Reproduce
 
 Commands are run from the repo root. Outputs go under `runs/` (kept results) and `checkpoints/` (kept models).
@@ -1133,7 +1198,7 @@ bash scripts/phase4_final.sh report
 sbatch pace/decision_tests.slurm
 python scripts/decision_report.py
 
-# V100k: data, rows, afterstates, training (GPU ~70 min)
+# V100k: data, rows, afterstates, training (CPU, ~70 min)
 python -m battle_bot.collect_rl --summary data/rl/v1
 python -m battle_bot.rl_dataset --records data/rl/v1 --out data/rl/v1_enc --workers 10
 python -m battle_bot.afterstates --records data/rl/v1 --out data/rl/v1_aft23 --depths 2,3 --workers 10
@@ -1174,6 +1239,7 @@ python -m battle_bot.team_eval --model checkpoints/team_v1.pt --arms model,heuri
 - `runs/`: kept results. `runs/phase4/` (final evaluation), `runs/bench/` (per-game Kakuna results, `kakuna_vs_b_*.jsonl`),
   `runs/post_observe/` (post-fix decision tests), `runs/phase2/` (V2 configurations and loss-mining summaries), `runs/fidelity/` and
   `runs/metamon/` (façade fidelity), `runs/team/`, `runs/botcheck/`, `runs/round2/`, `runs/phase1/`.
+- `archive/cleanup_2026-11-29/` (gitignored): the Nov 29 cleanup (see section 16).
 - `archive/` (gitignored): the old research plan (`archive/docs/RESEARCH_PLAN.md`), the README from before the cleanup
   (`archive/docs/README_pre_cleanup.md`), superseded run folders (decision logs, scratch shards, and the earlier stage folders),
   finished PACE job files and logs, one-off scripts, and an old checkpoint.

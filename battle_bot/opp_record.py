@@ -23,6 +23,7 @@ import os
 import pickle
 import random
 import re
+import math
 import struct
 import sys
 import threading
@@ -39,7 +40,7 @@ from heuristics.score import score_legal_actions
 from .adaptive import match_action
 from .determinize import determinize
 from .spec_split import split_spec
-from .state_features import action_slot, encode_state, legal_mask
+from .state_features import N_SLOTS, action_slot, encode_state, legal_mask
 
 FORMAT_VERSION = 1
 HIST = 12
@@ -58,8 +59,8 @@ def parse_spec(spec: str) -> tuple[str, dict, str]:
     opts: dict[str, str] = {}
     for part in filter(None, (x.strip() for x in opts_text.split(","))):
         key, eq, val = part.partition("=")
-        if not eq or key.strip() not in ("source", "out"):
-            raise ValueError(f"{spec!r}: bad option {part!r} (source=NAME, out=DIR)")
+        if not eq or key.strip() not in ("source", "out", "opp", "prior"):
+            raise ValueError(f"{spec!r}: bad option {part!r} (source=NAME, out=DIR, opp=CKPT, prior=CKPT)")
         opts[key.strip()] = val.strip()
     source = opts.get("source", "")
     if not _NAME.fullmatch(source):
@@ -137,8 +138,9 @@ class RecordingBot:
     """policy(battle, side, step): plays like ``inner`` and records the opponent's decisions (one object per game;
     it starts a new game record when the battle changes)."""
 
-    def __init__(self, source: str, inner, path: str, seed: int):
+    def __init__(self, source: str, inner, path: str, seed: int, opp_model=None, prior=None):
         self.source, self.inner, self.path, self.seed = source, inner, path, int(seed)
+        self.opp_model, self.prior = opp_model, prior          # optional: scored at each recorded decision
         self._battle_id = None
         self.errors = 0
         self.reset()
@@ -163,6 +165,24 @@ class RecordingBot:
             if self.errors <= 3:
                 print(f"[record {self.source}] {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
         return self.inner(battle, side, step)
+
+    def _model_logp(self, snap, opp: int) -> dict:
+        """Both models' log-probabilities over the 12 action slots of this decision (NaN off the legal slots)."""
+        out = {}
+        if self.opp_model is not None:
+            rng = random.Random((self.seed * 1_000_003 + self.idx * 7919 + 29) % SEED_MOD)
+            dist = self.opp_model.distributions([(snap, opp)], rng)[0]
+            out["opp_logp"] = _slot_logp({action_slot(a): float(p) for a, p in dist.items()
+                                          if action_slot(a) is not None})
+        if self.prior is not None:
+            logits = self.prior._logits(snap, opp)
+            by_slot = {}
+            for cls, act in self.prior._legal_classes(snap, opp).items():
+                slot = action_slot(act)
+                if slot is not None:
+                    by_slot[slot] = float(logits[cls])
+            out["prior_logp"] = _slot_logp_from_logits(by_slot)
+        return out
 
     def _record(self, battle, side: int) -> None:
         snap, self.snap = self.snap, None
@@ -190,8 +210,33 @@ class RecordingBot:
                "greedy": heuristic_slot(snap, opp, req, "greedy"),
                "maxdamage": heuristic_slot(snap, opp, req, "maxdamage"),
                "hist": public_history(snap, opp)}
+        if self.opp_model is not None or self.prior is not None:
+            row.update(self._model_logp(snap, opp))
         write_row(self.path, row)
         self.idx += 1
+
+
+def _slot_logp(p_by_slot: dict) -> list:
+    """log of the probabilities over the legal slots, renormalised over them; NaN for every other slot."""
+    out = [float("nan")] * N_SLOTS
+    total = sum(p_by_slot.values())
+    if total <= 0:
+        return out
+    for slot, p in p_by_slot.items():
+        out[slot] = math.log(max(p, 1e-12) / total)
+    return out
+
+
+def _slot_logp_from_logits(logit_by_slot: dict) -> list:
+    """log-softmax over the legal slots of a model's logits (the replay prior's class logits, per legal slot)."""
+    out = [float("nan")] * N_SLOTS
+    if not logit_by_slot:
+        return out
+    top = max(logit_by_slot.values())
+    lse = top + math.log(sum(math.exp(v - top) for v in logit_by_slot.values()))
+    for slot, v in logit_by_slot.items():
+        out[slot] = v - lse
+    return out
 
 
 def make_recorder(spec: str, dex, rules, seed: int) -> RecordingBot:
@@ -202,4 +247,11 @@ def make_recorder(spec: str, dex, rules, seed: int) -> RecordingBot:
         raise ValueError(f"{spec!r}: set {LOG_ENV} or out=DIR")
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, f"{source}.{os.getpid()}.rec")
-    return RecordingBot(source, make_bot(inner, dex, rules, seed), path, seed)
+    opp_model = prior = None
+    if opts.get("opp"):
+        from battle_bot.opp_model import OpponentModel
+        opp_model = OpponentModel(opts["opp"])
+    if opts.get("prior"):
+        from battle_bot.replay_prior import ReplayPrior
+        prior = ReplayPrior(opts["prior"])
+    return RecordingBot(source, make_bot(inner, dex, rules, seed), path, seed, opp_model=opp_model, prior=prior)

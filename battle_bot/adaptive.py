@@ -152,10 +152,13 @@ class AdaptiveBot:
         self.types = ["greedy", "maxdamage"] + (["human"] if (acfg.model or acfg.student) else [])
         base = replace(scfg, opp_eps=0.0, opp_top=0, opp_model="", opp_learned="", opp_learned_all=False,
                        opp_flags=())
+        # the modelled human's heuristic moves: Greedy, or MaxDamage for a MaxDamage search. Not the search's own base
+        # mode: a greedy_lt search (A1) changes our side's choices only, not the opponent model.
+        human_mode = "maxdamage" if scfg.base_mode == "maxdamage" else "greedy"
         if acfg.model:
-            human = replace(base, opp_mode="", opp_learned=acfg.model, opp_learned_all=bool(acfg.model_all))
+            human = replace(base, opp_mode=human_mode, opp_learned=acfg.model, opp_learned_all=bool(acfg.model_all))
         else:
-            human = replace(base, opp_mode="", opp_model=acfg.student)
+            human = replace(base, opp_mode=human_mode, opp_model=acfg.student)
         self.opp_cfgs = {"greedy": replace(base, opp_mode="greedy"), "maxdamage": replace(base, opp_mode="maxdamage"),
                          "human": human}
         self.flags_on = bool(acfg.model) and bool(learned_model(acfg.model).net.config.get("flags", False))
@@ -224,6 +227,7 @@ class AdaptiveBot:
             cfgs["human"] = replace(cfgs["human"], opp_flags=tuple(self.opp_flags[-FLAG_K:]))
         action, res = search_action(battle, side, cfg, seed=s, opp_cfgs=self.world_cfgs(w, s, cfgs),
                                     hits=self.hits if cfg.hit_filter else None)
+        self.last_result = res               # the search's result for this decision (I3: search-distillation targets)
         if self.decision_dir:
             self._log_decision(battle, side, step, req, w, use_v, action, res, leaf)
         if self.prior_dir and res is not None and not res.skipped:

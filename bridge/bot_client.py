@@ -24,6 +24,7 @@ import logging
 from collections import Counter
 
 from poke_env.player import Player, RandomPlayer
+from poke_env.ps_client.account_configuration import AccountConfiguration
 from poke_env.ps_client.server_configuration import ServerConfiguration
 from poke_env.teambuilder import Teambuilder
 
@@ -102,6 +103,16 @@ class BotPlayer(Player):
         mapped = order_for(action, view, battle) if action is not None else None
         if mapped is None:
             self.stats["fallback"] += 1
+            if action is not None and action.kind == "switch":
+                # diagnose: which Pokemon the view meant, and what Showdown offers
+                self.stats["switch_fallback"] += 1
+                target = view.sides[0].team[action.index]
+                log.warning("switch fallback on turn %s: view target %s (fainted %s, active %s); Showdown switches %s; "
+                            "Showdown team %s; our active trapped in view: %s",
+                            battle.turn, target.species.id, target.fainted, target.is_active,
+                            [p.species for p in battle.available_switches],
+                            [(p.species, p.fainted, p.active) for p in battle.team.values()],
+                            bool(view.sides[0].active and view.is_trapped(view.sides[0].active)))
             log.warning("no poke-env order for %s on turn %s; sending the default", action, battle.turn)
             return self.choose_default_move()
         _, obj = mapped
@@ -110,6 +121,11 @@ class BotPlayer(Player):
 
 
 async def run(args) -> dict:
+    """Our bot on a Showdown server, in one of three ways:
+    - default: it challenges poke-env's RandomPlayer (the fidelity check);
+    - ``--opp-spec``: it challenges a second BotPlayer with that spec and the team ``--opp-team`` (Greedy, MaxDamage);
+    - ``--accept USER``: it accepts ``--battles`` challenges from USER (Kakuna, a Metamon agent that challenges us).
+    ``--username`` gives our account a fixed name (the Metamon agent challenges it by name)."""
     from bridge.engine_battle import _rules_and_dex
     from bridge.team_audit import packed_from_file
     from bridge.teams import unpack
@@ -118,15 +134,28 @@ async def run(args) -> dict:
     own_packed = packed_from_file(Path(args.team))
     opp_packed = packed_from_file(Path(args.opp_team))
     server = ServerConfiguration(args.server, None)
+    account = AccountConfiguration(args.username, None) if args.username else None
     bot = BotPlayer(spec=args.spec, own_team_dicts=unpack(own_packed), dex=dex, rules=rules, fmt=args.format,
                     seed=args.seed, view_log=args.view_log, battle_format=args.format, team=PackedTeam(own_packed),
-                    server_configuration=server, max_concurrent_battles=1)
-    opp = RandomPlayer(battle_format=args.format, team=PackedTeam(opp_packed), server_configuration=server,
-                       max_concurrent_battles=1)
-    await bot.battle_against(opp, n_battles=args.battles)
+                    server_configuration=server, max_concurrent_battles=1, account_configuration=account)
+    if args.accept:
+        await bot.accept_challenges(args.accept, args.battles)
+        opp = None
+    elif args.opp_spec:
+        opp = BotPlayer(spec=args.opp_spec, own_team_dicts=unpack(opp_packed), dex=dex, rules=rules, fmt=args.format,
+                        seed=args.seed + 1, battle_format=args.format, team=PackedTeam(opp_packed),
+                        server_configuration=server, max_concurrent_battles=1)
+        await bot.battle_against(opp, n_battles=args.battles)
+    else:
+        opp = RandomPlayer(battle_format=args.format, team=PackedTeam(opp_packed), server_configuration=server,
+                           max_concurrent_battles=1)
+        await bot.battle_against(opp, n_battles=args.battles)
     won = sum(1 for b in bot.battles.values() if b.won)
     lost = sum(1 for b in bot.battles.values() if b.lost)
-    return {"battles": len(bot.battles), "won": won, "lost": lost, "stats": dict(bot.stats)}
+    result = {"battles": len(bot.battles), "won": won, "lost": lost, "stats": dict(bot.stats), "spec": args.spec}
+    if opp is not None and args.opp_spec:
+        result["opp_spec"] = args.opp_spec
+    return result
 
 
 def main(argv=None) -> None:
@@ -138,6 +167,9 @@ def main(argv=None) -> None:
     ap.add_argument("--spec", default="greedy", help="bot spec (battle_bot.h2h.make_bot), e.g. greedy or search:sharp:...")
     ap.add_argument("--format", default="gen3ou")
     ap.add_argument("--seed", type=int, default=7_790_000)
+    ap.add_argument("--opp-spec", default="", help="second BotPlayer with this spec (Greedy, MaxDamage) instead of RandomPlayer")
+    ap.add_argument("--accept", default="", help="accept --battles challenges from this user (Kakuna) instead of challenging")
+    ap.add_argument("--username", default="", help="our account name (needed when a Metamon agent challenges us by name)")
     ap.add_argument("--view-log", help="append each decision's rebuilt view (observe, side 0) to this file")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)

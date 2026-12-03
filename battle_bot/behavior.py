@@ -90,7 +90,7 @@ def pick_weighted(rng: random.Random, weights: dict[str, float]) -> str:
 
 def check_spec(spec: str) -> None:
     """Raise ValueError for a spec ``make_policy`` would reject, a privileged search, or a missing checkpoint."""
-    if spec in ("greedy", "maxdamage", "random", "search_fast") or re.fullmatch(r"greedy_r\d+|eps\d+|style\d+", spec):
+    if spec in ("greedy", "greedy_lt", "maxdamage", "random", "search_fast") or re.fullmatch(r"greedy_r\d+|eps\d+|style\d+", spec):
         return
     if spec.startswith("search:"):
         cfg = config_from_spec(spec[len("search:"):])
@@ -113,8 +113,9 @@ def _from_request(choose: Callable[[dict, Request], Action]) -> Policy:
     return policy
 
 
-def _greedy(dex: Dex, rules: Any, seed: int) -> GreedyBot:
+def _greedy(dex: Dex, rules: Any, seed: int, mode: str = "greedy") -> GreedyBot:
     bot = GreedyBot(seed=seed)
+    bot.mode = mode                                      # "greedy_lt": A1's long-term terms (heuristics/score.py)
     bot.dex, bot.rules = dex, rules                      # what team() sets; the bot's own team is not needed
     return bot
 
@@ -206,6 +207,8 @@ def make_policy(spec: str, dex: Dex, rules: Any, seed: int, on_search: Callable 
     rng = random.Random(seed)
     if spec == "greedy":
         return _from_request(_greedy(dex, rules, seed).choose)
+    if spec == "greedy_lt":
+        return _from_request(_greedy(dex, rules, seed, mode="greedy_lt").choose)
     if spec == "maxdamage":
         bot = MaxDamageBot(seed=seed)
         bot.dex, bot.rules = dex, rules

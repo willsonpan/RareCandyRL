@@ -23,8 +23,11 @@ Pokemon's true sets (``seen``) +9.9% +- 4.3%, the true bench (``bench``) +4.2% +
 
 from __future__ import annotations
 
+import copy
+import os
 import random
 from dataclasses import dataclass
+from pathlib import Path
 
 from engine import Battle, observe
 from engine.battle import CONFUSION_TURNS, SLEEP_TURNS
@@ -90,8 +93,40 @@ def _belief_item(dex, probs: dict, rules, rng: random.Random):
     picks = _weighted_picks(rng, cand, 1)
     return picks[0] if picks else None
 
+_LIBRARY: dict[str, list[list[PokemonSet]]] = {}     # name -> teams, loaded once per process
+
+
+def library_dir(name: str) -> Path:
+    """Folder of a real-team library: Metamon's valid team sets, gen 3 (e.g. ``paper_replays_rc``). Kakuna's own set
+    (``competitive_rc``) is not a library: the benchmark would then test the library on the team it was fitted to."""
+    cache = Path(os.environ.get("METAMON_CACHE_DIR", Path.home() / "metamon_cache"))
+    return cache / "teams_valid" / name / "gen3ou"
+
+
+def library_team(name: str, dex, rules, rng: random.Random) -> list[PokemonSet]:
+    """One team drawn from the library ``name``, as engine sets. Only teams that are legal under ``rules`` as loaded
+    are kept (the cache is built with the first battle's rules, so the library is for one rule set per process)."""
+    teams = _LIBRARY.get(name)
+    if teams is None:
+        from bridge.rule_sweep import _set_psets
+        folder = library_dir(name)
+        files = sorted(p for p in folder.iterdir() if p.is_file()) if folder.is_dir() else []
+        if not files:
+            raise ValueError(f"team library {name!r}: no teams in {folder}")
+        load_rng = random.Random(0)                    # fixed: every process builds the same sets
+        teams = []
+        for f in files:
+            psets, problems = _set_psets(f, dex, 3, rules, load_rng)
+            if not problems and psets:
+                teams.append(psets)
+        if not teams:
+            raise ValueError(f"team library {name!r}: no team is legal under these rules")
+        _LIBRARY[name] = teams
+    return copy.deepcopy(teams[rng.randrange(len(teams))])
+
+
 def draw_hidden(battle: Battle, me: int, rng: random.Random, keep: str = "none", beliefs: dict | None = None,
-                hits: dict | None = None, hit_tries: int = 30) -> list:
+                hits: dict | None = None, hit_tries: int = 30, library: str = "") -> list:
     """One guess of everything ``me`` has not seen about the opponent: one ``Guess`` (or None = keep the real Pokemon)
     per opposing team position. ``beliefs`` (search.infer_beliefs: {position: {"moves": {id: p}, "items": {id: p}}}):
     a revealed Pokemon's unknown moves and item are drawn from the inference model instead of its species' usage
@@ -108,10 +143,14 @@ def draw_hidden(battle: Battle, me: int, rng: random.Random, keep: str = "none",
             if keep == "bench":
                 out.append(None)                             # diagnostic: the real unseen Pokemon stays
                 continue
-            for _ in range(10):
-                if fresh:
-                    break
-                fresh = [s for s in random_team(dex, rng=rng, rules=rules) if s.species not in used]
+            if library:
+                if not fresh:
+                    fresh = [s for s in library_team(library, dex, rules, rng) if s.species not in used]
+            else:
+                for _ in range(10):
+                    if fresh:
+                        break
+                    fresh = [s for s in random_team(dex, rng=rng, rules=rules) if s.species not in used]
             if not fresh:
                 out.append(None)                             # nothing new to draw: keep the real one
                 continue
@@ -310,7 +349,7 @@ def _complete(p: Pokemon, g: Guess) -> PokemonSet:
 
 
 def determinize(battle: Battle, me: int, rng: random.Random, keep: str = "none", beliefs: dict | None = None,
-                hits: dict | None = None, hit_tries: int = 30) -> Battle:
+                hits: dict | None = None, hit_tries: int = 30, library: str = "") -> Battle:
     """A copy of ``battle`` with the opponent's hidden information re-drawn from ``me``'s point of view.
 
     ``keep`` (diagnostic, cheats) leaves part of the real battle un-guessed: "seen" keeps the true moves, item,
@@ -318,8 +357,24 @@ def determinize(battle: Battle, me: int, rng: random.Random, keep: str = "none",
     ability), "seen_stats" (stats and exact HP); "bench" keeps the true unseen Pokemon. "none" guesses everything.
     ``beliefs``: draw revealed Pokemon's unknown moves and item from the inference model (draw_hidden). The hidden
     timers are re-drawn last (``redraw_timers``), except under "seen", so the draws before them are unchanged."""
-    c = apply_hidden(battle.clone(), me, draw_hidden(battle, me, rng, keep, beliefs, hits, hit_tries))
+    c = apply_hidden(battle.clone(), me, draw_hidden(battle, me, rng, keep, beliefs, hits, hit_tries, library))
+    _relink_traps(c)
     return c if keep == "seen" else redraw_timers(c, rng)
+
+
+def _relink_traps(battle: Battle) -> None:
+    """apply_hidden replaces the unrevealed Pokemon, so a trap's source can point at a Pokemon that is no longer in the
+    foe's team. The engine then reads the trap as ongoing (or not) from a stale object. Point it at the foe's active."""
+    for i in (0, 1):
+        side_foe = battle.sides[1 - i]
+        foe = side_foe.active
+        for p in battle.sides[i].team:
+            for vid in ("partiallytrapped", "trapped"):
+                trap = p.volatiles.get(vid)
+                if trap is None or foe is None:
+                    continue
+                if not any(trap.get("source") is q for q in side_foe.team):
+                    trap["source"] = foe
 
 def _redraw_spread(p: Pokemon, sample, hp_pct: float | None, hp_type: str | None = None) -> None:
     """Stats from a re-drawn EV / IV / nature spread; HP from the observed percentage; live state kept. ``hp_type``:
